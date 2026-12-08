@@ -1,0 +1,28 @@
+{
+  "VALIDATION_FAILED": "Please review the highlighted fields and try again.",
+  "INVALID_CREDENTIALS": "Incorrect email or password.",
+  "EMAIL_NOT_VERIFIED": "Your email is not verified yet. Resend the verification link to continue.",
+  "ACCOUNT_SUSPENDED": "This account has been suspended. Contact support for help.",
+  "ACCOUNT_LOCKED": "Too many failed login attempts. Your account is temporarily locked.",
+  "INVALID_LINK_CODE": "That parent linking code is invalid or has already been used.",
+  "EMAIL_ALREADY_REGISTERED": "An account with this email already exists.",
+  "SUBMISSION_LIMIT_REACHED": "You have used all 5 submissions for this exercise.",
+  "HINT_LIMIT_REACHED": "You have already used both hints for this exercise.",
+  "ATTEMPT_LIMIT_REACHED": "You have used all 3 attempts.",
+  "ATTEMPT_ALREADY_SUBMITTED": "This attempt has already been submitted.",
+  "ATTEMPT_EXPIRED": "Time is up — this attempt has expired.",
+  "CONTENT_NOT_PUBLISHED": "This content is not available yet.",
+  "REVISION_NOT_PENDING": "This revision is no longer pending review.",
+  "AI_UNAVAILABLE": "The AI is busy, try later.",
+  "RUNNER_UNAVAILABLE": "Code runner is temporarily unavailable. No submission was used.",
+  "AI_OUT_OF_SCOPE": "This question is outside the Baccalaureate Computer Science curriculum.",
+  "RATE_LIMITED": "Too many requests. Please wait a few seconds before trying again.",
+  "AI_RATE_LIMITED": "You reached the AI request limit. Please wait a few seconds.",
+  "FORBIDDEN": "You do not have permission to perform this action.",
+  "INVALID_OR_EXPIRED_TOKEN": "This link is invalid or has expired.",
+  "SELF_ACTION_NOT_ALLOWED": "You cannot suspend or ban your own account.",
+  "SERVICE_UNAVAILABLE": "Service is temporarily unavailable. Try again in a moment.",
+  "NETWORK_ERROR": "Could not reach the server. Check your connection and try again.",
+  "UNKNOWN_ERROR": "Something went wrong. Please try again."
+}
+

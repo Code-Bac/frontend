@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en" dir="ltr" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      (function () {
+        var root = document.documentElement;
+        var themePref = 'system';
+        var lang = 'en';
+        try {
+          var storedTheme = window.localStorage.getItem('codebac.theme');
+          if (storedTheme === 'light' || storedTheme === 'dark' || storedTheme === 'system') {
+            themePref = storedTheme;
+          }
+          var storedLang = window.localStorage.getItem('codebac.lang');
+          if (storedLang === 'ar' || storedLang === 'en') {
+            lang = storedLang;
+          }
+        } catch (_err) {
+          // Storage disabled or restricted; fall back to defaults.
+        }
+        var systemDark =
+          typeof window.matchMedia === 'function' &&
+          window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var resolvedTheme = themePref === 'system' ? (systemDark ? 'dark' : 'light') : themePref;
+        root.setAttribute('data-theme', resolvedTheme);
+        root.setAttribute('lang', lang);
+        root.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+        var meta = document.querySelector('meta[name="color-scheme"]');
+        if (meta) {
+          meta.setAttribute('content', themePref === 'system' ? 'light dark' : resolvedTheme);
+        }
+      })();
+    </script>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>&lt;CodeBac/&gt; — Interactive Baccalaureate CS Platform</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="antialiased">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

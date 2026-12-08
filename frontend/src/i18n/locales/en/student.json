@@ -1,0 +1,29 @@
+{
+  "nav": {
+    "dashboard": "Dashboard",
+    "curriculum": "Curriculum",
+    "practice": "Practice",
+    "questionBank": "Question Bank",
+    "quizzes": "Quizzes",
+    "mockExams": "Mock Exams",
+    "community": "Community",
+    "leaderboard": "Leaderboard",
+    "progress": "Progress",
+    "badges": "Badges",
+    "profile": "Profile",
+    "logout": "Log out",
+    "search": "Search",
+    "mobileHome": "Home",
+    "mobileMe": "Me"
+  },
+  "shell": {
+    "streak": "{{count}}d streak",
+    "points": "{{count}} pts",
+    "primaryNavLabel": "Student primary navigation",
+    "mobileNavLabel": "Student mobile navigation",
+    "phase2Notice": "Student pages (S1–S16) will be built in Phase 2. Navigation, guards, and theme/RTL shell are live."
+  },
+  "welcomeTitle": "Welcome to CodeBac",
+  "dashboardTitle": "Student Dashboard"
+}
+

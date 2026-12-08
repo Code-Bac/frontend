@@ -1,0 +1,29 @@
+{
+  "nav": {
+    "dashboard": "الرئيسية",
+    "curriculum": "المنهج",
+    "practice": "التدريب",
+    "questionBank": "بنك الأسئلة",
+    "quizzes": "الكويزات",
+    "mockExams": "امتحانات تجريبية",
+    "community": "المجتمع",
+    "leaderboard": "المتصدرين",
+    "progress": "تقدّمي",
+    "badges": "الشارات",
+    "profile": "حسابي",
+    "logout": "تسجيل خروج",
+    "search": "بحث",
+    "mobileHome": "الرئيسية",
+    "mobileMe": "حسابي"
+  },
+  "shell": {
+    "streak": "{{count}} يوم",
+    "points": "{{count}} نقطة",
+    "primaryNavLabel": "قائمة الطالب الرئيسية",
+    "mobileNavLabel": "قائمة الطالب للموبايل",
+    "phase2Notice": "صفحات الطالب (S1–S16) هتتبني في المرحلة الثانية. شريط التنقل والحماية والمظهر والاتجاه شغالين."
+  },
+  "welcomeTitle": "أهلاً بيك في CodeBac",
+  "dashboardTitle": "لوحة الطالب"
+}
+

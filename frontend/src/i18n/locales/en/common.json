@@ -1,0 +1,79 @@
+{
+  "brand": "<CodeBac/>",
+  "loading": "Loading...",
+  "retry": "Try again",
+  "backHome": "Back home",
+  "cancel": "Cancel",
+  "confirm": "Confirm",
+  "close": "Close",
+  "saveChanges": "Save changes",
+  "delete": "Delete",
+  "edit": "Edit",
+  "search": "Search",
+  "filter": "Filter",
+  "all": "All",
+  "noResults": "No results",
+  "noResultsHint": "Try adjusting your search or filter.",
+  "somethingWentWrong": "Something went wrong",
+  "confirmDelete": "Are you sure you want to delete?",
+  "offlineBanner": "You are offline. Some actions will wait until your connection returns.",
+  "coldStartBanner": "The server is waking up. Hang tight for a few seconds...",
+  "rateLimitToast": "Too many requests. Try again in {{count}}s.",
+  "sessionExpiredTitle": "Your session expired",
+  "sessionExpiredDesc": "For your security, please sign in again to continue.",
+  "sessionExpiredCta": "Go to login",
+  "theme": {
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System",
+    "toggle": "Switch theme"
+  },
+  "language": {
+    "label": "Language",
+    "en": "EN",
+    "ar": "عربي",
+    "toggleLabel": "EN / عربي"
+  },
+  "actions": {
+    "getStarted": "Get started",
+    "continueLeftOff": "Continue where you left off",
+    "runCode": "Run code",
+    "submit": "Submit",
+    "submitForReview": "Submit for review",
+    "askAiTutor": "Ask the AI Tutor",
+    "needHint": "Need a hint?",
+    "aiBusy": "The AI is busy, try later"
+  },
+  "pagination": {
+    "navLabel": "Pagination",
+    "previous": "Previous",
+    "next": "Next",
+    "pageOf": "Page {{page}} of {{total}}"
+  },
+  "plurals": {
+    "triesLeft_one": "Not yet, {{count}} try left",
+    "triesLeft_other": "Not yet, {{count}} tries left",
+    "seconds_one": "{{count}} second",
+    "seconds_other": "{{count}} seconds",
+    "points_one": "+{{count}} point",
+    "points_other": "+{{count}} points",
+    "lessons_one": "{{count}} lesson",
+    "lessons_other": "{{count}} lessons"
+  },
+  "dev": {
+    "switcherTitle": "Dev Switcher",
+    "role": "Role",
+    "guest": "Guest",
+    "student": "Student",
+    "studentFirstLogin": "Student (First login)",
+    "admin": "Admin",
+    "showcase": "UI Showcase",
+    "simulate": "Simulate state",
+    "offline": "Offline",
+    "coldStart": "Cold start",
+    "rateLimit": "Rate limit",
+    "sessionExpired": "Session expired"
+  }
+}
+
