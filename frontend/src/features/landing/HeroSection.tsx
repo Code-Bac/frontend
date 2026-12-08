@@ -133,7 +133,7 @@ export function HeroSection({ onOpenModal }: HeroSectionProps) {
     <section
       ref={heroRef}
       id="heroSection"
-      className="relative overflow-hidden px-4 pt-10 pb-20 sm:px-6 sm:pt-14 sm:pb-24"
+      className="relative overflow-hidden px-4 pt-24 pb-18 sm:px-6 sm:pt-28 sm:pb-24"
       style={{ background: 'var(--gradient-hero)' }}
     >
       {/* Drifting Pastel Orbs */}
@@ -196,7 +196,7 @@ export function HeroSection({ onOpenModal }: HeroSectionProps) {
         dir="ltr"
       >
         <div
-          className="parallax-wrap hidden sm:block absolute top-4 left-3 sm:top-10 sm:left-8 lg:left-14"
+          className="parallax-wrap hidden sm:block absolute top-24 left-3 sm:top-24 sm:left-8 lg:left-14"
           data-parallax-depth="24"
         >
           <div className="float-orbit-a flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface-translucent)] px-3 py-1.5 font-mono text-[11px] sm:text-xs font-bold text-[var(--brand-teal)] shadow-bento backdrop-blur-sm">
@@ -205,7 +205,7 @@ export function HeroSection({ onOpenModal }: HeroSectionProps) {
         </div>
 
         <div
-          className="parallax-wrap hidden sm:block absolute top-6 right-3 sm:top-12 sm:right-10 lg:right-16"
+          className="parallax-wrap hidden sm:block absolute top-24 right-3 sm:top-24 sm:right-10 lg:right-16"
           data-parallax-depth="-26"
         >
           <div className="float-orbit-c rounded-full border border-[var(--lavender-border)] bg-[var(--lavender-surface)] px-3 py-1.5 font-mono text-[11px] sm:text-xs font-bold text-[var(--text)] shadow-bento">
@@ -214,7 +214,7 @@ export function HeroSection({ onOpenModal }: HeroSectionProps) {
         </div>
 
         <div
-          className="parallax-wrap hidden md:block absolute top-36 left-4 lg:left-12 xl:left-20"
+          className="parallax-wrap hidden md:block absolute top-48 left-4 lg:left-12 xl:left-20"
           data-parallax-depth="32"
         >
           <div className="float-orbit-b flex items-center gap-2 rounded-2xl border border-[var(--bezel-border)] bg-[var(--bezel)] px-3.5 py-2 font-mono text-xs font-bold text-[var(--ice-halo)] shadow-lifted">
@@ -224,7 +224,7 @@ export function HeroSection({ onOpenModal }: HeroSectionProps) {
         </div>
 
         <div
-          className="parallax-wrap hidden md:block absolute top-40 right-5 lg:right-14 xl:right-24"
+          className="parallax-wrap hidden md:block absolute top-52 right-5 lg:right-14 xl:right-24"
           data-parallax-depth="-30"
         >
           <div className="float-orbit-a rounded-full border border-[var(--butter-border)] bg-[var(--butter-surface)] px-3.5 py-1.5 font-mono text-xs font-bold text-[var(--butter-ink)] shadow-bento">
@@ -233,7 +233,7 @@ export function HeroSection({ onOpenModal }: HeroSectionProps) {
         </div>
 
         <div
-          className="parallax-wrap hidden lg:block absolute top-[275px] left-6 xl:left-14"
+          className="parallax-wrap hidden lg:block absolute top-[320px] left-6 xl:left-14"
           data-parallax-depth="20"
         >
           <div className="float-drift-slow rounded-full border border-[var(--border-teal-subtle)] bg-[var(--ice-halo-surface)] px-3.5 py-1.5 font-mono text-xs font-bold text-[var(--ice-halo-ink)] shadow-bento">
@@ -242,7 +242,7 @@ export function HeroSection({ onOpenModal }: HeroSectionProps) {
         </div>
 
         <div
-          className="parallax-wrap hidden lg:block absolute top-[285px] right-6 xl:right-14"
+          className="parallax-wrap hidden lg:block absolute top-[330px] right-6 xl:right-14"
           data-parallax-depth="-22"
         >
           <div className="float-orbit-b rounded-xl border border-[var(--border)] bg-[var(--surface-translucent)] px-3 py-1.5 font-mono text-xs font-bold text-[var(--text)] shadow-bento backdrop-blur-sm">
@@ -251,7 +251,7 @@ export function HeroSection({ onOpenModal }: HeroSectionProps) {
         </div>
 
         <div
-          className="parallax-wrap hidden sm:block absolute top-[210px] left-3 md:top-[365px] md:left-16 xl:left-24"
+          className="parallax-wrap hidden sm:block absolute top-[260px] left-3 md:top-[410px] md:left-16 xl:left-24"
           data-parallax-depth="18"
         >
           <div className="float-orbit-c rounded-full border border-[var(--bezel-border)] bg-[var(--bezel)] px-3 py-1 font-mono text-[11px] font-bold text-[var(--text-on-bezel)] shadow-md">
@@ -260,7 +260,7 @@ export function HeroSection({ onOpenModal }: HeroSectionProps) {
         </div>
 
         <div
-          className="parallax-wrap hidden sm:block absolute top-[220px] right-3 md:top-[370px] md:right-16 xl:right-24"
+          className="parallax-wrap hidden sm:block absolute top-[270px] right-3 md:top-[415px] md:right-16 xl:right-24"
           data-parallax-depth="-20"
         >
           <div className="float-orbit-a flex h-10 w-10 items-center justify-center rounded-2xl border border-[var(--bezel-border)] bg-[var(--surface-teal)] font-mono text-sm font-bold text-[var(--butter-pill)] shadow-lifted">
@@ -269,7 +269,7 @@ export function HeroSection({ onOpenModal }: HeroSectionProps) {
         </div>
 
         <div
-          className="parallax-wrap hidden lg:block absolute top-24 left-[22%]"
+          className="parallax-wrap hidden lg:block absolute top-32 left-[22%]"
           style={{ opacity: 'var(--glyph-opacity)' }}
           data-parallax-depth="14"
         >
@@ -278,7 +278,7 @@ export function HeroSection({ onOpenModal }: HeroSectionProps) {
           </div>
         </div>
         <div
-          className="parallax-wrap hidden lg:block absolute top-20 right-[22%]"
+          className="parallax-wrap hidden lg:block absolute top-28 right-[22%]"
           style={{ opacity: 'var(--glyph-opacity)' }}
           data-parallax-depth="-16"
         >
@@ -287,7 +287,7 @@ export function HeroSection({ onOpenModal }: HeroSectionProps) {
           </div>
         </div>
         <div
-          className="parallax-wrap hidden md:block absolute top-52 left-[14%]"
+          className="parallax-wrap hidden md:block absolute top-64 left-[14%]"
           style={{ opacity: 'var(--glyph-opacity)' }}
           data-parallax-depth="12"
         >
@@ -296,7 +296,7 @@ export function HeroSection({ onOpenModal }: HeroSectionProps) {
           </div>
         </div>
         <div
-          className="parallax-wrap hidden md:block absolute top-56 right-[14%]"
+          className="parallax-wrap hidden md:block absolute top-64 right-[14%]"
           style={{ opacity: 'var(--glyph-opacity)' }}
           data-parallax-depth="-14"
         >
@@ -306,7 +306,7 @@ export function HeroSection({ onOpenModal }: HeroSectionProps) {
         </div>
 
         <div
-          className="parallax-wrap absolute top-14 left-[32%] opacity-65"
+          className="parallax-wrap absolute top-24 left-[32%] opacity-65"
           data-parallax-depth="15"
         >
           <svg
@@ -318,7 +318,7 @@ export function HeroSection({ onOpenModal }: HeroSectionProps) {
           </svg>
         </div>
         <div
-          className="parallax-wrap absolute top-28 right-[29%] opacity-75"
+          className="parallax-wrap absolute top-36 right-[29%] opacity-75"
           data-parallax-depth="-17"
         >
           <svg

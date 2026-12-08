@@ -953,7 +953,7 @@ export function LandingSections({
 
           <div className="flex flex-col items-center justify-between gap-3 border-t border-[var(--border)] pt-6 text-xs text-[var(--text-muted)] sm:flex-row">
             <span>{t('footerCopyright')}</span>
-            <span className="font-mono text-[var(--brand-teal)]">{t('footerInteractive')}</span>
+            {/* <span className="font-mono text-[var(--brand-teal)]">{t('footerInteractive')}</span> */}
           </div>
         </div>
       </footer>

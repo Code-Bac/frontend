@@ -33,7 +33,7 @@
     "label": "Language",
     "en": "EN",
     "ar": "عربي",
-    "toggleLabel": "EN / عربي"
+    "toggleLabel": "EN / AR"
   },
   "actions": {
     "getStarted": "Get started",

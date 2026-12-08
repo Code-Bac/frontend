@@ -61,82 +61,88 @@ export function LandingPage() {
         />
       </div>
 
-      {/* Sticky Dark Bezel Navigation */}
-      <header className="sticky top-3 z-50 px-3 sm:px-6">
-        <nav
-          aria-label="Landing navigation"
-          className={cn(
-            'mx-auto flex max-w-7xl items-center justify-between gap-2 rounded-full border border-[var(--bezel-border)] bg-[var(--bezel)] px-3.5 py-2.5 text-[var(--text-on-bezel)] shadow-bezel transition-all sm:px-6 sm:py-3',
-            scrolled && 'nav-scrolled',
-          )}
-        >
-          <a
-            href="#heroSection"
-            className="shrink-0 text-[var(--text-on-bezel)] transition-colors hover:text-[var(--ice-halo)]"
+      {/* Sticky Dark Bezel Navigation overlaid cleanly on Hero */}
+      <div className="grid grid-cols-1">
+        <header className="pointer-events-none sticky top-3 z-50 col-start-1 row-start-1 row-span-2 self-start px-3 sm:px-6">
+          <nav
+            aria-label="Landing navigation"
+            className={cn(
+              'pointer-events-auto mx-auto flex max-w-7xl items-center justify-between gap-2 rounded-full border border-[var(--bezel-border)] bg-[var(--bezel)] px-3.5 py-2.5 text-[var(--text-on-bezel)] shadow-bezel transition-all sm:px-6 sm:py-3',
+              scrolled && 'nav-scrolled',
+            )}
           >
-            <BrandLogo size="sm" className="sm:text-lg" />
-          </a>
+            <a
+              href="#heroSection"
+              className="shrink-0 text-[var(--text-on-bezel)] transition-colors hover:text-[var(--ice-halo)]"
+            >
+              <BrandLogo size="sm" className="sm:text-lg" />
+            </a>
 
-          <div className="hidden items-center gap-5 text-xs font-medium text-[var(--text-muted-on-bezel)] lg:flex">
-            <a
-              href="#tracks"
-              className="flex items-center gap-1.5 py-1 transition-colors hover:text-white"
-            >
-              <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>{t('navTracks')}</span>
-            </a>
-            <a
-              href="#sandbox"
-              className="flex items-center gap-1.5 py-1 transition-colors hover:text-white"
-            >
-              <Code2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>{t('navSandbox')}</span>
-            </a>
-            <a
-              href="#workspace-preview"
-              className="flex items-center gap-1.5 py-1 transition-colors hover:text-white"
-            >
-              <Trophy className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>{t('navLeaderboard')}</span>
-            </a>
-            <a
-              href="#flashcards"
-              className="flex items-center gap-1.5 py-1 transition-colors hover:text-white"
-            >
-              <FileText className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>{t('navFlashcards')}</span>
-            </a>
-            <a
-              href="#faq"
-              className="flex items-center gap-1.5 py-1 transition-colors hover:text-white"
-            >
-              <HelpCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>{t('navFaq')}</span>
-            </a>
-          </div>
+            <div className="hidden items-center gap-5 text-xs font-medium text-[var(--text-muted-on-bezel)] lg:flex">
+              <a
+                href="#tracks"
+                className="flex items-center gap-1.5 py-1 transition-colors hover:text-white"
+              >
+                <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{t('navTracks')}</span>
+              </a>
+              <a
+                href="#sandbox"
+                className="flex items-center gap-1.5 py-1 transition-colors hover:text-white"
+              >
+                <Code2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{t('navSandbox')}</span>
+              </a>
+              <a
+                href="#workspace-preview"
+                className="flex items-center gap-1.5 py-1 transition-colors hover:text-white"
+              >
+                <Trophy className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{t('navLeaderboard')}</span>
+              </a>
+              <a
+                href="#flashcards"
+                className="flex items-center gap-1.5 py-1 transition-colors hover:text-white"
+              >
+                <FileText className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{t('navFlashcards')}</span>
+              </a>
+              <a
+                href="#faq"
+                className="flex items-center gap-1.5 py-1 transition-colors hover:text-white"
+              >
+                <HelpCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{t('navFaq')}</span>
+              </a>
+            </div>
 
-          <div className="flex shrink-0 items-center gap-1 sm:gap-2.5">
-            <ThemeToggle variant="bezel" className="px-2 sm:px-3" />
-            <LanguageToggle variant="bezel" />
-            <Link
-              to="/login"
-              className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-1.5 py-1 text-[11px] sm:text-xs font-semibold text-[var(--text-muted-on-bezel)] transition-colors hover:bg-white/10 hover:text-[var(--text-on-bezel)] sm:px-3 sm:py-1.5"
-            >
-              <LogIn className="hidden sm:inline h-3.5 w-3.5" aria-hidden="true" />
-              <span>{t('logIn')}</span>
-            </Link>
-            <Link
-              to="/register"
-              className="shrink-0 whitespace-nowrap rounded-full bg-[var(--child-of-light)] px-2.5 py-1.5 text-[11px] font-bold text-[var(--vantablack)] transition-transform hover:bg-[var(--ice-halo)] active:scale-95 sm:px-4 sm:py-2 sm:text-sm"
-            >
-              {t('startFree')}
-            </Link>
-          </div>
-        </nav>
-      </header>
+            <div className="flex shrink-0 items-center gap-1 sm:gap-2.5">
+              <ThemeToggle variant="bezel" className="px-2 sm:px-3" />
+              <LanguageToggle variant="bezel" />
+              <Link
+                to="/login"
+                className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-1.5 py-1 text-[11px] sm:text-xs font-semibold text-[var(--text-muted-on-bezel)] transition-colors hover:bg-white/10 hover:text-[var(--text-on-bezel)] sm:px-3 sm:py-1.5"
+              >
+                <LogIn className="hidden sm:inline h-3.5 w-3.5" aria-hidden="true" />
+                <span>{t('logIn')}</span>
+              </Link>
+              <Link
+                to="/register"
+                className="shrink-0 whitespace-nowrap rounded-full bg-[var(--child-of-light)] px-2.5 py-1.5 text-[11px] font-bold text-[var(--vantablack)] transition-transform hover:bg-[var(--ice-halo)] active:scale-95 sm:px-4 sm:py-2 sm:text-sm"
+              >
+                {t('startFree')}
+              </Link>
+            </div>
+          </nav>
+        </header>
 
-      <HeroSection onOpenModal={openModal} />
-      <LandingSections onOpenModal={openModal} />
+        <div className="col-start-1 row-start-1 min-w-0">
+          <HeroSection onOpenModal={openModal} />
+        </div>
+        <div className="col-start-1 row-start-2 min-w-0">
+          <LandingSections onOpenModal={openModal} />
+        </div>
+      </div>
 
       <Modal
         open={modalState.open}
