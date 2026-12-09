@@ -1,17 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Card, Chip } from '../../components/ui';
 
-export function StudentPlaceholderPage({ title }: { title: string }) {
-  const { t } = useTranslation('student');
-  return (
-    <Card padding="lg" className="space-y-3">
-      <Chip variant="ice">Phase 2 Target</Chip>
-      <h1 className="text-2xl font-extrabold text-[var(--text)]">{title}</h1>
-      <p className="text-sm text-[var(--text-secondary)]">{t('shell.phase2Notice')}</p>
-    </Card>
-  );
-}
-
 export function AdminPlaceholderPage({ title }: { title: string }) {
   const { t } = useTranslation('admin');
   return (

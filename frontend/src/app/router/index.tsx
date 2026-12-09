@@ -45,16 +45,97 @@ const AdminShell = lazy(() =>
 const ExamShell = lazy(() =>
   import('../../components/layout/ExamShell').then((m) => ({ default: m.ExamShell })),
 );
-const StudentPlaceholderPage = lazy(() =>
-  import('../../features/dev/RolePlaceholders').then((m) => ({
-    default: m.StudentPlaceholderPage,
-  })),
-);
 const AdminPlaceholderPage = lazy(() =>
   import('../../features/dev/RolePlaceholders').then((m) => ({ default: m.AdminPlaceholderPage })),
 );
 const FutureRoleStubPage = lazy(() =>
   import('../../features/dev/RolePlaceholders').then((m) => ({ default: m.FutureRoleStubPage })),
+);
+const WelcomePage = lazy(() =>
+  import('../../features/student/pages/WelcomePage').then((m) => ({ default: m.WelcomePage })),
+);
+const DashboardPage = lazy(() =>
+  import('../../features/student/pages/DashboardPage').then((m) => ({ default: m.DashboardPage })),
+);
+const CurriculumPage = lazy(() =>
+  import('../../features/student/pages/CurriculumPage').then((m) => ({
+    default: m.CurriculumPage,
+  })),
+);
+const LessonPage = lazy(() =>
+  import('../../features/student/pages/LessonPage').then((m) => ({ default: m.LessonPage })),
+);
+const ExercisePage = lazy(() =>
+  import('../../features/student/pages/ExercisePage').then((m) => ({ default: m.ExercisePage })),
+);
+const QuizzesPage = lazy(() =>
+  import('../../features/student/pages/QuizzesPage').then((m) => ({ default: m.QuizzesPage })),
+);
+const QuizTakingPage = lazy(() =>
+  import('../../features/student/pages/QuizTakingPage').then((m) => ({
+    default: m.QuizTakingPage,
+  })),
+);
+const QuizResultPage = lazy(() =>
+  import('../../features/student/pages/AssessmentResultView').then((m) => ({
+    default: m.QuizResultPage,
+  })),
+);
+const MockExamsListPage = lazy(() =>
+  import('../../features/student/pages/MockExamsPages').then((m) => ({
+    default: m.MockExamsListPage,
+  })),
+);
+const MockExamStartPage = lazy(() =>
+  import('../../features/student/pages/MockExamsPages').then((m) => ({
+    default: m.MockExamStartPage,
+  })),
+);
+const MockExamLivePage = lazy(() =>
+  import('../../features/student/pages/MockExamsPages').then((m) => ({
+    default: m.MockExamLivePage,
+  })),
+);
+const MockExamResultPage = lazy(() =>
+  import('../../features/student/pages/AssessmentResultView').then((m) => ({
+    default: m.MockExamResultPage,
+  })),
+);
+const QuestionBankPage = lazy(() =>
+  import('../../features/student/pages/QuestionBankPage').then((m) => ({
+    default: m.QuestionBankPage,
+  })),
+);
+const ProgressPage = lazy(() =>
+  import('../../features/student/pages/ProgressPage').then((m) => ({ default: m.ProgressPage })),
+);
+const AchievementsPage = lazy(() =>
+  import('../../features/student/pages/AchievementsPage').then((m) => ({
+    default: m.AchievementsPage,
+  })),
+);
+const LeaderboardPage = lazy(() =>
+  import('../../features/student/pages/LeaderboardPage').then((m) => ({
+    default: m.LeaderboardPage,
+  })),
+);
+const CommunityListPage = lazy(() =>
+  import('../../features/student/pages/CommunityPages').then((m) => ({
+    default: m.CommunityListPage,
+  })),
+);
+const CommunityNewPostPage = lazy(() =>
+  import('../../features/student/pages/CommunityPages').then((m) => ({
+    default: m.CommunityNewPostPage,
+  })),
+);
+const CommunityPostDetailPage = lazy(() =>
+  import('../../features/student/pages/CommunityPages').then((m) => ({
+    default: m.CommunityPostDetailPage,
+  })),
+);
+const ProfilePage = lazy(() =>
+  import('../../features/student/pages/ProfilePage').then((m) => ({ default: m.ProfilePage })),
 );
 
 function withSuspense(node: ReactNode) {
@@ -98,7 +179,7 @@ const appRouter = createBrowserRouter([
             children: [
               {
                 index: true,
-                element: withSuspense(<StudentPlaceholderPage title="S9. Timed Mock Exam" />),
+                element: withSuspense(<MockExamLivePage />),
               },
             ],
           },
@@ -109,79 +190,79 @@ const appRouter = createBrowserRouter([
               { index: true, element: <Navigate to="/app/dashboard" replace /> },
               {
                 path: 'welcome',
-                element: withSuspense(<StudentPlaceholderPage title="S1. Welcome" />),
+                element: withSuspense(<WelcomePage />),
               },
               {
                 path: 'dashboard',
-                element: withSuspense(<StudentPlaceholderPage title="S2. Dashboard" />),
+                element: withSuspense(<DashboardPage />),
               },
               {
                 path: 'curriculum',
-                element: withSuspense(<StudentPlaceholderPage title="S3. Curriculum Map" />),
+                element: withSuspense(<CurriculumPage />),
               },
               {
                 path: 'lessons/:lessonId',
-                element: withSuspense(<StudentPlaceholderPage title="S4. Lesson" />),
+                element: withSuspense(<LessonPage />),
               },
               {
                 path: 'exercises/:exerciseId',
-                element: withSuspense(<StudentPlaceholderPage title="S5. Exercise" />),
+                element: withSuspense(<ExercisePage />),
               },
               {
                 path: 'quizzes',
-                element: withSuspense(<StudentPlaceholderPage title="S6. Quizzes" />),
+                element: withSuspense(<QuizzesPage />),
               },
               {
                 path: 'quizzes/:quizId',
-                element: withSuspense(<StudentPlaceholderPage title="S7. Quiz Taking" />),
+                element: withSuspense(<QuizTakingPage />),
               },
               {
                 path: 'quizzes/:quizId/attempts/:attemptId',
-                element: withSuspense(<StudentPlaceholderPage title="S8. Quiz Result" />),
+                element: withSuspense(<QuizResultPage />),
               },
               {
                 path: 'mock-exams',
-                element: withSuspense(<StudentPlaceholderPage title="S9. Mock Exams" />),
+                element: withSuspense(<MockExamsListPage />),
               },
               {
                 path: 'mock-exams/:examId',
-                element: withSuspense(<StudentPlaceholderPage title="S9. Mock Exam Start" />),
+                element: withSuspense(<MockExamStartPage />),
               },
               {
                 path: 'mock-exams/:examId/attempts/:attemptId',
-                element: withSuspense(<StudentPlaceholderPage title="S9. Mock Exam Result" />),
+                element: withSuspense(<MockExamResultPage />),
               },
               {
                 path: 'question-bank',
-                element: withSuspense(<StudentPlaceholderPage title="S10. Question Bank" />),
+                element: withSuspense(<QuestionBankPage />),
               },
               {
                 path: 'progress',
-                element: withSuspense(<StudentPlaceholderPage title="S11. Progress" />),
+                element: withSuspense(<ProgressPage />),
               },
               {
                 path: 'achievements',
-                element: withSuspense(<StudentPlaceholderPage title="S12. Points & Badges" />),
+                element: withSuspense(<AchievementsPage />),
               },
               {
                 path: 'leaderboard',
-                element: withSuspense(<StudentPlaceholderPage title="S13. Leaderboard" />),
+                element: withSuspense(<LeaderboardPage />),
               },
               {
                 path: 'community',
-                element: withSuspense(<StudentPlaceholderPage title="S14. Community" />),
+                element: withSuspense(<CommunityListPage />),
               },
               {
                 path: 'community/new',
-                element: withSuspense(<StudentPlaceholderPage title="S14. New Post" />),
+                element: withSuspense(<CommunityNewPostPage />),
               },
               {
                 path: 'community/:postId',
-                element: withSuspense(<StudentPlaceholderPage title="S14. Post Details" />),
+                element: withSuspense(<CommunityPostDetailPage />),
               },
               {
                 path: 'profile',
-                element: withSuspense(<StudentPlaceholderPage title="S16. Profile & Settings" />),
+                element: withSuspense(<ProfilePage />),
               },
             ],
           },

@@ -1,4 +1,5 @@
 # Local font binaries (kept on disk, excluded from git)
+
 font/
 frontend/src/assets/fonts/
 *.woff

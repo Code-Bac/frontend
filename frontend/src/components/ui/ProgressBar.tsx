@@ -20,6 +20,7 @@ export interface ProgressBarProps {
   segments?: number;
   variant?: 'linear' | 'segmented' | 'ring';
   ringSize?: number;
+  onBezel?: boolean;
   className?: string;
 }
 
@@ -33,6 +34,7 @@ export function ProgressBar({
   segments = 5,
   variant = 'linear',
   ringSize = 80,
+  onBezel = false,
   className,
 }: ProgressBarProps) {
   const safeMax = max > 0 ? max : 100;
@@ -75,23 +77,47 @@ export function ProgressBar({
             className="transition-[stroke-dashoffset] duration-700 ease-out"
           />
         </svg>
-        <span className="absolute inset-0 flex items-center justify-center text-sm font-extrabold text-[var(--text)]">
+        <span
+          className={cn(
+            'absolute inset-0 flex items-center justify-center text-sm font-extrabold',
+            onBezel ? 'text-[var(--text-on-bezel)]' : 'text-[var(--text)]',
+          )}
+        >
           {pct}%
         </span>
       </div>
     );
   }
 
+  const renderHeader = () => {
+    if (!label && !showValue) return null;
+    return (
+      <div
+        className={cn(
+          'flex items-center justify-between text-xs font-bold',
+          onBezel ? 'text-[var(--text-on-bezel)]' : 'text-[var(--text)]',
+        )}
+      >
+        {label && <span>{label}</span>}
+        {showValue && (
+          <span
+            className={cn(
+              'font-mono',
+              onBezel ? 'text-[var(--text-muted-on-bezel)]' : 'text-[var(--text-muted)]',
+            )}
+          >
+            {pct}%
+          </span>
+        )}
+      </div>
+    );
+  };
+
   if (variant === 'segmented') {
     const filledSegments = Math.round((pct / 100) * segments);
     return (
       <div className={cn('flex flex-col gap-1.5', className)}>
-        {(label || showValue) && (
-          <div className="flex items-center justify-between text-xs font-bold text-[var(--text)]">
-            {label && <span>{label}</span>}
-            {showValue && <span className="font-mono text-[var(--text-muted)]">{pct}%</span>}
-          </div>
-        )}
+        {renderHeader()}
         <div
           role="progressbar"
           aria-label={label}
@@ -109,7 +135,9 @@ export function ProgressBar({
                 size === 'sm' ? 'h-1.5' : 'h-2.5',
                 idx < filledSegments
                   ? TONE_FILL[tone]
-                  : 'bg-[var(--surface-subtle)] border border-[var(--border-subtle)]',
+                  : onBezel
+                    ? 'bg-white/15 border border-white/10'
+                    : 'bg-[var(--surface-subtle)] border border-[var(--border-subtle)]',
               )}
             />
           ))}
@@ -120,12 +148,7 @@ export function ProgressBar({
 
   return (
     <div className={cn('flex flex-col gap-1.5', className)}>
-      {(label || showValue) && (
-        <div className="flex items-center justify-between text-xs font-bold text-[var(--text)]">
-          {label && <span>{label}</span>}
-          {showValue && <span className="font-mono text-[var(--text-muted)]">{pct}%</span>}
-        </div>
-      )}
+      {renderHeader()}
       <div
         role="progressbar"
         aria-label={label}
@@ -133,7 +156,10 @@ export function ProgressBar({
         aria-valuemin={0}
         aria-valuemax={100}
         className={cn(
-          'w-full overflow-hidden rounded-full bg-[var(--surface-subtle)] border border-[var(--border-subtle)]/50',
+          'w-full overflow-hidden rounded-full border',
+          onBezel
+            ? 'bg-white/15 border-white/10'
+            : 'bg-[var(--surface-subtle)] border-[var(--border-subtle)]/50',
           size === 'sm' ? 'h-2' : 'h-2.5',
         )}
       >

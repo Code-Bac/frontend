@@ -4,6 +4,14 @@ import { ApiError, type LoginResponse, type ProblemDetails } from './types';
 
 let inMemoryAccessToken: string | null = null;
 let pendingRefresh: Promise<string | null> | null = null;
+let lastRefreshMeta: Pick<Partial<LoginResponse>, 'streak' | 'isFirstLogin'> | null = null;
+
+export function getLastRefreshMeta(): Pick<
+  Partial<LoginResponse>,
+  'streak' | 'isFirstLogin'
+> | null {
+  return lastRefreshMeta;
+}
 
 type SessionExpiredListener = () => void;
 type RateLimitListener = (retryAfterSeconds: number) => void;
@@ -93,16 +101,23 @@ export async function refreshAccessToken(): Promise<string | null> {
       });
       if (!res.ok) {
         setAccessToken(null);
+        lastRefreshMeta = null;
         return null;
       }
       const data = (await res.json()) as Partial<LoginResponse>;
       if (data.accessToken) {
         setAccessToken(data.accessToken);
+        lastRefreshMeta = {
+          streak: data.streak,
+          isFirstLogin: data.isFirstLogin,
+        };
         return data.accessToken;
       }
       setAccessToken(null);
+      lastRefreshMeta = null;
       return null;
     } catch {
+      lastRefreshMeta = null;
       return null;
     } finally {
       pendingRefresh = null;

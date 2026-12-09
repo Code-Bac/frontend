@@ -90,7 +90,7 @@ html[dir='rtl'] {
     background-color: var(--bg);
     color: var(--text);
     font-family: var(--font-sans);
-    overflow-x: hidden;
+    overflow-x: clip;
     margin: 0;
   }
 
@@ -698,6 +698,128 @@ html[dir='rtl'] {
   }
 }
 
+.journey-node {
+  transition:
+    transform 0.25s var(--ease-spring),
+    box-shadow 0.25s var(--ease-smooth),
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.journey-node:hover {
+  transform: translateY(-3px);
+}
+
+.perspective-900 {
+  perspective: 900px;
+}
+
+.flip-inner {
+  position: relative;
+  inline-size: 100%;
+  block-size: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.6s var(--ease-spring);
+}
+
+.flip-inner.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.flip-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+}
+
+.flip-back {
+  transform: rotateY(180deg);
+}
+
+.ambient-orb {
+  filter: blur(60px);
+  opacity: calc(var(--orb-opacity, 0.85) * 0.5);
+  pointer-events: none;
+}
+
+.roadmap-card {
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.55s var(--ease-smooth),
+    transform 0.65s var(--ease-spring),
+    box-shadow 0.35s ease;
+}
+
+.roadmap-card-top {
+  transform: translateY(-28px) scale(0.92);
+}
+
+.roadmap-card-bottom {
+  transform: translateY(28px) scale(0.92);
+}
+
+.roadmap-card.is-revealed {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+}
+
+.roadmap-card.is-current {
+  box-shadow: var(--shadow-lifted);
+}
+
+.roadmap-stem {
+  transform: scaleY(0);
+  transition: transform 0.45s var(--ease-spring);
+}
+
+.roadmap-stem-top {
+  transform-origin: bottom;
+}
+
+.roadmap-stem-bottom {
+  transform-origin: top;
+}
+
+.roadmap-stem.is-lit {
+  transform: scaleY(1);
+}
+
+.roadmap-node {
+  transition:
+    transform 0.4s var(--ease-spring),
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.roadmap-node.is-lit {
+  transform: translate(-50%, -50%) scale(1.18);
+  box-shadow:
+    0 0 0 6px color-mix(in srgb, var(--ice-halo) 85%, transparent),
+    var(--shadow-bento);
+}
+
+html[dir='rtl'] .roadmap-node.is-lit {
+  transform: translate(50%, -50%) scale(1.18);
+}
+
+.roadmap-chevron {
+  opacity: 0.25;
+  transition:
+    opacity 0.35s ease,
+    transform 0.4s var(--ease-spring),
+    color 0.3s ease;
+}
+
+.roadmap-chevron.is-lit {
+  opacity: 1;
+  color: var(--primary);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -713,6 +835,14 @@ html[dir='rtl'] {
     transform: none !important;
   }
   .study-bar {
+    transform: scaleY(1) !important;
+  }
+  .roadmap-card {
+    opacity: 1 !important;
+    transform: none !important;
+    pointer-events: auto !important;
+  }
+  .roadmap-stem {
     transform: scaleY(1) !important;
   }
 }

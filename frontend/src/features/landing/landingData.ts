@@ -223,6 +223,72 @@ export const LANDING_LEADERBOARD = {
   },
 };
 
+export interface LandingRoadmapStep {
+  num: string;
+  threshold: number;
+  tone: 'bezel' | 'butter' | 'lavender' | 'teal';
+  unit: LocalizedText;
+  title: LocalizedText;
+  desc: LocalizedText;
+  chip: string;
+  meta: LocalizedText;
+}
+
+export const LANDING_ROADMAP_STEPS: LandingRoadmapStep[] = [
+  {
+    num: '01',
+    threshold: 0.16,
+    tone: 'bezel',
+    unit: { en: 'Unit 01 • Python Core', ar: 'الوحدة 01 • بايثون الأساسي' },
+    title: { en: 'Python Foundations & Loops', ar: 'أساسيات بايثون والحلقات' },
+    desc: {
+      en: 'Variables, lists, functions & dry-run loop tracing directly from the official textbook.',
+      ar: 'المتغيرات، القوائم، الدوال وتتبع الحلقات مباشرة من الكتاب المدرسي.',
+    },
+    chip: 'def solve():',
+    meta: { en: 'Textbook p. 34 • 6 Labs', ar: 'الكتاب ص 34 • 6 تمارين' },
+  },
+  {
+    num: '02',
+    threshold: 0.38,
+    tone: 'butter',
+    unit: { en: 'Unit 04 • Algorithms', ar: 'الوحدة 04 • الخوارزميات' },
+    title: { en: 'Binary Search & Recursion', ar: 'البحث الثنائي والاستدعاء الذاتي' },
+    desc: {
+      en: 'Master O(log n) divide-and-conquer search, sorting steps, and call stack frames.',
+      ar: 'أتقن البحث الثنائي O(log n)، خوارزميات الترتيب، وتتبع مكدّس الاستدعاء.',
+    },
+    chip: 'O(log n)',
+    meta: { en: 'Textbook p. 54 • 5 Labs', ar: 'الكتاب ص 54 • 5 تمارين' },
+  },
+  {
+    num: '03',
+    threshold: 0.6,
+    tone: 'lavender',
+    unit: { en: 'Unit 11 • Web & SQL', ar: 'الوحدة 11 • الويب وقواعد البيانات' },
+    title: { en: 'JS DOM & Relational SQL', ar: 'أحداث DOM واستعلامات SQL' },
+    desc: {
+      en: 'Wire interactive browser events and filter grouped database tables with HAVING.',
+      ar: 'برمج أحداث المتصفح التفاعلية وصفّ الجداول العلائقية بـ GROUP BY و HAVING.',
+    },
+    chip: 'SELECT *',
+    meta: { en: 'Textbook p. 71 • 5 Labs', ar: 'الكتاب ص 71 • 5 تمارين' },
+  },
+  {
+    num: '04',
+    threshold: 0.8,
+    tone: 'teal',
+    unit: { en: 'Unit 20 • Exam Prep', ar: 'الوحدة 20 • الاستعداد للامتحان' },
+    title: { en: 'Timed Baccalaureate Mocks', ar: 'امتحانات البكالوريا التجريبية' },
+    desc: {
+      en: '60-minute Ministry-style timed mocks with instant weak-topic AI study paths.',
+      ar: 'امتحانات موقوتة على نمط الوزارة مع تشخيص فوري لنقاط الضعف وخطة مراجعة.',
+    },
+    chip: '60:00 TIMED',
+    meta: { en: '3 Attempts • +5 pts / Q', ar: '3 محاولات • +5 نقاط للسؤال' },
+  },
+];
+
 export interface LandingTrack {
   unitNum: string;
   unitLabel: LocalizedText;

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { BookOpen, Code2, FileText, HelpCircle, LogIn, Trophy } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
@@ -11,6 +11,7 @@ import { LandingSections } from './LandingSections';
 
 export function LandingPage() {
   const { t } = useTranslation('landing');
+  const rootRef = useRef<HTMLDivElement>(null);
   const [scrollPct, setScrollPct] = useState(0);
   const [scrolled, setScrolled] = useState(false);
 
@@ -35,6 +36,39 @@ export function LandingPage() {
   }, []);
 
   useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return undefined;
+    const targets = Array.from(root.querySelectorAll<HTMLElement>('.reveal, .reveal-scale'));
+    if (targets.length === 0) return undefined;
+
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (reducedMotion || typeof window.IntersectionObserver === 'undefined') {
+      targets.forEach((el) => el.classList.add('is-visible'));
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12 },
+    );
+
+    targets.forEach((el) => {
+      if (!el.classList.contains('is-visible')) {
+        observer.observe(el);
+      }
+    });
+
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
     if (!modalState.open || !modalPlaying) return undefined;
     const id = window.setInterval(() => {
       setScrubPct((prev) => (prev >= 100 ? 0 : prev + 0.8));
@@ -49,7 +83,7 @@ export function LandingPage() {
   };
 
   return (
-    <div className="min-h-dvh bg-[var(--bg)] text-[var(--text)]">
+    <div ref={rootRef} className="relative min-h-dvh bg-[var(--bg)] text-[var(--text)]">
       {/* Scroll progress bar */}
       <div aria-hidden="true" className="fixed top-0 inset-x-0 z-[100] h-[3px]">
         <div
@@ -61,8 +95,35 @@ export function LandingPage() {
         />
       </div>
 
+      {/* Subtle sticky ambient parallax shapes on wide viewports */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-[1] hidden overflow-hidden xl:block"
+      >
+        <div
+          className="ambient-orb absolute top-[18vh] start-6 h-48 w-48 rounded-full bg-[var(--ice-halo)]"
+          style={{ transform: `translate3d(0, ${Math.round(scrollPct * 0.45)}px, 0)` }}
+        />
+        <div
+          className="ambient-orb absolute top-[52vh] end-8 h-56 w-56 rounded-full bg-[var(--lavender-card)]"
+          style={{ transform: `translate3d(0, ${Math.round(-scrollPct * 0.35)}px, 0)` }}
+        />
+        <div
+          className="ambient-orb absolute bottom-[12vh] start-12 h-40 w-40 rounded-full bg-[var(--butter-pill)]"
+          style={{ transform: `translate3d(0, ${Math.round(-scrollPct * 0.25)}px, 0)` }}
+        />
+        <svg
+          className="spin-gentle absolute top-[84vh] start-10 h-5 w-5 text-[var(--brand-teal)] opacity-45"
+          viewBox="0 0 24 24"
+          fill="currentColor"
+        >
+          <path d="M12 2L14.6 9.4L22 12L14.6 14.6L12 22L9.4 14.6L2 12L9.4 9.4L12 2Z" />
+        </svg>
+        <div className="float-orbit-b absolute top-[86vh] end-12 h-5 w-5 rounded-full border-2 border-[var(--border)] bg-[var(--butter-surface)] opacity-60" />
+      </div>
+
       {/* Sticky Dark Bezel Navigation overlaid cleanly on Hero */}
-      <div className="grid grid-cols-1">
+      <div className="relative z-10 grid grid-cols-1">
         <header className="pointer-events-none sticky top-3 z-50 col-start-1 row-start-1 row-span-2 self-start px-3 sm:px-6">
           <nav
             aria-label="Landing navigation"

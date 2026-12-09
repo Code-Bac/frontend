@@ -21,8 +21,11 @@
   "lbWeek": "الأسبوع ده",
   "lbAll": "كل الأوقات",
   "keepWatching": "كمّل مشاهدة {{time}}",
-  "tracksBadge": "مسارات المنهج",
-  "tracksTitle": "مسارات بكالوريا سريعة ومنظمة",
+  "tracksBadge": "خريطة التعلم",
+  "tracksTitle": "رحلتك في برمجة البكالوريا",
+  "roadmapScrollHint": "انزل بالسكرول للتفاصيل ↓",
+  "roadmapStepPreview": "معاينة ←",
+  "roadmapStepLabel": "الخطوة {{num}}",
   "filters": {
     "all": "كل المسارات",
     "python": "أساسيات بايثون",

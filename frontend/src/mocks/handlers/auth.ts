@@ -8,8 +8,33 @@ function cloneAccounts(): MockAccount[] {
   return MOCK_ACCOUNTS.map((a) => ({ ...a, streak: { ...a.streak } }));
 }
 
+const MOCK_REFRESH_COOKIE_KEY = 'codebac.mockRefreshAccountId';
+
+function readInitialMockSession(): string | null {
+  try {
+    return typeof window !== 'undefined'
+      ? window.sessionStorage.getItem(MOCK_REFRESH_COOKIE_KEY)
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+function persistMockSession(accountId: string | null): void {
+  try {
+    if (typeof window === 'undefined') return;
+    if (accountId) {
+      window.sessionStorage.setItem(MOCK_REFRESH_COOKIE_KEY, accountId);
+    } else {
+      window.sessionStorage.removeItem(MOCK_REFRESH_COOKIE_KEY);
+    }
+  } catch {
+    // Ignore storage errors
+  }
+}
+
 let accounts: MockAccount[] = cloneAccounts();
-let activeSessionAccountId: string | null = null;
+let activeSessionAccountId: string | null = readInitialMockSession();
 
 function toUserSummary(account: MockAccount): UserSummary {
   return {
@@ -62,13 +87,43 @@ function problem(
   );
 }
 
+export function getMockAccountFromRequest(request: Request): MockAccount | null {
+  return getAccountFromAuthHeader(request);
+}
+
+export function getMockAccounts(): MockAccount[] {
+  return accounts;
+}
+
+export function updateMockAccount(
+  accountId: string,
+  updater: (account: MockAccount) => void,
+): MockAccount | null {
+  const account = accounts.find((a) => a.id === accountId);
+  if (!account) return null;
+  updater(account);
+  return account;
+}
+
+export function deleteMockAccount(accountId: string): boolean {
+  const idx = accounts.findIndex((a) => a.id === accountId);
+  if (idx === -1) return false;
+  accounts.splice(idx, 1);
+  if (activeSessionAccountId === accountId) {
+    activeSessionAccountId = null;
+  }
+  return true;
+}
+
 export function resetMockAuthState(): void {
   accounts = cloneAccounts();
   activeSessionAccountId = null;
+  persistMockSession(null);
 }
 
 export function setMockActiveSession(accountId: string | null): void {
   activeSessionAccountId = accountId;
+  persistMockSession(accountId);
 }
 
 export const authHandlers = [
@@ -107,6 +162,7 @@ export const authHandlers = [
     }
 
     activeSessionAccountId = account.id;
+    persistMockSession(account.id);
     const response: LoginResponse = {
       accessToken: makeToken(account.id),
       expiresIn: 1800,
@@ -236,6 +292,7 @@ export const authHandlers = [
 
   http.post('*/api/v1/auth/logout', async () => {
     activeSessionAccountId = null;
+    persistMockSession(null);
     return new HttpResponse(null, { status: 204 });
   }),
 

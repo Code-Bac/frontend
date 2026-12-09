@@ -1,0 +1,2475 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>&lt;CodeBac/&gt; — Interactive Baccalaureate CS Platform</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans, JetBrains Mono & Cairo (for Arabic RTL) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '"Cairo"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            'child-light': '#EFF4F8',
+            'tudor-ice': '#C4CFCE',
+            'charon': '#A1A19C',
+            'smokehouse': '#706155',
+            'cascades': '#273E41',
+            'vantablack': '#020101',
+            'ice-halo': '#DFF3F7',
+            'butter-pill': '#FFF0A8',
+            'lavender-card': '#F3D4FE',
+          },
+          boxShadow: {
+            'bento': '0 10px 30px -10px rgba(2, 1, 1, 0.06)',
+            'lifted': '0 22px 45px -12px rgba(2, 1, 1, 0.18)',
+            'bezel': '0 28px 70px -18px rgba(39, 62, 65, 0.25)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Strict Palette CSS Variables */
+    :root {
+      --child-of-light: #EFF4F8;
+      --tudor-ice: #C4CFCE;
+      --charon: #A1A19C;
+      --smokehouse: #706155;
+      --cascades: #273E41;
+      --vantablack: #020101;
+      --ice-halo: #DFF3F7;
+      --butter-pill: #FFF0A8;
+      --lavender-card: #F3D4FE;
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body {
+      background-color: var(--child-of-light);
+      color: var(--vantablack);
+      font-family: 'Plus Jakarta Sans', 'Cairo', system-ui, sans-serif;
+      overflow-x: clip;
+    }
+
+    html[dir="rtl"] body {
+      font-family: 'Cairo', 'Plus Jakarta Sans', system-ui, sans-serif;
+    }
+
+    /* --------------------------------------------------------------------- */
+    /* SCROLL PROGRESS BAR & STICKY NAV ELEVATION                            */
+    /* --------------------------------------------------------------------- */
+    #scrollProgress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, #273E41, #DFF3F7, #F3D4FE, #FFF0A8);
+      z-index: 100;
+      transition: width 0.08s linear;
+    }
+
+    #mainNav {
+      transition: transform 0.35s var(--ease-smooth), box-shadow 0.35s var(--ease-smooth), background-color 0.35s ease;
+    }
+    #mainNav.is-scrolled {
+      background-color: rgba(2, 1, 1, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 18px 45px -12px rgba(2, 1, 1, 0.38);
+    }
+
+    /* --------------------------------------------------------------------- */
+    /* SCROLL-TRIGGERED REVEALS (IntersectionObserver)                       */
+    /* --------------------------------------------------------------------- */
+    .reveal {
+      opacity: 0;
+      transform: translateY(26px);
+      transition: opacity 0.7s var(--ease-smooth), transform 0.7s var(--ease-smooth);
+    }
+    .reveal-scale {
+      opacity: 0;
+      transform: scale(0.95) translateY(18px);
+      transition: opacity 0.65s var(--ease-smooth), transform 0.65s var(--ease-smooth);
+    }
+    .reveal.is-visible,
+    .reveal-scale.is-visible {
+      opacity: 1;
+      transform: none;
+    }
+
+    /* --------------------------------------------------------------------- */
+    /* SHIMMER SWEEP ON PRIMARY CTA                                          */
+    /* --------------------------------------------------------------------- */
+    .btn-shimmer {
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-shimmer::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 70%;
+      height: 100%;
+      background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.28) 50%, transparent 80%);
+      transform: skewX(-20deg);
+      animation: shimmerSweep 3.8s var(--ease-smooth) infinite;
+    }
+    @keyframes shimmerSweep {
+      0%, 60% { left: -120%; }
+      100% { left: 160%; }
+    }
+
+    /* --------------------------------------------------------------------- */
+    /* AVATAR STACK WAVE-BOUNCE                                              */
+    /* --------------------------------------------------------------------- */
+    .avatar-wave-item {
+      transition: transform 0.35s var(--ease-spring);
+    }
+    .avatar-wave-group:hover .avatar-wave-item:nth-child(1) { transform: translateY(-6px) scale(1.06); transition-delay: 0ms; }
+    .avatar-wave-group:hover .avatar-wave-item:nth-child(2) { transform: translateY(-9px) scale(1.08); transition-delay: 45ms; }
+    .avatar-wave-group:hover .avatar-wave-item:nth-child(3) { transform: translateY(-6px) scale(1.06); transition-delay: 90ms; }
+    .avatar-wave-group:hover .avatar-wave-item:nth-child(4) { transform: translateY(-8px) scale(1.07); transition-delay: 135ms; }
+    .avatar-wave-group:hover .avatar-wave-item:nth-child(5) { transform: translateY(-5px) scale(1.05); transition-delay: 180ms; }
+
+    /* --------------------------------------------------------------------- */
+    /* SIGNATURE TILTED CARD & EQUALIZER WAVEFORM                            */
+    /* --------------------------------------------------------------------- */
+    .peer-card {
+      transition: transform 0.42s var(--ease-spring), box-shadow 0.35s ease, border-color 0.25s ease;
+    }
+    .peer-card.is-tilted {
+      transform: rotate(-3deg) translateY(-6px) scale(1.03);
+      box-shadow: 0 24px 48px -12px rgba(2, 1, 1, 0.18);
+      z-index: 20;
+    }
+    .peer-card:not(.is-tilted):hover {
+      transform: translateY(-5px);
+      box-shadow: 0 16px 32px -10px rgba(2, 1, 1, 0.12);
+    }
+
+    /* Equalizer Waveform Animation */
+    .eq-bar {
+      transform-origin: center bottom;
+      transition: transform 0.2s ease;
+    }
+    .peer-card.is-tilted .eq-bar,
+    .peer-card:hover .eq-bar {
+      animation: eqBounce 0.85s ease-in-out infinite alternate;
+    }
+    .peer-card.is-tilted .eq-bar:nth-child(2), .peer-card:hover .eq-bar:nth-child(2) { animation-delay: 0.15s; }
+    .peer-card.is-tilted .eq-bar:nth-child(3), .peer-card:hover .eq-bar:nth-child(3) { animation-delay: 0.3s; }
+    .peer-card.is-tilted .eq-bar:nth-child(4), .peer-card:hover .eq-bar:nth-child(4) { animation-delay: 0.1s; }
+    .peer-card.is-tilted .eq-bar:nth-child(5), .peer-card:hover .eq-bar:nth-child(5) { animation-delay: 0.25s; }
+    @keyframes eqBounce {
+      0% { transform: scaleY(0.45); }
+      100% { transform: scaleY(1.15); }
+    }
+
+    /* Pulsing Concentric Ripple for Lavender Play Button */
+    .play-ripple { position: relative; }
+    .play-ripple::before,
+    .play-ripple::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      animation: rippleOut 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+      pointer-events: none;
+    }
+    .play-ripple::after { animation-delay: 1.2s; }
+    @keyframes rippleOut {
+      0% { transform: scale(1); opacity: 0.85; }
+      100% { transform: scale(1.75); opacity: 0; }
+    }
+
+    /* Floating Crown & Ambient Code Vectors */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-8px) rotate(3deg); }
+    }
+    @keyframes floatCrown {
+      0%, 100% { transform: translateY(0px) rotate(-2deg); }
+      50% { transform: translateY(-3.5px) rotate(2deg); }
+    }
+    .animate-float-slow { animation: floatSlow 4.6s ease-in-out infinite; }
+    .animate-float-delayed { animation: floatSlow 5.4s ease-in-out 1.4s infinite; }
+    .crown-float { animation: floatCrown 2.8s ease-in-out infinite; transform-origin: 50px 14px; }
+
+    /* --------------------------------------------------------------------- */
+    /* ABUNDANT FLOATING ORBITS, DRIFTING BLOBS & RISING PARTICLES           */
+    /* --------------------------------------------------------------------- */
+    @keyframes blobDriftA {
+      0%, 100% { transform: translate(0px, 0px) scale(1); }
+      33% { transform: translate(42px, -30px) scale(1.08); }
+      66% { transform: translate(-28px, 24px) scale(0.94); }
+    }
+    @keyframes blobDriftB {
+      0%, 100% { transform: translate(0px, 0px) scale(1); }
+      40% { transform: translate(-45px, 28px) scale(1.1); }
+      75% { transform: translate(32px, -22px) scale(0.92); }
+    }
+    @keyframes floatOrbitA {
+      0%, 100% { transform: translate3d(-14px, 14px, 0) rotate(-9deg); }
+      33% { transform: translate3d(18px, -24px, 0) rotate(7deg); }
+      66% { transform: translate3d(6px, -6px, 0) rotate(9deg); }
+    }
+    @keyframes floatOrbitB {
+      0%, 100% { transform: translate3d(18px, -20px, 0) rotate(8deg); }
+      25% { transform: translate3d(-16px, 0px, 0) rotate(-4deg); }
+      50% { transform: translate3d(14px, 18px, 0) rotate(-7deg); }
+      75% { transform: translate3d(-12px, -10px, 0) rotate(5deg); }
+    }
+    @keyframes floatOrbitC {
+      0%, 100% { transform: translate3d(0px, 10px, 0) scale(0.96) rotate(-5deg); }
+      50% { transform: translate3d(6px, -26px, 0) scale(1.06) rotate(6deg); }
+    }
+    @keyframes floatDriftSlow {
+      0%, 100% { transform: translate3d(-18px, 16px, 0) rotate(-6deg); }
+      50% { transform: translate3d(18px, -19px, 0) rotate(6deg); }
+    }
+    @keyframes spinGentle {
+      0% { transform: rotate(0deg) scale(0.95); }
+      50% { transform: rotate(180deg) scale(1.08); }
+      100% { transform: rotate(360deg) scale(0.95); }
+    }
+    @keyframes riseParticle {
+      0% { transform: translateY(0px) translateX(0px) scale(0.6); opacity: 0; }
+      15% { opacity: 0.55; }
+      85% { opacity: 0.45; }
+      100% { transform: translateY(-220px) translateX(var(--drift-x, 16px)) scale(1.05); opacity: 0; }
+    }
+
+    .blob-drift-a { animation: blobDriftA 14s ease-in-out infinite; }
+    .blob-drift-b { animation: blobDriftB 17s ease-in-out infinite; }
+    .float-orbit-a { animation: floatOrbitA 6.4s ease-in-out infinite; }
+    .float-orbit-b { animation: floatOrbitB 7.8s ease-in-out infinite; }
+    .float-orbit-c { animation: floatOrbitC 5.2s ease-in-out infinite; }
+    .float-drift-slow { animation: floatDriftSlow 8.6s ease-in-out infinite; }
+    .spin-gentle { animation: spinGentle 9s linear infinite; }
+    .hero-particle {
+      position: absolute;
+      bottom: -16px;
+      pointer-events: none;
+      animation: riseParticle var(--dur, 7s) linear infinite;
+      animation-delay: var(--delay, 0s);
+    }
+    .parallax-wrap { will-change: transform; }
+
+    /* --------------------------------------------------------------------- */
+    /* SCROLL-DRIVEN ALTERNATING HORIZONTAL ROADMAP                          */
+    /* --------------------------------------------------------------------- */
+    .roadmap-card {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.55s var(--ease-smooth), transform 0.65s var(--ease-spring), box-shadow 0.35s ease;
+    }
+    .roadmap-card-top {
+      transform: translateY(-28px) scale(0.92);
+    }
+    .roadmap-card-bottom {
+      transform: translateY(28px) scale(0.92);
+    }
+    .roadmap-card.is-revealed {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+    .roadmap-card.is-current {
+      box-shadow: 0 24px 48px -12px rgba(2, 1, 1, 0.22);
+    }
+
+    .roadmap-stem {
+      transform: scaleY(0);
+      transition: transform 0.45s var(--ease-spring);
+    }
+    .roadmap-stem-top { transform-origin: bottom; }
+    .roadmap-stem-bottom { transform-origin: top; }
+    .roadmap-stem.is-lit {
+      transform: scaleY(1);
+    }
+
+    .roadmap-node {
+      transition: transform 0.4s var(--ease-spring), background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    .roadmap-node.is-lit {
+      transform: translate(-50%, -50%) scale(1.18);
+      box-shadow: 0 0 0 6px rgba(223, 243, 247, 0.9), 0 8px 20px -4px rgba(2, 1, 1, 0.25);
+    }
+    html[dir="rtl"] .roadmap-node.is-lit {
+      transform: translate(50%, -50%) scale(1.18);
+    }
+
+    .roadmap-chevron {
+      opacity: 0.25;
+      transition: opacity 0.35s ease, transform 0.4s var(--ease-spring), color 0.3s ease;
+    }
+    .roadmap-chevron.is-lit {
+      opacity: 1;
+      color: #020101;
+    }
+
+    /* Staggered Slide-In for Leaderboard & Track Filter Re-entry */
+    @keyframes slideInRow {
+      0% { opacity: 0; transform: translateX(14px); }
+      100% { opacity: 1; transform: translateX(0); }
+    }
+    .animate-row-in { animation: slideInRow 0.42s var(--ease-smooth) both; }
+    @keyframes cardPop {
+      0% { opacity: 0; transform: translateY(14px) scale(0.96); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-card-in { animation: cardPop 0.45s var(--ease-spring) both; }
+
+    /* --------------------------------------------------------------------- */
+    /* 3D FLASHCARD FLIP & GLOSSY SHEEN                                      */
+    /* --------------------------------------------------------------------- */
+    .perspective-1000 { perspective: 1100px; }
+    .flashcard-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.68s var(--ease-spring);
+      transform-style: preserve-3d;
+    }
+    .flashcard-inner.is-flipped { transform: rotateY(180deg); }
+    .flashcard-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      overflow: hidden;
+    }
+    .flashcard-back { transform: rotateY(180deg); }
+    .flashcard-face::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -130%;
+      width: 65%;
+      height: 100%;
+      background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.45) 50%, transparent 80%);
+      transform: skewX(-20deg);
+      transition: left 0.7s var(--ease-smooth);
+      pointer-events: none;
+    }
+    #flashcardContainer:hover .flashcard-face::before { left: 150%; }
+
+    .deck-slide-next { animation: slideNext 0.35s var(--ease-smooth); }
+    .deck-slide-prev { animation: slidePrev 0.35s var(--ease-smooth); }
+    @keyframes slideNext {
+      0% { opacity: 0; transform: translateX(26px) scale(0.97); }
+      100% { opacity: 1; transform: translateX(0) scale(1); }
+    }
+    @keyframes slidePrev {
+      0% { opacity: 0; transform: translateX(-26px) scale(0.97); }
+      100% { opacity: 1; transform: translateX(0) scale(1); }
+    }
+
+    /* --------------------------------------------------------------------- */
+    /* WEEKLY BAR CHART GROWTH & FAQ ACCORDION                               */
+    /* --------------------------------------------------------------------- */
+    .study-bar {
+      transform-origin: bottom;
+      transform: scaleY(0);
+      transition: transform 0.75s var(--ease-spring);
+    }
+    .bars-visible .study-bar { transform: scaleY(1); }
+
+    .faq-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.36s var(--ease-smooth);
+    }
+    .faq-item.is-open .faq-content { grid-template-rows: 1fr; }
+    .faq-inner { overflow: hidden; }
+    .faq-icon { transition: transform 0.35s var(--ease-spring); }
+    .faq-item.is-open .faq-icon { transform: rotate(45deg); }
+
+    .tilted-pill { transition: transform 0.35s var(--ease-spring); }
+    .testimonial-card:hover .tilted-pill { transform: rotate(0deg) scale(1.06); }
+
+    /* Pop-In & Confetti */
+    @keyframes popIn {
+      0% { transform: scale(0.82) translateY(8px); opacity: 0; }
+      65% { transform: scale(1.05) translateY(-2px); opacity: 1; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .animate-pop { animation: popIn 0.42s var(--ease-spring) forwards; }
+
+    .confetti-dot {
+      position: fixed;
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      pointer-events: none;
+      z-index: 9999;
+      animation: confettiFly 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes confettiFly {
+      0% { transform: translate(0, 0) scale(1) rotate(0deg); opacity: 1; }
+      100% { transform: translate(var(--dx), var(--dy)) scale(0.2) rotate(240deg); opacity: 0; }
+    }
+
+    /* Custom Scrollbar for Code Editor */
+    .code-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .code-scroll::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.04); }
+    .code-scroll::-webkit-scrollbar-thumb { background: rgba(196, 207, 206, 0.3); border-radius: 9999px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .reveal, .reveal-scale { opacity: 1 !important; transform: none !important; }
+      .study-bar { transform: scaleY(1) !important; }
+      .roadmap-card { opacity: 1 !important; transform: none !important; pointer-events: auto !important; }
+      .roadmap-stem { transform: scaleY(1) !important; }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#F3D4FE] selection:text-[#020101]">
+
+  <!-- Sleek Top Scroll Progress Bar -->
+  <div id="scrollProgress" aria-hidden="true"></div>
+
+  <!-- ===================================================================== -->
+  <!-- BACKGROUND STICKY AMBIENT FLOATING ELEMENTS (Strictly Behind Content) -->
+  <!-- ===================================================================== -->
+  <div id="stickyAmbientLayer" class="pointer-events-none fixed inset-0 overflow-hidden z-[1] select-none opacity-80" aria-hidden="true" dir="ltr">
+    <!-- Left-Side Sticky Floating Elements -->
+    <div class="parallax-wrap hidden xl:block absolute top-[18vh] left-5" data-parallax-depth="18" data-scroll-speed="0.06">
+      <div class="float-orbit-a bg-white/80 backdrop-blur-sm border border-[#273E41]/25 text-[#273E41] font-mono text-xs font-bold px-3 py-1.5 rounded-full shadow-bento flex items-center gap-1.5" style="animation-duration: 6.4s;">
+        <span class="text-[#706155]">&lt;/&gt;</span> Python
+      </div>
+    </div>
+    <div class="parallax-wrap hidden xl:block absolute top-[44vh] left-6" data-parallax-depth="24" data-scroll-speed="-0.05">
+      <div class="float-orbit-b bg-[#020101]/90 text-[#DFF3F7] font-mono text-xs font-bold px-3.5 py-2 rounded-2xl shadow-lifted border border-white/10 flex items-center gap-2" style="animation-duration: 7.6s; animation-delay: -2.2s;">
+        <span class="w-2 h-2 rounded-full bg-[#FFF0A8]"></span>
+        def solve():
+      </div>
+    </div>
+    <div class="parallax-wrap hidden xl:block absolute top-[72vh] left-8" data-parallax-depth="16" data-scroll-speed="0.04">
+      <div class="float-orbit-c bg-[#020101]/90 text-white font-mono text-[11px] font-bold px-3 py-1 rounded-full shadow-md" style="animation-duration: 5.2s; animation-delay: -1.4s;">
+        🔥 14d
+      </div>
+    </div>
+    <div class="parallax-wrap hidden xl:block absolute top-[86vh] left-12 opacity-60" data-parallax-depth="14" data-scroll-speed="-0.04">
+      <svg class="spin-gentle w-5 h-5 text-[#273E41]" style="animation-duration: 9s;" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 2L14.6 9.4L22 12L14.6 14.6L12 22L9.4 14.6L2 12L9.4 9.4L12 2Z"/>
+      </svg>
+    </div>
+
+    <!-- Right-Side Sticky Floating Elements -->
+    <div class="parallax-wrap hidden xl:block absolute top-[20vh] right-5" data-parallax-depth="-20" data-scroll-speed="-0.05">
+      <div class="float-orbit-c bg-[#F3D4FE]/90 border border-[#e0b2f5] text-[#020101] font-mono text-xs font-bold px-3 py-1.5 rounded-full shadow-bento" style="animation-duration: 5.8s; animation-delay: -1.8s;">
+        +50 XP ⚡
+      </div>
+    </div>
+    <div class="parallax-wrap hidden xl:block absolute top-[48vh] right-6" data-parallax-depth="-22" data-scroll-speed="0.06">
+      <div class="float-orbit-a bg-[#FFF0A8]/90 border border-[#e9d574] text-[#020101] font-mono text-xs font-bold px-3.5 py-1.5 rounded-full shadow-bento" style="animation-duration: 6.9s; animation-delay: -0.9s;">
+        O(log n)
+      </div>
+    </div>
+    <div class="parallax-wrap hidden xl:block absolute top-[74vh] right-8" data-parallax-depth="-18" data-scroll-speed="-0.04">
+      <div class="float-drift-slow w-10 h-10 bg-[#273E41]/95 text-[#FFF0A8] font-mono text-sm font-bold rounded-2xl shadow-lifted flex items-center justify-center border border-white/15" style="animation-duration: 7.4s; animation-delay: -3.1s;">
+        &gt;_
+      </div>
+    </div>
+    <div class="parallax-wrap hidden xl:block absolute top-[88vh] right-12 opacity-65" data-parallax-depth="-15" data-scroll-speed="0.04">
+      <div class="float-orbit-b w-5 h-5 rounded-full border-2 border-[#706155]/50 bg-[#FFF0A8]/45" style="animation-duration: 6.5s;"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 1. SIGNATURE DARK BEZEL TOP NAVIGATION                                -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-3 z-50 px-3 sm:px-6">
+    <nav id="mainNav" class="max-w-7xl mx-auto bg-[#020101] text-[#EFF4F8] rounded-full px-4 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between shadow-bezel border border-white/10">
+      <a href="#" class="flex items-center gap-2 group shrink-0">
+        <span class="font-mono font-bold text-base sm:text-lg tracking-tight text-white group-hover:text-[#DFF3F7] transition-colors" dir="ltr">
+          &lt;CodeBac/&gt;
+        </span>
+      </a>
+
+      <div class="hidden lg:flex items-center gap-6 text-xs font-medium text-[#C4CFCE]">
+        <a href="#tracks" class="flex items-center gap-1.5 hover:text-white transition-colors py-1">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+          <span data-i18n="navTracks">Tracks</span>
+        </a>
+        <a href="#sandbox" class="flex items-center gap-1.5 hover:text-white transition-colors py-1">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          <span data-i18n="navSandbox">Sandbox</span>
+        </a>
+        <a href="#workspace-preview" class="flex items-center gap-1.5 hover:text-white transition-colors py-1">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+          <span data-i18n="navLeaderboard">Leaderboard</span>
+        </a>
+        <a href="#flashcards" class="flex items-center gap-1.5 hover:text-white transition-colors py-1">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="20" x="4" y="2" rx="3"/><path d="M8 7h8"/><path d="M8 12h8"/><path d="M8 17h4"/></svg>
+          <span data-i18n="navFlashcards">Glossary &amp; Cards</span>
+        </a>
+        <a href="#faq" class="flex items-center gap-1.5 hover:text-white transition-colors py-1">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+          <span data-i18n="navFaq">FAQ</span>
+        </a>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button id="langToggle" type="button" class="flex items-center gap-1.5 bg-[#273E41] hover:bg-[#324f53] text-[#EFF4F8] text-xs font-semibold px-3 py-1.5 rounded-full transition-all active:scale-95 cursor-pointer" title="Switch language">
+          <span id="langLabel">EN / عربي</span>
+        </button>
+        <a href="#join-cta" class="bg-[#EFF4F8] hover:bg-[#DFF3F7] text-[#020101] text-xs sm:text-sm font-bold px-4 py-2 rounded-full transition-transform active:scale-95" data-i18n="startFree">
+          Start Free
+        </a>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- 2. HERO SECTION + INTERACTIVE STUDENT HOME PAGE PREVIEW               -->
+  <!-- ===================================================================== -->
+  <section id="heroSection" class="relative z-10 pt-10 pb-20 sm:pt-14 sm:pb-24 px-4 sm:px-6 bg-gradient-to-b from-[#DFF3F7] via-[#EFF4F8] to-[#EFF4F8] overflow-hidden">
+    <!-- Ambient Drifting Pastel Orbs -->
+    <div class="pointer-events-none absolute inset-0 overflow-hidden z-0" aria-hidden="true">
+      <div class="blob-drift-a absolute -top-24 -left-20 w-80 h-80 sm:w-[420px] sm:h-[420px] rounded-full bg-[#DFF3F7] blur-3xl opacity-90"></div>
+      <div class="blob-drift-b absolute top-10 -right-24 w-72 h-72 sm:w-[400px] sm:h-[400px] rounded-full bg-[#F3D4FE]/65 blur-3xl opacity-80"></div>
+      <div class="blob-drift-a absolute top-[340px] left-1/3 w-64 h-64 sm:w-96 sm:h-96 rounded-full bg-[#FFF0A8]/55 blur-3xl opacity-75" style="animation-delay: -5s;"></div>
+    </div>
+
+    <!-- Rising Micro-Particles Layer -->
+    <div id="heroParticles" class="pointer-events-none absolute inset-0 overflow-hidden z-0" aria-hidden="true"></div>
+
+    <!-- Floating Code Constellation in Hero -->
+    <div class="pointer-events-none absolute inset-0 max-w-[1440px] mx-auto z-0 select-none" aria-hidden="true" dir="ltr">
+      <div class="parallax-wrap hidden lg:block absolute top-[265px] left-10" data-parallax-depth="20">
+        <div class="float-drift-slow bg-[#DFF3F7]/95 border border-[#273E41]/25 text-[#273E41] font-mono text-xs font-bold px-3.5 py-1.5 rounded-full shadow-bento" style="animation-duration: 8.2s;">SELECT *</div>
+      </div>
+      <div class="parallax-wrap hidden lg:block absolute top-[275px] right-10" data-parallax-depth="-22">
+        <div class="float-orbit-b bg-white/85 backdrop-blur-sm border border-[#C4CFCE] text-[#020101] font-mono text-xs font-bold px-3 py-1.5 rounded-xl shadow-bento" style="animation-duration: 7.1s;">[0, 1, 1, 2]</div>
+      </div>
+      <div class="parallax-wrap absolute top-24 left-[22%] hidden lg:block opacity-35" data-parallax-depth="14">
+        <div class="float-drift-slow text-[#273E41] font-mono text-3xl font-extrabold">{ }</div>
+      </div>
+      <div class="parallax-wrap absolute top-20 right-[22%] hidden lg:block opacity-30" data-parallax-depth="-16">
+        <div class="float-orbit-c text-[#706155] font-mono text-2xl font-extrabold">=&gt;</div>
+      </div>
+      <div class="parallax-wrap absolute top-52 left-[14%] hidden md:block opacity-30" data-parallax-depth="12">
+        <div class="float-orbit-c text-[#273E41] font-mono text-xl font-bold">λ</div>
+      </div>
+      <div class="parallax-wrap absolute top-56 right-[14%] hidden md:block opacity-30" data-parallax-depth="-14">
+        <div class="float-orbit-a text-[#706155] font-mono text-lg font-bold">!=</div>
+      </div>
+      <div class="parallax-wrap absolute top-14 left-[32%] opacity-65" data-parallax-depth="15">
+        <svg class="spin-gentle w-5 h-5 text-[#273E41]" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L14.6 9.4L22 12L14.6 14.6L12 22L9.4 14.6L2 12L9.4 9.4L12 2Z"/></svg>
+      </div>
+      <div class="parallax-wrap absolute top-28 right-[29%] opacity-75" data-parallax-depth="-17">
+        <svg class="spin-gentle w-4 h-4 text-[#706155]" style="animation-direction: reverse;" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L14.6 9.4L22 12L14.6 14.6L12 22L9.4 14.6L2 12L9.4 9.4L12 2Z"/></svg>
+      </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto relative z-10">
+      <!-- Hero Copy Header -->
+      <div class="max-w-3xl mx-auto text-center mb-10 sm:mb-14 reveal">
+        <div class="inline-flex items-center gap-2 bg-white/90 border border-[#C4CFCE] px-3.5 py-1.5 rounded-full text-xs font-semibold text-[#273E41] shadow-sm mb-5">
+          <span class="relative flex h-2 w-2">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#273E41] opacity-60"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-[#273E41]"></span>
+          </span>
+          <span data-i18n="heroBadge">Egyptian Baccalaureate • Interactive CS Platform</span>
+        </div>
+
+        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-[#020101] leading-[1.08] mb-5" data-i18n="heroTitle">
+          Code the Baccalaureate.<br class="hidden sm:block" /> Learn with Your Peers.
+        </h1>
+
+        <p class="text-base sm:text-lg text-[#706155] max-w-2xl mx-auto leading-relaxed mb-8" data-i18n="heroSub">
+          Master Python, Algorithms, Web &amp; SQL through bite-sized micro-lessons, zero-setup browser coding, 3D bilingual flashcards, and friendly weekly peer leaderboards.
+        </p>
+
+        <!-- Dual CTAs -->
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 mb-8">
+          <a href="#join-cta" class="btn-shimmer w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#020101] hover:bg-[#273E41] text-white font-bold text-sm sm:text-base px-7 py-3.5 rounded-full shadow-lg transition-all hover:-translate-y-0.5 active:scale-95">
+            <span data-i18n="ctaPrimary">Start Coding Free</span>
+            <svg class="w-4 h-4 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </a>
+          <a href="#sandbox" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white hover:bg-[#DFF3F7]/70 text-[#273E41] border-2 border-[#273E41] font-bold text-sm sm:text-base px-7 py-3.5 rounded-full transition-all hover:-translate-y-0.5 active:scale-95">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            <span data-i18n="ctaSecondary">Try Live Sandbox</span>
+          </a>
+        </div>
+
+        <!-- Overlapping 3D Clay Peer Avatars -->
+        <div class="avatar-wave-group inline-flex flex-wrap items-center justify-center gap-3 bg-white/85 backdrop-blur-sm border border-[#C4CFCE]/80 px-4 py-2 rounded-full shadow-sm cursor-default">
+          <div id="heroAvatarStack" class="flex -space-x-2.5 rtl:space-x-reverse"></div>
+          <p class="text-xs sm:text-sm font-semibold text-[#273E41]" data-i18n="heroSocial">
+            4,800+ Baccalaureate students building streaks this week
+          </p>
+        </div>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- ICONIC INTERACTIVE STUDENT HOME PAGE PREVIEW WINDOW                 -->
+      <!-- =================================================================== -->
+      <div id="workspace-preview" class="relative mx-auto max-w-6xl reveal-scale">
+        <div class="bg-[#020101] rounded-[30px] sm:rounded-[38px] p-2.5 sm:p-3.5 shadow-bezel border border-[#273E41]/40">
+          <!-- Top Black App Bezel Header -->
+          <div class="relative flex items-center justify-between gap-2 px-3 sm:px-6 pt-2 pb-4 text-white">
+            <div class="flex items-center gap-3 shrink-0">
+              <span class="font-mono font-bold text-sm sm:text-base tracking-tight" dir="ltr">&lt;CodeBac/&gt;</span>
+              <div class="hidden lg:flex items-center gap-1 bg-white/5 border border-white/10 rounded-full p-1 text-[11px] font-semibold">
+                <span class="bg-[#EFF4F8] text-[#020101] px-3 py-1 rounded-full flex items-center gap-1.5">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+                  <span data-i18n="learningPlan">Learning Plan</span>
+                </span>
+                <a href="#sandbox" class="text-[#C4CFCE] hover:text-white px-2.5 py-1 rounded-full transition-colors" data-i18n="bezelCodeLab">Code Lab</a>
+                <a href="#tracks" class="text-[#C4CFCE] hover:text-white px-2.5 py-1 rounded-full transition-colors" data-i18n="bezelExams">Quizzes</a>
+                <a href="#flashcards" class="text-[#C4CFCE] hover:text-white px-2.5 py-1 rounded-full transition-colors" data-i18n="bezelGlossary">Glossary</a>
+                <a href="#faq" class="text-[#C4CFCE] hover:text-white px-2.5 py-1 rounded-full transition-colors" data-i18n="bezelCommunity">Q&amp;A</a>
+              </div>
+            </div>
+
+            <!-- Right Cluster: Streak, Points + Badge, Active Student -->
+            <div class="flex items-center gap-2 sm:gap-2.5">
+              <span class="hidden sm:inline-flex items-center gap-1 bg-[#273E41] border border-white/10 text-[#FFF0A8] font-mono text-[11px] font-bold px-2.5 py-1 rounded-full">
+                🔥 14d
+              </span>
+              <span class="inline-flex items-center gap-1.5 bg-white/10 border border-white/15 text-[#EFF4F8] font-mono text-[11px] font-bold px-2.5 py-1 rounded-full">
+                <span id="previewNavPoints">1,640</span>
+                <span id="previewNavBadge" class="bg-[#FFF0A8] text-[#020101] font-sans text-[10px] font-extrabold px-1.5 py-0.5 rounded-full">Gold</span>
+              </span>
+              <div class="flex items-center gap-2">
+                <div id="bezelUserAvatar" class="w-8 h-8 rounded-full overflow-hidden bg-[#F3D4FE] ring-2 ring-white/20 shrink-0"></div>
+                <div class="hidden sm:block leading-tight">
+                  <div class="text-xs font-bold text-white" data-i18n="bezelStudentName">Youssef Adel</div>
+                  <div class="text-[10px] text-[#A1A19C]" data-i18n="bezelStudentRole">Bac Student</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Inner Rounded #EFF4F8 Student Home Workspace -->
+          <div class="bg-[#EFF4F8] rounded-[24px] sm:rounded-[30px] p-4 sm:p-6">
+            <!-- Top Student Greeting + Subject Switcher -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-5">
+              <div>
+                <div class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#706155]">
+                  <span class="w-1.5 h-1.5 rounded-full bg-[#273E41]"></span>
+                  <span data-i18n="homeWelcomeSub">Official Egyptian Baccalaureate CS Curriculum</span>
+                </div>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-[#020101] tracking-tight" data-i18n="homeWelcomeTitle">
+                  Welcome back, Youssef 👋
+                </h2>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="previewSubjectSelect" aria-label="Select Subject" class="bg-white border border-[#C4CFCE] rounded-full px-3.5 py-1.5 text-xs font-bold text-[#020101] shadow-sm focus:outline-none cursor-pointer">
+                  <option value="sec1">Secondary 1 • Python &amp; Web</option>
+                  <option value="sec2">Secondary 2 • Data, SQL &amp; AI</option>
+                </select>
+                <a href="#sandbox" class="inline-flex items-center gap-1.5 bg-[#020101] hover:bg-[#273E41] text-white text-xs font-bold px-3.5 py-1.5 rounded-full transition-colors">
+                  <span>✨</span>
+                  <span data-i18n="bezelAiTutor">Ask AI Tutor</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- 4 Student KPI Cards -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
+              <div class="bg-white border border-[#C4CFCE]/70 rounded-2xl p-3.5 shadow-sm flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-[10px] font-semibold text-[#A1A19C]" data-i18n="kpiProgress">Syllabus Progress</div>
+                  <div class="text-lg font-extrabold text-[#020101]"><span id="kpiPreviewPct">40</span>%</div>
+                  <div class="text-[10px] text-[#706155]" id="kpiPreviewDone">2 / 5 lessons</div>
+                </div>
+                <span class="w-9 h-9 rounded-xl bg-[#DFF3F7] text-[#273E41] flex items-center justify-center font-bold text-sm shrink-0">✓</span>
+              </div>
+              <div class="bg-white border border-[#C4CFCE]/70 rounded-2xl p-3.5 shadow-sm flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-[10px] font-semibold text-[#A1A19C]" data-i18n="kpiPoints">Points &amp; Badge</div>
+                  <div class="text-lg font-extrabold text-[#020101]" id="kpiPreviewPoints">1,640</div>
+                  <div class="text-[10px] text-[#706155] truncate" id="kpiPreviewToPlat">1,360 to Platinum</div>
+                </div>
+                <span class="w-9 h-9 rounded-xl bg-[#FFF0A8] text-[#020101] flex items-center justify-center text-sm shrink-0">🏅</span>
+              </div>
+              <div class="bg-white border border-[#C4CFCE]/70 rounded-2xl p-3.5 shadow-sm flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-[10px] font-semibold text-[#A1A19C]" data-i18n="kpiExercises">Code Exercises</div>
+                  <div class="text-lg font-extrabold text-[#020101]" id="kpiPreviewEx">3 / 4</div>
+                  <div class="text-[10px] text-[#706155]" data-i18n="kpiExSub">+20 pts per solve</div>
+                </div>
+                <span class="w-9 h-9 rounded-xl bg-[#F3D4FE] text-[#020101] flex items-center justify-center font-mono font-bold text-xs shrink-0" dir="ltr">&lt;/&gt;</span>
+              </div>
+              <div class="bg-white border border-[#C4CFCE]/70 rounded-2xl p-3.5 shadow-sm flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-[10px] font-semibold text-[#A1A19C]" data-i18n="kpiStreak">Daily Streak</div>
+                  <div class="text-lg font-extrabold text-[#020101]" data-i18n="kpiStreakVal">14 Days</div>
+                  <div class="text-[10px] text-[#706155]" data-i18n="kpiStreakSub">Longest: 21 days</div>
+                </div>
+                <span class="w-9 h-9 rounded-xl bg-[#020101] text-[#FFF0A8] flex items-center justify-center text-sm shrink-0">🔥</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+              <!-- LEFT PANEL: My Learning Path (8 cols) -->
+              <div class="lg:col-span-8">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3.5">
+                  <div class="flex items-center gap-2">
+                    <h3 class="text-lg font-extrabold text-[#020101]" data-i18n="peersTitle">My Learning Path</h3>
+                    <svg class="w-5 h-5 text-[#273E41] shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 1 9l11 6 9-4.91V17h2V9L12 3zm0 14.18L5 13.36V17c0 1.66 3.13 3 7 3s7-1.34 7-3v-3.64l-7 3.82z"/></svg>
+                  </div>
+
+                  <div class="relative w-full sm:w-56">
+                    <svg class="w-4 h-4 text-[#A1A19C] absolute left-3.5 rtl:left-auto rtl:right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    <input
+                      id="peerSearchInput"
+                      type="text"
+                      placeholder="Search lessons or units..."
+                      class="w-full bg-white/95 border border-[#C4CFCE]/80 rounded-full pl-9 pr-4 rtl:pl-4 rtl:pr-9 py-1.5 text-xs text-[#020101] placeholder-[#A1A19C] focus:outline-none focus:ring-2 focus:ring-[#273E41]/30"
+                    />
+                  </div>
+                </div>
+
+                <!-- Status Filter Pills -->
+                <div class="flex flex-wrap gap-1.5 mb-3.5">
+                  <button data-pstatus="all" class="preview-status-btn bg-[#020101] text-white text-[11px] font-bold px-3 py-1 rounded-full cursor-pointer" data-i18n="filterAll">All</button>
+                  <button data-pstatus="In Progress" class="preview-status-btn bg-white text-[#273E41] border border-[#C4CFCE] text-[11px] font-semibold px-3 py-1 rounded-full cursor-pointer" data-i18n="filterProgress">In Progress</button>
+                  <button data-pstatus="Completed" class="preview-status-btn bg-white text-[#273E41] border border-[#C4CFCE] text-[11px] font-semibold px-3 py-1 rounded-full cursor-pointer" data-i18n="filterDone">Completed</button>
+                  <button data-pstatus="Not Started" class="preview-status-btn bg-white text-[#273E41] border border-[#C4CFCE] text-[11px] font-semibold px-3 py-1 rounded-full cursor-pointer" data-i18n="filterNew">Not Started</button>
+                </div>
+
+                <!-- 2x3 Bento Grid of Curriculum Lesson Cards + Lavender Play Card -->
+                <div id="peerCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3.5"></div>
+
+                <!-- Active Lesson Summary Banner -->
+                <div id="activeLessonBanner" class="mt-3.5 bg-white border border-[#C4CFCE]/80 rounded-2xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-[#DFF3F7] text-[#273E41] font-mono font-bold text-xs shrink-0" id="bannerUnit">U12</span>
+                    <div class="min-w-0">
+                      <div class="text-xs font-extrabold text-[#020101] truncate" id="bannerTitle">Nested Loops &amp; Tracing</div>
+                      <div class="text-[11px] text-[#706155] truncate" id="bannerDesc">Finish the loop exercise to mark complete &amp; unlock Unit 12 Quiz.</div>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <button id="bannerCompleteBtn" type="button" class="bg-[#EFF4F8] hover:bg-[#DFF3F7] text-[#273E41] text-[11px] font-bold px-3 py-1.5 rounded-full transition-all active:scale-95 cursor-pointer">
+                      +10 pts
+                    </button>
+                    <button id="bannerOpenBtn" type="button" class="bg-[#020101] hover:bg-[#273E41] text-white text-[11px] font-bold px-3.5 py-1.5 rounded-full transition-all active:scale-95 cursor-pointer" data-i18n="openUnit">
+                      Study Lesson
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Recommended For You Mini Strip -->
+                <div class="mt-3.5 bg-white/80 border border-[#C4CFCE]/60 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <span class="text-[10px] font-mono font-bold bg-[#FFF0A8] text-[#020101] px-2.5 py-0.5 rounded-full">✨ Weak Topic</span>
+                    <div>
+                      <span class="text-xs font-extrabold text-[#020101]" data-i18n="recStripTitle">Recommended for You</span>
+                      <span class="text-[11px] text-[#706155] hidden sm:inline"> — <span data-i18n="recStripSub">Based on your quiz weak topics</span></span>
+                    </div>
+                  </div>
+                  <a href="#sandbox" class="text-[11px] font-extrabold text-[#273E41] hover:underline">Practice Loops →</a>
+                </div>
+              </div>
+
+              <!-- RIGHT PANEL: Opt-In Leaderboard & Badges (4 cols) -->
+              <div class="lg:col-span-4 space-y-4">
+                <div class="bg-white/75 border border-[#C4CFCE]/60 rounded-[24px] p-4">
+                  <div class="flex items-center justify-between mb-2.5">
+                    <div class="flex items-center gap-1.5">
+                      <h3 class="text-base font-extrabold text-[#020101]" data-i18n="lbTitle">Leaderboard</h3>
+                      <svg class="w-4 h-4 text-amber-500 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94A5.01 5.01 0 0 0 11 15.9V19H7v2h10v-2h-4v-3.1a5.01 5.01 0 0 0 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z"/></svg>
+                    </div>
+                    <div class="inline-flex bg-[#EFF4F8] p-0.5 rounded-full border border-[#C4CFCE]/70 text-[10px] font-bold">
+                      <button id="lbWeekBtn" type="button" class="px-2.5 py-1 rounded-full bg-[#020101] text-white transition-all cursor-pointer" data-i18n="lbWeek">Weekly</button>
+                      <button id="lbAllBtn" type="button" class="px-2.5 py-1 rounded-full text-[#706155] hover:text-[#020101] transition-all cursor-pointer" data-i18n="lbAll">All Time</button>
+                    </div>
+                  </div>
+
+                  <!-- Opt-In Toggle -->
+                  <div class="flex items-center justify-between bg-[#EFF4F8] rounded-xl px-3 py-1.5 mb-3">
+                    <div>
+                      <div class="text-[10px] font-bold text-[#020101]" data-i18n="lbOptInLabel">Join Board (Opt-in)</div>
+                      <div class="text-[9px] text-[#706155]" id="lbSubHint" data-i18n="lbSubWeek">Sat–Fri (Cairo)</div>
+                    </div>
+                    <button id="lbOptInBtn" type="button" aria-label="Toggle Leaderboard Opt-In" class="relative w-9 h-4.5 rounded-full bg-[#273E41] p-0.5 transition-colors cursor-pointer flex items-center">
+                      <span id="lbOptInKnob" class="w-3.5 h-3.5 rounded-full bg-white shadow-sm transform translate-x-4 rtl:-translate-x-4 transition-transform"></span>
+                    </button>
+                  </div>
+
+                  <div id="lbChampion" class="flex flex-col items-center text-center mb-3.5 pt-1"></div>
+                  <div id="lbRows" class="space-y-1.5"></div>
+                </div>
+
+                <!-- Mini Badges Progression -->
+                <div class="bg-white/80 border border-[#C4CFCE]/60 rounded-[22px] p-4">
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-extrabold text-[#020101]" data-i18n="badgesMiniTitle">Your Badges</span>
+                    <span class="font-mono text-[10px] font-bold text-[#273E41]" id="miniPlatPct">55%</span>
+                  </div>
+                  <div id="miniBadgesRow" class="grid grid-cols-4 gap-1.5 text-center mb-2.5"></div>
+                  <div class="w-full h-2 bg-[#EFF4F8] rounded-full overflow-hidden">
+                    <div id="miniPlatBar" class="h-full bg-[#273E41] rounded-full transition-all duration-700" style="width: 55%;"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 3. SCROLL-DRIVEN ALTERNATING CURRICULUM ROADMAP                       -->
+  <!-- ===================================================================== -->
+  <section id="tracks" class="relative z-10 px-4 sm:px-6">
+    <!-- Tall Scroll Track on Desktop so the Center Line Draws & Cards Reveal as You Scroll -->
+    <div id="roadmapScrollTrack" class="max-w-7xl mx-auto relative lg:h-[265vh]">
+      <!-- Sticky Viewport Stage (Pinned while scrolling through the 4 milestones) -->
+      <div class="lg:sticky lg:top-20 lg:min-h-[calc(100vh-5.5rem)] flex flex-col justify-center py-16 lg:py-8">
+
+        <!-- Compact Header Row + Live Step Counter -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10 lg:mb-8">
+          <div class="max-w-xl">
+            <div class="inline-flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-[#273E41] bg-[#DFF3F7] border border-[#273E41]/15 px-3.5 py-1 rounded-full mb-3">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#273E41]"></span>
+              <span data-i18n="tracksBadge">Learning Roadmap</span>
+            </div>
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-[#020101] tracking-tight leading-[1.12]" data-i18n="tracksTitle">
+              Your Path to Baccalaureate CS
+            </h2>
+          </div>
+
+          <!-- Live Scroll Progress Pill + Step Dots -->
+          <div class="inline-flex items-center gap-3 bg-white/90 border border-[#C4CFCE]/80 px-4 py-2 rounded-full shadow-bento self-start md:self-end">
+            <span id="roadmapStepLabel" class="font-mono text-xs font-extrabold text-[#020101]">0 / 4</span>
+            <div class="flex items-center gap-1.5">
+              <button onclick="scrollToRoadmapStep(0)" type="button" class="roadmap-pill-dot w-2.5 h-2.5 rounded-full bg-[#C4CFCE] transition-all cursor-pointer" title="Step 1"></button>
+              <button onclick="scrollToRoadmapStep(1)" type="button" class="roadmap-pill-dot w-2.5 h-2.5 rounded-full bg-[#C4CFCE] transition-all cursor-pointer" title="Step 2"></button>
+              <button onclick="scrollToRoadmapStep(2)" type="button" class="roadmap-pill-dot w-2.5 h-2.5 rounded-full bg-[#C4CFCE] transition-all cursor-pointer" title="Step 3"></button>
+              <button onclick="scrollToRoadmapStep(3)" type="button" class="roadmap-pill-dot w-2.5 h-2.5 rounded-full bg-[#C4CFCE] transition-all cursor-pointer" title="Step 4"></button>
+            </div>
+            <span class="hidden sm:inline text-[11px] font-semibold text-[#706155]" data-i18n="roadmapScrollHint">Scroll to advance ↓</span>
+          </div>
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- DESKTOP ALTERNATING HORIZONTAL ROADMAP (Matches Sketch Exactly) -->
+        <!-- =============================================================== -->
+        <div class="hidden lg:block relative select-none">
+
+          <!-- TOP ROW: Milestones 1 (20%) & 3 (60%) -->
+          <div class="grid grid-cols-10 gap-5 items-end min-h-[218px]">
+            <!-- Card 1 (Top-Left, centered at 20%) -->
+            <div class="col-start-1 col-span-4 relative flex flex-col items-center">
+              <div id="roadmapCard0" class="roadmap-card roadmap-card-top w-full"></div>
+              <div id="roadmapStem0" class="roadmap-stem roadmap-stem-top w-0.5 h-8 bg-[#020101] rounded-full mt-2"></div>
+            </div>
+
+            <!-- Card 3 (Top-Right-Mid, centered at 60%) -->
+            <div class="col-start-5 col-span-4 relative flex flex-col items-center">
+              <div id="roadmapCard2" class="roadmap-card roadmap-card-top w-full"></div>
+              <div id="roadmapStem2" class="roadmap-stem roadmap-stem-top w-0.5 h-8 bg-[#020101] rounded-full mt-2"></div>
+            </div>
+          </div>
+
+          <!-- CENTER HORIZONTAL ARROWED LINE (Draws 0% -> 100% on Scroll) -->
+          <div class="relative h-10 flex items-center my-0.5">
+            <!-- Base Muted Track Line -->
+            <div class="w-full h-1.5 bg-[#C4CFCE]/75 rounded-full overflow-hidden relative">
+              <!-- Active Scroll-Filled Line -->
+              <div id="roadmapLineFill" class="absolute inset-y-0 start-0 bg-gradient-to-r from-[#273E41] via-[#020101] to-[#273E41] rounded-full" style="width: 0%;"></div>
+            </div>
+
+            <!-- Directional Arrowhead Chevrons Along the Line (10%, 30%, 50%, 70%, 90%, 100%) -->
+            <div id="roadmapArrowsLayer" class="pointer-events-none absolute inset-0">
+              <!-- End Arrow Tip at 100% -->
+              <svg id="roadmapEndArrow" class="roadmap-chevron w-6 h-6 text-[#C4CFCE] absolute top-1/2 -translate-y-1/2 end-0 translate-x-2 rtl:-translate-x-2 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+              <!-- Intermediate Directional Chevrons matching the sketch arrows -->
+              <svg data-arrow-at="0.10" class="roadmap-chevron w-5 h-5 text-[#706155] absolute top-1/2 -translate-y-1/2 -translate-x-1/2 rtl:translate-x-1/2 rtl:rotate-180" style="inset-inline-start: 10%;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+              <svg data-arrow-at="0.30" class="roadmap-chevron w-5 h-5 text-[#706155] absolute top-1/2 -translate-y-1/2 -translate-x-1/2 rtl:translate-x-1/2 rtl:rotate-180" style="inset-inline-start: 30%;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+              <svg data-arrow-at="0.50" class="roadmap-chevron w-5 h-5 text-[#706155] absolute top-1/2 -translate-y-1/2 -translate-x-1/2 rtl:translate-x-1/2 rtl:rotate-180" style="inset-inline-start: 50%;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+              <svg data-arrow-at="0.70" class="roadmap-chevron w-5 h-5 text-[#706155] absolute top-1/2 -translate-y-1/2 -translate-x-1/2 rtl:translate-x-1/2 rtl:rotate-180" style="inset-inline-start: 70%;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+              <svg data-arrow-at="0.90" class="roadmap-chevron w-5 h-5 text-[#706155] absolute top-1/2 -translate-y-1/2 -translate-x-1/2 rtl:translate-x-1/2 rtl:rotate-180" style="inset-inline-start: 90%;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+            </div>
+
+            <!-- 4 Interactive Numbered Milestone Nodes on the Line (20%, 40%, 60%, 80%) -->
+            <button id="roadmapNode0" onclick="scrollToRoadmapStep(0)" type="button" style="inset-inline-start: 20%;" class="roadmap-node absolute top-1/2 -translate-y-1/2 -translate-x-1/2 rtl:translate-x-1/2 w-9 h-9 rounded-full bg-white border-2 border-[#C4CFCE] text-[#706155] font-mono text-xs font-extrabold flex items-center justify-center shadow-sm cursor-pointer z-10">1</button>
+            <button id="roadmapNode1" onclick="scrollToRoadmapStep(1)" type="button" style="inset-inline-start: 40%;" class="roadmap-node absolute top-1/2 -translate-y-1/2 -translate-x-1/2 rtl:translate-x-1/2 w-9 h-9 rounded-full bg-white border-2 border-[#C4CFCE] text-[#706155] font-mono text-xs font-extrabold flex items-center justify-center shadow-sm cursor-pointer z-10">2</button>
+            <button id="roadmapNode2" onclick="scrollToRoadmapStep(2)" type="button" style="inset-inline-start: 60%;" class="roadmap-node absolute top-1/2 -translate-y-1/2 -translate-x-1/2 rtl:translate-x-1/2 w-9 h-9 rounded-full bg-white border-2 border-[#C4CFCE] text-[#706155] font-mono text-xs font-extrabold flex items-center justify-center shadow-sm cursor-pointer z-10">3</button>
+            <button id="roadmapNode3" onclick="scrollToRoadmapStep(3)" type="button" style="inset-inline-start: 80%;" class="roadmap-node absolute top-1/2 -translate-y-1/2 -translate-x-1/2 rtl:translate-x-1/2 w-9 h-9 rounded-full bg-white border-2 border-[#C4CFCE] text-[#706155] font-mono text-xs font-extrabold flex items-center justify-center shadow-sm cursor-pointer z-10">4</button>
+          </div>
+
+          <!-- BOTTOM ROW: Milestones 2 (40%) & 4 (80%) -->
+          <div class="grid grid-cols-10 gap-5 items-start min-h-[218px]">
+            <!-- Card 2 (Bottom-Left-Mid, centered at 40%) -->
+            <div class="col-start-3 col-span-4 relative flex flex-col items-center">
+              <div id="roadmapStem1" class="roadmap-stem roadmap-stem-bottom w-0.5 h-8 bg-[#020101] rounded-full mb-2"></div>
+              <div id="roadmapCard1" class="roadmap-card roadmap-card-bottom w-full"></div>
+            </div>
+
+            <!-- Card 4 (Bottom-Right, centered at 80%) -->
+            <div class="col-start-7 col-span-4 relative flex flex-col items-center">
+              <div id="roadmapStem3" class="roadmap-stem roadmap-stem-bottom w-0.5 h-8 bg-[#020101] rounded-full mb-2"></div>
+              <div id="roadmapCard3" class="roadmap-card roadmap-card-bottom w-full"></div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- MOBILE VERTICAL TIMELINE FALLBACK (< lg screens)                -->
+        <!-- =============================================================== -->
+        <div class="lg:hidden relative ps-8 space-y-5" id="mobileRoadmapList">
+          <div class="absolute top-2 bottom-2 start-3.5 w-1 bg-[#C4CFCE]/70 rounded-full overflow-hidden">
+            <div id="mobileRoadmapLineFill" class="w-full bg-[#020101] rounded-full transition-all duration-150" style="height: 25%;"></div>
+          </div>
+          <div id="mobileRoadmapCards" class="space-y-5"></div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 4. INTERACTIVE LIVE CODE SANDBOX SECTION                              -->
+  <!-- ===================================================================== -->
+  <section id="sandbox" class="relative z-10 py-16 sm:py-24 px-4 sm:px-6 bg-white/80 backdrop-blur-[2px] border-y border-[#C4CFCE]/60">
+    <div class="max-w-7xl mx-auto">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+        <!-- Left Side: Copy + 3 Presets -->
+        <div class="lg:col-span-5 space-y-6 reveal">
+          <div>
+            <span class="inline-block text-xs font-mono font-bold uppercase tracking-wider text-[#273E41] bg-[#FFF0A8] px-3 py-1 rounded-full mb-3" data-i18n="sandboxBadge">
+              Zero-Setup Browser IDE
+            </span>
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-[#020101] tracking-tight mb-3" data-i18n="sandboxTitle">
+              Write, Run &amp; Pass Tests Instantly.
+            </h2>
+            <p class="text-sm sm:text-base text-[#706155] leading-relaxed" data-i18n="sandboxSub">
+              Practice real Egyptian Baccalaureate CS problems right in your browser with instant test-case feedback, smart Socratic hints, and points rewards.
+            </p>
+          </div>
+
+          <div id="sandboxPresets" class="space-y-3">
+            <button data-preset="grade" class="preset-btn w-full text-left bg-[#273E41] text-white p-4 rounded-2xl border-2 border-[#273E41] shadow-md transition-all hover:-translate-y-0.5 cursor-pointer">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-bold text-sm">Python: Grade Calculator</span>
+                <span class="font-mono text-[11px] bg-white/15 px-2 py-0.5 rounded-full">Unit 19</span>
+              </div>
+              <p class="text-xs text-[#C4CFCE]">Compute weighted Bac CS score &amp; assign distinction tier.</p>
+            </button>
+
+            <button data-preset="binary" class="preset-btn w-full text-left bg-white hover:bg-[#EFF4F8] text-[#020101] p-4 rounded-2xl border border-[#C4CFCE] transition-all hover:-translate-y-0.5 cursor-pointer">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-bold text-sm">Algorithms: Binary Search</span>
+                <span class="font-mono text-[11px] bg-[#DFF3F7] text-[#273E41] px-2 py-0.5 rounded-full">Unit 21</span>
+              </div>
+              <p class="text-xs text-[#706155]">Find target student ID in O(log n) sorted array steps.</p>
+            </button>
+
+            <button data-preset="recursion" class="preset-btn w-full text-left bg-white hover:bg-[#EFF4F8] text-[#020101] p-4 rounded-2xl border border-[#C4CFCE] transition-all hover:-translate-y-0.5 cursor-pointer">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-bold text-sm">Logic: Recursion Trace</span>
+                <span class="font-mono text-[11px] bg-[#F3D4FE] text-[#020101] px-2 py-0.5 rounded-full">Unit 24</span>
+              </div>
+              <p class="text-xs text-[#706155]">Trace factorial call stack &amp; verify base-case termination.</p>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Side: Dark Code Editor Window -->
+        <div class="lg:col-span-7 reveal-scale" dir="ltr">
+          <div class="bg-[#020101] rounded-[28px] p-3 sm:p-4 shadow-bezel border border-[#273E41]">
+            <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 mb-2">
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-[#F3D4FE]"></span>
+                <span class="w-3 h-3 rounded-full bg-[#FFF0A8]"></span>
+                <span class="w-3 h-3 rounded-full bg-[#DFF3F7]"></span>
+                <span id="editorFileName" class="ml-2 font-mono text-xs text-[#C4CFCE]">grade_calculator.py</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="aiHintBtn" type="button" class="inline-flex items-center gap-1.5 bg-[#FFF0A8]/15 hover:bg-[#FFF0A8]/25 border border-[#FFF0A8]/40 text-[#FFF0A8] font-bold text-xs px-3.5 py-2 rounded-full transition-all active:scale-95 cursor-pointer">
+                  <span>✨ AI Hint</span>
+                </button>
+                <button id="runCodeBtn" type="button" class="inline-flex items-center gap-1.5 bg-[#DFF3F7] hover:bg-[#FFF0A8] text-[#020101] font-bold text-xs px-4 py-2 rounded-full transition-all active:scale-95 cursor-pointer">
+                  <span>Run Code</span>
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <div id="aiHintBubble" class="hidden mb-2.5 mx-1 bg-[#FFF0A8]/12 border border-[#FFF0A8]/35 rounded-2xl px-4 py-2.5 text-xs text-[#FFF0A8] animate-pop"></div>
+
+            <div class="bg-[#273E41]/45 border border-white/10 rounded-2xl p-3 sm:p-4">
+              <textarea
+                id="codeEditor"
+                spellcheck="false"
+                rows="9"
+                class="w-full bg-transparent text-[#EFF4F8] font-mono text-xs sm:text-sm leading-relaxed focus:outline-none resize-none code-scroll"
+              ></textarea>
+            </div>
+
+            <div class="mt-3 bg-[#0d1415] border border-white/10 rounded-2xl p-3.5 sm:p-4">
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-mono text-[11px] uppercase tracking-wider text-[#A1A19C]">Console Output</span>
+                <span id="xpBadge" class="hidden inline-flex items-center gap-1 bg-[#FFF0A8] text-[#020101] font-mono font-bold text-[11px] px-2.5 py-0.5 rounded-full">
+                  +50 XP Earned!
+                </span>
+              </div>
+              <pre id="consoleOutput" class="font-mono text-xs text-[#DFF3F7] whitespace-pre-wrap leading-relaxed min-h-[82px]">Click "Run Code ▶" to execute and verify Baccalaureate test cases...</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 5. INTERACTIVE 3D BILINGUAL CARDS & MASTERY SNAPSHOT                  -->
+  <!-- ===================================================================== -->
+  <section id="flashcards" class="relative z-10 py-16 sm:py-24 px-4 sm:px-6">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center max-w-2xl mx-auto mb-12 reveal">
+        <span class="inline-block text-xs font-mono font-bold uppercase tracking-wider text-[#020101] bg-[#F3D4FE] px-3 py-1 rounded-full mb-3" data-i18n="fcBadge">
+          Active Recall &amp; Insights
+        </span>
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-[#020101] tracking-tight mb-3" data-i18n="fcTitle">
+          3D Bilingual Cards &amp; Mastery Snapshot
+        </h2>
+        <p class="text-sm sm:text-base text-[#706155]" data-i18n="fcSub">
+          Flip cards to master key Baccalaureate CS concepts in English &amp; Arabic, while students and parents track daily streaks and exam readiness at a glance.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+
+        <!-- Left: Interactive 3D-Flipping CS & Bilingual Flashcard Deck -->
+        <div class="lg:col-span-6 flex flex-col justify-between reveal">
+          <div class="perspective-1000 w-full h-[310px] sm:h-[330px] cursor-pointer" id="flashcardContainer">
+            <div class="flashcard-inner" id="flashcardInner">
+              <!-- Front Face -->
+              <div class="flashcard-face bg-white border-2 border-[#C4CFCE]/80 rounded-[28px] p-6 sm:p-8 shadow-bento flex flex-col justify-between">
+                <div class="flex items-center justify-between gap-2">
+                  <span id="fcTag" class="text-xs font-mono font-bold bg-[#F3D4FE] text-[#020101] px-3 py-1 rounded-full">Binary Search • بحث ثنائي</span>
+                  <span class="text-xs font-semibold text-[#A1A19C] flex items-center gap-1 shrink-0">
+                    Click to flip
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                  </span>
+                </div>
+                <div class="my-auto py-4">
+                  <h3 id="fcQuestion" class="text-xl sm:text-2xl font-extrabold text-[#020101] leading-snug">
+                    What is the worst-case time complexity of Binary Search on a sorted list of n elements?
+                  </h3>
+                </div>
+                <div class="flex items-center justify-between text-xs text-[#706155]">
+                  <span>Tap anywhere on card to reveal answer</span>
+                  <span class="font-mono text-[#273E41] font-bold" dir="ltr">&lt;CodeBac/&gt;</span>
+                </div>
+              </div>
+
+              <!-- Back Face (#273E41 Cascades surface) -->
+              <div class="flashcard-face flashcard-back bg-[#273E41] text-[#EFF4F8] rounded-[28px] p-6 sm:p-8 shadow-lifted flex flex-col justify-between border-2 border-[#020101]">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-mono font-bold bg-[#DFF3F7] text-[#020101] px-3 py-1 rounded-full">Answer &amp; Code</span>
+                  <span class="text-xs text-[#C4CFCE]">Click to flip back</span>
+                </div>
+                <div class="my-auto space-y-3">
+                  <p id="fcAnswer" class="text-base sm:text-lg font-bold text-white leading-snug">
+                    O(log n) — Each comparison cuts the search interval in half.
+                  </p>
+                  <pre id="fcCode" class="bg-[#020101]/60 border border-white/10 rounded-xl p-3 font-mono text-xs text-[#FFF0A8] overflow-x-auto" dir="ltr">mid = (low + high) // 2</pre>
+                </div>
+                <div class="text-xs text-[#C4CFCE]">Baccalaureate Syllabus • Verified</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Deck Prev / Next Controls -->
+          <div class="flex items-center justify-between mt-4 px-1">
+            <button id="fcPrevBtn" type="button" class="inline-flex items-center gap-1.5 bg-white hover:bg-[#DFF3F7] border border-[#C4CFCE] text-[#020101] font-bold text-xs sm:text-sm px-4 py-2.5 rounded-full transition-all active:scale-95 cursor-pointer">
+              ← Prev Card
+            </button>
+            <div id="fcDots" class="flex items-center gap-1.5"></div>
+            <button id="fcNextBtn" type="button" class="inline-flex items-center gap-1.5 bg-[#020101] hover:bg-[#273E41] text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-full transition-all active:scale-95 cursor-pointer">
+              Next Card →
+            </button>
+          </div>
+        </div>
+
+        <!-- Right: Student & Parent Progress Snapshot Card -->
+        <div id="masteryCard" class="lg:col-span-6 bg-white border border-[#C4CFCE]/80 rounded-[28px] p-6 sm:p-8 shadow-bento flex flex-col justify-between reveal">
+          <div class="flex items-start justify-between gap-4 mb-6">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-[#A1A19C]">Student &amp; Parent Snapshot</span>
+              <h3 class="text-xl sm:text-2xl font-extrabold text-[#020101] mt-1">Weekly Mastery Report</h3>
+            </div>
+            <span class="bg-[#020101] text-white text-xs font-bold px-3 py-1.5 rounded-full -rotate-2 shadow-sm">
+              14-Day Streak 🔥
+            </span>
+          </div>
+
+          <!-- Animated Mastery Ring + Growing Weekly Streak Bars -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 items-center mb-6">
+            <div class="flex items-center gap-4 bg-[#EFF4F8] rounded-2xl p-4">
+              <div class="relative w-20 h-20 shrink-0">
+                <svg class="w-20 h-20 -rotate-90" viewBox="0 0 80 80">
+                  <circle cx="40" cy="40" r="32" fill="none" stroke="#C4CFCE" stroke-width="8" />
+                  <circle id="masteryRing" cx="40" cy="40" r="32" fill="none" stroke="#273E41" stroke-width="8" stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="201" style="transition: stroke-dashoffset 1.3s cubic-bezier(0.22, 1, 0.36, 1);" />
+                </svg>
+                <span id="masteryPctText" class="absolute inset-0 flex items-center justify-center font-extrabold text-base text-[#020101]">0%</span>
+              </div>
+              <div>
+                <div class="text-sm font-extrabold text-[#020101]">Syllabus Mastery</div>
+                <div class="text-xs text-[#706155] mt-0.5">21 of 25 Bac units completed</div>
+              </div>
+            </div>
+
+            <div class="bg-[#EFF4F8] rounded-2xl p-4">
+              <div class="flex items-center justify-between text-xs font-bold text-[#020101] mb-3">
+                <span>Study Minutes</span>
+                <span class="text-[#706155]">5.4 hrs</span>
+              </div>
+              <div id="weeklyBars" class="flex items-end justify-between gap-1.5 h-16">
+                <div class="flex-1 flex flex-col items-center gap-1 h-full justify-end"><div class="study-bar w-full bg-[#706155]/40 rounded-t-md h-7" style="transition-delay: 0ms;"></div><span class="text-[10px] text-[#A1A19C]">S</span></div>
+                <div class="flex-1 flex flex-col items-center gap-1 h-full justify-end"><div class="study-bar w-full bg-[#273E41] rounded-t-md h-12" style="transition-delay: 70ms;"></div><span class="text-[10px] text-[#A1A19C]">M</span></div>
+                <div class="flex-1 flex flex-col items-center gap-1 h-full justify-end"><div class="study-bar w-full bg-[#273E41] rounded-t-md h-10" style="transition-delay: 140ms;"></div><span class="text-[10px] text-[#A1A19C]">T</span></div>
+                <div class="flex-1 flex flex-col items-center gap-1 h-full justify-end"><div class="study-bar w-full bg-[#706155] rounded-t-md h-14" style="transition-delay: 210ms;"></div><span class="text-[10px] text-[#A1A19C]">W</span></div>
+                <div class="flex-1 flex flex-col items-center gap-1 h-full justify-end"><div class="study-bar w-full bg-[#273E41] rounded-t-md h-9" style="transition-delay: 280ms;"></div><span class="text-[10px] text-[#A1A19C]">T</span></div>
+                <div class="flex-1 flex flex-col items-center gap-1 h-full justify-end"><div class="study-bar w-full bg-[#273E41] rounded-t-md h-14" style="transition-delay: 350ms;"></div><span class="text-[10px] text-[#A1A19C]">F</span></div>
+                <div class="flex-1 flex flex-col items-center gap-1 h-full justify-end"><div class="study-bar w-full bg-[#706155] rounded-t-md h-11" style="transition-delay: 420ms;"></div><span class="text-[10px] text-[#020101] font-bold">S</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Next Exam Countdown Milestone -->
+          <div class="bg-[#DFF3F7] rounded-2xl p-4 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-[#273E41] font-extrabold text-sm shadow-sm">
+                CS
+              </div>
+              <div>
+                <div class="text-xs font-bold text-[#273E41]">Next Mock Exam Milestone</div>
+                <div class="text-sm font-extrabold text-[#020101]">Baccalaureate Algorithms &amp; SQL Mock #3</div>
+              </div>
+            </div>
+            <span class="shrink-0 bg-white text-[#020101] font-mono font-bold text-xs px-3 py-1.5 rounded-full border border-[#C4CFCE]">
+              In 6 Days
+            </span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 6. PEER STORIES & SMOOTH FAQ ACCORDION                                -->
+  <!-- ===================================================================== -->
+  <section id="faq" class="relative z-10 py-16 sm:py-24 px-4 sm:px-6 bg-white/75 backdrop-blur-[2px] border-t border-[#C4CFCE]/60">
+    <div class="max-w-7xl mx-auto">
+
+      <!-- Peer Stories -->
+      <div class="text-center max-w-2xl mx-auto mb-12 reveal">
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-[#020101] tracking-tight mb-3" data-i18n="storiesTitle">
+          Loved by Baccalaureate Students
+        </h2>
+        <p class="text-sm sm:text-base text-[#706155]" data-i18n="storiesSub">
+          Real progress from students across Cairo, Alexandria, and Upper Egypt.
+        </p>
+      </div>
+
+      <div id="testimonialsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-20 reveal"></div>
+
+      <!-- Smooth CSS Grid Expandable FAQ Accordion -->
+      <div class="max-w-3xl mx-auto reveal">
+        <h3 class="text-2xl sm:text-3xl font-extrabold text-[#020101] text-center mb-8" data-i18n="faqTitle">
+          Frequently Asked Questions
+        </h3>
+        <div id="faqList" class="space-y-3"></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 7. DARK BEZEL FINAL CTA & MULTI-COLUMN FOOTER                         -->
+  <!-- ===================================================================== -->
+  <section id="join-cta" class="relative z-10 py-12 sm:py-16 px-4 sm:px-6">
+    <div class="max-w-6xl mx-auto relative overflow-hidden bg-gradient-to-br from-[#020101] via-[#131f21] to-[#273E41] rounded-[34px] p-8 sm:p-14 text-white shadow-bezel reveal-scale">
+      <div class="pointer-events-none absolute top-6 right-10 font-mono text-3xl font-bold text-white/10 animate-float-slow" dir="ltr">=&gt;</div>
+      <div class="pointer-events-none absolute bottom-6 left-10 font-mono text-3xl font-bold text-white/10 animate-float-delayed" dir="ltr">&lt;/&gt;</div>
+
+      <div class="relative z-10 max-w-2xl mx-auto text-center">
+        <div id="ctaAvatars" class="avatar-wave-group flex justify-center -space-x-3 rtl:space-x-reverse mb-5"></div>
+        <h2 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight mb-4" data-i18n="ctaFinalTitle">
+          Ready to Ace Baccalaureate CS?
+        </h2>
+        <p class="text-sm sm:text-base text-[#C4CFCE] mb-8" data-i18n="ctaFinalSub">
+          Join 4,800+ students coding daily. Start with full access to micro-lessons, the live Python sandbox, 3D flashcards, and weekly peer leaderboards.
+        </p>
+
+        <form id="joinForm" class="flex flex-col sm:flex-row items-center gap-3 max-w-lg mx-auto">
+          <input
+            id="joinEmail"
+            type="email"
+            required
+            placeholder="Enter your student email..."
+            class="w-full flex-1 bg-white/10 border border-white/20 text-white placeholder-[#C4CFCE] rounded-full px-5 py-3.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#DFF3F7]"
+          />
+          <button type="submit" id="joinSubmitBtn" class="btn-shimmer w-full sm:w-auto bg-[#EFF4F8] hover:bg-[#DFF3F7] text-[#020101] font-extrabold text-sm px-7 py-3.5 rounded-full transition-transform active:scale-95 cursor-pointer shrink-0">
+            Join &lt;CodeBac/&gt; Free
+          </button>
+        </form>
+
+        <div id="joinConfirmation" class="hidden mt-4 inline-flex items-center gap-2 bg-[#DFF3F7] text-[#020101] text-xs sm:text-sm font-bold px-4 py-2 rounded-full animate-pop">
+          <span>🎉 Welcome aboard! Your free &lt;CodeBac/&gt; workspace invite is ready.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Structured 4-Column Footer -->
+  <footer class="relative z-10 bg-[#EFF4F8]/95 border-t border-[#C4CFCE]/80 pt-14 pb-10 px-4 sm:px-6">
+    <div class="max-w-7xl mx-auto">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-8 mb-12">
+        <div class="col-span-2 md:col-span-1">
+          <div class="font-mono font-bold text-xl text-[#020101] mb-3" dir="ltr">&lt;CodeBac/&gt;</div>
+          <p class="text-xs text-[#706155] leading-relaxed max-w-xs">
+            The interactive computer science platform crafted for Egyptian Baccalaureate students to code, collaborate, and excel.
+          </p>
+        </div>
+
+        <div>
+          <h4 class="font-bold text-xs uppercase tracking-wider text-[#020101] mb-3">Tracks</h4>
+          <ul class="space-y-2 text-xs text-[#706155]">
+            <li><a href="#tracks" class="hover:text-[#020101] transition-colors">Python Core</a></li>
+            <li><a href="#tracks" class="hover:text-[#020101] transition-colors">Algorithms &amp; Logic</a></li>
+            <li><a href="#tracks" class="hover:text-[#020101] transition-colors">Web &amp; SQL Databases</a></li>
+            <li><a href="#tracks" class="hover:text-[#020101] transition-colors">Bac Exam Prep</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-bold text-xs uppercase tracking-wider text-[#020101] mb-3">Platform</h4>
+          <ul class="space-y-2 text-xs text-[#706155]">
+            <li><a href="#workspace-preview" class="hover:text-[#020101] transition-colors">Student Home</a></li>
+            <li><a href="#sandbox" class="hover:text-[#020101] transition-colors">Live Browser IDE</a></li>
+            <li><a href="#flashcards" class="hover:text-[#020101] transition-colors">3D Flashcards</a></li>
+            <li><a href="#faq" class="hover:text-[#020101] transition-colors">Parent Reports</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-bold text-xs uppercase tracking-wider text-[#020101] mb-3">Community</h4>
+          <ul class="space-y-2 text-xs text-[#706155]">
+            <li><a href="#workspace-preview" class="hover:text-[#020101] transition-colors">Weekly Leaderboard</a></li>
+            <li><a href="#faq" class="hover:text-[#020101] transition-colors">Study Groups</a></li>
+            <li><a href="#faq" class="hover:text-[#020101] transition-colors">Help Center</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pt-6 border-t border-[#C4CFCE]/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#A1A19C]">
+        <span>© 2026 &lt;CodeBac/&gt;. Built for Egyptian Baccalaureate CS Students.</span>
+        <span class="font-mono text-[#273E41]">Interactive Learning</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- INTERACTIVE MICRO-LESSON PREVIEW MODAL                                -->
+  <!-- ===================================================================== -->
+  <div id="lessonModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#020101]/65 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-[28px] max-w-lg w-full p-6 sm:p-7 shadow-bezel border border-[#C4CFCE] animate-pop">
+      <div class="flex items-start justify-between gap-4 mb-4">
+        <div>
+          <span id="modalBadge" class="inline-block text-[11px] font-mono font-bold bg-[#F3D4FE] text-[#020101] px-2.5 py-1 rounded-full mb-2">
+            Micro-Lesson • 08:30
+          </span>
+          <h3 id="modalTitle" class="text-xl font-extrabold text-[#020101]">Data Structures &amp; Loops</h3>
+        </div>
+        <button id="closeModalBtn" type="button" class="w-8 h-8 rounded-full bg-[#EFF4F8] hover:bg-[#DFF3F7] text-[#020101] flex items-center justify-center font-bold transition-colors cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <div class="bg-[#020101] rounded-2xl p-5 text-white mb-5 relative overflow-hidden" dir="ltr">
+        <div class="flex items-center justify-between text-[11px] font-mono text-[#C4CFCE] mb-3">
+          <span>Interactive Walkthrough</span>
+          <button id="modalPlayToggle" type="button" class="inline-flex items-center gap-1.5 text-[#FFF0A8] hover:text-white cursor-pointer font-bold">
+            <span id="modalPlayLabel">⏸ Playing</span>
+          </button>
+        </div>
+        <pre id="modalCode" class="font-mono text-xs text-[#DFF3F7] leading-relaxed overflow-x-auto">for i in range(1, 5):
+    for j in range(i):
+        print("*", end="")
+    print()</pre>
+        <div class="mt-4 w-full h-1.5 bg-white/15 rounded-full overflow-hidden">
+          <div id="modalScrubBar" class="h-full bg-[#F3D4FE] rounded-full transition-all duration-150" style="width: 35%;"></div>
+        </div>
+      </div>
+
+      <p id="modalDesc" class="text-xs sm:text-sm text-[#706155] leading-relaxed mb-6">
+        Learn how nested loops iterate over 2D lists and matrices—one of the highest-weighted topics in the Baccalaureate Computer Science exam.
+      </p>
+
+      <div class="flex items-center justify-end gap-3">
+        <button id="modalCloseSecondary" type="button" class="text-xs font-bold text-[#706155] hover:text-[#020101] px-4 py-2.5 cursor-pointer">Close</button>
+        <a href="#sandbox" id="modalTrySandbox" class="bg-[#020101] hover:bg-[#273E41] text-white text-xs font-bold px-5 py-2.5 rounded-full transition-colors">
+          Practice in Sandbox →
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT: AVATARS, PARALLAX, STUDENT HOME, BENTO, IDE, FLASHCARDS   -->
+  <!-- ===================================================================== -->
+  <script>
+    let currentLang = 'en';
+
+    /* =====================================================================
+     * 1. 3D CLAY-STYLE SVG AVATARS, EQUALIZER WAVEFORM & CONFETTI HELPER
+     * ===================================================================== */
+    const AVATARS = {
+      omar:    { skin: '#F5D2BE', skinShade: '#D9A78B', hair: '#5A3A28', hairStyle: 'parted', outfit: '#4B5054', accent: '#FFFFFF', collar: 'vest' },
+      salma:   { skin: '#F3CCB5', skinShade: '#D6A184', hair: '#6B4226', hairStyle: 'bun', outfit: '#E89B2D', accent: '#FFF0A8', collar: 'crew' },
+      youssef: { skin: '#F2CCB4', skinShade: '#D49E80', hair: '#2B2B2B', hairStyle: 'curly', outfit: '#273E41', accent: '#E89B2D', collar: 'tie' },
+      mariam:  { skin: '#F7D8C4', skinShade: '#DEB096', hair: '#E3D3A3', hairStyle: 'bob', outfit: '#7EC4B6', accent: '#EFF4F8', collar: 'hoodie' },
+      karim:   { skin: '#F1C6AA', skinShade: '#CF9675', hair: '#3A281E', hairStyle: 'beanie', outfit: '#E68A2E', accent: '#FFFFFF', collar: 'hoodie' },
+      kamal:   { skin: '#F4CEB8', skinShade: '#D8A286', hair: '#222222', hairStyle: 'short', outfit: '#7C6FA8', accent: '#F3D4FE', collar: 'crew', crown: true },
+      nourhan: { skin: '#EFC2A6', skinShade: '#CC9170', hair: '#3B261D', hairStyle: 'bob', outfit: '#273E41', accent: '#DFF3F7', collar: 'crew', crown: true }
+    };
+
+    function renderClayAvatar(key, sizeClass = 'w-14 h-14') {
+      const a = AVATARS[key] || AVATARS.omar;
+      const uid = key + '_' + Math.random().toString(36).slice(2, 7);
+
+      let hairSvg = '';
+      if (a.hairStyle === 'parted') {
+        hairSvg = `<path d="M24 44 C22 22, 40 14, 52 16 C68 14, 78 24, 76 44 C73 30, 62 24, 50 28 C38 24, 28 30, 24 44 Z" fill="${a.hair}"/>`;
+      } else if (a.hairStyle === 'bun') {
+        hairSvg = `<circle cx="50" cy="14" r="10" fill="${a.hair}"/><path d="M23 46 C22 22, 36 16, 50 16 C64 16, 78 22, 77 46 C72 30, 60 28, 50 28 C40 28, 28 30, 23 46 Z" fill="${a.hair}"/>`;
+      } else if (a.hairStyle === 'curly') {
+        hairSvg = `<circle cx="32" cy="24" r="11" fill="${a.hair}"/><circle cx="50" cy="19" r="12" fill="${a.hair}"/><circle cx="68" cy="24" r="11" fill="${a.hair}"/><circle cx="26" cy="35" r="8" fill="${a.hair}"/><circle cx="74" cy="35" r="8" fill="${a.hair}"/>`;
+      } else if (a.hairStyle === 'bob') {
+        hairSvg = `<path d="M20 52 C19 24, 34 15, 50 15 C66 15, 81 24, 80 52 C76 58, 70 58, 70 46 C70 32, 62 27, 50 27 C38 27, 30 32, 30 46 C30 58, 24 58, 20 52 Z" fill="${a.hair}"/>`;
+      } else if (a.hairStyle === 'beanie') {
+        hairSvg = `<path d="M24 36 C26 16, 74 16, 76 36 Z" fill="#E89B2D"/><rect x="22" y="31" width="56" height="8" rx="4" fill="#C97D1A"/>`;
+      } else {
+        hairSvg = `<path d="M26 42 C25 22, 38 16, 50 16 C62 16, 75 22, 74 42 C68 28, 32 28, 26 42 Z" fill="${a.hair}"/>`;
+      }
+
+      const crownSvg = a.crown
+        ? `<path class="crown-float" d="M36 16 L40 6 L50 12 L60 6 L64 16 Z" fill="#F5B82E" stroke="#C98A12" stroke-width="1.2" stroke-linejoin="round"/>`
+        : '';
+      const collarSvg = a.collar === 'tie'
+        ? `<polygon points="46,72 54,72 52,92 48,92" fill="${a.accent}"/>`
+        : a.collar === 'vest'
+        ? `<path d="M42 72 L50 86 L58 72 Z" fill="${a.accent}"/>`
+        : `<path d="M40 72 Q50 80 60 72" fill="none" stroke="${a.accent}" stroke-width="3" stroke-linecap="round"/>`;
+
+      return `
+        <svg viewBox="0 0 100 100" class="${sizeClass} shrink-0 select-none" aria-hidden="true">
+          <defs>
+            <radialGradient id="skin_${uid}" cx="42%" cy="35%" r="60%">
+              <stop offset="0%" stop-color="#FFF0E5"/><stop offset="45%" stop-color="${a.skin}"/><stop offset="100%" stop-color="${a.skinShade}"/>
+            </radialGradient>
+            <radialGradient id="body_${uid}" cx="40%" cy="25%" r="75%">
+              <stop offset="0%" stop-color="${a.outfit}"/><stop offset="100%" stop-color="#020101" stop-opacity="0.35"/>
+            </radialGradient>
+          </defs>
+          <path d="M18 98 C18 76, 32 70, 50 70 C68 70, 82 76, 82 98 Z" fill="${a.outfit}"/>
+          <path d="M18 98 C18 76, 32 70, 50 70 C68 70, 82 76, 82 98 Z" fill="url(#body_${uid})" opacity="0.45"/>
+          ${collarSvg}
+          <rect x="43" y="61" width="14" height="13" rx="6" fill="${a.skinShade}"/>
+          <circle cx="25" cy="48" r="6" fill="${a.skinShade}"/>
+          <circle cx="75" cy="48" r="6" fill="${a.skinShade}"/>
+          <ellipse cx="50" cy="46" rx="24" ry="23" fill="url(#skin_${uid})"/>
+          <ellipse cx="43" cy="33" rx="8" ry="4" fill="#FFFFFF" opacity="0.35"/>
+          <ellipse cx="36" cy="52" rx="4.5" ry="2.6" fill="#E88B8B" opacity="0.35"/>
+          <ellipse cx="64" cy="52" rx="4.5" ry="2.6" fill="#E88B8B" opacity="0.35"/>
+          <circle cx="41" cy="46" r="3.2" fill="#020101"/>
+          <circle cx="59" cy="46" r="3.2" fill="#020101"/>
+          <circle cx="40" cy="44.8" r="1" fill="#FFFFFF"/>
+          <circle cx="58" cy="44.8" r="1" fill="#FFFFFF"/>
+          <circle cx="50" cy="50.5" r="2.2" fill="${a.skinShade}" opacity="0.7"/>
+          <path d="M44 56 Q50 61 56 56" fill="none" stroke="#706155" stroke-width="2" stroke-linecap="round"/>
+          ${hairSvg}${crownSvg}
+        </svg>
+      `;
+    }
+
+    const WAVEFORM_SVG = `
+      <svg class="w-4 h-4 text-[#020101] shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+        <rect class="eq-bar" x="2" y="8" width="2" height="4" rx="1"/>
+        <rect class="eq-bar" x="6" y="4" width="2" height="12" rx="1"/>
+        <rect class="eq-bar" x="10" y="6" width="2" height="8" rx="1"/>
+        <rect class="eq-bar" x="14" y="3" width="2" height="14" rx="1"/>
+        <rect class="eq-bar" x="18" y="7" width="2" height="6" rx="1"/>
+      </svg>
+    `;
+
+    function triggerConfetti(originEl) {
+      if (!originEl || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const rect = originEl.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const colors = ['#DFF3F7', '#FFF0A8', '#F3D4FE', '#273E41', '#020101'];
+
+      for (let i = 0; i < 18; i++) {
+        const dot = document.createElement('span');
+        dot.className = 'confetti-dot';
+        const angle = (Math.PI * 2 * i) / 18 + (Math.random() - 0.5) * 0.4;
+        const dist = 45 + Math.random() * 65;
+        dot.style.left = `${cx}px`;
+        dot.style.top = `${cy}px`;
+        dot.style.background = colors[i % colors.length];
+        dot.style.setProperty('--dx', `${(Math.cos(angle) * dist).toFixed(1)}px`);
+        dot.style.setProperty('--dy', `${(Math.sin(angle) * dist - 20).toFixed(1)}px`);
+        document.body.appendChild(dot);
+        setTimeout(() => dot.remove(), 900);
+      }
+    }
+
+    /* =====================================================================
+     * 2. SCROLL PROGRESS, NAV ELEVATION, RISING PARTICLES & LERP PARALLAX
+     * ===================================================================== */
+    const scrollProgressEl = document.getElementById('scrollProgress');
+    const mainNavEl = document.getElementById('mainNav');
+
+    window.addEventListener('scroll', () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+      if (scrollProgressEl) scrollProgressEl.style.width = `${pct}%`;
+      if (mainNavEl) mainNavEl.classList.toggle('is-scrolled', scrollTop > 24);
+    }, { passive: true });
+
+    (function spawnHeroParticles() {
+      const container = document.getElementById('heroParticles');
+      if (!container) return;
+      const symbols = ['0', '1', '+', '•', '•', '0', '1'];
+      const colors = ['#273E41', '#706155', '#273E41', '#F3D4FE', '#FFF0A8'];
+      let html = '';
+      for (let i = 0; i < 20; i++) {
+        const left = (Math.random() * 94 + 3).toFixed(1);
+        const dur = (5.5 + Math.random() * 5.5).toFixed(2);
+        const delay = (-Math.random() * 9).toFixed(2);
+        const drift = ((Math.random() - 0.5) * 44).toFixed(0);
+        const sym = symbols[i % symbols.length];
+        const col = colors[i % colors.length];
+        const isDot = sym === '•';
+        html += isDot
+          ? `<span class="hero-particle rounded-full" style="left:${left}%; width:6px; height:6px; background:${col}; --dur:${dur}s; --delay:${delay}s; --drift-x:${drift}px;"></span>`
+          : `<span class="hero-particle font-mono text-[11px] font-bold" style="left:${left}%; color:${col}; --dur:${dur}s; --delay:${delay}s; --drift-x:${drift}px;">${sym}</span>`;
+      }
+      container.innerHTML = html;
+    })();
+
+    const parallaxWraps = document.querySelectorAll('.parallax-wrap');
+    let targetMouseX = 0, targetMouseY = 0;
+    let currentMouseX = 0, currentMouseY = 0;
+
+    window.addEventListener('mousemove', (e) => {
+      targetMouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+      targetMouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+    }, { passive: true });
+
+    function animateParallax() {
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        currentMouseX += (targetMouseX - currentMouseX) * 0.08;
+        currentMouseY += (targetMouseY - currentMouseY) * 0.08;
+        const scrollY = window.scrollY;
+        parallaxWraps.forEach(el => {
+          const depth = parseFloat(el.dataset.parallaxDepth || 16);
+          const scrollSpeed = parseFloat(el.dataset.scrollSpeed || 0);
+          const tx = (currentMouseX * depth).toFixed(2);
+          const scrollOffset = Math.sin(scrollY * 0.0025 + depth) * (scrollSpeed * 220);
+          const ty = (currentMouseY * depth + scrollOffset).toFixed(2);
+          el.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
+        });
+      }
+      requestAnimationFrame(animateParallax);
+    }
+    requestAnimationFrame(animateParallax);
+
+    /* =====================================================================
+     * 3. HERO & CTA AVATAR STACKS
+     * ===================================================================== */
+    document.getElementById('heroAvatarStack').innerHTML = ['omar', 'salma', 'mariam', 'karim']
+      .map(k => `<div class="avatar-wave-item w-8 h-8 rounded-full bg-[#EFF4F8] ring-2 ring-white overflow-hidden">${renderClayAvatar(k, 'w-8 h-8')}</div>`)
+      .join('');
+
+    document.getElementById('bezelUserAvatar').innerHTML = renderClayAvatar('youssef', 'w-8 h-8');
+
+    document.getElementById('ctaAvatars').innerHTML = ['kamal', 'salma', 'mariam', 'omar', 'karim']
+      .map(k => `<div class="avatar-wave-item w-11 h-11 rounded-full bg-[#EFF4F8] ring-2 ring-[#020101] overflow-hidden">${renderClayAvatar(k, 'w-11 h-11')}</div>`)
+      .join('');
+
+    /* =====================================================================
+     * 4. INTERACTIVE STUDENT HOME PAGE PREVIEW (Learning Path + Leaderboard)
+     * ===================================================================== */
+    const PREVIEW_SUBJECTS = {
+      sec1: [
+        {
+          id: 'l1', unit: '11', status: 'Completed', pct: 100, hasEx: false, pillBg: 'bg-[#DFF3F7]', icon: '🐍',
+          title: { en: 'Python Variables & Types', ar: 'المتغيرات وأنواع البيانات' },
+          topic: { en: 'Python Core • p. 34', ar: 'أساسيات بايثون • ص 34' },
+          duration: { en: '25 min', ar: '25 د' },
+          desc: { en: 'Data types, input casting & f-strings. Completed (+10 pts earned).', ar: 'أنواع البيانات وتحويل المدخلات. مكتمل (+10 نقاط).' }
+        },
+        {
+          id: 'l2', unit: '12', status: 'Completed', pct: 100, hasEx: true, pillBg: 'bg-[#FFF0A8]', icon: '⚡',
+          title: { en: 'Functions & Local Scope', ar: 'الدوال ونطاق المتغيرات' },
+          topic: { en: 'Python Core • p. 42', ar: 'أساسيات بايثون • ص 42' },
+          duration: { en: '35 min', ar: '35 د' },
+          desc: { en: 'Modular Python functions with parameters and return values.', ar: 'كتابة دوال بايثون بالمعاملات وقيم الإرجاع.' }
+        },
+        {
+          id: 'l3', unit: '12', status: 'In Progress', pct: 65, hasEx: false, pillBg: 'bg-[#FFF0A8]', icon: '🔁',
+          title: { en: 'Nested Loops & Tracing', ar: 'تتبع الحلقات المتداخلة' },
+          topic: { en: 'Algorithms • p. 48', ar: 'الخوارزميات • ص 48' },
+          duration: { en: '40 min', ar: '40 د' },
+          desc: { en: 'Master 2D loop dry-run tables. Click +10 pts to mark complete!', ar: 'أتقن جداول تتبع الحلقات. اضغط +10 نقاط لإكمال الدرس!' }
+        },
+        {
+          id: 'lavender', isLavender: true, time: '08:30',
+          title: { en: 'Data Structures & Loops', ar: 'هياكل البيانات والحلقات' },
+          desc: { en: 'Unlisted video walkthrough covering 2D lists and nested loop dry-run tables.', ar: 'شرح فيديو تفاعلي للقوائم ثنائية الأبعاد وجداول تتبع الحلقات المتداخلة.' }
+        },
+        {
+          id: 'l4', unit: '13', status: 'In Progress', pct: 45, hasEx: false, pillBg: 'bg-[#DFF3F7]', icon: '🌐',
+          title: { en: 'HTML5 & CSS Bento Layouts', ar: 'تخطيطات HTML5 و CSS' },
+          topic: { en: 'Web Dev • p. 71', ar: 'تطوير الويب • ص 71' },
+          duration: { en: '30 min', ar: '30 د' },
+          desc: { en: 'Semantic tags and responsive CSS Grid cards for Baccalaureate web units.', ar: 'العناصر الدلالية وشبكات CSS Grid المتجاوبة لمنهج الويب.' }
+        },
+        {
+          id: 'l5', unit: '13', status: 'Not Started', pct: 0, hasEx: false, pillBg: 'bg-[#DFF3F7]', icon: '⚙️',
+          title: { en: 'JS DOM & Interactive Events', ar: 'أحداث DOM بجافاسكريبت' },
+          topic: { en: 'Web Dev • p. 84', ar: 'تطوير الويب • ص 84' },
+          duration: { en: '45 min', ar: '45 د' },
+          desc: { en: 'Connect buttons, inputs, and live UI updates with addEventListener.', ar: 'ربط الأزرار والمدخلات وتحديث الواجهة بـ addEventListener.' }
+        }
+      ],
+      sec2: [
+        {
+          id: 's1', unit: '04', status: 'Completed', pct: 100, hasEx: false, pillBg: 'bg-[#DFF3F7]', icon: '🗄️',
+          title: { en: 'Relational Schemas & Keys', ar: 'المخططات العلائقية والمفاتيح' },
+          topic: { en: 'Databases • p. 22', ar: 'قواعد البيانات • ص 22' },
+          duration: { en: '30 min', ar: '30 د' },
+          desc: { en: 'Primary keys, foreign keys, and 1-to-many table relationships.', ar: 'المفاتيح الأساسية والأجنبية وعلاقات الجداول.' }
+        },
+        {
+          id: 's2', unit: '05', status: 'In Progress', pct: 60, hasEx: false, pillBg: 'bg-[#FFF0A8]', icon: '📊',
+          title: { en: 'SQL SELECT, JOIN & HAVING', ar: 'استعلامات SQL و HAVING' },
+          topic: { en: 'SQL • p. 39', ar: 'قواعد البيانات • ص 39' },
+          duration: { en: '45 min', ar: '45 د' },
+          desc: { en: 'Filter grouped rows with HAVING vs WHERE across normalized tables.', ar: 'تصفية المجموعات بـ HAVING مقارنة بـ WHERE.' }
+        },
+        {
+          id: 'lavender2', isLavender: true, time: '11:15',
+          title: { en: 'Web Architecture & REST APIs', ar: 'معمارية الويب و REST APIs' },
+          desc: { en: 'Visual overview of Client-Server HTTP requests, status codes, and JSON payloads.', ar: 'شرح مرئي لطلبات HTTP ورموز الحالة وبيانات JSON.' }
+        },
+        {
+          id: 's3', unit: '06', status: 'Not Started', pct: 0, hasEx: false, pillBg: 'bg-[#DFF3F7]', icon: '✨',
+          title: { en: 'Intro to AI & Prompt Safety', ar: 'مقدمة الذكاء الاصطناعي والأمان' },
+          topic: { en: 'AI Concepts • p. 64', ar: 'الذكاء الاصطناعي • ص 64' },
+          duration: { en: '20 min', ar: '20 د' },
+          desc: { en: 'Grounded curriculum AI, RAG citations, and prompt safety fundamentals.', ar: 'تقييد الذكاء الاصطناعي بالمنهج والمصادر وأساسيات الأمان.' }
+        }
+      ]
+    };
+
+    let previewSubject = 'sec1';
+    let previewStatusFilter = 'all';
+    let activeCardId = 'l3';
+    let previewPoints = 1640;
+    let previewOptIn = true;
+    let currentLbMode = 'week';
+
+    function getBadgeTier(pts) {
+      if (pts >= 3000) return 'Platinum';
+      if (pts >= 1500) return 'Gold';
+      if (pts >= 500) return 'Silver';
+      return 'Bronze';
+    }
+
+    function updatePreviewStats() {
+      const badge = getBadgeTier(previewPoints);
+      const formatted = previewPoints.toLocaleString();
+      document.getElementById('previewNavPoints').textContent = formatted;
+      document.getElementById('previewNavBadge').textContent = badge;
+      document.getElementById('kpiPreviewPoints').textContent = formatted;
+
+      const left = Math.max(0, 3000 - previewPoints);
+      document.getElementById('kpiPreviewToPlat').textContent = currentLang === 'ar'
+        ? (left === 0 ? 'تم فتح البلاتيني!' : `متبقي ${left.toLocaleString()} للبلاتيني`)
+        : (left === 0 ? 'Platinum Unlocked!' : `${left.toLocaleString()} to Platinum`);
+
+      const pctPlat = Math.min(100, Math.round((previewPoints / 3000) * 100));
+      document.getElementById('miniPlatPct').textContent = `${pctPlat}%`;
+      document.getElementById('miniPlatBar').style.width = `${pctPlat}%`;
+
+      const lessons = PREVIEW_SUBJECTS[previewSubject].filter(x => !x.isLavender);
+      const done = lessons.filter(x => x.status === 'Completed').length;
+      document.getElementById('kpiPreviewPct').textContent = Math.round((done / lessons.length) * 100);
+      document.getElementById('kpiPreviewDone').textContent = currentLang === 'ar'
+        ? `${done} / ${lessons.length} دروس`
+        : `${done} / ${lessons.length} lessons`;
+
+      const tiers = [
+        { name: 'Bronze', pts: 100, icon: '🥉' },
+        { name: 'Silver', pts: 500, icon: '🥈' },
+        { name: 'Gold', pts: 1500, icon: '🥇' },
+        { name: 'Platinum', pts: 3000, icon: '💎' }
+      ];
+      document.getElementById('miniBadgesRow').innerHTML = tiers.map(t => {
+        const unlocked = previewPoints >= t.pts;
+        const active = badge === t.name;
+        return `
+          <div class="rounded-xl p-1.5 border ${active ? 'bg-[#FFF0A8] border-[#e6d36a]' : unlocked ? 'bg-[#EFF4F8] border-transparent' : 'bg-[#EFF4F8]/50 border-dashed border-[#C4CFCE] opacity-55'}">
+            <div class="text-sm ${unlocked ? '' : 'grayscale'}">${t.icon}</div>
+            <div class="text-[9px] font-extrabold text-[#020101]">${t.name}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderPeerCards(filterText = '') {
+      const grid = document.getElementById('peerCardsGrid');
+      const q = (filterText || '').trim().toLowerCase();
+      const lang = currentLang;
+      const items = PREVIEW_SUBJECTS[previewSubject];
+
+      const filtered = items.filter(c => {
+        if (c.isLavender) {
+          if (previewStatusFilter !== 'all') return false;
+          return !q || c.title[lang].toLowerCase().includes(q);
+        }
+        const matchStatus = previewStatusFilter === 'all' || c.status === previewStatusFilter;
+        const matchText = !q || c.title[lang].toLowerCase().includes(q) || c.topic[lang].toLowerCase().includes(q) || c.unit.includes(q);
+        return matchStatus && matchText;
+      });
+
+      grid.innerHTML = filtered.map(card => {
+        if (card.isLavender) {
+          const safeTitle = card.title[lang].replace(/'/g, "\\'");
+          const safeDesc = card.desc[lang].replace(/'/g, "\\'");
+          return `
+            <div onclick="openLessonModal('${safeTitle}', 'Video • ${card.time}', '${safeDesc}')"
+                 class="peer-card relative bg-[#F3D4FE] rounded-[22px] p-4 flex flex-col items-center justify-between text-center cursor-pointer min-h-[188px] overflow-hidden border border-[#e3b8f5]">
+              <span class="absolute top-3 left-4 font-mono text-xs font-bold text-[#273E41]/50 animate-float-slow" dir="ltr">&lt;/&gt;</span>
+              <span class="absolute top-10 right-4 font-mono text-xs font-bold text-[#706155]/50 animate-float-delayed" dir="ltr">{ }</span>
+              <div class="play-ripple mt-2 w-12 h-12 rounded-full bg-white/95 shadow-md flex items-center justify-center text-[#020101] hover:scale-105 transition-transform">
+                <svg class="w-4 h-4 ml-0.5" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+              </div>
+              <div class="my-2 font-extrabold text-xs sm:text-sm text-[#020101] leading-tight">${card.title[lang]}</div>
+              <div class="inline-flex items-center gap-1 bg-white/90 text-[#020101] text-[10px] font-bold px-2.5 py-1 rounded-full shadow-sm">
+                ${lang === 'ar' ? `كمل مشاهدة ${card.time}` : `Keep watching ${card.time}`}
+              </div>
+            </div>
+          `;
+        }
+
+        const tiltedClass = card.id === activeCardId ? 'is-tilted border-[#020101]/25' : 'border-transparent';
+        const statusChip = card.status === 'Completed'
+          ? `<span class="text-[9px] font-bold bg-[#DFF3F7] text-[#273E41] px-2 py-0.5 rounded-full">${lang === 'ar' ? '✓ مكتمل' : '✓ Done'}</span>`
+          : card.status === 'In Progress'
+          ? `<span class="text-[9px] font-bold bg-[#FFF0A8] text-[#020101] px-2 py-0.5 rounded-full">${lang === 'ar' ? 'قيد الدراسة' : 'Active'}</span>`
+          : `<span class="text-[9px] font-bold bg-[#EFF4F8] text-[#A1A19C] px-2 py-0.5 rounded-full">${lang === 'ar' ? 'جديد' : 'New'}</span>`;
+
+        return `
+          <div onclick="selectPeerCard('${card.id}')"
+               class="peer-card ${tiltedClass} bg-white rounded-[22px] p-3.5 border shadow-bento cursor-pointer flex flex-col justify-between min-h-[188px]">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 mb-2 flex-wrap">
+                  <span class="font-mono text-xs font-extrabold text-[#020101]">U${card.unit}</span>
+                  ${statusChip}
+                </div>
+                <div class="font-extrabold text-xs sm:text-sm text-[#020101] leading-snug">${card.title[lang]}</div>
+                <div class="text-[10px] font-medium text-[#A1A19C] mt-0.5">${card.topic[lang]}</div>
+              </div>
+              <span class="w-10 h-10 rounded-2xl ${card.pillBg} flex items-center justify-center text-base shrink-0">${card.icon}</span>
+            </div>
+
+            <div class="mt-3 pt-1">
+              <div class="relative bg-[#EFF4F8] rounded-xl px-2.5 py-2 overflow-hidden">
+                <div class="absolute inset-y-0 start-0 ${card.pillBg} rounded-xl transition-all duration-500" style="width: ${card.pct}%;"></div>
+                <div class="relative flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="text-[10px] font-bold text-[#020101] truncate">${card.pct}% ${lang === 'ar' ? 'مكتمل' : 'complete'}</div>
+                    <div class="text-[9px] text-[#706155]">${card.duration[lang]}</div>
+                  </div>
+                  ${WAVEFORM_SVG}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('') || `<div class="col-span-full bg-white rounded-2xl p-6 text-center text-xs text-[#706155]">No matching lessons.</div>`;
+
+      updateActiveBanner();
+      updatePreviewStats();
+    }
+
+    function updateActiveBanner() {
+      const lang = currentLang;
+      const lessons = PREVIEW_SUBJECTS[previewSubject].filter(c => !c.isLavender);
+      const card = lessons.find(c => c.id === activeCardId) || lessons[0];
+      if (!card) return;
+      activeCardId = card.id;
+      document.getElementById('bannerUnit').textContent = 'U' + card.unit;
+      document.getElementById('bannerTitle').textContent = card.title[lang];
+      document.getElementById('bannerDesc').textContent = card.desc[lang];
+
+      const btn = document.getElementById('bannerCompleteBtn');
+      if (card.status === 'Completed') {
+        btn.textContent = lang === 'ar' ? '✓ مكتمل' : '✓ Done';
+        btn.disabled = true;
+        btn.className = 'bg-[#DFF3F7] text-[#273E41] text-[11px] font-bold px-3 py-1.5 rounded-full opacity-80 cursor-default';
+      } else {
+        btn.textContent = lang === 'ar' ? 'إكمال (+10)' : 'Complete (+10)';
+        btn.disabled = false;
+        btn.className = 'bg-[#FFF0A8] hover:bg-[#f7e280] text-[#020101] text-[11px] font-bold px-3 py-1.5 rounded-full transition-all active:scale-95 cursor-pointer';
+      }
+    }
+
+    function selectPeerCard(id) {
+      activeCardId = id;
+      renderPeerCards(document.getElementById('peerSearchInput').value);
+    }
+
+    document.getElementById('bannerCompleteBtn').addEventListener('click', (e) => {
+      const card = PREVIEW_SUBJECTS[previewSubject].find(c => c.id === activeCardId);
+      if (!card || card.status === 'Completed') return;
+      card.status = 'Completed';
+      card.pct = 100;
+      previewPoints += 10;
+      triggerConfetti(e.currentTarget);
+      renderPeerCards(document.getElementById('peerSearchInput').value);
+      renderLeaderboard(currentLbMode);
+    });
+
+    document.getElementById('peerSearchInput').addEventListener('input', e => renderPeerCards(e.target.value));
+    document.getElementById('previewSubjectSelect').addEventListener('change', (e) => {
+      previewSubject = e.target.value;
+      const first = PREVIEW_SUBJECTS[previewSubject].find(c => !c.isLavender);
+      activeCardId = first ? first.id : null;
+      renderPeerCards(document.getElementById('peerSearchInput').value);
+    });
+    document.querySelectorAll('.preview-status-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        previewStatusFilter = btn.dataset.pstatus;
+        document.querySelectorAll('.preview-status-btn').forEach(b => {
+          b.className = 'preview-status-btn bg-white text-[#273E41] border border-[#C4CFCE] text-[11px] font-semibold px-3 py-1 rounded-full cursor-pointer';
+        });
+        btn.className = 'preview-status-btn bg-[#020101] text-white text-[11px] font-bold px-3 py-1 rounded-full cursor-pointer';
+        renderPeerCards(document.getElementById('peerSearchInput').value);
+      });
+    });
+    document.getElementById('bannerOpenBtn').addEventListener('click', () => {
+      const lang = currentLang;
+      const card = PREVIEW_SUBJECTS[previewSubject].find(c => c.id === activeCardId) || PREVIEW_SUBJECTS[previewSubject][0];
+      openLessonModal(card.title[lang], `Unit ${card.unit} • ${card.duration[lang]}`, card.desc[lang]);
+    });
+
+    /* =====================================================================
+     * 5. OPT-IN LEADERBOARD (Weekly Sat–Fri & All Time)
+     * ===================================================================== */
+    function renderLeaderboard(mode = 'week') {
+      currentLbMode = mode;
+      const ar = currentLang === 'ar';
+      document.getElementById('lbSubHint').textContent = mode === 'week'
+        ? (ar ? 'السبت–الجمعة (القاهرة)' : 'Sat–Fri (Cairo)')
+        : (ar ? 'إجمالي النقاط' : 'All-Time Points');
+
+      const pool = mode === 'week'
+        ? [
+            { name: ar ? 'كمال طارق' : 'Kamal Tarek', avatar: 'kamal', pts: 620, badge: 'Gold' },
+            { name: ar ? 'عمر خالد' : 'Omar Khaled', avatar: 'omar', pts: 540, badge: 'Gold' },
+            { name: ar ? 'سلمى طارق' : 'Salma Tarek', avatar: 'salma', pts: 485, badge: 'Silver' },
+            { name: ar ? 'مريم حسن' : 'Mariam Hassan', avatar: 'mariam', pts: 390, badge: 'Silver' }
+          ]
+        : [
+            { name: ar ? 'نورهان علي' : 'Nourhan Ali', avatar: 'nourhan', pts: 3180, badge: 'Platinum' },
+            { name: ar ? 'كمال طارق' : 'Kamal Tarek', avatar: 'kamal', pts: 2420, badge: 'Gold' },
+            { name: ar ? 'مريم حسن' : 'Mariam Hassan', avatar: 'mariam', pts: 1890, badge: 'Gold' },
+            { name: ar ? 'عمر خالد' : 'Omar Khaled', avatar: 'omar', pts: 1410, badge: 'Silver' }
+          ];
+
+      const list = [...pool];
+      if (previewOptIn) {
+        const selfPts = mode === 'week' ? 460 + (previewPoints - 1640) : previewPoints;
+        list.push({ name: ar ? 'يوسف عادل (أنت)' : 'Youssef Adel (You)', avatar: 'youssef', pts: selfPts, badge: getBadgeTier(previewPoints), isSelf: true });
+      }
+      list.sort((a, b) => b.pts - a.pts);
+
+      const champ = list[0];
+      const rows = list.slice(1, 5);
+      const bgs = ['bg-[#F3D4FE]', 'bg-[#FFF0A8]', 'bg-[#DFF3F7]', 'bg-[#D6F5E3]'];
+
+      document.getElementById('lbChampion').innerHTML = `
+        <div class="relative mb-1.5 animate-pop">
+          <div class="w-14 h-14 rounded-full bg-[#F3D4FE]/70 p-1 shadow-sm">${renderClayAvatar(champ.avatar, 'w-12 h-12 mx-auto')}</div>
+          <span class="absolute -bottom-1 left-1/2 -translate-x-1/2 w-5 h-5 rounded-full bg-[#FFF0A8] text-[#020101] text-[10px] font-extrabold flex items-center justify-center border border-white shadow-sm">1</span>
+        </div>
+        <div class="font-extrabold text-xs text-[#020101] mt-1">${champ.name}</div>
+        <span class="mt-1 inline-block bg-[#020101] text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full -rotate-2 shadow-sm">
+          ${champ.pts.toLocaleString()} pts • ${champ.badge}
+        </span>
+      `;
+
+      document.getElementById('lbRows').innerHTML = rows.map((r, i) => `
+        <div class="animate-row-in flex items-center justify-between ${r.isSelf ? 'bg-[#DFF3F7]/70 border-[#273E41]/35' : 'bg-white border-[#EFF4F8]'} border rounded-2xl px-2.5 py-1.5 shadow-sm" style="animation-delay: ${i * 45}ms;">
+          <div class="flex items-center gap-2 min-w-0">
+            <div class="w-7 h-7 rounded-full bg-[#EFF4F8] overflow-hidden shrink-0">${renderClayAvatar(r.avatar, 'w-7 h-7')}</div>
+            <div class="min-w-0">
+              <div class="text-[11px] font-bold text-[#020101] truncate">${r.name}</div>
+              <div class="text-[9px] text-[#706155] font-mono">${r.pts.toLocaleString()} pts • ${r.badge}</div>
+            </div>
+          </div>
+          <span class="w-5 h-5 rounded-full ${bgs[i % bgs.length]} text-[#020101] text-[10px] font-extrabold flex items-center justify-center shrink-0">${i + 2}</span>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('lbWeekBtn').addEventListener('click', () => {
+      document.getElementById('lbWeekBtn').className = 'px-2.5 py-1 rounded-full bg-[#020101] text-white transition-all cursor-pointer';
+      document.getElementById('lbAllBtn').className = 'px-2.5 py-1 rounded-full text-[#706155] hover:text-[#020101] transition-all cursor-pointer';
+      renderLeaderboard('week');
+    });
+    document.getElementById('lbAllBtn').addEventListener('click', () => {
+      document.getElementById('lbAllBtn').className = 'px-2.5 py-1 rounded-full bg-[#020101] text-white transition-all cursor-pointer';
+      document.getElementById('lbWeekBtn').className = 'px-2.5 py-1 rounded-full text-[#706155] hover:text-[#020101] transition-all cursor-pointer';
+      renderLeaderboard('all');
+    });
+    document.getElementById('lbOptInBtn').addEventListener('click', () => {
+      previewOptIn = !previewOptIn;
+      const btn = document.getElementById('lbOptInBtn');
+      const knob = document.getElementById('lbOptInKnob');
+      btn.className = `relative w-9 h-4.5 rounded-full ${previewOptIn ? 'bg-[#273E41]' : 'bg-[#C4CFCE]'} p-0.5 transition-colors cursor-pointer flex items-center`;
+      knob.className = `w-3.5 h-3.5 rounded-full bg-white shadow-sm transform ${previewOptIn ? 'translate-x-4 rtl:-translate-x-4' : 'translate-x-0'} transition-transform`;
+      renderLeaderboard(currentLbMode);
+    });
+
+    renderPeerCards();
+    renderLeaderboard('week');
+
+    /* =====================================================================
+     * 6. SCROLL-DRIVEN ALTERNATING CURRICULUM ROADMAP (1-2-3-4)
+     * ===================================================================== */
+    const ROADMAP_STEPS = [
+      {
+        num: '01', threshold: 0.16,
+        cardBg: 'bg-[#020101] text-[#EFF4F8] border-[#273E41]',
+        badgeBg: 'bg-[#DFF3F7] text-[#020101]',
+        subColor: 'text-[#C4CFCE]',
+        pillBg: 'bg-white/10 text-[#FFF0A8]',
+        btnCls: 'bg-[#EFF4F8] hover:bg-[#DFF3F7] text-[#020101]',
+        unit: { en: 'Unit 01 • Python Core', ar: 'الوحدة 01 • بايثون الأساسي' },
+        title: { en: 'Python Foundations & Loops', ar: 'أساسيات بايثون والحلقات' },
+        desc: { en: 'Variables, lists, functions & dry-run loop tracing directly from the official textbook.', ar: 'المتغيرات، القوائم، الدوال وتتبع الحلقات مباشرة من الكتاب المدرسي.' },
+        chip: 'def solve():',
+        meta: { en: 'Textbook p. 34 • 6 Labs', ar: 'الكتاب ص 34 • 6 تمارين' }
+      },
+      {
+        num: '02', threshold: 0.38,
+        cardBg: 'bg-[#FFF0A8] text-[#020101] border-[#e6d36a]',
+        badgeBg: 'bg-[#020101] text-[#FFF0A8]',
+        subColor: 'text-[#706155]',
+        pillBg: 'bg-white/80 text-[#020101]',
+        btnCls: 'bg-[#020101] hover:bg-[#273E41] text-white',
+        unit: { en: 'Unit 04 • Algorithms', ar: 'الوحدة 04 • الخوارزميات' },
+        title: { en: 'Binary Search & Recursion', ar: 'البحث الثنائي والاستدعاء الذاتي' },
+        desc: { en: 'Master O(log n) divide-and-conquer search, sorting steps, and call stack frames.', ar: 'أتقن البحث الثنائي O(log n)، خوارزميات الترتيب، وتتبع مكدّس الاستدعاء.' },
+        chip: 'O(log n)',
+        meta: { en: 'Textbook p. 54 • 5 Labs', ar: 'الكتاب ص 54 • 5 تمارين' }
+      },
+      {
+        num: '03', threshold: 0.60,
+        cardBg: 'bg-[#F3D4FE] text-[#020101] border-[#dfbaf0]',
+        badgeBg: 'bg-white/90 text-[#020101]',
+        subColor: 'text-[#706155]',
+        pillBg: 'bg-white/80 text-[#273E41]',
+        btnCls: 'bg-[#020101] hover:bg-[#273E41] text-white',
+        unit: { en: 'Unit 11 • Web & SQL', ar: 'الوحدة 11 • الويب وقواعد البيانات' },
+        title: { en: 'JS DOM & Relational SQL', ar: 'أحداث DOM واستعلامات SQL' },
+        desc: { en: 'Wire interactive browser events and filter grouped database tables with HAVING.', ar: 'برمج أحداث المتصفح التفاعلية وصفّ الجداول العلائقية بـ GROUP BY و HAVING.' },
+        chip: 'SELECT *',
+        meta: { en: 'Textbook p. 71 • 5 Labs', ar: 'الكتاب ص 71 • 5 تمارين' }
+      },
+      {
+        num: '04', threshold: 0.80,
+        cardBg: 'bg-[#273E41] text-[#EFF4F8] border-[#020101]/40',
+        badgeBg: 'bg-[#FFF0A8] text-[#020101]',
+        subColor: 'text-[#C4CFCE]',
+        pillBg: 'bg-[#020101]/50 text-[#DFF3F7]',
+        btnCls: 'bg-[#DFF3F7] hover:bg-[#FFF0A8] text-[#020101]',
+        unit: { en: 'Unit 20 • Exam Prep', ar: 'الوحدة 20 • الاستعداد للامتحان' },
+        title: { en: 'Timed Baccalaureate Mocks', ar: 'امتحانات البكالوريا التجريبية' },
+        desc: { en: '60-minute Ministry-style timed mocks with instant weak-topic AI study paths.', ar: 'امتحانات موقوتة على نمط الوزارة مع تشخيص فوري لنقاط الضعف وخطة مراجعة.' },
+        chip: '60:00 TIMED',
+        meta: { en: '3 Attempts • +5 pts / Q', ar: '3 محاولات • +5 نقاط للسؤال' }
+      }
+    ];
+
+    function buildRoadmapCardInner(step, lang) {
+      const ar = lang === 'ar';
+      const safeTitle = step.title[lang].replace(/'/g, "\\'");
+      const safeBadge = `${step.unit[lang]} • ${step.meta[lang]}`.replace(/'/g, "\\'");
+      const safeDesc = step.desc[lang].replace(/'/g, "\\'");
+      return `
+        <div class="${step.cardBg} border rounded-[26px] p-5 shadow-bento transition-all hover:-translate-y-1 flex flex-col justify-between gap-3.5">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <span class="font-mono text-[10px] font-bold ${step.badgeBg} px-2.5 py-1 rounded-full">${step.unit[lang]}</span>
+              <span class="font-mono text-[10px] font-extrabold ${step.pillBg} px-2.5 py-1 rounded-full" dir="ltr">${step.chip}</span>
+            </div>
+            <h3 class="text-base sm:text-lg font-extrabold leading-snug mb-1.5">${step.title[lang]}</h3>
+            <p class="text-xs ${step.subColor} leading-relaxed">${step.desc[lang]}</p>
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-2 border-t border-current/10">
+            <span class="font-mono text-[10px] font-semibold ${step.subColor}">${step.meta[lang]}</span>
+            <button onclick="openLessonModal('${safeTitle}', '${safeBadge}', '${safeDesc}')" type="button" class="${step.btnCls} text-[11px] font-extrabold px-3 py-1.5 rounded-full transition-transform active:scale-95 cursor-pointer shrink-0">
+              ${ar ? 'معاينة ←' : 'Preview →'}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderRoadmapContent() {
+      const lang = currentLang;
+      // Populate Desktop 4 Alternating Slots
+      ROADMAP_STEPS.forEach((step, idx) => {
+        const slot = document.getElementById(`roadmapCard${idx}`);
+        if (slot) slot.innerHTML = buildRoadmapCardInner(step, lang);
+      });
+
+      // Populate Mobile Vertical Cards
+      const mob = document.getElementById('mobileRoadmapCards');
+      if (mob) {
+        mob.innerHTML = ROADMAP_STEPS.map((step, idx) => `
+          <div class="relative mobile-roadmap-item" data-mstep="${idx}">
+            <span class="absolute -start-8 top-5 w-7 h-7 rounded-full bg-[#020101] text-[#FFF0A8] font-mono text-[11px] font-extrabold flex items-center justify-center border-2 border-[#EFF4F8] shadow-sm">${idx + 1}</span>
+            ${buildRoadmapCardInner(step, lang)}
+          </div>
+        `).join('');
+      }
+      updateRoadmapOnScroll();
+    }
+
+    function scrollToRoadmapStep(idx) {
+      const track = document.getElementById('roadmapScrollTrack');
+      if (!track) return;
+      const rect = track.getBoundingClientRect();
+      const trackTop = window.scrollY + rect.top;
+      const scrollable = Math.max(1, track.offsetHeight - window.innerHeight);
+      const targetProgress = Math.min(1, ROADMAP_STEPS[idx].threshold + 0.08);
+      window.scrollTo({ top: trackTop + scrollable * targetProgress, behavior: 'smooth' });
+    }
+
+    function updateRoadmapOnScroll() {
+      const track = document.getElementById('roadmapScrollTrack');
+      if (!track) return;
+
+      const rect = track.getBoundingClientRect();
+      const scrollable = Math.max(1, track.offsetHeight - window.innerHeight);
+      // Starts drawing smoothly as the sticky frame locks in and finishes at 100%
+      const raw = (-rect.top + window.innerHeight * 0.12) / (scrollable + window.innerHeight * 0.05);
+      const progress = Math.max(0, Math.min(1, raw));
+
+      // Fill the center horizontal line (0% -> 100%)
+      const lineFill = document.getElementById('roadmapLineFill');
+      if (lineFill) lineFill.style.width = `${(progress * 100).toFixed(2)}%`;
+
+      // Fill mobile vertical line
+      const mobFill = document.getElementById('mobileRoadmapLineFill');
+      if (mobFill) mobFill.style.height = `${Math.max(18, progress * 100).toFixed(1)}%`;
+
+      // Light up directional chevrons along the line as the line passes them
+      document.querySelectorAll('#roadmapArrowsLayer [data-arrow-at]').forEach(el => {
+        const at = parseFloat(el.dataset.arrowAt || 0);
+        el.classList.toggle('is-lit', progress >= at);
+      });
+      const endArrow = document.getElementById('roadmapEndArrow');
+      if (endArrow) endArrow.classList.toggle('is-lit', progress >= 0.96);
+
+      // Reveal cards, stems & nodes sequentially as scroll crosses each threshold
+      let revealedCount = 0;
+      let latestIdx = -1;
+      ROADMAP_STEPS.forEach((step, idx) => {
+        const lit = progress >= step.threshold;
+        if (lit) {
+          revealedCount++;
+          latestIdx = idx;
+        }
+        const card = document.getElementById(`roadmapCard${idx}`);
+        const stem = document.getElementById(`roadmapStem${idx}`);
+        const node = document.getElementById(`roadmapNode${idx}`);
+
+        if (card) card.classList.toggle('is-revealed', lit);
+        if (stem) stem.classList.toggle('is-lit', lit);
+        if (node) {
+          node.classList.toggle('is-lit', lit);
+          if (lit) {
+            node.className = 'roadmap-node is-lit absolute top-1/2 -translate-y-1/2 -translate-x-1/2 rtl:translate-x-1/2 w-9 h-9 rounded-full bg-[#020101] border-2 border-[#020101] text-[#FFF0A8] font-mono text-xs font-extrabold flex items-center justify-center shadow-md cursor-pointer z-10';
+          } else {
+            node.className = 'roadmap-node absolute top-1/2 -translate-y-1/2 -translate-x-1/2 rtl:translate-x-1/2 w-9 h-9 rounded-full bg-white border-2 border-[#C4CFCE] text-[#706155] font-mono text-xs font-extrabold flex items-center justify-center shadow-sm cursor-pointer z-10';
+          }
+        }
+      });
+
+      // Highlight the currently reached card
+      ROADMAP_STEPS.forEach((_, idx) => {
+        const card = document.getElementById(`roadmapCard${idx}`);
+        if (card) card.classList.toggle('is-current', idx === latestIdx);
+      });
+
+      // Update header step pill counter & dots
+      const label = document.getElementById('roadmapStepLabel');
+      if (label) label.textContent = `${revealedCount} / 4`;
+      document.querySelectorAll('.roadmap-pill-dot').forEach((dot, idx) => {
+        dot.className = idx < revealedCount
+          ? 'roadmap-pill-dot w-5 h-2.5 rounded-full bg-[#020101] transition-all cursor-pointer'
+          : 'roadmap-pill-dot w-2.5 h-2.5 rounded-full bg-[#C4CFCE] transition-all cursor-pointer';
+      });
+    }
+
+    window.addEventListener('scroll', updateRoadmapOnScroll, { passive: true });
+    window.addEventListener('resize', updateRoadmapOnScroll, { passive: true });
+    renderRoadmapContent();
+
+    /* =====================================================================
+     * 7. INTERACTIVE LIVE CODE SANDBOX (Sequential Output + Confetti + Hint)
+     * ===================================================================== */
+    const SANDBOX_PRESETS = {
+      grade: {
+        file: 'grade_calculator.py',
+        hints: [
+          '💡 Hint 1/2: Check the highest threshold (score >= 90) first before checking lower tiers so high scores do not match earlier branches.',
+          '✨ Hint 2/2: Use elif score >= 75: return "Very Good (B)" and fall back to return "Pass (C)" for all other scores.'
+        ],
+        code: `def bac_grade(score):\n    if score >= 90:\n        return "Distinction (A+)"\n    elif score >= 75:\n        return "Very Good (B)"\n    return "Pass (C)"\n\nprint("Student Result:", bac_grade(94))`,
+        lines: [
+          '> Running grade_calculator.py...',
+          'Student Result: Distinction (A+)',
+          '✓ Test 1 (score=94) -> Distinction (A+)',
+          '✓ Test 2 (score=82) -> Very Good (B)',
+          '✓ Test 3 (score=68) -> Pass (C)',
+          '✓ Test 4 (edge=90)  -> Distinction (A+)',
+          '0.02s • All 4 test cases passed (+50 XP)'
+        ]
+      },
+      binary: {
+        file: 'binary_search.py',
+        hints: [
+          '💡 Hint 1/2: On each step, compute mid = (low + high) // 2 and compare arr[mid] with target.',
+          '✨ Hint 2/2: If arr[mid] < target, move low = mid + 1; otherwise move high = mid - 1 until low > high.'
+        ],
+        code: `def binary_search(arr, target):\n    low, high = 0, len(arr) - 1\n    while low <= high:\n        mid = (low + high) // 2\n        if arr[mid] == target:\n            return mid\n        elif arr[mid] < target:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return -1\n\nprint("Index:", binary_search([10, 24, 35, 48, 62], 48))`,
+        lines: [
+          '> Running binary_search.py...',
+          'Index: 3',
+          '✓ Test 1 (target=48) -> index 3 (2 steps)',
+          '✓ Test 2 (target=10) -> index 0 (2 steps)',
+          '✓ Test 3 (target=99) -> -1 (not found)',
+          '✓ Test 4 (O(log n))  -> Verified',
+          '0.01s • All 4 test cases passed (+50 XP)'
+        ]
+      },
+      recursion: {
+        file: 'recursion_trace.py',
+        hints: [
+          '💡 Hint 1/2: Every recursive function needs a base case that stops the call stack from growing infinitely.',
+          '✨ Hint 2/2: Return 1 when n <= 1, and multiply n * factorial(n - 1) for the recursive step.'
+        ],
+        code: `def factorial(n):\n    if n <= 1:\n        return 1\n    return n * factorial(n - 1)\n\nfor k in range(1, 6):\n    print(f"{k}! = {factorial(k)}")`,
+        lines: [
+          '> Running recursion_trace.py...',
+          '1! = 1  |  2! = 2  |  3! = 6  |  4! = 24  |  5! = 120',
+          '✓ Base case n <= 1 verified',
+          '✓ Stack depth optimal (5 frames)',
+          '0.02s • All test cases passed (+50 XP)'
+        ]
+      }
+    };
+
+    let currentPreset = 'grade';
+    let currentHintIdx = 0;
+    let runTimers = [];
+    const codeEditorEl = document.getElementById('codeEditor');
+    const consoleOutputEl = document.getElementById('consoleOutput');
+    const xpBadgeEl = document.getElementById('xpBadge');
+    const aiHintBubbleEl = document.getElementById('aiHintBubble');
+
+    function clearRunTimers() {
+      runTimers.forEach(t => clearTimeout(t));
+      runTimers = [];
+    }
+
+    function loadPreset(key) {
+      clearRunTimers();
+      currentPreset = key;
+      currentHintIdx = 0;
+      const p = SANDBOX_PRESETS[key];
+      document.getElementById('editorFileName').textContent = p.file;
+      codeEditorEl.value = p.code;
+      consoleOutputEl.textContent = 'Ready. Click "Run Code ▶" to execute and verify Baccalaureate test cases...';
+      xpBadgeEl.classList.add('hidden');
+      aiHintBubbleEl.classList.add('hidden');
+      aiHintBubbleEl.textContent = p.hints[0];
+    }
+
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.preset-btn').forEach(b => {
+          b.className = 'preset-btn w-full text-left bg-white hover:bg-[#EFF4F8] text-[#020101] p-4 rounded-2xl border border-[#C4CFCE] transition-all hover:-translate-y-0.5 cursor-pointer';
+          b.querySelector('p').className = 'text-xs text-[#706155]';
+        });
+        btn.className = 'preset-btn w-full text-left bg-[#273E41] text-white p-4 rounded-2xl border-2 border-[#273E41] shadow-md transition-all hover:-translate-y-0.5 cursor-pointer';
+        btn.querySelector('p').className = 'text-xs text-[#C4CFCE]';
+        loadPreset(btn.dataset.preset);
+      });
+    });
+
+    document.getElementById('aiHintBtn').addEventListener('click', () => {
+      const hints = SANDBOX_PRESETS[currentPreset].hints;
+      if (aiHintBubbleEl.classList.contains('hidden')) {
+        currentHintIdx = 0;
+        aiHintBubbleEl.textContent = hints[0];
+        aiHintBubbleEl.classList.remove('hidden');
+      } else if (currentHintIdx === 0) {
+        currentHintIdx = 1;
+        aiHintBubbleEl.textContent = hints[1];
+      } else {
+        aiHintBubbleEl.classList.add('hidden');
+      }
+    });
+
+    document.getElementById('runCodeBtn').addEventListener('click', (e) => {
+      clearRunTimers();
+      const lines = SANDBOX_PRESETS[currentPreset].lines;
+      consoleOutputEl.textContent = '';
+      xpBadgeEl.classList.add('hidden');
+
+      lines.forEach((line, idx) => {
+        const t = setTimeout(() => {
+          consoleOutputEl.textContent += (idx === 0 ? '' : '\n') + line;
+          if (idx === lines.length - 1) {
+            xpBadgeEl.classList.remove('hidden');
+            xpBadgeEl.classList.remove('animate-pop');
+            void xpBadgeEl.offsetWidth;
+            xpBadgeEl.classList.add('animate-pop');
+            triggerConfetti(e.currentTarget);
+          }
+        }, idx * 140);
+        runTimers.push(t);
+      });
+    });
+
+    loadPreset('grade');
+
+    /* =====================================================================
+     * 8. INTERACTIVE 3D BILINGUAL FLASHCARDS
+     * ===================================================================== */
+    const FLASHCARDS = [
+      { tag: 'Binary Search • بحث ثنائي (1/4)', q: 'What is the worst-case time complexity of Binary Search on a sorted list of n elements?', a: 'O(log n) — Each comparison eliminates half of the remaining search space.', code: 'mid = (low + high) // 2' },
+      { tag: 'List vs Tuple • القوائم (2/4)', q: 'What is the difference between a Python list and a tuple?', a: 'Lists are mutable (can be modified in place), whereas tuples are immutable and faster for fixed records.', code: 'scores = [95, 88]     # mutable\ncoords = (30.0, 31.2) # immutable' },
+      { tag: 'SQL HAVING • قواعد البيانات (3/4)', q: 'Which SQL clause filters grouped aggregate results like COUNT(*) > 5?', a: 'HAVING — WHERE filters individual rows before grouping; HAVING filters groups after GROUP BY.', code: 'SELECT track, COUNT(*) FROM students\nGROUP BY track HAVING COUNT(*) > 5;' },
+      { tag: 'Base Case • الاستدعاء الذاتي (4/4)', q: 'What happens if a recursive function is missing a valid base case?', a: 'Infinite recursion occurs until Python raises a RecursionError (stack overflow).', code: 'if n == 0: return 1  # essential base case' }
+    ];
+
+    let fcIndex = 0;
+    const fcInner = document.getElementById('flashcardInner');
+    const fcContainer = document.getElementById('flashcardContainer');
+
+    function renderFlashcard(dir = null) {
+      const card = FLASHCARDS[fcIndex];
+      fcInner.classList.remove('is-flipped');
+      document.getElementById('fcTag').textContent = card.tag;
+      document.getElementById('fcQuestion').textContent = card.q;
+      document.getElementById('fcAnswer').textContent = card.a;
+      document.getElementById('fcCode').textContent = card.code;
+
+      if (dir) {
+        fcContainer.classList.remove('deck-slide-next', 'deck-slide-prev');
+        void fcContainer.offsetWidth;
+        fcContainer.classList.add(dir === 'next' ? 'deck-slide-next' : 'deck-slide-prev');
+      }
+
+      document.getElementById('fcDots').innerHTML = FLASHCARDS.map((_, i) => `
+        <span class="h-2.5 rounded-full transition-all duration-300 ${i === fcIndex ? 'w-6 bg-[#020101]' : 'w-2.5 bg-[#C4CFCE]'}"></span>
+      `).join('');
+    }
+
+    fcContainer.addEventListener('click', () => fcInner.classList.toggle('is-flipped'));
+    document.getElementById('fcPrevBtn').addEventListener('click', () => {
+      fcIndex = (fcIndex - 1 + FLASHCARDS.length) % FLASHCARDS.length;
+      renderFlashcard('prev');
+    });
+    document.getElementById('fcNextBtn').addEventListener('click', () => {
+      fcIndex = (fcIndex + 1) % FLASHCARDS.length;
+      renderFlashcard('next');
+    });
+    renderFlashcard();
+
+    /* =====================================================================
+     * 9. PEER STORIES & SMOOTH CSS GRID FAQ ACCORDION
+     * ===================================================================== */
+    const TESTIMONIALS = [
+      { name: 'Salma Tarek', city: 'Cairo • Bac CS', avatar: 'salma', badge: '99% Mock Score', quote: 'The 15-minute micro-lessons and instant Python sandbox turned recursion from my hardest unit into my favorite topic.' },
+      { name: 'Omar Khaled', city: 'Alexandria • Bac CS', avatar: 'omar', badge: '42-Day Streak', quote: 'Competing on the weekly peer leaderboard kept me coding every single evening. My parents love the weekly mastery ring!' },
+      { name: 'Mariam Hassan', city: 'Minya • Bac CS', avatar: 'mariam', badge: 'Top 3 Cohort', quote: 'I practice 3D bilingual flashcards on my phone on the bus. Everything matches our Egyptian Baccalaureate CS syllabus.' }
+    ];
+
+    document.getElementById('testimonialsGrid').innerHTML = TESTIMONIALS.map(t => `
+      <div class="testimonial-card bg-white border border-[#C4CFCE]/80 rounded-[26px] p-6 shadow-bento hover:-translate-y-1.5 hover:shadow-lifted transition-all flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-full bg-[#EFF4F8] overflow-hidden">${renderClayAvatar(t.avatar, 'w-12 h-12')}</div>
+              <div>
+                <div class="font-extrabold text-sm text-[#020101]">${t.name}</div>
+                <div class="text-xs text-[#A1A19C]">${t.city}</div>
+              </div>
+            </div>
+            <span class="tilted-pill bg-[#020101] text-white text-[10px] font-bold px-3 py-1 rounded-full -rotate-2 shrink-0">${t.badge}</span>
+          </div>
+          <p class="text-sm text-[#706155] leading-relaxed">“${t.quote}”</p>
+        </div>
+      </div>
+    `).join('');
+
+    const FAQS = [
+      { q: 'Is <CodeBac/> aligned with the Egyptian Baccalaureate CS syllabus?', a: 'Yes! Every unit, coding challenge, and mock exam is mapped directly to the official Egyptian Baccalaureate Computer Science curriculum (Python, Algorithms, Web, and SQL).' },
+      { q: 'Can I code on my phone or tablet without installing anything?', a: 'Absolutely. Our cloud browser IDE runs smoothly on mobile phones, tablets, and laptops with zero setup required.' },
+      { q: 'What is included in the free tier?', a: 'You get free access to core micro-lessons, the interactive Python/Algorithms sandbox, 3D bilingual flashcards, and the weekly peer leaderboard.' },
+      { q: 'How does parent progress tracking work?', a: 'Parents link via a one-time student code to view a clean, read-only weekly mastery snapshot showing completed units, daily streaks, and mock exam readiness.' }
+    ];
+
+    document.getElementById('faqList').innerHTML = FAQS.map((f) => `
+      <div class="faq-item bg-white border border-[#C4CFCE]/80 rounded-2xl overflow-hidden transition-shadow hover:shadow-sm">
+        <button type="button" onclick="toggleFaq(this)" class="w-full flex items-center justify-between px-5 py-4 text-left font-bold text-sm sm:text-base text-[#020101] cursor-pointer">
+          <span>${f.q}</span>
+          <span class="faq-icon text-[#273E41] font-mono text-xl leading-none shrink-0 ml-3">+</span>
+        </button>
+        <div class="faq-content">
+          <div class="faq-inner">
+            <p class="px-5 pb-4 text-xs sm:text-sm text-[#706155] leading-relaxed">${f.a}</p>
+          </div>
+        </div>
+      </div>
+    `).join('');
+
+    function toggleFaq(btn) {
+      btn.closest('.faq-item').classList.toggle('is-open');
+    }
+
+    /* =====================================================================
+     * 10. INTERSECTION OBSERVER: SCROLL REVEALS, MASTERY RING & BAR CHART
+     * ===================================================================== */
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.reveal, .reveal-scale').forEach(el => revealObserver.observe(el));
+
+    let masteryAnimated = false;
+    const masteryObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting && !masteryAnimated) {
+          masteryAnimated = true;
+          document.getElementById('weeklyBars').classList.add('bars-visible');
+          requestAnimationFrame(() => {
+            document.getElementById('masteryRing').style.strokeDashoffset = '32';
+          });
+          let val = 0;
+          const target = 84;
+          const pctEl = document.getElementById('masteryPctText');
+          const step = () => {
+            val += 2;
+            if (val >= target) {
+              pctEl.textContent = `${target}%`;
+            } else {
+              pctEl.textContent = `${val}%`;
+              requestAnimationFrame(step);
+            }
+          };
+          requestAnimationFrame(step);
+          masteryObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.35 });
+
+    masteryObserver.observe(document.getElementById('masteryCard'));
+
+    /* =====================================================================
+     * 11. MODAL (WITH PLAY/PAUSE SCRUB ANIMATION) & JOIN FORM
+     * ===================================================================== */
+    const modal = document.getElementById('lessonModal');
+    const scrubBar = document.getElementById('modalScrubBar');
+    let modalPlaying = true;
+    let scrubPct = 35;
+    let scrubInterval = null;
+
+    function startScrub() {
+      stopScrub();
+      scrubInterval = setInterval(() => {
+        if (!modalPlaying) return;
+        scrubPct = scrubPct >= 100 ? 0 : scrubPct + 0.8;
+        scrubBar.style.width = `${scrubPct}%`;
+      }, 120);
+    }
+    function stopScrub() {
+      if (scrubInterval) clearInterval(scrubInterval);
+      scrubInterval = null;
+    }
+
+    function openLessonModal(title, badge, desc) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBadge').textContent = badge;
+      document.getElementById('modalDesc').textContent = desc;
+      modalPlaying = true;
+      scrubPct = 35;
+      scrubBar.style.width = '35%';
+      document.getElementById('modalPlayLabel').textContent = '⏸ Playing';
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      startScrub();
+    }
+
+    function closeLessonModal() {
+      stopScrub();
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('modalPlayToggle').addEventListener('click', () => {
+      modalPlaying = !modalPlaying;
+      document.getElementById('modalPlayLabel').textContent = modalPlaying ? '⏸ Playing' : '▶ Paused';
+    });
+    document.getElementById('closeModalBtn').addEventListener('click', closeLessonModal);
+    document.getElementById('modalCloseSecondary').addEventListener('click', closeLessonModal);
+    document.getElementById('modalTrySandbox').addEventListener('click', closeLessonModal);
+    modal.addEventListener('click', e => { if (e.target === modal) closeLessonModal(); });
+
+    document.getElementById('joinForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const conf = document.getElementById('joinConfirmation');
+      conf.classList.remove('hidden');
+      triggerConfetti(document.getElementById('joinSubmitBtn'));
+      document.getElementById('joinEmail').value = '';
+    });
+
+    /* =====================================================================
+     * 12. EN / عربي FULL-PAGE RTL PREVIEW TOGGLE
+     * ===================================================================== */
+    const I18N = {
+      en: {
+        dir: 'ltr', lang: 'en',
+        navTracks: 'Tracks', navSandbox: 'Sandbox', navLeaderboard: 'Leaderboard', navFlashcards: 'Glossary & Cards', navFaq: 'FAQ', startFree: 'Start Free',
+        heroBadge: 'Egyptian Baccalaureate • Interactive CS Platform',
+        heroTitle: 'Code the Baccalaureate.<br class="hidden sm:block" /> Learn with Your Peers.',
+        heroSub: 'Master Python, Algorithms, Web & SQL through bite-sized micro-lessons, zero-setup browser coding, 3D bilingual flashcards, and friendly weekly peer leaderboards.',
+        ctaPrimary: 'Start Coding Free', ctaSecondary: 'Try Live Sandbox',
+        heroSocial: '4,800+ Baccalaureate students building streaks this week',
+        learningPlan: 'Learning Plan', bezelCodeLab: 'Code Lab', bezelExams: 'Quizzes', bezelGlossary: 'Glossary', bezelCommunity: 'Q&A', bezelAiTutor: 'Ask AI Tutor',
+        bezelStudentName: 'Youssef Adel', bezelStudentRole: 'Bac Student',
+        homeWelcomeSub: 'Official Egyptian Baccalaureate CS Curriculum', homeWelcomeTitle: 'Welcome back, Youssef 👋',
+        kpiProgress: 'Syllabus Progress', kpiPoints: 'Points & Badge', kpiExercises: 'Code Exercises', kpiExSub: '+20 pts per solve',
+        kpiStreak: 'Daily Streak', kpiStreakVal: '14 Days', kpiStreakSub: 'Longest: 21 days',
+        peersTitle: 'My Learning Path', openUnit: 'Study Lesson',
+        filterAll: 'All', filterProgress: 'In Progress', filterDone: 'Completed', filterNew: 'Not Started',
+        recStripTitle: 'Recommended for You', recStripSub: 'Based on your quiz weak topics',
+        lbTitle: 'Leaderboard', lbWeek: 'Weekly', lbAll: 'All Time', lbOptInLabel: 'Join Board (Opt-in)', lbSubWeek: 'Sat–Fri (Cairo)',
+        badgesMiniTitle: 'Your Badges',
+        searchPlaceholder: 'Search lessons or units...',
+        tracksBadge: 'Learning Roadmap', tracksTitle: 'Your Path to Baccalaureate CS',
+        roadmapScrollHint: 'Scroll to advance ↓',
+        sandboxBadge: 'Zero-Setup Browser IDE', sandboxTitle: 'Write, Run & Pass Tests Instantly.',
+        sandboxSub: 'Practice real Egyptian Baccalaureate CS problems right in your browser with instant test-case feedback, smart Socratic hints, and points rewards.',
+        fcBadge: 'Active Recall & Insights', fcTitle: '3D Bilingual Cards & Mastery Snapshot',
+        fcSub: 'Flip cards to master key Baccalaureate CS concepts in English & Arabic, while students and parents track daily streaks and exam readiness at a glance.',
+        storiesTitle: 'Loved by Baccalaureate Students', storiesSub: 'Real progress from students across Cairo, Alexandria, and Upper Egypt.',
+        faqTitle: 'Frequently Asked Questions',
+        ctaFinalTitle: 'Ready to Ace Baccalaureate CS?',
+        ctaFinalSub: 'Join 4,800+ students coding daily. Start with full access to micro-lessons, the live Python sandbox, 3D flashcards, and weekly peer leaderboards.'
+      },
+      ar: {
+        dir: 'rtl', lang: 'ar',
+        navTracks: 'المسارات', navSandbox: 'المحرر المباشر', navLeaderboard: 'المتصدرين', navFlashcards: 'البطاقات والقاموس', navFaq: 'الأسئلة', startFree: 'ابدأ مجاناً',
+        heroBadge: 'البكالوريا المصرية • منصة برمجة تفاعلية',
+        heroTitle: 'اتقن برمجة البكالوريا.<br class="hidden sm:block" /> وتعلم مع أصحابك.',
+        heroSub: 'اتعلم بايثون، الخوارزميات، الويب وقواعد البيانات من خلال دروس سريعة، محرر كود مباشر في المتصفح، بطاقات ثلاثية الأبعاد، وتحديات أسبوعية.',
+        ctaPrimary: 'ابدأ البرمجة مجاناً', ctaSecondary: 'جرّب المحرر المباشر',
+        heroSocial: 'أكثر من 4,800 طالب بكالوريا يبنون سلسلة تعلم يومية هذا الأسبوع',
+        learningPlan: 'خطة التعلم', bezelCodeLab: 'معمل الكود', bezelExams: 'الاختبارات', bezelGlossary: 'القاموس', bezelCommunity: 'المجتمع', bezelAiTutor: 'اسأل المعلم الذكي',
+        bezelStudentName: 'يوسف عادل', bezelStudentRole: 'طالب بكالوريا',
+        homeWelcomeSub: 'المنهج الرسمي لبرمجة وعلوم الحاسب بالبكالوريا المصرية', homeWelcomeTitle: 'أهلاً بعودتك، يوسف 👋',
+        kpiProgress: 'إنجاز المنهج', kpiPoints: 'النقاط والشارة', kpiExercises: 'تمارين الكود', kpiExSub: '+20 نقطة للحل',
+        kpiStreak: 'السلسلة اليومية', kpiStreakVal: '14 يوم', kpiStreakSub: 'أطول سلسلة: 21 يوم',
+        peersTitle: 'مسار التعلم الخاص بي', openUnit: 'ذاكر الدرس',
+        filterAll: 'الكل', filterProgress: 'قيد الدراسة', filterDone: 'مكتمل', filterNew: 'لم يبدأ',
+        recStripTitle: 'مُقترح لك للمراجعة', recStripSub: 'بناءً على نقاط الضعف في اختباراتك',
+        lbTitle: 'لوحة المتصدرين', lbWeek: 'الأسبوعي', lbAll: 'كل الأوقات', lbOptInLabel: 'الاشتراك باللوحة (اختياري)', lbSubWeek: 'السبت–الجمعة (القاهرة)',
+        badgesMiniTitle: 'شاراتك',
+        searchPlaceholder: 'ابحث في الدروس أو الوحدات...',
+        tracksBadge: 'خريطة التعلم', tracksTitle: 'رحلتك في برمجة البكالوريا',
+        roadmapScrollHint: 'انزل بالسكرول للتفاصيل ↓',
+        sandboxBadge: 'محرر كود مباشر بدون تثبيت', sandboxTitle: 'اكتب الكود وشغّله واختبره فوراً.',
+        sandboxSub: 'تدرّب على مسائل برمجة البكالوريا المصرية مباشرة من متصفحك مع نتائج اختبارات فورية وتلميحات ذكية ونقاط تحفيزية.',
+        fcBadge: 'المراجعة الذكية والتقدم', fcTitle: 'بطاقات ثلاثية الأبعاد وتقرير الإتقان',
+        fcSub: 'اقلب البطاقات لتثبيت مفاهيم البرمجة بالعربي والإنجليزي، بينما يتابع الطلاب وأولياء الأمور التقدم والسلسلة اليومية.',
+        storiesTitle: 'محبوبة من طلاب البكالوريا', storiesSub: 'تقدم حقيقي لطلاب من القاهرة والإسكندرية والصعيد.',
+        faqTitle: 'الأسئلة الشائعة',
+        ctaFinalTitle: 'جاهز تتفوق في برمجة البكالوريا؟',
+        ctaFinalSub: 'انضم لأكثر من 4,800 طالب يتعلمون البرمجة يومياً مع الدروس السريعة، المحرر المباشر، البطاقات ثلاثية الأبعاد ولوحة المتصدرين.'
+      }
+    };
+
+    document.getElementById('langToggle').addEventListener('click', () => {
+      currentLang = currentLang === 'en' ? 'ar' : 'en';
+      const dict = I18N[currentLang];
+      document.documentElement.setAttribute('dir', dict.dir);
+      document.documentElement.setAttribute('lang', dict.lang);
+      document.getElementById('peerSearchInput').placeholder = dict.searchPlaceholder;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.innerHTML = dict[key];
+      });
+      renderPeerCards(document.getElementById('peerSearchInput').value);
+      renderLeaderboard(currentLbMode);
+      renderRoadmapContent();
+    });
+  </script>
+</body>
+</html>

@@ -21,8 +21,11 @@
   "lbWeek": "This Week",
   "lbAll": "All Time",
   "keepWatching": "Keep watching {{time}}",
-  "tracksBadge": "Curriculum Bento",
-  "tracksTitle": "Bite-Sized Baccalaureate Tracks",
+  "tracksBadge": "Learning Roadmap",
+  "tracksTitle": "Your Path to Baccalaureate CS",
+  "roadmapScrollHint": "Scroll to advance ↓",
+  "roadmapStepPreview": "Preview →",
+  "roadmapStepLabel": "Step {{num}}",
   "filters": {
     "all": "All Tracks",
     "python": "Python Core",

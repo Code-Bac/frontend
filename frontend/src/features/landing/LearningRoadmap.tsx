@@ -1,0 +1,387 @@
+import { useEffect, useRef, useState } from 'react';
+import { ChevronRight } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { cn } from '../../lib/utils/cn';
+import { LANDING_ROADMAP_STEPS, pickText, type LandingRoadmapStep } from './landingData';
+
+const ROADMAP_TONES: Record<
+  LandingRoadmapStep['tone'],
+  {
+    card: string;
+    badge: string;
+    sub: string;
+    pill: string;
+    btn: string;
+  }
+> = {
+  bezel: {
+    card: 'bg-[var(--bezel)] text-[var(--text-on-bezel)] border-[var(--bezel-border)]',
+    badge: 'bg-[var(--ice-halo)] text-[var(--vantablack)]',
+    sub: 'text-[var(--text-muted-on-bezel)]',
+    pill: 'bg-white/10 text-[var(--butter-pill)]',
+    btn: 'bg-[var(--child-of-light)] hover:bg-[var(--ice-halo)] text-[var(--vantablack)]',
+  },
+  butter: {
+    card: 'bg-[var(--butter-surface)] text-[var(--text)] border-[var(--butter-border)]',
+    badge: 'bg-[var(--primary)] text-[var(--primary-fg)]',
+    sub: 'text-[var(--text-secondary)]',
+    pill: 'bg-[var(--surface)]/80 text-[var(--text)]',
+    btn: 'bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-fg)]',
+  },
+  lavender: {
+    card: 'bg-[var(--lavender-surface)] text-[var(--text)] border-[var(--lavender-border)]',
+    badge: 'bg-[var(--surface)]/90 text-[var(--text)]',
+    sub: 'text-[var(--text-secondary)]',
+    pill: 'bg-[var(--surface)]/80 text-[var(--lavender-ink)]',
+    btn: 'bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-fg)]',
+  },
+  teal: {
+    card: 'bg-[var(--surface-teal)] text-[var(--text-on-bezel)] border-[var(--bezel-border)]',
+    badge: 'bg-[var(--butter-pill)] text-[var(--vantablack)]',
+    sub: 'text-[var(--text-muted-on-bezel)]',
+    pill: 'bg-black/35 text-[var(--ice-halo)]',
+    btn: 'bg-[var(--ice-halo)] hover:bg-[var(--butter-pill)] text-[var(--vantablack)]',
+  },
+};
+
+const NODE_POSITIONS = ['20%', '40%', '60%', '80%'] as const;
+const CHEVRON_POSITIONS = [
+  { at: 0.1, left: '10%' },
+  { at: 0.3, left: '30%' },
+  { at: 0.5, left: '50%' },
+  { at: 0.7, left: '70%' },
+  { at: 0.9, left: '90%' },
+] as const;
+
+interface RoadmapCardProps {
+  step: LandingRoadmapStep;
+  lang: string;
+  previewLabel: string;
+  onOpenModal: (title: string, badge: string, desc: string) => void;
+  className?: string;
+}
+
+function RoadmapCard({ step, lang, previewLabel, onOpenModal, className }: RoadmapCardProps) {
+  const tone = ROADMAP_TONES[step.tone];
+  const unit = pickText(step.unit, lang);
+  const title = pickText(step.title, lang);
+  const desc = pickText(step.desc, lang);
+  const meta = pickText(step.meta, lang);
+
+  return (
+    <div
+      className={cn(
+        'flex flex-col justify-between gap-3.5 rounded-[26px] border p-5 shadow-bento transition-all hover:-translate-y-1',
+        tone.card,
+        className,
+      )}
+    >
+      <div>
+        <div className="mb-2.5 flex items-center justify-between gap-2">
+          <span
+            className={cn('rounded-full px-2.5 py-1 font-mono text-[10px] font-bold', tone.badge)}
+          >
+            {unit}
+          </span>
+          <span
+            className={cn(
+              'rounded-full px-2.5 py-1 font-mono text-[10px] font-extrabold',
+              tone.pill,
+            )}
+            dir="ltr"
+          >
+            {step.chip}
+          </span>
+        </div>
+        <h3 className="mb-1.5 text-base font-extrabold leading-snug sm:text-lg">{title}</h3>
+        <p className={cn('text-xs leading-relaxed', tone.sub)}>{desc}</p>
+      </div>
+
+      <div className="flex items-center justify-between gap-2 border-t border-current/10 pt-2">
+        <span className={cn('font-mono text-[10px] font-semibold', tone.sub)}>{meta}</span>
+        <button
+          type="button"
+          onClick={() => onOpenModal(title, `${unit} • ${meta}`, desc)}
+          className={cn(
+            'shrink-0 cursor-pointer rounded-full px-3 py-1.5 text-[11px] font-extrabold transition-transform active:scale-95',
+            tone.btn,
+          )}
+        >
+          {previewLabel}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export function LearningRoadmap({
+  onOpenModal,
+}: {
+  onOpenModal: (title: string, badge: string, desc: string) => void;
+}) {
+  const { t, i18n } = useTranslation('landing');
+  const lang = i18n.language;
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [progress, setProgress] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+      ? 1
+      : 0,
+  );
+
+  useEffect(() => {
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (reducedMotion) {
+      return undefined;
+    }
+
+    let rafId: number | null = null;
+
+    const computeProgress = () => {
+      rafId = null;
+      const track = trackRef.current;
+      if (!track) return;
+      const rect = track.getBoundingClientRect();
+      const scrollable = Math.max(1, track.offsetHeight - window.innerHeight);
+      const raw =
+        (-rect.top + window.innerHeight * 0.12) / (scrollable + window.innerHeight * 0.05);
+      setProgress(Math.max(0, Math.min(1, raw)));
+    };
+
+    const scheduleUpdate = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(computeProgress);
+    };
+
+    computeProgress();
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate, { passive: true });
+
+    return () => {
+      window.removeEventListener('scroll', scheduleUpdate);
+      window.removeEventListener('resize', scheduleUpdate);
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+      }
+    };
+  }, []);
+
+  const scrollToStep = (idx: number) => {
+    const track = trackRef.current;
+    const step = LANDING_ROADMAP_STEPS[idx];
+    if (!track || !step) return;
+    const rect = track.getBoundingClientRect();
+    const trackTop = window.scrollY + rect.top;
+    const scrollable = Math.max(1, track.offsetHeight - window.innerHeight);
+    const targetProgress = Math.min(1, step.threshold + 0.08);
+    window.scrollTo({ top: trackTop + scrollable * targetProgress, behavior: 'smooth' });
+  };
+
+  let revealedCount = 0;
+  let latestIdx = -1;
+  LANDING_ROADMAP_STEPS.forEach((step, idx) => {
+    if (progress >= step.threshold) {
+      revealedCount += 1;
+      latestIdx = idx;
+    }
+  });
+
+  const previewLabel = t('roadmapStepPreview');
+
+  return (
+    <section id="tracks" className="relative z-10 scroll-mt-24 px-4 sm:px-6">
+      <div ref={trackRef} className="relative mx-auto max-w-7xl lg:h-[265vh]">
+        <div className="flex flex-col justify-center py-16 lg:sticky lg:top-20 lg:min-h-[calc(100vh-5.5rem)] lg:py-8">
+          {/* Header Row + Live Scroll Progress Pill */}
+          <div className="mb-10 flex flex-col justify-between gap-4 md:flex-row md:items-end lg:mb-8">
+            <div className="max-w-xl">
+              <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[var(--border-teal-subtle)] bg-[var(--ice-halo-surface)] px-3.5 py-1 font-mono text-xs font-bold uppercase tracking-wider text-[var(--ice-halo-ink)]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[var(--brand-teal)]" />
+                <span>{t('tracksBadge')}</span>
+              </div>
+              <h2 className="text-3xl font-extrabold leading-[1.12] tracking-tight text-[var(--text)] sm:text-4xl">
+                {t('tracksTitle')}
+              </h2>
+            </div>
+
+            <div className="inline-flex items-center gap-3 self-start rounded-full border border-[var(--border-subtle)] bg-[var(--surface-translucent)] px-4 py-2 shadow-bento md:self-end">
+              <span className="font-mono text-xs font-extrabold text-[var(--text)]">
+                {revealedCount} / {LANDING_ROADMAP_STEPS.length}
+              </span>
+              <div className="flex items-center gap-1.5">
+                {LANDING_ROADMAP_STEPS.map((step, idx) => (
+                  <button
+                    key={step.num}
+                    type="button"
+                    onClick={() => scrollToStep(idx)}
+                    aria-label={t('roadmapStepLabel', { num: idx + 1 })}
+                    className={cn(
+                      'h-2.5 cursor-pointer rounded-full transition-all',
+                      idx < revealedCount ? 'w-5 bg-[var(--primary)]' : 'w-2.5 bg-[var(--border)]',
+                    )}
+                  />
+                ))}
+              </div>
+              <span className="hidden text-[11px] font-semibold text-[var(--text-secondary)] sm:inline">
+                {t('roadmapScrollHint')}
+              </span>
+            </div>
+          </div>
+
+          {/* Desktop Alternating Horizontal Roadmap */}
+          <div className="relative hidden select-none lg:block">
+            {/* Top Row: Milestones 1 (20%) & 3 (60%) */}
+            <div className="grid min-h-[218px] grid-cols-10 items-end">
+              {[0, 2].map((stepIdx) => {
+                const step = LANDING_ROADMAP_STEPS[stepIdx]!;
+                const lit = progress >= step.threshold;
+                return (
+                  <div
+                    key={step.num}
+                    className={cn(
+                      'relative col-span-4 flex flex-col items-center px-2.5',
+                      stepIdx === 0 ? 'col-start-1' : 'col-start-5',
+                    )}
+                  >
+                    <div
+                      className={cn(
+                        'roadmap-card roadmap-card-top w-full',
+                        lit && 'is-revealed',
+                        latestIdx === stepIdx && 'is-current',
+                      )}
+                    >
+                      <RoadmapCard
+                        step={step}
+                        lang={lang}
+                        previewLabel={previewLabel}
+                        onOpenModal={onOpenModal}
+                      />
+                    </div>
+                    <div
+                      className={cn(
+                        'roadmap-stem roadmap-stem-top mt-2 h-8 w-0.5 rounded-full bg-[var(--primary)]',
+                        lit && 'is-lit',
+                      )}
+                    />
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Center Arrowed Line (Draws 0% -> 100% on Scroll) */}
+            <div className="relative my-0.5 flex h-10 items-center">
+              <div className="relative h-1.5 w-full overflow-hidden rounded-full bg-[var(--border)]">
+                <div
+                  className="absolute inset-y-0 start-0 rounded-full bg-[var(--primary)]"
+                  style={{ width: `${(progress * 100).toFixed(2)}%` }}
+                />
+              </div>
+
+              <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+                <ChevronRight
+                  className={cn(
+                    'roadmap-chevron absolute top-1/2 end-0 h-6 w-6 translate-x-2 -translate-y-1/2 text-[var(--border)] rtl:-translate-x-2 rtl:rotate-180',
+                    progress >= 0.96 && 'is-lit',
+                  )}
+                />
+                {CHEVRON_POSITIONS.map((item) => (
+                  <ChevronRight
+                    key={item.left}
+                    style={{ insetInlineStart: item.left }}
+                    className={cn(
+                      'roadmap-chevron absolute top-1/2 h-5 w-5 -translate-x-1/2 -translate-y-1/2 text-[var(--text-secondary)] rtl:translate-x-1/2 rtl:rotate-180',
+                      progress >= item.at && 'is-lit',
+                    )}
+                  />
+                ))}
+              </div>
+
+              {/* 4 Numbered Milestone Nodes */}
+              {LANDING_ROADMAP_STEPS.map((step, idx) => {
+                const lit = progress >= step.threshold;
+                return (
+                  <button
+                    key={step.num}
+                    type="button"
+                    onClick={() => scrollToStep(idx)}
+                    aria-label={t('roadmapStepLabel', { num: idx + 1 })}
+                    style={{ insetInlineStart: NODE_POSITIONS[idx] }}
+                    className={cn(
+                      'roadmap-node absolute top-1/2 z-10 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border-2 font-mono text-xs font-extrabold rtl:translate-x-1/2',
+                      lit
+                        ? 'is-lit border-[var(--bezel-border)] bg-[var(--bezel)] text-[var(--butter-pill)] shadow-md'
+                        : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-secondary)] shadow-sm',
+                    )}
+                  >
+                    {idx + 1}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Bottom Row: Milestones 2 (40%) & 4 (80%) */}
+            <div className="grid min-h-[218px] grid-cols-10 items-start">
+              {[1, 3].map((stepIdx) => {
+                const step = LANDING_ROADMAP_STEPS[stepIdx]!;
+                const lit = progress >= step.threshold;
+                return (
+                  <div
+                    key={step.num}
+                    className={cn(
+                      'relative col-span-4 flex flex-col items-center px-2.5',
+                      stepIdx === 1 ? 'col-start-3' : 'col-start-7',
+                    )}
+                  >
+                    <div
+                      className={cn(
+                        'roadmap-stem roadmap-stem-bottom mb-2 h-8 w-0.5 rounded-full bg-[var(--primary)]',
+                        lit && 'is-lit',
+                      )}
+                    />
+                    <div
+                      className={cn(
+                        'roadmap-card roadmap-card-bottom w-full',
+                        lit && 'is-revealed',
+                        latestIdx === stepIdx && 'is-current',
+                      )}
+                    >
+                      <RoadmapCard
+                        step={step}
+                        lang={lang}
+                        previewLabel={previewLabel}
+                        onOpenModal={onOpenModal}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Mobile Vertical Timeline Fallback (< lg) */}
+          <div className="relative space-y-5 ps-8 lg:hidden">
+            <div className="absolute top-2 bottom-2 start-3.5 w-1 overflow-hidden rounded-full bg-[var(--border)]">
+              <div
+                className="w-full rounded-full bg-[var(--primary)] transition-all duration-150"
+                style={{ height: `${Math.max(25, progress * 100).toFixed(1)}%` }}
+              />
+            </div>
+
+            {LANDING_ROADMAP_STEPS.map((step, idx) => (
+              <div key={step.num} className="relative">
+                <span className="absolute -start-8 top-5 flex h-7 w-7 items-center justify-center rounded-full border-2 border-[var(--bg)] bg-[var(--bezel)] font-mono text-[11px] font-extrabold text-[var(--butter-pill)] shadow-sm">
+                  {idx + 1}
+                </span>
+                <RoadmapCard
+                  step={step}
+                  lang={lang}
+                  previewLabel={previewLabel}
+                  onOpenModal={onOpenModal}
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

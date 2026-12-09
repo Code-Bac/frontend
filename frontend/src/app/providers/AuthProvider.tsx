@@ -7,8 +7,10 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   apiRequest,
+  getLastRefreshMeta,
   onColdStartChange,
   onSessionExpired,
   refreshAccessToken,
@@ -31,6 +33,7 @@ interface AuthContextValue {
   offlineOverride: boolean | null;
   setOfflineOverride: (offline: boolean | null) => void;
   setSessionFromLogin: (res: LoginResponse) => void;
+  updateUser: (patch: Partial<UserSummary>) => void;
   logout: () => Promise<void>;
   dismissSessionExpired: () => void;
   triggerSessionExpiredPreview: () => void;
@@ -40,6 +43,7 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const queryClient = useQueryClient();
   const [user, setUser] = useState<UserSummary | null>(null);
   const [streak, setStreak] = useState<StreakSummary | null>(null);
   const [isBootstrapping, setIsBootstrapping] = useState(true);
@@ -55,8 +59,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const token = await refreshAccessToken();
         if (token && active) {
           const me = await apiRequest<UserSummary>('/users/me', { skipRefresh: true });
+          const meta = getLastRefreshMeta();
+          let resolvedStreak = meta?.streak ?? null;
+          if (!resolvedStreak && me.role === 'Student') {
+            try {
+              const gam = await apiRequest<{ streak: StreakSummary }>('/gamification/me', {
+                skipRefresh: true,
+              });
+              resolvedStreak = gam.streak ?? null;
+            } catch {
+              resolvedStreak = null;
+            }
+          }
           if (active) {
-            setUser(me);
+            setUser({ ...me, isFirstLogin: meta?.isFirstLogin ?? me.isFirstLogin });
+            setStreak(resolvedStreak);
           }
         }
       } catch {
@@ -75,11 +92,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     return onSessionExpired(() => {
+      queryClient.clear();
       setUser(null);
       setStreak(null);
       setSessionExpiredOpen(true);
     });
-  }, []);
+  }, [queryClient]);
 
   useEffect(() => {
     return onColdStartChange((isWaking) => {
@@ -87,11 +105,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
-  const setSessionFromLogin = useCallback((res: LoginResponse) => {
-    setAccessToken(res.accessToken);
-    setUser({ ...res.user, isFirstLogin: res.isFirstLogin ?? res.user.isFirstLogin });
-    setStreak(res.streak);
-    setSessionExpiredOpen(false);
+  const setSessionFromLogin = useCallback(
+    (res: LoginResponse) => {
+      queryClient.clear();
+      setAccessToken(res.accessToken);
+      setUser({ ...res.user, isFirstLogin: res.isFirstLogin ?? res.user.isFirstLogin });
+      setStreak(res.streak);
+      setSessionExpiredOpen(false);
+    },
+    [queryClient],
+  );
+
+  const updateUser = useCallback((patch: Partial<UserSummary>) => {
+    setUser((prev) => (prev ? { ...prev, ...patch } : prev));
   }, []);
 
   const logout = useCallback(async () => {
@@ -103,46 +129,53 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setAccessToken(null);
       setUser(null);
       setStreak(null);
+      queryClient.clear();
       if (env.useMocks) {
         const { clearDevPresetSession } = await import('../../mocks/devSession');
         await clearDevPresetSession();
       }
     }
-  }, []);
+  }, [queryClient]);
 
   const dismissSessionExpired = useCallback(() => {
     setSessionExpiredOpen(false);
   }, []);
 
   const triggerSessionExpiredPreview = useCallback(() => {
+    queryClient.clear();
     setAccessToken(null);
     setUser(null);
     setStreak(null);
     setSessionExpiredOpen(true);
-  }, []);
+  }, [queryClient]);
 
-  const switchDevRole = useCallback(async (preset: DevPresetRole) => {
-    if (!env.isDev && !env.useMocks) return;
-    setSessionExpiredOpen(false);
+  const switchDevRole = useCallback(
+    async (preset: DevPresetRole) => {
+      if (!env.isDev && !env.useMocks) return;
+      setSessionExpiredOpen(false);
 
-    const { activateDevPresetSession, clearDevPresetSession } =
-      await import('../../mocks/devSession');
+      const { activateDevPresetSession, clearDevPresetSession } =
+        await import('../../mocks/devSession');
 
-    if (preset === 'guest') {
-      setAccessToken(null);
-      await clearDevPresetSession();
-      setUser(null);
-      setStreak(null);
-      return;
-    }
+      if (preset === 'guest') {
+        setAccessToken(null);
+        await clearDevPresetSession();
+        setUser(null);
+        setStreak(null);
+        queryClient.clear();
+        return;
+      }
 
-    const session = await activateDevPresetSession(preset);
-    if (!session) return;
+      const session = await activateDevPresetSession(preset);
+      if (!session) return;
 
-    setAccessToken(session.accessToken);
-    setUser(session.user);
-    setStreak(session.streak);
-  }, []);
+      queryClient.clear();
+      setAccessToken(session.accessToken);
+      setUser(session.user);
+      setStreak(session.streak);
+    },
+    [queryClient],
+  );
 
   const coldStartActive = coldStartOverride ?? networkColdStart;
 
@@ -158,6 +191,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       offlineOverride,
       setOfflineOverride,
       setSessionFromLogin,
+      updateUser,
       logout,
       dismissSessionExpired,
       triggerSessionExpiredPreview,
@@ -171,6 +205,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       coldStartActive,
       offlineOverride,
       setSessionFromLogin,
+      updateUser,
       logout,
       dismissSessionExpired,
       triggerSessionExpiredPreview,

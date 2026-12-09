@@ -8,13 +8,12 @@ import {
   LANDING_FAQS,
   LANDING_FLASHCARDS,
   LANDING_TESTIMONIALS,
-  LANDING_TRACKS,
   pickText,
   resolveLocale,
   SANDBOX_PRESETS,
-  type LandingTrack,
   type SandboxPresetKey,
 } from './landingData';
+import { LearningRoadmap } from './LearningRoadmap';
 
 function triggerConfettiFromTokens(originEl: HTMLElement | null) {
   if (
@@ -59,13 +58,6 @@ export function LandingSections({
   const { t, i18n } = useTranslation('landing');
   const lang = i18n.language;
   const locale = resolveLocale(lang);
-
-  // Tracks filter
-  const [trackFilter, setTrackFilter] = useState<'all' | LandingTrack['cat']>('all');
-  const visibleTracks =
-    trackFilter === 'all'
-      ? LANDING_TRACKS
-      : LANDING_TRACKS.filter((item) => item.cat === trackFilter);
 
   // Sandbox state
   const [presetKey, setPresetKey] = useState<SandboxPresetKey>('grade');
@@ -199,115 +191,10 @@ export function LandingSections({
     setJoinEmail('');
   };
 
-  const trackToneMap = {
-    ice: 'bg-[var(--ice-halo-surface)]',
-    butter: 'bg-[var(--butter-surface)]',
-    lavender: 'bg-[var(--lavender-surface)]',
-  };
-
-  const trackFillMap = {
-    ice: 'bg-[var(--ice-halo)]',
-    butter: 'bg-[var(--butter-pill)]',
-    lavender: 'bg-[var(--lavender-card)]',
-  };
-
   return (
     <>
-      {/* 3. CURRICULUM TRACKS BENTO */}
-      <section id="tracks" className="px-4 py-16 sm:px-6 sm:py-24">
-        <div className="mx-auto max-w-7xl">
-          <div className="mb-10 flex flex-col justify-between gap-6 md:flex-row md:items-end">
-            <div>
-              <span className="mb-3 inline-block rounded-full bg-[var(--ice-halo-surface)] px-3 py-1 font-mono text-xs font-bold uppercase tracking-wider text-[var(--ice-halo-ink)]">
-                {t('tracksBadge')}
-              </span>
-              <h2 className="text-3xl font-extrabold tracking-tight text-[var(--text)] sm:text-4xl">
-                {t('tracksTitle')}
-              </h2>
-            </div>
-
-            <div className="flex flex-wrap gap-2">
-              {(['all', 'python', 'algorithms', 'web', 'exam'] as const).map((cat) => (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => setTrackFilter(cat)}
-                  className={cn(
-                    'cursor-pointer rounded-full px-4 py-2 text-xs transition-all active:scale-95 sm:text-sm',
-                    trackFilter === cat
-                      ? 'bg-[var(--primary)] font-bold text-[var(--primary-fg)]'
-                      : 'border border-[var(--border)] bg-[var(--surface)] font-semibold text-[var(--brand-teal)] hover:border-[var(--brand-teal)]',
-                  )}
-                >
-                  {t(`filters.${cat}`)}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {visibleTracks.map((tr, idx) => {
-              const trackUnit = pickText(tr.unitLabel, lang);
-              const trackTitle = pickText(tr.title, lang);
-              const trackDuration = pickText(tr.duration, lang);
-              const trackDesc = pickText(tr.desc, lang);
-              return (
-                <div
-                  key={tr.unitNum}
-                  className="track-card animate-card-in flex flex-col justify-between rounded-[26px] border border-[var(--border-subtle)] bg-[var(--surface)] p-5 shadow-bento transition-all hover:-translate-y-1.5 hover:shadow-lifted"
-                  style={{ animationDelay: `${idx * 60}ms` }}
-                >
-                  <div>
-                    <div className="mb-4 flex items-center justify-between">
-                      <span className="rounded-full bg-[var(--surface-subtle)] px-3 py-1 font-mono text-xs font-bold text-[var(--brand-teal)]">
-                        {trackUnit}
-                      </span>
-                      <span
-                        className={cn(
-                          'track-icon flex h-10 w-10 items-center justify-center rounded-2xl text-lg',
-                          trackToneMap[tr.tone],
-                        )}
-                      >
-                        {tr.icon}
-                      </span>
-                    </div>
-                    <h3 className="mb-2 text-lg font-extrabold text-[var(--text)]">{trackTitle}</h3>
-                    <p className="mb-5 text-xs leading-relaxed text-[var(--text-secondary)]">
-                      {trackDesc}
-                    </p>
-                  </div>
-
-                  <div>
-                    <div className="mb-4 h-2.5 w-full overflow-hidden rounded-full bg-[var(--surface-subtle)]">
-                      <div
-                        className={cn(
-                          'h-full rounded-full transition-all duration-1000',
-                          trackFillMap[tr.tone],
-                        )}
-                        style={{ width: tr.pct }}
-                      />
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-semibold text-[var(--text-muted)]">
-                        {trackDuration} • {tr.pct}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          onOpenModal(trackTitle, `${trackUnit} • ${trackDuration}`, trackDesc)
-                        }
-                        className="cursor-pointer text-xs font-extrabold text-[var(--text)] underline underline-offset-4 hover:text-[var(--brand-teal)]"
-                      >
-                        {t('previewUnit')}
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
+      {/* 3. SCROLL-DRIVEN ALTERNATING LEARNING ROADMAP */}
+      <LearningRoadmap onOpenModal={onOpenModal} />
 
       {/* 4. LIVE CODE SANDBOX */}
       <section
@@ -316,7 +203,7 @@ export function LandingSections({
       >
         <div className="mx-auto max-w-7xl">
           <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-10">
-            <div className="space-y-6 lg:col-span-5">
+            <div className="reveal space-y-6 lg:col-span-5">
               <div>
                 <span className="mb-3 inline-block rounded-full bg-[var(--butter-surface)] px-3 py-1 font-mono text-xs font-bold uppercase tracking-wider text-[var(--butter-ink)]">
                   {t('sandboxBadge')}
@@ -452,7 +339,7 @@ export function LandingSections({
       {/* 5. 3D BILINGUAL FLASHCARDS & MASTERY SNAPSHOT */}
       <section id="flashcards" className="px-4 py-16 sm:px-6 sm:py-24">
         <div className="mx-auto max-w-7xl">
-          <div className="mx-auto mb-12 max-w-2xl text-center">
+          <div className="reveal mx-auto mb-12 max-w-2xl text-center">
             <span className="mb-3 inline-block rounded-full bg-[var(--lavender-surface)] px-3 py-1 font-mono text-xs font-bold uppercase tracking-wider text-[var(--text)]">
               {t('fcBadge')}
             </span>
@@ -464,7 +351,7 @@ export function LandingSections({
 
           <div className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12">
             {/* Flashcard Deck */}
-            <div className="flex flex-col justify-between lg:col-span-6">
+            <div className="reveal-scale flex flex-col justify-between lg:col-span-6">
               <div
                 key={`${fcIdx}-${slideDir ?? ''}`}
                 onClick={() => setIsFlipped((f) => !f)}
@@ -707,7 +594,7 @@ export function LandingSections({
         className="border-t border-[var(--border-subtle)] bg-[var(--surface-card-glass)] px-4 py-16 sm:px-6 sm:py-24"
       >
         <div className="mx-auto max-w-7xl">
-          <div className="mx-auto mb-12 max-w-2xl text-center">
+          <div className="reveal mx-auto mb-12 max-w-2xl text-center">
             <h2 className="mb-3 text-3xl font-extrabold tracking-tight text-[var(--text)] sm:text-4xl">
               {t('storiesTitle')}
             </h2>
@@ -718,7 +605,7 @@ export function LandingSections({
             {LANDING_TESTIMONIALS.map((item) => (
               <div
                 key={item.avatar}
-                className="testimonial-card flex flex-col justify-between rounded-[26px] border border-[var(--border-subtle)] bg-[var(--surface)] p-6 shadow-bento transition-all hover:-translate-y-1.5 hover:shadow-lifted"
+                className="reveal testimonial-card flex flex-col justify-between rounded-[26px] border border-[var(--border-subtle)] bg-[var(--surface)] p-6 shadow-bento transition-all hover:-translate-y-1.5 hover:shadow-lifted"
               >
                 <div>
                   <div className="mb-4 flex items-center justify-between gap-2">
@@ -791,7 +678,7 @@ export function LandingSections({
       {/* 7. DARK BEZEL FINAL CTA & FOOTER */}
       <section id="join-cta" className="px-4 py-12 sm:px-6 sm:py-16">
         <div
-          className="relative mx-auto max-w-6xl overflow-hidden rounded-[34px] border border-[var(--bezel-border)] p-8 text-[var(--text-on-bezel)] shadow-bezel sm:p-14"
+          className="reveal-scale relative mx-auto max-w-6xl overflow-hidden rounded-[34px] border border-[var(--bezel-border)] p-8 text-[var(--text-on-bezel)] shadow-bezel sm:p-14"
           style={{ background: 'var(--gradient-cta)' }}
         >
           <div

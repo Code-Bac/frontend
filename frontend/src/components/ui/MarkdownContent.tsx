@@ -58,6 +58,62 @@ function injectGlossaryTerms(text: string, terms: GlossaryMatchTerm[]): ReactNod
   });
 }
 
+function MarkdownPre({ children }: { children?: ReactNode }) {
+  return (
+    <pre
+      dir="ltr"
+      className="code-scroll text-start overflow-x-auto rounded-2xl border border-[var(--bezel-border)] bg-[var(--bezel)] p-4 font-mono text-xs sm:text-sm text-[var(--ice-halo)]"
+    >
+      {children}
+    </pre>
+  );
+}
+
+function MarkdownCode({
+  className: codeClass,
+  children,
+}: {
+  className?: string;
+  children?: ReactNode;
+}) {
+  const isBlock = Boolean(codeClass);
+  if (isBlock) {
+    return <code dir="ltr">{children}</code>;
+  }
+  return (
+    <code
+      dir="ltr"
+      className="inline-block rounded-lg bg-[var(--surface-subtle)] border border-[var(--border-subtle)] px-1.5 py-0.5 font-mono text-xs font-semibold text-[var(--text)]"
+    >
+      {children}
+    </code>
+  );
+}
+
+function MarkdownAnchor({ href, children }: { href?: string; children?: ReactNode }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="font-bold text-[var(--brand-teal)] underline underline-offset-4 hover:opacity-80"
+    >
+      {children}
+    </a>
+  );
+}
+
+function shouldSkipGlossaryInjection(type: ReactElement['type']): boolean {
+  return (
+    type === 'code' ||
+    type === 'pre' ||
+    type === 'a' ||
+    type === MarkdownCode ||
+    type === MarkdownPre ||
+    type === MarkdownAnchor
+  );
+}
+
 function processChildren(children: ReactNode, terms: GlossaryMatchTerm[]): ReactNode {
   if (!terms.length) return children;
   if (typeof children === 'string') {
@@ -70,7 +126,7 @@ function processChildren(children: ReactNode, terms: GlossaryMatchTerm[]): React
       }
       if (isValidElement(child)) {
         const el = child as ReactElement<{ children?: ReactNode }>;
-        if (el.props.children !== undefined && el.type !== 'code' && el.type !== 'pre') {
+        if (el.props.children !== undefined && !shouldSkipGlossaryInjection(el.type)) {
           return cloneElement(el, { key: idx }, processChildren(el.props.children, terms));
         }
       }
@@ -79,7 +135,7 @@ function processChildren(children: ReactNode, terms: GlossaryMatchTerm[]): React
   }
   if (isValidElement(children)) {
     const el = children as ReactElement<{ children?: ReactNode }>;
-    if (el.props.children !== undefined && el.type !== 'code' && el.type !== 'pre') {
+    if (el.props.children !== undefined && !shouldSkipGlossaryInjection(el.type)) {
       return cloneElement(el, undefined, processChildren(el.props.children, terms));
     }
   }
@@ -124,38 +180,9 @@ export function MarkdownContent({ content, glossaryTerms = [], className }: Mark
               {processChildren(children, glossaryTerms)}
             </blockquote>
           ),
-          pre: ({ children }) => (
-            <pre
-              dir="ltr"
-              className="code-scroll text-start overflow-x-auto rounded-2xl border border-[var(--bezel-border)] bg-[var(--bezel)] p-4 font-mono text-xs sm:text-sm text-[var(--ice-halo)]"
-            >
-              {children}
-            </pre>
-          ),
-          code: ({ className: codeClass, children }) => {
-            const isBlock = Boolean(codeClass);
-            if (isBlock) {
-              return <code dir="ltr">{children}</code>;
-            }
-            return (
-              <code
-                dir="ltr"
-                className="inline-block rounded-lg bg-[var(--surface-subtle)] border border-[var(--border-subtle)] px-1.5 py-0.5 font-mono text-xs font-semibold text-[var(--text)]"
-              >
-                {children}
-              </code>
-            );
-          },
-          a: ({ href, children }) => (
-            <a
-              href={href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-bold text-[var(--brand-teal)] underline underline-offset-4 hover:opacity-80"
-            >
-              {children}
-            </a>
-          ),
+          pre: MarkdownPre,
+          code: MarkdownCode,
+          a: MarkdownAnchor,
           table: ({ children }) => (
             <div className="overflow-x-auto rounded-2xl border border-[var(--border-subtle)]">
               <table className="w-full border-collapse text-start text-xs sm:text-sm">
