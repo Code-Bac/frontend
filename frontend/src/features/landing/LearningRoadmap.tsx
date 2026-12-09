@@ -58,10 +58,18 @@ interface RoadmapCardProps {
   lang: string;
   previewLabel: string;
   onOpenModal: (title: string, badge: string, desc: string) => void;
+  focusDisabled?: boolean;
   className?: string;
 }
 
-function RoadmapCard({ step, lang, previewLabel, onOpenModal, className }: RoadmapCardProps) {
+function RoadmapCard({
+  step,
+  lang,
+  previewLabel,
+  onOpenModal,
+  focusDisabled = false,
+  className,
+}: RoadmapCardProps) {
   const tone = ROADMAP_TONES[step.tone];
   const unit = pickText(step.unit, lang);
   const title = pickText(step.title, lang);
@@ -101,6 +109,7 @@ function RoadmapCard({ step, lang, previewLabel, onOpenModal, className }: Roadm
         <span className={cn('font-mono text-[10px] font-semibold', tone.sub)}>{meta}</span>
         <button
           type="button"
+          tabIndex={focusDisabled ? -1 : undefined}
           onClick={() => onOpenModal(title, `${unit} • ${meta}`, desc)}
           className={cn(
             'shrink-0 cursor-pointer rounded-full px-3 py-1.5 text-[11px] font-extrabold transition-transform active:scale-95',
@@ -122,6 +131,7 @@ export function LearningRoadmap({
   const { t, i18n } = useTranslation('landing');
   const lang = i18n.language;
   const trackRef = useRef<HTMLDivElement>(null);
+  const mobileCardRefs = useRef<Array<HTMLDivElement | null>>([]);
   const [progress, setProgress] = useState(() =>
     typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
       ? 1
@@ -166,6 +176,14 @@ export function LearningRoadmap({
   }, []);
 
   const scrollToStep = (idx: number) => {
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const behavior: ScrollBehavior = reducedMotion ? 'auto' : 'smooth';
+
+    if (window.innerWidth < 1024) {
+      mobileCardRefs.current[idx]?.scrollIntoView({ behavior, block: 'center' });
+      return;
+    }
+
     const track = trackRef.current;
     const step = LANDING_ROADMAP_STEPS[idx];
     if (!track || !step) return;
@@ -173,7 +191,7 @@ export function LearningRoadmap({
     const trackTop = window.scrollY + rect.top;
     const scrollable = Math.max(1, track.offsetHeight - window.innerHeight);
     const targetProgress = Math.min(1, step.threshold + 0.08);
-    window.scrollTo({ top: trackTop + scrollable * targetProgress, behavior: 'smooth' });
+    window.scrollTo({ top: trackTop + scrollable * targetProgress, behavior });
   };
 
   let revealedCount = 0;
@@ -243,6 +261,7 @@ export function LearningRoadmap({
                     )}
                   >
                     <div
+                      aria-hidden={!lit}
                       className={cn(
                         'roadmap-card roadmap-card-top w-full',
                         lit && 'is-revealed',
@@ -254,6 +273,7 @@ export function LearningRoadmap({
                         lang={lang}
                         previewLabel={previewLabel}
                         onOpenModal={onOpenModal}
+                        focusDisabled={!lit}
                       />
                     </div>
                     <div
@@ -338,6 +358,7 @@ export function LearningRoadmap({
                       )}
                     />
                     <div
+                      aria-hidden={!lit}
                       className={cn(
                         'roadmap-card roadmap-card-bottom w-full',
                         lit && 'is-revealed',
@@ -349,6 +370,7 @@ export function LearningRoadmap({
                         lang={lang}
                         previewLabel={previewLabel}
                         onOpenModal={onOpenModal}
+                        focusDisabled={!lit}
                       />
                     </div>
                   </div>
@@ -367,7 +389,13 @@ export function LearningRoadmap({
             </div>
 
             {LANDING_ROADMAP_STEPS.map((step, idx) => (
-              <div key={step.num} className="relative">
+              <div
+                key={step.num}
+                ref={(el) => {
+                  mobileCardRefs.current[idx] = el;
+                }}
+                className="relative"
+              >
                 <span className="absolute -start-8 top-5 flex h-7 w-7 items-center justify-center rounded-full border-2 border-[var(--bg)] bg-[var(--bezel)] font-mono text-[11px] font-extrabold text-[var(--butter-pill)] shadow-sm">
                   {idx + 1}
                 </span>

@@ -618,7 +618,10 @@ describe('Phase 2 Student Pages & Business Rules (S1-S16)', () => {
     await user.click(completedFilterBtn);
     expect(screen.getByRole('button', { name: /open lesson/i })).toBeInTheDocument();
 
-    // Zone C Col 2: Weekly / All-time toggle + opt-in Switch
+    // Zone C Col 2: #2 - #1 - #3 Podium + Weekly / All-time toggle + opt-in Switch
+    expect(await screen.findByText('#1')).toBeInTheDocument();
+    expect(screen.getByText('#2')).toBeInTheDocument();
+    expect(screen.getByText('#3')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /all-time/i }));
     const optInSwitch = screen.getByRole('switch', { name: /appear on board/i });
     const initialChecked = optInSwitch.getAttribute('aria-checked') === 'true';
@@ -674,5 +677,70 @@ describe('Phase 2 Student Pages & Business Rules (S1-S16)', () => {
     await user.click(practiceBtn);
     expect(practiceBtn).toHaveAttribute('aria-expanded', 'true');
     expect(within(primaryNav).getByRole('link', { name: /question bank/i })).toBeInTheDocument();
+
+    // Collapse Practice group before hiding sidebar
+    await user.click(practiceBtn);
+    expect(practiceBtn).toHaveAttribute('aria-expanded', 'false');
+
+    // Hide sidebar -> collapses to <CB> icon rail, hides pulse card & logout, preserves nav links
+    const hideBtn = screen.getByRole('button', { name: /hide sidebar/i });
+    expect(hideBtn).toHaveAttribute('aria-controls', 'student-sidebar');
+    expect(hideBtn).toHaveAttribute('aria-expanded', 'true');
+    await user.click(hideBtn);
+
+    const showBtn = screen.getByRole('button', { name: /show sidebar/i });
+    expect(showBtn).toHaveAttribute('aria-expanded', 'false');
+    expect(window.localStorage.getItem('codebac.sidebarCollapsed')).toBe('true');
+    expect(screen.queryByText(/gamification pulse/i)).not.toBeInTheDocument();
+    expect(within(primaryNav).getByRole('link', { name: /dashboard/i })).toBeInTheDocument();
+
+    // Re-expand directly via Show sidebar button
+    await user.click(showBtn);
+    expect(screen.getByRole('button', { name: /hide sidebar/i })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+    expect(screen.getByText(/gamification pulse/i)).toBeInTheDocument();
+
+    // Hide again, then click Practice from collapsed closed state -> expands sidebar & Practice sub-links
+    await user.click(screen.getByRole('button', { name: /hide sidebar/i }));
+    await user.click(within(primaryNav).getByRole('button', { name: /practice/i }));
+    expect(screen.getByRole('button', { name: /hide sidebar/i })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+    expect(within(primaryNav).getByRole('button', { name: /practice/i })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+    expect(within(primaryNav).getByRole('link', { name: /quizzes/i })).toBeInTheDocument();
+    expect(window.localStorage.getItem('codebac.sidebarCollapsed')).toBe('false');
+  });
+
+  it('StudentShell hydrates collapsed state from localStorage on mount', async () => {
+    window.localStorage.setItem('codebac.sidebarCollapsed', 'true');
+    const router = createMemoryRouter(
+      [
+        {
+          path: '/app',
+          element: (
+            <DevSessionGate preset="student">
+              <StudentShell />
+            </DevSessionGate>
+          ),
+          children: [{ path: 'dashboard', element: <div>Shell outlet</div> }],
+        },
+      ],
+      { initialEntries: ['/app/dashboard'] },
+    );
+    render(
+      <AppProviders>
+        <RouterProvider router={router} />
+      </AppProviders>,
+    );
+
+    const showBtn = await screen.findByRole('button', { name: /show sidebar/i });
+    expect(showBtn).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByText(/gamification pulse/i)).not.toBeInTheDocument();
   });
 });

@@ -62,8 +62,45 @@ export function DashboardBottomTrio({
 
   const terms = glossaryQuery.data?.items ?? [];
   const activeTerm = terms.length > 0 ? terms[termIndex % terms.length] : null;
-  const topEntries = (leaderboardQuery.data?.entries ?? []).slice(0, 3);
+  const entries = leaderboardQuery.data?.entries ?? [];
+  const callerRow = leaderboardQuery.data?.callerRow ?? null;
   const optedIn = Boolean(leaderboardQuery.data?.optedIn);
+
+  const podiumSlots = [
+    {
+      entry: entries[1],
+      rank: 2,
+      heightClass: 'h-14',
+      toneClass:
+        'bg-[var(--lavender-surface)] text-[var(--lavender-ink)] border-[var(--lavender-border)]',
+    },
+    {
+      entry: entries[0],
+      rank: 1,
+      heightClass: 'h-20',
+      toneClass:
+        'bg-[var(--butter-surface)] text-[var(--butter-ink)] border-[var(--butter-border)]',
+    },
+    {
+      entry: entries[2],
+      rank: 3,
+      heightClass: 'h-11',
+      toneClass:
+        'bg-[var(--ice-halo-surface)] text-[var(--ice-halo-ink)] border-[var(--border-teal-subtle)]',
+    },
+  ].filter((slot): slot is typeof slot & { entry: NonNullable<(typeof entries)[number]> } =>
+    Boolean(slot.entry),
+  );
+
+  const restRows = entries.slice(3, 5);
+  if (
+    optedIn &&
+    callerRow &&
+    callerRow.rank > 5 &&
+    !restRows.some((r) => r.userId === callerRow.userId)
+  ) {
+    restRows.push(callerRow);
+  }
 
   const stepTerm = (delta: number) => {
     if (terms.length === 0) return;
@@ -185,6 +222,7 @@ export function DashboardBottomTrio({
             <div className="inline-flex rounded-full border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-0.5 text-[11px] font-bold">
               <button
                 type="button"
+                aria-pressed={board === 'weekly'}
                 onClick={() => setBoard('weekly')}
                 className={cn(
                   'cursor-pointer rounded-full px-2.5 py-1 transition-colors',
@@ -197,6 +235,7 @@ export function DashboardBottomTrio({
               </button>
               <button
                 type="button"
+                aria-pressed={board === 'allTime'}
                 onClick={() => setBoard('allTime')}
                 className={cn(
                   'cursor-pointer rounded-full px-2.5 py-1 transition-colors',
@@ -211,57 +250,91 @@ export function DashboardBottomTrio({
           </div>
 
           {leaderboardQuery.isLoading ? (
-            <Skeleton className="h-36 rounded-2xl" />
+            <Skeleton className="h-44 rounded-2xl" />
           ) : leaderboardQuery.isError ? (
             <ErrorState onRetry={() => void leaderboardQuery.refetch()} />
           ) : (
-            <div className="space-y-2">
-              {topEntries.map((entry, idx) => (
-                <div
-                  key={entry.userId}
-                  className={cn(
-                    'flex items-center justify-between gap-2 rounded-2xl border p-2.5',
-                    entry.isCurrentUser
-                      ? 'border-[var(--brand-teal)] bg-[var(--ice-halo-surface)]'
-                      : 'border-[var(--border-subtle)] bg-[var(--surface-subtle)]',
-                  )}
-                >
-                  <div className="flex min-w-0 items-center gap-2.5">
-                    <span
+            <div>
+              {/* Top-3 Visual Podium (#2 — #1 — #3) */}
+              {podiumSlots.length > 0 && (
+                <div className="mb-3 grid grid-cols-3 items-end gap-2 rounded-2xl bg-[var(--surface-subtle)] p-3 text-center">
+                  {podiumSlots.map(({ entry, rank, heightClass, toneClass }) => {
+                    const shortName = entry.isCurrentUser
+                      ? t('leaderboard.youTag')
+                      : entry.fullName.split(' ')[0] || entry.fullName;
+                    return (
+                      <div key={entry.userId} className="flex min-w-0 flex-col items-center">
+                        <div className="relative mb-1">
+                          {rank === 1 && (
+                            <Crown
+                              className="mx-auto mb-0.5 h-4 w-4 text-[var(--trophy-ink)]"
+                              aria-hidden="true"
+                            />
+                          )}
+                          <div className="h-11 w-11 overflow-hidden rounded-full bg-[var(--surface)] p-0.5 shadow-sm">
+                            <ClayAvatar
+                              avatarKey={entry.avatarKey || 'youssef'}
+                              className="h-10 w-10"
+                            />
+                          </div>
+                        </div>
+                        <div className="max-w-full truncate text-[11px] font-extrabold text-[var(--text)]">
+                          {shortName}
+                        </div>
+                        <div className="mb-1.5 font-mono text-[10px] font-semibold text-[var(--text-secondary)]">
+                          {entry.totalPoints.toLocaleString('en-US')}
+                        </div>
+                        <div
+                          dir="ltr"
+                          className={cn(
+                            'flex w-full items-center justify-center rounded-t-xl border font-mono text-xs font-extrabold shadow-inner',
+                            heightClass,
+                            toneClass,
+                          )}
+                        >
+                          #{rank}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+              {/* Remaining Rows (#4 - #5) */}
+              {restRows.length > 0 && (
+                <div className="space-y-1.5">
+                  {restRows.map((entry) => (
+                    <div
+                      key={entry.userId}
                       className={cn(
-                        'inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full font-mono text-[11px] font-extrabold',
-                        idx === 0
-                          ? 'bg-[var(--butter-surface)] text-[var(--butter-ink)]'
-                          : 'bg-[var(--surface)] text-[var(--text-secondary)]',
+                        'flex items-center justify-between gap-2 rounded-xl border px-3 py-1.5',
+                        entry.isCurrentUser
+                          ? 'border-[var(--brand-teal)] bg-[var(--ice-halo-surface)]'
+                          : 'border-transparent bg-[var(--surface-subtle)]',
                       )}
                     >
-                      {idx === 0 ? (
-                        <Crown
-                          className="h-3.5 w-3.5 text-[var(--trophy-ink)]"
-                          aria-hidden="true"
-                        />
-                      ) : (
-                        `#${entry.rank}`
-                      )}
-                    </span>
-                    <span className="h-8 w-8 shrink-0 overflow-hidden rounded-full bg-[var(--surface)]">
-                      <ClayAvatar avatarKey={entry.avatarKey || 'youssef'} className="h-8 w-8" />
-                    </span>
-                    <div className="min-w-0">
-                      <div className="truncate text-xs font-extrabold text-[var(--text)]">
-                        {entry.fullName}
-                        {entry.isCurrentUser ? ` (${t('leaderboard.youTag')})` : ''}
+                      <div className="flex min-w-0 items-center gap-2">
+                        <span className="h-6 w-6 shrink-0 overflow-hidden rounded-full bg-[var(--surface)]">
+                          <ClayAvatar
+                            avatarKey={entry.avatarKey || 'youssef'}
+                            className="h-6 w-6"
+                          />
+                        </span>
+                        <span className="truncate text-xs font-bold text-[var(--text)]">
+                          {entry.fullName}
+                          {entry.isCurrentUser ? ` (${t('leaderboard.youTag')})` : ''}
+                        </span>
                       </div>
-                      <div className="text-[10px] font-semibold text-[var(--text-muted)]">
-                        {t(`common.badges.${entry.badgeLevel}`, entry.badgeLevel)}
-                      </div>
+                      <span
+                        dir="ltr"
+                        className="shrink-0 font-mono text-[10px] font-bold text-[var(--brand-teal)]"
+                      >
+                        #{entry.rank} • {entry.totalPoints.toLocaleString('en-US')}
+                      </span>
                     </div>
-                  </div>
-                  <span className="shrink-0 font-mono text-xs font-extrabold text-[var(--text)]">
-                    {entry.totalPoints.toLocaleString('en-US')}
-                  </span>
+                  ))}
                 </div>
-              ))}
+              )}
             </div>
           )}
         </div>
@@ -272,6 +345,7 @@ export function DashboardBottomTrio({
             <div className="flex items-center justify-between gap-3">
               <Switch
                 checked={optedIn}
+                disabled={leaderboardQuery.isLoading}
                 loading={optInMutation.isPending}
                 onCheckedChange={(next) =>
                   optInMutation.mutate(

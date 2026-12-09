@@ -10,6 +10,8 @@ import {
   Home,
   LogOut,
   MessageSquare,
+  PanelLeftClose,
+  PanelLeftOpen,
   Search,
   Trophy,
   User,
@@ -27,6 +29,7 @@ import { LanguageToggle } from './LanguageToggle';
 import { ThemeToggle } from './ThemeToggle';
 
 const PLATINUM_TARGET = 3000;
+const SIDEBAR_STORAGE_KEY = 'codebac.sidebarCollapsed';
 
 function deriveBadgeLevel(totalPoints: number): BadgeLevel {
   if (totalPoints >= PLATINUM_TARGET) return 'Platinum';
@@ -36,12 +39,31 @@ function deriveBadgeLevel(totalPoints: number): BadgeLevel {
   return 'Starter';
 }
 
+const NAV_BEFORE_PRACTICE = [
+  { to: '/app/dashboard', labelKey: 'nav.dashboard', icon: Home },
+  { to: '/app/curriculum', labelKey: 'nav.curriculum', icon: BookOpen },
+] as const;
+
+const NAV_AFTER_PRACTICE = [
+  { to: '/app/community', labelKey: 'nav.community', icon: MessageSquare },
+  { to: '/app/leaderboard', labelKey: 'nav.leaderboard', icon: Trophy },
+  { to: '/app/progress', labelKey: 'nav.progress', icon: BarChart3 },
+  { to: '/app/achievements', labelKey: 'nav.badges', icon: Award },
+] as const;
+
 export function StudentShell() {
   const { t } = useTranslation('student');
   const { user, streak, logout } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
 
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
+    try {
+      return window.localStorage.getItem(SIDEBAR_STORAGE_KEY) === 'true';
+    } catch {
+      return false;
+    }
+  });
   const [practiceToggled, setPracticeToggled] = useState(false);
   const [practiceUserOverride, setPracticeUserOverride] = useState<{
     path: string;
@@ -107,6 +129,18 @@ export function StudentShell() {
     };
   }, []);
 
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(SIDEBAR_STORAGE_KEY, String(sidebarCollapsed));
+    } catch {
+      // ignore storage restrictions
+    }
+  }, [sidebarCollapsed]);
+
+  const toggleSidebar = () => {
+    setSidebarCollapsed((prev) => !prev);
+  };
+
   const closeMenus = () => {
     setMobilePracticePath(null);
     setAvatarMenuPath(null);
@@ -124,7 +158,8 @@ export function StudentShell() {
 
   const sidebarNavClass = ({ isActive }: { isActive: boolean }) =>
     cn(
-      'flex w-full items-center justify-between rounded-2xl px-3.5 py-2.5 text-xs font-semibold transition-all',
+      'flex h-11 w-full items-center overflow-hidden rounded-2xl text-xs font-semibold transition-colors duration-150',
+      sidebarCollapsed ? 'justify-start' : 'justify-between pe-3',
       isActive
         ? 'bg-[var(--child-of-light)] text-[var(--vantablack)] shadow-sm font-bold'
         : 'text-[var(--text-muted-on-bezel)] hover:bg-white/10 hover:text-[var(--text-on-bezel)]',
@@ -138,6 +173,36 @@ export function StudentShell() {
         : 'text-[var(--text-muted-on-bezel)] hover:bg-white/10 hover:text-[var(--text-on-bezel)]',
     );
 
+  const renderNavLink = (
+    item: (typeof NAV_BEFORE_PRACTICE)[number] | (typeof NAV_AFTER_PRACTICE)[number],
+  ) => {
+    const Icon = item.icon;
+    const label = t(item.labelKey);
+    return (
+      <NavLink
+        key={item.to}
+        to={item.to}
+        title={sidebarCollapsed ? label : undefined}
+        aria-label={label}
+        className={sidebarNavClass}
+      >
+        {({ isActive }) => (
+          <>
+            <span className="flex min-w-0 items-center">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center">
+                <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+              </span>
+              {!sidebarCollapsed && <span className="truncate whitespace-nowrap">{label}</span>}
+            </span>
+            {!sidebarCollapsed && isActive && (
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--surface-teal)]" />
+            )}
+          </>
+        )}
+      </NavLink>
+    );
+  };
+
   return (
     <div className="relative min-h-dvh bg-[var(--bg)] text-[var(--text)] pb-24 lg:pb-6">
       {/* Subtle Ambient Background Orbs */}
@@ -147,84 +212,84 @@ export function StudentShell() {
         <div className="ambient-orb absolute bottom-0 start-1/3 h-64 w-64 rounded-full bg-[var(--butter-pill)] sm:h-72 sm:w-72" />
       </div>
 
-      {/* Style 2 Shell: Floating Dark Bezel Left Rail + Airy Main Workspace */}
+      {/* Style 2 Shell: Collapsible Floating Dark Bezel Left Rail + Airy Main Workspace */}
       <div className="relative z-10 mx-auto flex min-h-dvh max-w-[1520px] flex-col gap-4 px-3 py-3 sm:px-5 sm:py-4 lg:flex-row lg:gap-5">
         {/* 1. Floating Dark Bezel Sidebar (Desktop lg+) */}
-        <aside className="hidden lg:flex lg:flex-col justify-between w-64 shrink-0 rounded-[30px] border border-[var(--bezel-border)] bg-[var(--bezel)] p-4 text-[var(--text-on-bezel)] shadow-bezel sticky top-4 h-[calc(100dvh-2rem)] overflow-y-auto code-scroll">
-          <div>
-            {/* Brand Header */}
-            <div className="flex items-center justify-between border-b border-white/10 px-2 pt-1 pb-4">
+        <aside
+          id="student-sidebar"
+          className={cn(
+            'hidden lg:flex lg:flex-col justify-between shrink-0 rounded-[34px] border border-[var(--bezel-border)] bg-[var(--bezel)] px-3 py-4 text-[var(--text-on-bezel)] shadow-bezel sticky top-4 h-[calc(100dvh-2rem)] overflow-y-auto overflow-x-hidden code-scroll transition-[width] duration-200 ease-out motion-reduce:transition-none',
+            sidebarCollapsed ? 'w-[70px]' : 'w-64',
+          )}
+        >
+          <div className="w-full">
+            {/* Brand Header (<CB> when closed <-> <CodeBac/> when expanded) */}
+            <div
+              className={cn(
+                'flex h-10 items-center overflow-hidden',
+                sidebarCollapsed
+                  ? 'justify-center pb-2'
+                  : 'justify-between border-b border-white/10 px-1.5 pb-3',
+              )}
+            >
               <Link
                 to="/app/dashboard"
+                aria-label={t('nav.dashboard')}
                 className="text-[var(--text-on-bezel)] transition-colors hover:text-[var(--ice-halo)]"
               >
-                <BrandLogo size="sm" />
+                <BrandLogo size="sm" collapsed={sidebarCollapsed} />
               </Link>
-              <span className="rounded-full bg-[var(--surface-teal)] px-2 py-0.5 font-mono text-[10px] font-bold text-[var(--ice-halo)]">
-                {t('shell.brandTag')}
-              </span>
+              {!sidebarCollapsed && (
+                <span className="shrink-0 rounded-full bg-[var(--surface-teal)] px-2 py-0.5 font-mono text-[10px] font-bold text-[var(--ice-halo)]">
+                  {t('shell.brandTag')}
+                </span>
+              )}
             </div>
 
             {/* Primary Vertical Navigation */}
-            <nav aria-label={t('shell.primaryNavLabel')} className="mt-4 space-y-1">
-              <NavLink to="/app/dashboard" className={sidebarNavClass}>
-                {({ isActive }) => (
-                  <>
-                    <span className="flex items-center gap-2.5">
-                      <Home className="h-4 w-4 shrink-0" aria-hidden="true" />
-                      <span>{t('nav.dashboard')}</span>
-                    </span>
-                    {isActive && (
-                      <span className="h-1.5 w-1.5 rounded-full bg-[var(--surface-teal)]" />
-                    )}
-                  </>
-                )}
-              </NavLink>
-
-              <NavLink to="/app/curriculum" className={sidebarNavClass}>
-                {({ isActive }) => (
-                  <>
-                    <span className="flex items-center gap-2.5">
-                      <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
-                      <span>{t('nav.curriculum')}</span>
-                    </span>
-                    {isActive && (
-                      <span className="h-1.5 w-1.5 rounded-full bg-[var(--surface-teal)]" />
-                    )}
-                  </>
-                )}
-              </NavLink>
+            <nav aria-label={t('shell.primaryNavLabel')} className="mt-4 w-full space-y-1.5">
+              {NAV_BEFORE_PRACTICE.map(renderNavLink)}
 
               {/* Practice Accordion Group */}
               <div>
                 <button
                   type="button"
-                  aria-expanded={practiceExpanded}
+                  aria-expanded={!sidebarCollapsed && practiceExpanded}
+                  aria-label={t('nav.practice')}
+                  title={sidebarCollapsed ? t('nav.practice') : undefined}
                   onClick={() => {
+                    if (sidebarCollapsed) {
+                      setSidebarCollapsed(false);
+                      setPracticeToggled(true);
+                      setPracticeUserOverride({ path: location.pathname, expanded: true });
+                      return;
+                    }
                     const next = !practiceExpanded;
                     setPracticeToggled(next);
                     setPracticeUserOverride({ path: location.pathname, expanded: next });
                   }}
-                  className={cn(
-                    'flex w-full cursor-pointer items-center justify-between rounded-2xl px-3.5 py-2.5 text-xs font-semibold transition-all',
-                    isPracticeRoute
-                      ? 'bg-[var(--child-of-light)] text-[var(--vantablack)] shadow-sm font-bold'
-                      : 'text-[var(--text-muted-on-bezel)] hover:bg-white/10 hover:text-[var(--text-on-bezel)]',
-                  )}
+                  className={cn('cursor-pointer', sidebarNavClass({ isActive: isPracticeRoute }))}
                 >
-                  <span className="flex items-center gap-2.5">
-                    <Code2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>{t('nav.practice')}</span>
-                  </span>
-                  <ChevronDown
-                    className={cn(
-                      'h-3.5 w-3.5 transition-transform',
-                      practiceExpanded && 'rotate-180',
+                  <span className="flex min-w-0 items-center">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center">
+                      <Code2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    </span>
+                    {!sidebarCollapsed && (
+                      <span className="whitespace-nowrap">{t('nav.practice')}</span>
                     )}
-                    aria-hidden="true"
-                  />
+                  </span>
+                  {!sidebarCollapsed && (
+                    <ChevronDown
+                      className={cn(
+                        'h-3.5 w-3.5 shrink-0 transition-transform duration-150',
+                        practiceExpanded && 'rotate-180',
+                      )}
+                      aria-hidden="true"
+                    />
+                  )}
                 </button>
-                {practiceExpanded && (
+
+                {!sidebarCollapsed && practiceExpanded && (
                   <div className="mt-1 ms-3 space-y-0.5 border-s border-white/15 ps-2.5">
                     <NavLink to="/app/question-bank" className={subNavClass}>
                       {t('nav.questionBank')}
@@ -239,139 +304,122 @@ export function StudentShell() {
                 )}
               </div>
 
-              <NavLink to="/app/community" className={sidebarNavClass}>
-                {({ isActive }) => (
-                  <>
-                    <span className="flex items-center gap-2.5">
-                      <MessageSquare className="h-4 w-4 shrink-0" aria-hidden="true" />
-                      <span>{t('nav.community')}</span>
-                    </span>
-                    {isActive && (
-                      <span className="h-1.5 w-1.5 rounded-full bg-[var(--surface-teal)]" />
-                    )}
-                  </>
-                )}
-              </NavLink>
-
-              <NavLink to="/app/leaderboard" className={sidebarNavClass}>
-                {({ isActive }) => (
-                  <>
-                    <span className="flex items-center gap-2.5">
-                      <Trophy className="h-4 w-4 shrink-0" aria-hidden="true" />
-                      <span>{t('nav.leaderboard')}</span>
-                    </span>
-                    {isActive && (
-                      <span className="h-1.5 w-1.5 rounded-full bg-[var(--surface-teal)]" />
-                    )}
-                  </>
-                )}
-              </NavLink>
-
-              <NavLink to="/app/progress" className={sidebarNavClass}>
-                {({ isActive }) => (
-                  <>
-                    <span className="flex items-center gap-2.5">
-                      <BarChart3 className="h-4 w-4 shrink-0" aria-hidden="true" />
-                      <span>{t('nav.progress')}</span>
-                    </span>
-                    {isActive && (
-                      <span className="h-1.5 w-1.5 rounded-full bg-[var(--surface-teal)]" />
-                    )}
-                  </>
-                )}
-              </NavLink>
-
-              <NavLink to="/app/achievements" className={sidebarNavClass}>
-                {({ isActive }) => (
-                  <>
-                    <span className="flex items-center gap-2.5">
-                      <Award className="h-4 w-4 shrink-0" aria-hidden="true" />
-                      <span>{t('nav.badges')}</span>
-                    </span>
-                    {isActive && (
-                      <span className="h-1.5 w-1.5 rounded-full bg-[var(--surface-teal)]" />
-                    )}
-                  </>
-                )}
-              </NavLink>
+              {NAV_AFTER_PRACTICE.map(renderNavLink)}
             </nav>
 
-            {/* Embedded Sidebar Gamification Pulse Card */}
-            <div className="mt-4 space-y-2.5 rounded-[22px] border border-[var(--bezel-border)] bg-[var(--bezel-editor-bg)] p-3.5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[var(--ice-halo)]">
-                  {t('shell.gamificationPulse')}
-                </span>
-                <BadgeChip level={badgeLevel} />
+            {/* Embedded Sidebar Gamification Pulse Card (hidden when collapsed into slim rail) */}
+            {!sidebarCollapsed && (
+              <div className="mt-4 space-y-2.5 rounded-[22px] border border-[var(--bezel-border)] bg-[var(--bezel-editor-bg)] p-3.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[var(--ice-halo)]">
+                    {t('shell.gamificationPulse')}
+                  </span>
+                  <BadgeChip level={badgeLevel} />
+                </div>
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="font-mono text-lg font-extrabold text-[var(--text-on-bezel)]">
+                    {totalPoints.toLocaleString('en-US')}
+                  </span>
+                  <span className="font-mono text-[10px] text-[var(--text-muted-on-bezel)]">
+                    {t('shell.xpProgress', {
+                      current: totalPoints.toLocaleString('en-US'),
+                      target: PLATINUM_TARGET.toLocaleString('en-US'),
+                    })}
+                  </span>
+                </div>
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-black/40">
+                  <div
+                    className="h-full rounded-full bg-[var(--butter-pill)] transition-all duration-700"
+                    style={{ width: `${platinumPct}%` }}
+                  />
+                </div>
+                <Link
+                  to="/app/achievements"
+                  className="inline-flex w-full items-center justify-center gap-1 pt-0.5 text-[11px] font-bold text-[var(--ice-halo)] hover:text-[var(--text-on-bezel)]"
+                >
+                  <span>{t('shell.pointsLogCta')}</span>
+                  <ArrowRight className="h-3 w-3 rtl:rotate-180" aria-hidden="true" />
+                </Link>
               </div>
-              <div className="flex items-baseline justify-between gap-2">
-                <span className="font-mono text-lg font-extrabold text-[var(--text-on-bezel)]">
-                  {totalPoints.toLocaleString('en-US')}
-                </span>
-                <span className="font-mono text-[10px] text-[var(--text-muted-on-bezel)]">
-                  {t('shell.xpProgress', {
-                    current: totalPoints.toLocaleString('en-US'),
-                    target: PLATINUM_TARGET.toLocaleString('en-US'),
-                  })}
-                </span>
-              </div>
-              <div className="h-1.5 w-full overflow-hidden rounded-full bg-black/40">
-                <div
-                  className="h-full rounded-full bg-[var(--butter-pill)] transition-all duration-700"
-                  style={{ width: `${platinumPct}%` }}
-                />
-              </div>
-              <Link
-                to="/app/achievements"
-                className="inline-flex w-full items-center justify-center gap-1 pt-0.5 text-[11px] font-bold text-[var(--ice-halo)] hover:text-[var(--text-on-bezel)]"
-              >
-                <span>{t('shell.pointsLogCta')}</span>
-                <ArrowRight className="h-3 w-3 rtl:rotate-180" aria-hidden="true" />
-              </Link>
-            </div>
+            )}
           </div>
 
-          {/* Bottom Pinned Student Profile + Logout */}
-          <div className="mt-4 space-y-2 border-t border-white/10 pt-3">
+          {/* Bottom Pinned Student Profile (+ Logout when expanded) */}
+          <div
+            className={cn(
+              'mt-4 w-full space-y-2',
+              !sidebarCollapsed && 'border-t border-white/10 pt-3',
+            )}
+          >
             <Link
               to="/app/profile"
-              className="flex items-center gap-2.5 rounded-2xl border border-white/10 bg-white/5 p-2.5 text-start transition-colors hover:bg-white/10"
+              title={user?.fullName || t('nav.profile')}
+              aria-label={user?.fullName || t('nav.profile')}
+              className={cn(
+                'flex items-center overflow-hidden rounded-2xl transition-colors',
+                sidebarCollapsed
+                  ? 'h-11 w-11 justify-center hover:ring-2 hover:ring-[var(--ice-halo)]'
+                  : 'gap-2.5 border border-white/10 bg-white/5 p-2 text-start hover:bg-white/10',
+              )}
             >
               <span className="h-9 w-9 shrink-0 overflow-hidden rounded-full bg-[var(--lavender-surface)] ring-2 ring-white/20">
                 <ClayAvatar avatarKey={user?.avatarKey || 'youssef'} className="h-9 w-9" />
               </span>
-              <div className="min-w-0 flex-1">
-                <div className="truncate text-xs font-bold text-[var(--text-on-bezel)]">
-                  {user?.fullName}
+              {!sidebarCollapsed && (
+                <div className="min-w-0 flex-1">
+                  <div className="truncate text-xs font-bold text-[var(--text-on-bezel)]">
+                    {user?.fullName}
+                  </div>
+                  <div className="truncate text-[10px] text-[var(--text-muted-on-bezel)]">
+                    {t('shell.profileSubtitle')}
+                  </div>
                 </div>
-                <div className="truncate text-[10px] text-[var(--text-muted-on-bezel)]">
-                  {t('shell.profileSubtitle')}
-                </div>
-              </div>
+              )}
             </Link>
 
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold text-[var(--text-muted-on-bezel)] transition-colors hover:bg-white/10 hover:text-[var(--text-on-bezel)]"
-            >
-              <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{t('nav.logout')}</span>
-            </button>
+            {!sidebarCollapsed && (
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold text-[var(--text-muted-on-bezel)] transition-colors hover:bg-white/10 hover:text-[var(--text-on-bezel)]"
+              >
+                <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{t('nav.logout')}</span>
+              </button>
+            )}
           </div>
         </aside>
 
         {/* 2. Main Workspace Column (Sticky Minimal Light Topbar + Content Outlet) */}
         <div className="flex min-w-0 flex-1 flex-col gap-5">
           <header className="sticky top-3 z-30 flex items-center justify-between gap-2 rounded-full border border-[var(--border)] bg-[var(--surface-translucent)] px-3 py-2 shadow-bento backdrop-blur-md sm:gap-3 sm:px-5">
-            {/* Mobile Brand + Search Trigger Pill */}
+            {/* Sidebar Hide/Show Action + Mobile Brand + Search Trigger Pill */}
             <div className="flex min-w-0 flex-1 items-center gap-2.5 max-w-lg">
+              <button
+                type="button"
+                onClick={toggleSidebar}
+                aria-controls="student-sidebar"
+                aria-expanded={!sidebarCollapsed}
+                aria-label={
+                  sidebarCollapsed ? t('shell.expandSidebar') : t('shell.collapseSidebar')
+                }
+                title={sidebarCollapsed ? t('shell.expandSidebar') : t('shell.collapseSidebar')}
+                className="hidden lg:inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--surface-subtle)] text-[var(--text-secondary)] transition-colors hover:border-[var(--brand-teal)] hover:text-[var(--text)]"
+              >
+                {sidebarCollapsed ? (
+                  <PanelLeftOpen className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+                ) : (
+                  <PanelLeftClose className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+                )}
+              </button>
+
               <Link
                 to="/app/dashboard"
                 className="shrink-0 text-[var(--text)] hover:text-[var(--brand-teal)] lg:hidden"
               >
                 <BrandLogo size="sm" />
               </Link>
+
               <button
                 type="button"
                 onClick={() => setSearchOpen(true)}

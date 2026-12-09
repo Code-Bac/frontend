@@ -739,8 +739,9 @@ html[dir='rtl'] {
 }
 
 .ambient-orb {
-  filter: blur(60px);
-  opacity: calc(var(--orb-opacity, 0.85) * 0.5);
+  -webkit-mask-image: radial-gradient(circle, black 0%, transparent 70%);
+  mask-image: radial-gradient(circle, black 0%, transparent 70%);
+  opacity: calc(var(--orb-opacity, 0.85) * 0.55);
   pointer-events: none;
 }
 
@@ -797,14 +798,10 @@ html[dir='rtl'] {
 }
 
 .roadmap-node.is-lit {
-  transform: translate(-50%, -50%) scale(1.18);
+  transform: scale(1.18);
   box-shadow:
     0 0 0 6px color-mix(in srgb, var(--ice-halo) 85%, transparent),
     var(--shadow-bento);
-}
-
-html[dir='rtl'] .roadmap-node.is-lit {
-  transform: translate(50%, -50%) scale(1.18);
 }
 
 .roadmap-chevron {

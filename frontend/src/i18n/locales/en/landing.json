@@ -26,14 +26,6 @@
   "roadmapScrollHint": "Scroll to advance ↓",
   "roadmapStepPreview": "Preview →",
   "roadmapStepLabel": "Step {{num}}",
-  "filters": {
-    "all": "All Tracks",
-    "python": "Python Core",
-    "algorithms": "Algorithms",
-    "web": "Web & SQL",
-    "exam": "Bac Exam Prep"
-  },
-  "previewUnit": "Preview Unit →",
   "sandboxBadge": "Zero-Setup Browser IDE",
   "sandboxTitle": "Write, Run & Pass Tests Instantly.",
   "sandboxSub": "Practice real Egyptian Baccalaureate CS problems right in your browser with instant test-case feedback, smart Socratic hints, and points rewards.",

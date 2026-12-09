@@ -2,10 +2,11 @@ import { cn } from '../../lib/utils/cn';
 
 export interface BrandLogoProps {
   size?: 'sm' | 'md' | 'lg';
+  collapsed?: boolean;
   className?: string;
 }
 
-export function BrandLogo({ size = 'md', className }: BrandLogoProps) {
+export function BrandLogo({ size = 'md', collapsed = false, className }: BrandLogoProps) {
   const sizeClass =
     size === 'lg'
       ? 'text-xl sm:text-2xl'
@@ -17,12 +18,35 @@ export function BrandLogo({ size = 'md', className }: BrandLogoProps) {
     <span
       dir="ltr"
       className={cn(
-        'inline-block font-mono font-bold tracking-tight select-none',
+        'relative inline-flex h-6 items-center font-mono font-bold tracking-tight select-none whitespace-nowrap',
+        collapsed ? 'w-11 justify-center' : 'justify-start',
         sizeClass,
         className,
       )}
     >
-      &lt;CodeBac/&gt;
+      <span className="sr-only">&lt;CodeBac/&gt;</span>
+      <span
+        aria-hidden="true"
+        className={cn(
+          'inline-block transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none',
+          collapsed
+            ? 'pointer-events-none absolute start-0 -translate-x-1 opacity-0'
+            : 'translate-x-0 opacity-100',
+        )}
+      >
+        &lt;CodeBac/&gt;
+      </span>
+      <span
+        aria-hidden="true"
+        className={cn(
+          'inline-block transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none',
+          collapsed
+            ? 'scale-100 opacity-100'
+            : 'pointer-events-none absolute start-0 scale-90 opacity-0',
+        )}
+      >
+        &lt;CB&gt;
+      </span>
     </span>
   );
 }

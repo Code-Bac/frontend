@@ -25,6 +25,8 @@
     "xpProgress": "{{current}} / {{target}} نقطة",
     "profileSubtitle": "حسابي وكود ولي الأمر",
     "searchHint": "دوّر في الدروس والمصطلحات والتمارين... (Ctrl+K)",
+    "collapseSidebar": "إخفاء القائمة الجانبية",
+    "expandSidebar": "إظهار القائمة الجانبية",
     "primaryNavLabel": "قائمة الطالب الرئيسية",
     "mobileNavLabel": "قائمة الطالب للموبايل"
   },

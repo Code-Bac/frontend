@@ -25,6 +25,8 @@
     "xpProgress": "{{current}} / {{target}} pts",
     "profileSubtitle": "Profile & Parent Code",
     "searchHint": "Search lessons, glossary terms, exercises... (Ctrl+K)",
+    "collapseSidebar": "Hide sidebar",
+    "expandSidebar": "Show sidebar",
     "primaryNavLabel": "Student primary navigation",
     "mobileNavLabel": "Student mobile navigation"
   },
