@@ -17,7 +17,6 @@
     "mobileMe": "حسابي"
   },
   "shell": {
-    "brandTag": "بكالوريا",
     "streak": "{{count}} يوم",
     "points": "{{count}} نقطة",
     "gamificationPulse": "مؤشر النقاط",

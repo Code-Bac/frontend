@@ -17,7 +17,6 @@
     "mobileMe": "Me"
   },
   "shell": {
-    "brandTag": "BAC",
     "streak": "{{count}}d streak",
     "points": "{{count}} pts",
     "gamificationPulse": "Gamification Pulse",

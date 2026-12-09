@@ -226,10 +226,8 @@ export function StudentShell() {
             {/* Brand Header (<CB> when closed <-> <CodeBac/> when expanded) */}
             <div
               className={cn(
-                'flex h-10 items-center overflow-hidden',
-                sidebarCollapsed
-                  ? 'justify-center pb-2'
-                  : 'justify-between border-b border-white/10 px-1.5 pb-3',
+                'flex h-10 items-center justify-center overflow-hidden',
+                sidebarCollapsed ? 'pb-2' : 'border-b border-white/10 pb-3',
               )}
             >
               <Link
@@ -239,11 +237,6 @@ export function StudentShell() {
               >
                 <BrandLogo size="sm" collapsed={sidebarCollapsed} />
               </Link>
-              {!sidebarCollapsed && (
-                <span className="shrink-0 rounded-full bg-[var(--surface-teal)] px-2 py-0.5 font-mono text-[10px] font-bold text-[var(--ice-halo)]">
-                  {t('shell.brandTag')}
-                </span>
-              )}
             </div>
 
             {/* Primary Vertical Navigation */}

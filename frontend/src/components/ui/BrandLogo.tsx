@@ -18,8 +18,8 @@ export function BrandLogo({ size = 'md', collapsed = false, className }: BrandLo
     <span
       dir="ltr"
       className={cn(
-        'relative inline-flex h-6 items-center font-mono font-bold tracking-tight select-none whitespace-nowrap',
-        collapsed ? 'w-11 justify-center' : 'justify-start',
+        'relative inline-flex h-6 items-center justify-center font-mono font-bold tracking-tight select-none whitespace-nowrap',
+        collapsed && 'w-11',
         sizeClass,
         className,
       )}
@@ -30,8 +30,8 @@ export function BrandLogo({ size = 'md', collapsed = false, className }: BrandLo
         className={cn(
           'inline-block transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none',
           collapsed
-            ? 'pointer-events-none absolute start-0 -translate-x-1 opacity-0'
-            : 'translate-x-0 opacity-100',
+            ? 'pointer-events-none absolute inset-0 flex items-center justify-center scale-95 opacity-0'
+            : 'scale-100 opacity-100',
         )}
       >
         &lt;CodeBac/&gt;
@@ -42,7 +42,7 @@ export function BrandLogo({ size = 'md', collapsed = false, className }: BrandLo
           'inline-block transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none',
           collapsed
             ? 'scale-100 opacity-100'
-            : 'pointer-events-none absolute start-0 scale-90 opacity-0',
+            : 'pointer-events-none absolute inset-0 flex items-center justify-center scale-90 opacity-0',
         )}
       >
         &lt;CB&gt;
