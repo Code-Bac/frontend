@@ -1,0 +1,79 @@
+{
+  "shell": {
+    "workspaceLabel": "Reviewer Studio",
+    "navLabel": "Reviewer navigation",
+    "openMenu": "Open menu",
+    "roleChip": "Reviewer",
+    "readOnlyRule": "Reviewers approve or request changes on content revisions without direct edits."
+  },
+  "nav": {
+    "queue": "Review Queue",
+    "profile": "Profile",
+    "logout": "Log out"
+  },
+  "queue": {
+    "title": "Content Review Queue",
+    "subtitle": "Inspect submitted revisions, compare diffs against live curriculum content, and approve or request changes.",
+    "searchPlaceholder": "Search revision title or parent...",
+    "statusFilter": "Revision status",
+    "typeFilter": "Content type",
+    "kpis": {
+      "pending": "Awaiting Review",
+      "changesRequested": "Changes Requested",
+      "published": "Published"
+    },
+    "statuses": {
+      "All": "All Statuses",
+      "PendingReview": "Pending Review",
+      "ChangesRequested": "Changes Requested",
+      "Published": "Published"
+    },
+    "columns": {
+      "title": "Content Item",
+      "type": "Type",
+      "revision": "Rev #",
+      "status": "Status",
+      "submitted": "Submitted",
+      "actions": "Actions"
+    },
+    "inspectAction": "Inspect",
+    "emptyTitle": "No revisions in this queue",
+    "emptyDesc": "Everything matching your filters has already been processed."
+  },
+  "detail": {
+    "backToQueue": "Back to Review Queue",
+    "title": "Revision Inspection",
+    "readOnlyBanner": "Reviewers cannot directly edit content. Approve to publish, or send structured feedback back to the Admin.",
+    "revisionChip": "Revision #{{num}}",
+    "newContentBadge": "New Content Item",
+    "updateContentBadge": "Update to Published Item",
+    "submittedMeta": "Submitted {{date}}",
+    "diffTitle": "Content & Published Diff",
+    "diffHint": "Inspect all submitted fields and compare against the live published snapshot.",
+    "fieldCol": "Field",
+    "publishedCol": "Currently Published",
+    "proposedCol": "Submitted Revision",
+    "changedBadge": "Changed",
+    "markdownPreview": "Rendered Markdown Preview",
+    "jsonToggle": "Inspect Raw JSON Payload",
+    "decisionTitle": "Review Decision",
+    "alreadyDecidedNotice": "This revision is already {{status}} and cannot be acted on again.",
+    "commentLabel": "Feedback comment (required when requesting changes)",
+    "commentPlaceholder": "Describe the exact curriculum, trace, or formatting corrections needed...",
+    "commentRequired": "Enter a clear feedback comment before requesting changes.",
+    "requestChangesBtn": "Request Changes",
+    "approveBtn": "Approve & Publish",
+    "confirmApproveTitle": "Approve and publish Revision #{{num}}?",
+    "confirmApproveDesc": "This version will become immediately visible to students and queued for RAG indexing.",
+    "approvedToast": "Revision approved and published.",
+    "changesRequestedToast": "Changes requested. Feedback sent to Admin."
+  },
+  "profile": {
+    "title": "Reviewer Profile",
+    "subtitle": "Manage your reviewer details, security password, and studio preferences.",
+    "roleBadge": "Role: Reviewer",
+    "deleteConfirmTitle": "Delete your Reviewer account?",
+    "deleteConfirmDesc": "This anonymizes your account and signs you out immediately."
+  }
+}
+

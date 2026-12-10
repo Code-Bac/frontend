@@ -1,0 +1,69 @@
+{
+  "shell": {
+    "workspaceLabel": "Parent Portal",
+    "navLabel": "Parent navigation",
+    "openMenu": "Open menu",
+    "roleChip": "Parent",
+    "readOnlyRule": "Read-only student progress monitoring. AI tutor chats and code submissions remain private."
+  },
+  "nav": {
+    "dashboard": "Student Progress",
+    "profile": "Profile",
+    "logout": "Log out"
+  },
+  "dashboard": {
+    "title": "Parent Monitoring Dashboard",
+    "subtitle": "Follow approved Baccalaureate curriculum progress, assessment scores, and study habits in read-only mode.",
+    "privacyBanner": "Read-only monitoring: You see approved progress, streaks, and scores. Student AI Tutor chats and coding submissions are kept private.",
+    "selectStudent": "Linked student",
+    "linkStudentBtn": "Link Another Student",
+    "noStudentsTitle": "No linked students yet",
+    "noStudentsDesc": "Ask your student for their single-use Parent Linking Code from their profile page.",
+    "kpis": {
+      "completion": "Course Completion",
+      "lessons": "Completed Lessons",
+      "streak": "Study Streak",
+      "points": "Total Points"
+    },
+    "streakDays": "{{count}} days",
+    "longestStreak": "Best: {{count}} days",
+    "masteryTitle": "Unit Mastery Breakdown",
+    "masteryRingLabel": "Overall completion {{percent}}%",
+    "lessonsProgress": "{{completed}} / {{total}} lessons",
+    "assessmentsTitle": "Quiz & Mock Exam Scores",
+    "assessmentsEmpty": "No quiz or mock exam attempts submitted yet.",
+    "assessmentCols": {
+      "title": "Assessment",
+      "kind": "Type",
+      "score": "Score",
+      "counted": "Counted",
+      "date": "Submitted"
+    },
+    "kinds": {
+      "quiz": "Quiz",
+      "mockExam": "Mock Exam"
+    },
+    "weakTopicsTitle": "Topics Needing Practice",
+    "weakTopicsEmpty": "No weak topics flagged right now — great momentum!",
+    "accuracy": "{{percent}}% accuracy",
+    "pointsShort": "{{count}} pts"
+  },
+  "linkModal": {
+    "title": "Link Another Student",
+    "subtitle": "Enter the single-use Parent Linking Code from your student's profile page.",
+    "codeLabel": "Parent linking code",
+    "codePlaceholder": "CB-2222-EG",
+    "submit": "Link Student",
+    "linkedToast": "{{name}} has been linked to your Parent account."
+  },
+  "profile": {
+    "title": "Parent Profile",
+    "subtitle": "Manage your parent account details, linked students, and security settings.",
+    "roleBadge": "Role: Parent",
+    "linkedStudentsTitle": "Linked Students ({{count}})",
+    "viewDashboard": "View Progress",
+    "deleteConfirmTitle": "Delete your Parent account?",
+    "deleteConfirmDesc": "This anonymizes your Parent account and signs you out immediately."
+  }
+}
+

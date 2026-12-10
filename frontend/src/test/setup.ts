@@ -3,6 +3,7 @@ import { cleanup } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, vi } from 'vitest';
 import { setAccessToken } from '../lib/api/client';
 import { resetMockAdminState } from '../mocks/data/adminData';
+import { resetMockParentState } from '../mocks/data/parentData';
 import { resetMockStudentState } from '../mocks/data/studentData';
 import { resetMockAuthState } from '../mocks/handlers/auth';
 import { server } from '../mocks/server';
@@ -17,6 +18,7 @@ afterEach(() => {
   resetMockAuthState();
   resetMockStudentState();
   resetMockAdminState();
+  resetMockParentState();
   server.resetHandlers();
   window.localStorage.clear();
   window.sessionStorage.clear();

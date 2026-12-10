@@ -84,12 +84,42 @@
     "student": "طالب",
     "studentFirstLogin": "طالب (أول دخول)",
     "admin": "أدمن",
+    "parent": "ولي أمر",
+    "reviewer": "مراجع",
     "showcase": "معرض المكونات",
     "simulate": "جرّب حالة نظام",
     "offline": "أوفلاين",
     "coldStart": "صحوة السيرفر",
     "rateLimit": "حد الطلبات",
     "sessionExpired": "انتهاء الجلسة"
+  },
+  "accountProfile": {
+    "accountSection": "بيانات الحساب",
+    "fullNameLabel": "الاسم بالكامل",
+    "emailLabel": "البريد الإلكتروني",
+    "genderLabel": "النوع (اختياري)",
+    "genderOptions": {
+      "unset": "أفضل عدم التحديد",
+      "Male": "ذكر",
+      "Female": "أنثى"
+    },
+    "saveProfile": "حفظ التعديلات",
+    "savedToast": "تم تحديث البيانات.",
+    "validationName": "الاسم لازم يكون حرفين على الأقل.",
+    "preferencesSection": "تفضيلات اللغة والمظهر",
+    "languageLabel": "لغة الواجهة",
+    "themeLabel": "مظهر الألوان",
+    "securitySection": "تغيير كلمة المرور",
+    "currentPassword": "كلمة المرور الحالية",
+    "newPassword": "كلمة المرور الجديدة",
+    "confirmPassword": "تأكيد كلمة المرور",
+    "changePassword": "تحديث كلمة المرور",
+    "passwordChanged": "تم تحديث كلمة المرور.",
+    "validationCurrentPw": "اكتب كلمة المرور الحالية.",
+    "validationConfirmPw": "أكد كلمة المرور الجديدة.",
+    "dangerSection": "منطقة الخطر",
+    "dangerDesc": "تعطيل وإخفاء بيانات حسابك بشكل دائم.",
+    "deleteAccount": "حذف حسابي"
   }
 }
 

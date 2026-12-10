@@ -1,15 +1,15 @@
 import { useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Lock, Mail, MailCheck, User } from 'lucide-react';
+import { GraduationCap, KeyRound, Lock, Mail, MailCheck, User, Users } from 'lucide-react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { z } from 'zod';
 import { useAuth } from '../../../app/providers/AuthProvider';
 import { useToast } from '../../../app/providers/ToastProvider';
 import { getDefaultRouteForUser } from '../../../app/router/defaultRoute';
 import { AuthLayout } from '../../../components/layout/AuthLayout';
-import { Button, Input } from '../../../components/ui';
+import { Button, Input, Tabs } from '../../../components/ui';
 import { getApiErrorMessage } from '../../../lib/api/errorMessages';
 import { ApiError } from '../../../lib/api/types';
 import { env } from '../../../lib/env';
@@ -18,11 +18,14 @@ import { authApi } from '../api/authApi';
 import { PasswordChecklist } from '../components/PasswordChecklist';
 import { useResendVerification } from '../hooks/useResendVerification';
 
+type RegisterRole = 'Student' | 'Parent';
+
 type RegisterValues = {
   fullName: string;
   email: string;
   password: string;
   confirmPassword: string;
+  linkingCode?: string;
 };
 
 export function RegisterPage() {
@@ -30,6 +33,10 @@ export function RegisterPage() {
   const { setSessionFromLogin } = useAuth();
   const { pushToast } = useToast();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const [role, setRole] = useState<RegisterRole>(
+    searchParams.get('role')?.toLowerCase() === 'parent' ? 'Parent' : 'Student',
+  );
   const [registeredEmail, setRegisteredEmail] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const {
@@ -45,10 +52,15 @@ export function RegisterPage() {
       email: z.string().trim().email(t('validation.emailInvalid')),
       password: z.string().refine(isStrongPassword, t('validation.passwordWeak')),
       confirmPassword: z.string().min(1, t('validation.passwordsMismatch')),
+      linkingCode: z.string().optional(),
     })
     .refine((data) => data.password === data.confirmPassword, {
       path: ['confirmPassword'],
       message: t('validation.passwordsMismatch'),
+    })
+    .refine((data) => role !== 'Parent' || Boolean(data.linkingCode?.trim()), {
+      path: ['linkingCode'],
+      message: t('validation.linkingCodeRequired'),
     });
 
   const {
@@ -56,10 +68,17 @@ export function RegisterPage() {
     handleSubmit,
     control,
     setError,
+    clearErrors,
     formState: { errors, isSubmitting },
   } = useForm<RegisterValues>({
     resolver: zodResolver(schema),
-    defaultValues: { fullName: '', email: '', password: '', confirmPassword: '' },
+    defaultValues: {
+      fullName: '',
+      email: '',
+      password: '',
+      confirmPassword: '',
+      linkingCode: '',
+    },
   });
 
   const watchedPassword = useWatch({ control, name: 'password', defaultValue: '' });
@@ -67,7 +86,22 @@ export function RegisterPage() {
   const onSubmit = async (values: RegisterValues) => {
     setFormError(null);
     try {
-      await authApi.registerStudent(values);
+      if (role === 'Parent') {
+        await authApi.registerParent({
+          fullName: values.fullName,
+          email: values.email,
+          password: values.password,
+          confirmPassword: values.confirmPassword,
+          linkingCode: (values.linkingCode || '').trim(),
+        });
+      } else {
+        await authApi.registerStudent({
+          fullName: values.fullName,
+          email: values.email,
+          password: values.password,
+          confirmPassword: values.confirmPassword,
+        });
+      }
       if (env.skipEmailVerification) {
         try {
           const loginRes = await authApi.login({
@@ -104,6 +138,10 @@ export function RegisterPage() {
       if (err instanceof ApiError) {
         if (err.code === 'EMAIL_ALREADY_REGISTERED') {
           setError('email', { message: getApiErrorMessage(err) });
+          return;
+        }
+        if (err.code === 'INVALID_LINK_CODE') {
+          setError('linkingCode', { message: getApiErrorMessage(err) });
           return;
         }
         if (err.errors) {
@@ -180,6 +218,34 @@ export function RegisterPage() {
         )}
 
         <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
+          <div className="space-y-1.5">
+            <span className="text-xs font-bold text-[var(--text)]">{t('accountRoleLabel')}</span>
+            <div>
+              <Tabs<RegisterRole>
+                variant="segmented"
+                ariaLabel={t('accountRoleLabel')}
+                value={role}
+                onChange={(nextRole) => {
+                  setRole(nextRole);
+                  clearErrors('linkingCode');
+                  setFormError(null);
+                }}
+                items={[
+                  {
+                    value: 'Student',
+                    label: t('roleStudent'),
+                    icon: <GraduationCap className="h-3.5 w-3.5" aria-hidden="true" />,
+                  },
+                  {
+                    value: 'Parent',
+                    label: t('roleParent'),
+                    icon: <Users className="h-3.5 w-3.5" aria-hidden="true" />,
+                  },
+                ]}
+              />
+            </div>
+          </div>
+
           <Input
             label={t('fullNameLabel')}
             type="text"
@@ -224,13 +290,30 @@ export function RegisterPage() {
             label={t('confirmPasswordLabel')}
             showPasswordToggle
             autoComplete="new-password"
-            enterKeyHint="done"
+            enterKeyHint={role === 'Parent' ? 'next' : 'done'}
             required
             startIcon={<Lock className="h-4 w-4" />}
             placeholder={t('confirmPasswordPlaceholder')}
             error={errors.confirmPassword?.message}
             {...register('confirmPassword')}
           />
+
+          {role === 'Parent' && (
+            <Input
+              label={t('linkingCodeLabel')}
+              hint={t('linkingCodeHint')}
+              type="text"
+              dir="ltr"
+              autoCapitalize="characters"
+              spellCheck={false}
+              enterKeyHint="done"
+              required
+              startIcon={<KeyRound className="h-4 w-4" />}
+              placeholder={t('linkingCodePlaceholder')}
+              error={errors.linkingCode?.message}
+              {...register('linkingCode')}
+            />
+          )}
 
           <Button type="submit" fullWidth size="lg" loading={isSubmitting} shimmer>
             {isSubmitting ? t('registering') : t('registerButton')}

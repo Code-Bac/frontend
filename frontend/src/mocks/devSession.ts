@@ -1,7 +1,7 @@
 import type { StreakSummary, UserSummary } from '../lib/api/types';
 import { MOCK_ACCOUNTS } from './data/users';
 
-export type DevPresetRole = 'guest' | 'student' | 'student-first' | 'admin';
+export type DevPresetRole = 'guest' | 'student' | 'student-first' | 'admin' | 'parent' | 'reviewer';
 
 export interface DevPresetSession {
   accessToken: string;
@@ -16,6 +16,8 @@ export async function activateDevPresetSession(
     student: 'youssef@codebac.eg',
     'student-first': 'salma@codebac.eg',
     admin: 'admin@codebac.eg',
+    parent: 'parent@codebac.eg',
+    reviewer: 'reviewer@codebac.eg',
   };
   const account = MOCK_ACCOUNTS.find((a) => a.email === emailMap[preset]);
   if (!account) return null;

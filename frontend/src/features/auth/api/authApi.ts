@@ -13,6 +13,10 @@ export interface RegisterStudentPayload {
   confirmPassword: string;
 }
 
+export interface RegisterParentPayload extends RegisterStudentPayload {
+  linkingCode: string;
+}
+
 export interface ResetPasswordPayload {
   token: string;
   password: string;
@@ -30,6 +34,14 @@ export const authApi = {
 
   registerStudent: (payload: RegisterStudentPayload) =>
     apiRequest<{ message: string }>('/auth/register/student', {
+      method: 'POST',
+      body: payload,
+      skipAuth: true,
+      skipRefresh: true,
+    }),
+
+  registerParent: (payload: RegisterParentPayload) =>
+    apiRequest<{ message: string }>('/auth/register/parent', {
       method: 'POST',
       body: payload,
       skipAuth: true,

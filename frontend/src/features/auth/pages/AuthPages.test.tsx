@@ -24,6 +24,8 @@ function renderAt(initialEntry: string) {
           <Route path="/app/dashboard" element={<div>Student Dashboard Target</div>} />
           <Route path="/app/welcome" element={<div>Student Welcome Target</div>} />
           <Route path="/admin" element={<div>Admin Dashboard Target</div>} />
+          <Route path="/parent" element={<div>Parent Portal Target</div>} />
+          <Route path="/reviewer" element={<div>Reviewer Portal Target</div>} />
         </Routes>
       </MemoryRouter>
     </AppProviders>,
@@ -278,5 +280,64 @@ describe('Auth Pages (X1-X4)', () => {
         (li) => li.getAttribute('data-status') === 'pass',
       ),
     ).toBe(true);
+  });
+
+  it('X2 Register supports Parent role with single-use linking code validation', async () => {
+    const user = userEvent.setup();
+    renderAt('/register');
+
+    expect(screen.queryByLabelText(/parent linking code/i)).not.toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: 'Parent' }));
+
+    const codeInput = screen.getByLabelText(/parent linking code/i);
+    expect(codeInput).toBeInTheDocument();
+
+    // First try an already-used linking code (CB-4829-EG linked to Nadia Farouk)
+    await user.type(screen.getByLabelText(/full name/i), 'Samir Fathy');
+    await user.type(screen.getByLabelText(/email/i), 'samir.parent@codebac.eg');
+    await user.type(screen.getByLabelText(/^password/i, { selector: 'input' }), 'BacParent@2026');
+    await user.type(
+      screen.getByLabelText(/confirm password/i, { selector: 'input' }),
+      'BacParent@2026',
+    );
+    await user.type(codeInput, 'CB-4829-EG');
+    await user.click(screen.getByRole('button', { name: /create account/i }));
+
+    expect(await screen.findByText(/invalid or has already been used/i)).toBeInTheDocument();
+
+    // Switch to unused Salma linking code (CB-2222-EG)
+    await user.clear(codeInput);
+    await user.type(codeInput, 'CB-2222-EG');
+    await user.click(screen.getByRole('button', { name: /create account/i }));
+
+    expect(await screen.findByText('Parent Portal Target')).toBeInTheDocument();
+  });
+
+  it('X2 Register validates empty Parent linking code client-side and supports verification screen when skipEmailVerification is false', async () => {
+    vi.stubEnv('VITE_SKIP_EMAIL_VERIFICATION', 'false');
+    try {
+      const user = userEvent.setup();
+      renderAt('/register?role=parent');
+
+      await user.type(screen.getByLabelText(/full name/i), 'Hoda Ibrahim');
+      await user.type(screen.getByLabelText(/email/i), 'hoda.parent@codebac.eg');
+      await user.type(screen.getByLabelText(/^password/i, { selector: 'input' }), 'BacParent@2026');
+      await user.type(
+        screen.getByLabelText(/confirm password/i, { selector: 'input' }),
+        'BacParent@2026',
+      );
+      await user.click(screen.getByRole('button', { name: /create account/i }));
+
+      expect(
+        await screen.findByText(/Enter the parent linking code from your student's profile/i),
+      ).toBeInTheDocument();
+
+      await user.type(screen.getByLabelText(/parent linking code/i), 'CB-2222-EG');
+      await user.click(screen.getByRole('button', { name: /create account/i }));
+
+      expect(await screen.findByText(/Check your email/i)).toBeInTheDocument();
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 });

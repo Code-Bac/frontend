@@ -1,0 +1,69 @@
+{
+  "shell": {
+    "workspaceLabel": "بوابة ولي الأمر",
+    "navLabel": "قائمة ولي الأمر",
+    "openMenu": "افتح القائمة",
+    "roleChip": "ولي أمر",
+    "readOnlyRule": "متابعة للقراءة فقط. محادثات المدرس الذكي ومحاولات الكود تظل خاصة بالطالب."
+  },
+  "nav": {
+    "dashboard": "تقدم الطالب",
+    "profile": "حسابي",
+    "logout": "تسجيل خروج"
+  },
+  "dashboard": {
+    "title": "لوحة متابعة ولي الأمر",
+    "subtitle": "تابع تقدم ابنك أو بنتك في منهج البكالوريا، نتائج الامتحانات، وانتظام المذاكرة للقراءة فقط.",
+    "privacyBanner": "متابعة للقراءة فقط: تعرض التقدم المعتمد، السلاسل اليومية، والدرجات. محادثات المدرس الذكي وأكواد التمارين تظل خاصة بالطالب.",
+    "selectStudent": "الطالب المرتبط",
+    "linkStudentBtn": "ربط طالب آخر",
+    "noStudentsTitle": "لا يوجد طلبة مرتبطون بعد",
+    "noStudentsDesc": "اطلب من الطالب كود ربط ولي الأمر من صفحة حسابه.",
+    "kpis": {
+      "completion": "نسبة الإنجاز",
+      "lessons": "الدروس المكتملة",
+      "streak": "سلسلة المذاكرة",
+      "points": "مجموع النقاط"
+    },
+    "streakDays": "{{count}} يوم",
+    "longestStreak": "الأطول: {{count}} يوم",
+    "masteryTitle": "التقدم حسب الوحدات",
+    "masteryRingLabel": "نسبة الإنجاز الكلية {{percent}}%",
+    "lessonsProgress": "{{completed}} / {{total}} دروس",
+    "assessmentsTitle": "نتائج الكويزات والامتحانات التجريبية",
+    "assessmentsEmpty": "لم يتم تسليم أي كويز أو امتحان تجريبي بعد.",
+    "assessmentCols": {
+      "title": "التقييم",
+      "kind": "النوع",
+      "score": "الدرجة",
+      "counted": "المحتسبة",
+      "date": "تاريخ التسليم"
+    },
+    "kinds": {
+      "quiz": "كويز",
+      "mockExam": "امتحان تجريبي"
+    },
+    "weakTopicsTitle": "موضوعات تحتاج مراجعة",
+    "weakTopicsEmpty": "لا توجد نقاط ضعف مسجلة حالياً — أداء ممتاز!",
+    "accuracy": "دقة {{percent}}%",
+    "pointsShort": "{{count}} نقطة"
+  },
+  "linkModal": {
+    "title": "ربط حساب طالب إضافي",
+    "subtitle": "اكتب كود الربط (يُستخدم مرة واحدة) الموجود في صفحة حساب الطالب.",
+    "codeLabel": "كود ربط ولي الأمر",
+    "codePlaceholder": "CB-2222-EG",
+    "submit": "ربط الطالب",
+    "linkedToast": "تم ربط حساب {{name}} بحساب ولي الأمر بنجاح."
+  },
+  "profile": {
+    "title": "حساب ولي الأمر",
+    "subtitle": "إدارة بياناتك الشخصية، الطلبة المرتبطين، وإعدادات الأمان.",
+    "roleBadge": "الدور: ولي أمر",
+    "linkedStudentsTitle": "الطلبة المرتبطون ({{count}})",
+    "viewDashboard": "عرض التقدم",
+    "deleteConfirmTitle": "تأكيد حذف حساب ولي الأمر؟",
+    "deleteConfirmDesc": "الإجراء ده هيخفي حسابك ويخرجك فوراً."
+  }
+}
+

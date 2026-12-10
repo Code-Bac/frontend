@@ -95,8 +95,36 @@ const AdminProfilePage = lazy(() =>
     default: m.AdminProfilePage,
   })),
 );
-const FutureRoleStubPage = lazy(() =>
-  import('../../features/dev/RolePlaceholders').then((m) => ({ default: m.FutureRoleStubPage })),
+const ParentShell = lazy(() =>
+  import('../../components/layout/ParentShell').then((m) => ({ default: m.ParentShell })),
+);
+const ParentDashboardPage = lazy(() =>
+  import('../../features/parent/pages/ParentDashboardPage').then((m) => ({
+    default: m.ParentDashboardPage,
+  })),
+);
+const ParentProfilePage = lazy(() =>
+  import('../../features/parent/pages/ParentProfilePage').then((m) => ({
+    default: m.ParentProfilePage,
+  })),
+);
+const ReviewerShell = lazy(() =>
+  import('../../components/layout/ReviewerShell').then((m) => ({ default: m.ReviewerShell })),
+);
+const ReviewerQueuePage = lazy(() =>
+  import('../../features/reviewer/pages/ReviewerQueuePage').then((m) => ({
+    default: m.ReviewerQueuePage,
+  })),
+);
+const ReviewerRevisionDetailPage = lazy(() =>
+  import('../../features/reviewer/pages/ReviewerRevisionDetailPage').then((m) => ({
+    default: m.ReviewerRevisionDetailPage,
+  })),
+);
+const ReviewerProfilePage = lazy(() =>
+  import('../../features/reviewer/pages/ReviewerProfilePage').then((m) => ({
+    default: m.ReviewerProfilePage,
+  })),
 );
 const WelcomePage = lazy(() =>
   import('../../features/student/pages/WelcomePage').then((m) => ({ default: m.WelcomePage })),
@@ -373,15 +401,30 @@ const appRouter = createBrowserRouter([
       {
         element: <RoleGuard allowedRoles={['Parent']} />,
         children: [
-          { path: '/parent/*', element: withSuspense(<FutureRoleStubPage roleName="Parent" />) },
+          {
+            path: '/parent',
+            element: withSuspense(<ParentShell />),
+            children: [
+              { index: true, element: withSuspense(<ParentDashboardPage />) },
+              { path: 'profile', element: withSuspense(<ParentProfilePage />) },
+            ],
+          },
         ],
       },
       {
         element: <RoleGuard allowedRoles={['Reviewer']} />,
         children: [
           {
-            path: '/reviewer/*',
-            element: withSuspense(<FutureRoleStubPage roleName="Reviewer" />),
+            path: '/reviewer',
+            element: withSuspense(<ReviewerShell />),
+            children: [
+              { index: true, element: withSuspense(<ReviewerQueuePage />) },
+              {
+                path: 'revisions/:revisionId',
+                element: withSuspense(<ReviewerRevisionDetailPage />),
+              },
+              { path: 'profile', element: withSuspense(<ReviewerProfilePage />) },
+            ],
           },
         ],
       },

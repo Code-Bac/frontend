@@ -68,12 +68,42 @@
     "student": "Student",
     "studentFirstLogin": "Student (First login)",
     "admin": "Admin",
+    "parent": "Parent",
+    "reviewer": "Reviewer",
     "showcase": "UI Showcase",
     "simulate": "Simulate state",
     "offline": "Offline",
     "coldStart": "Cold start",
     "rateLimit": "Rate limit",
     "sessionExpired": "Session expired"
+  },
+  "accountProfile": {
+    "accountSection": "Account Details",
+    "fullNameLabel": "Full name",
+    "emailLabel": "Email address",
+    "genderLabel": "Gender (optional)",
+    "genderOptions": {
+      "unset": "Prefer not to say",
+      "Male": "Male",
+      "Female": "Female"
+    },
+    "saveProfile": "Save Changes",
+    "savedToast": "Profile updated.",
+    "validationName": "Full name must be at least 2 characters.",
+    "preferencesSection": "Language & Theme Preferences",
+    "languageLabel": "Interface Language",
+    "themeLabel": "Color Theme",
+    "securitySection": "Change Password",
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "confirmPassword": "Confirm new password",
+    "changePassword": "Update Password",
+    "passwordChanged": "Password updated.",
+    "validationCurrentPw": "Enter your current password.",
+    "validationConfirmPw": "Confirm your new password.",
+    "dangerSection": "Danger Zone",
+    "dangerDesc": "Permanently deactivate and anonymize your account.",
+    "deleteAccount": "Delete My Account"
   }
 }
 

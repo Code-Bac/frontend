@@ -1,0 +1,79 @@
+{
+  "shell": {
+    "workspaceLabel": "بوابة المراجع",
+    "navLabel": "قائمة المراجع",
+    "openMenu": "افتح القائمة",
+    "roleChip": "مراجع",
+    "readOnlyRule": "المراجع يعتمد أو يطلب تعديلات على المراجعات فقط بدون تعديل المحتوى مباشرة."
+  },
+  "nav": {
+    "queue": "قائمة المراجعة",
+    "profile": "حسابي",
+    "logout": "تسجيل خروج"
+  },
+  "queue": {
+    "title": "قائمة مراجعة المحتوى",
+    "subtitle": "افحص المراجعات المرسلة، قارن الفروق بالنسخة المنشورة، واعتمد النشر أو اطلب تعديلات.",
+    "searchPlaceholder": "ابحث بعنوان الدرس أو التصنيف...",
+    "statusFilter": "حالة المراجعة",
+    "typeFilter": "نوع المحتوى",
+    "kpis": {
+      "pending": "منتظر المراجعة",
+      "changesRequested": "مطلوب تعديلات",
+      "published": "منشور"
+    },
+    "statuses": {
+      "All": "كل الحالات",
+      "PendingReview": "قيد المراجعة",
+      "ChangesRequested": "مطلوب تعديلات",
+      "Published": "منشور"
+    },
+    "columns": {
+      "title": "المحتوى",
+      "type": "النوع",
+      "revision": "المراجعة",
+      "status": "الحالة",
+      "submitted": "تاريخ الإرسال",
+      "actions": "الإجراء"
+    },
+    "inspectAction": "فحص",
+    "emptyTitle": "مفيش مراجعات في القائمة دي",
+    "emptyDesc": "كل المراجعات المطابقة للفلاتر تمت معالجتها بالفعل."
+  },
+  "detail": {
+    "backToQueue": "رجوع لقائمة المراجعة",
+    "title": "فحص المراجعة",
+    "readOnlyBanner": "المراجع لا يعدّل المحتوى مباشرة. اعتمد للنشر أو ابعت ملاحظات واضحة للأدمن.",
+    "revisionChip": "مراجعة رقم #{{num}}",
+    "newContentBadge": "محتوى جديد",
+    "updateContentBadge": "تعديل على محتوى منشور",
+    "submittedMeta": "تاريخ الإرسال {{date}}",
+    "diffTitle": "محتوى المراجعة والمقارنة بالمنشور",
+    "diffHint": "راجع كل الحقول المرسلة وقارنها بالنسخة المنشورة حالياً.",
+    "fieldCol": "الحقل",
+    "publishedCol": "المنشور حالياً",
+    "proposedCol": "المراجعة المرسلة",
+    "changedBadge": "متغيّر",
+    "markdownPreview": "معاينة الـ Markdown",
+    "jsonToggle": "عرض كود JSON الخام",
+    "decisionTitle": "قرار المراجعة",
+    "alreadyDecidedNotice": "المراجعة دي حالتها {{status}} بالفعل ولا يمكن تغيير قرارها هنا.",
+    "commentLabel": "تعليق المراجع (مطلوب عند طلب تعديلات)",
+    "commentPlaceholder": "اكتب تفاصيل التعديلات المطلوبة في المنهج أو الأمثلة...",
+    "commentRequired": "اكتب تعليق واضح للأدمن قبل طلب التعديلات.",
+    "requestChangesBtn": "طلب تعديلات",
+    "approveBtn": "اعتماد ونشر",
+    "confirmApproveTitle": "اعتماد ونشر المراجعة رقم #{{num}}؟",
+    "confirmApproveDesc": "النسخة دي هتبقى متاحة للطلبة فوراً وهتدخل في فهرسة الذكاء الاصطناعي.",
+    "approvedToast": "تم اعتماد المراجعة ونشر المحتوى.",
+    "changesRequestedToast": "تم إرسال طلب التعديلات وتعليقك للأدمن."
+  },
+  "profile": {
+    "title": "حساب المراجع",
+    "subtitle": "تعديل بياناتك الشخصية، كلمة المرور، وتفضيلات اللوحة.",
+    "roleBadge": "الدور: مراجع",
+    "deleteConfirmTitle": "تأكيد حذف حساب المراجع؟",
+    "deleteConfirmDesc": "الإجراء ده هيخفي حسابك ويخرجك فوراً."
+  }
+}
+

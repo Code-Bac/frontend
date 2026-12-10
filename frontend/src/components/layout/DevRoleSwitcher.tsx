@@ -34,6 +34,8 @@ export function DevRoleSwitcher() {
     if (preset === 'student') navigate('/app/dashboard');
     else if (preset === 'student-first') navigate('/app/welcome');
     else if (preset === 'admin') navigate('/admin');
+    else if (preset === 'parent') navigate('/parent');
+    else if (preset === 'reviewer') navigate('/reviewer');
     else navigate('/');
     setOpen(false);
   };
@@ -83,6 +85,8 @@ export function DevRoleSwitcher() {
                     { id: 'student', label: t('dev.student') },
                     { id: 'student-first', label: t('dev.studentFirstLogin') },
                     { id: 'admin', label: t('dev.admin') },
+                    { id: 'parent', label: t('dev.parent') },
+                    { id: 'reviewer', label: t('dev.reviewer') },
                   ] as const
                 ).map((item) => (
                   <button

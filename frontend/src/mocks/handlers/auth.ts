@@ -2,6 +2,8 @@ import { delay, http, HttpResponse } from 'msw';
 import { env } from '../../lib/env';
 import { isStrongPassword } from '../../lib/validation/password';
 import type { LoginResponse, UserSummary } from '../../lib/api/types';
+import { redeemStudentLinkingCode } from '../data/parentData';
+import { getOrCreateStudentStore } from '../data/studentData';
 import { MOCK_ACCOUNTS, type MockAccount } from '../data/users';
 
 function cloneAccounts(): MockAccount[] {
@@ -35,6 +37,7 @@ function persistMockSession(accountId: string | null): void {
 
 let accounts: MockAccount[] = cloneAccounts();
 let activeSessionAccountId: string | null = readInitialMockSession();
+let nextMockUserSeq = 100;
 
 function toUserSummary(account: MockAccount): UserSummary {
   return {
@@ -118,12 +121,41 @@ export function deleteMockAccount(accountId: string): boolean {
 export function resetMockAuthState(): void {
   accounts = cloneAccounts();
   activeSessionAccountId = null;
+  nextMockUserSeq = 100;
   persistMockSession(null);
 }
 
 export function setMockActiveSession(accountId: string | null): void {
   activeSessionAccountId = accountId;
   persistMockSession(accountId);
+}
+
+function validateRegistrationBase(body: {
+  fullName?: string;
+  email?: string;
+  password?: string;
+  confirmPassword?: string;
+}) {
+  const fullName = (body.fullName || '').trim();
+  const email = (body.email || '').trim().toLowerCase();
+  const password = body.password || '';
+  const confirmPassword = body.confirmPassword || '';
+
+  const fieldErrors: Record<string, string[]> = {};
+  if (fullName.length < 2) {
+    fieldErrors.fullName = ['Full name must be at least 2 characters.'];
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    fieldErrors.email = ['Invalid email address.'];
+  }
+  if (!isStrongPassword(password)) {
+    fieldErrors.password = ['Password does not meet security requirements.'];
+  }
+  if (password !== confirmPassword) {
+    fieldErrors.confirmPassword = ['Passwords do not match.'];
+  }
+
+  return { fullName, email, password, fieldErrors };
 }
 
 export const authHandlers = [
@@ -182,25 +214,7 @@ export const authHandlers = [
       confirmPassword?: string;
     };
 
-    const fullName = (body.fullName || '').trim();
-    const email = (body.email || '').trim().toLowerCase();
-    const password = body.password || '';
-    const confirmPassword = body.confirmPassword || '';
-
-    const fieldErrors: Record<string, string[]> = {};
-    if (fullName.length < 2) {
-      fieldErrors.fullName = ['Full name must be at least 2 characters.'];
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      fieldErrors.email = ['Invalid email address.'];
-    }
-    if (!isStrongPassword(password)) {
-      fieldErrors.password = ['Password does not meet security requirements.'];
-    }
-    if (password !== confirmPassword) {
-      fieldErrors.confirmPassword = ['Passwords do not match.'];
-    }
-
+    const { fullName, email, password, fieldErrors } = validateRegistrationBase(body);
     if (Object.keys(fieldErrors).length > 0) {
       return problem(400, 'VALIDATION_FAILED', 'Validation failed.', { errors: fieldErrors });
     }
@@ -209,8 +223,9 @@ export const authHandlers = [
       return problem(409, 'EMAIL_ALREADY_REGISTERED', 'Email is already registered.');
     }
 
+    nextMockUserSeq += 1;
     const newAccount: MockAccount = {
-      id: `77777777-7777-4777-8777-${String(accounts.length + 1).padStart(12, '0')}`,
+      id: `77777777-7777-4777-8777-${String(nextMockUserSeq).padStart(12, '0')}`,
       fullName,
       email,
       password,
@@ -223,6 +238,59 @@ export const authHandlers = [
       streak: { current: 1, longest: 1 },
     };
     accounts.push(newAccount);
+    getOrCreateStudentStore(newAccount.id);
+
+    return HttpResponse.json({ message: 'Verification email sent.' }, { status: 201 });
+  }),
+
+  http.post('*/api/v1/auth/register/parent', async ({ request }) => {
+    const body = (await request.json()) as {
+      fullName?: string;
+      email?: string;
+      password?: string;
+      confirmPassword?: string;
+      linkingCode?: string;
+    };
+
+    const { fullName, email, password, fieldErrors } = validateRegistrationBase(body);
+    const linkingCode = (body.linkingCode || '').trim();
+    if (!linkingCode) {
+      fieldErrors.linkingCode = ['Parent linking code is required.'];
+    }
+
+    if (Object.keys(fieldErrors).length > 0) {
+      return problem(400, 'VALIDATION_FAILED', 'Validation failed.', { errors: fieldErrors });
+    }
+
+    if (accounts.some((a) => a.email.toLowerCase() === email)) {
+      return problem(409, 'EMAIL_ALREADY_REGISTERED', 'Email is already registered.');
+    }
+
+    nextMockUserSeq += 1;
+    const parentId = `99999999-9999-4999-8999-${String(nextMockUserSeq).padStart(12, '0')}`;
+    const redeemed = redeemStudentLinkingCode({
+      rawCode: linkingCode,
+      parentId,
+      parentName: fullName,
+      accounts,
+    });
+    if (!redeemed.ok) {
+      return problem(400, 'INVALID_LINK_CODE', 'Parent linking code is invalid or already used.');
+    }
+
+    const newParent: MockAccount = {
+      id: parentId,
+      fullName,
+      email,
+      password,
+      role: 'Parent',
+      avatarKey: 'nadia',
+      isFirstLogin: false,
+      emailVerified: env.skipEmailVerification,
+      isActive: true,
+      streak: { current: 0, longest: 0 },
+    };
+    accounts.push(newParent);
 
     return HttpResponse.json({ message: 'Verification email sent.' }, { status: 201 });
   }),
