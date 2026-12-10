@@ -2,6 +2,7 @@ import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, vi } from 'vitest';
 import { setAccessToken } from '../lib/api/client';
+import { resetMockAdminState } from '../mocks/data/adminData';
 import { resetMockStudentState } from '../mocks/data/studentData';
 import { resetMockAuthState } from '../mocks/handlers/auth';
 import { server } from '../mocks/server';
@@ -15,6 +16,7 @@ afterEach(() => {
   setAccessToken(null);
   resetMockAuthState();
   resetMockStudentState();
+  resetMockAdminState();
   server.resetHandlers();
   window.localStorage.clear();
   window.sessionStorage.clear();

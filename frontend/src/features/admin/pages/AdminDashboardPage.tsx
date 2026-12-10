@@ -1,0 +1,411 @@
+import {
+  ArrowUpRight,
+  BookCopy,
+  ClipboardList,
+  Database,
+  FileWarning,
+  GraduationCap,
+  MessageSquareWarning,
+  Sparkles,
+  Users,
+} from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
+import { Card, Chip, ErrorState, Skeleton } from '../../../components/ui';
+import { formatDateTime } from '../../../lib/utils/format';
+import { RevisionStatusChip } from '../components/AdminStatusChip';
+import { useAdminAuditLogsQuery, useAdminDashboardQuery } from '../hooks/useAdminQueries';
+import type { AdminContentType } from '../types';
+
+function ContentPipelineSvgChart({
+  data,
+}: {
+  data: { type: AdminContentType; published: number; pending: number; changesRequested: number }[];
+}) {
+  const { t } = useTranslation('admin');
+  if (data.length === 0) return null;
+
+  const maxTotal = Math.max(1, ...data.map((d) => d.published + d.pending + d.changesRequested));
+  const width = 620;
+  const height = 210;
+  const barGap = 14;
+  const padX = 20;
+  const barWidth = Math.floor((width - padX * 2 - barGap * (data.length - 1)) / data.length);
+  const chartHeight = 142;
+  const baseY = 160;
+
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center gap-4 text-xs font-semibold text-[var(--text-secondary)]">
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-full bg-[var(--brand-teal)]" aria-hidden="true" />
+          {t('dashboard.pipelineLegendPublished')}
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span
+            className="h-2.5 w-2.5 rounded-full bg-[var(--progress-butter)]"
+            aria-hidden="true"
+          />
+          {t('dashboard.pipelineLegendPending')}
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span
+            className="h-2.5 w-2.5 rounded-full bg-[var(--progress-lavender)]"
+            aria-hidden="true"
+          />
+          {t('dashboard.pipelineLegendChanges')}
+        </span>
+      </div>
+
+      <svg
+        viewBox={`0 0 ${width} ${height}`}
+        className="w-full h-auto overflow-visible"
+        role="img"
+        aria-label={t('dashboard.pipelineTitle')}
+      >
+        <title>{t('dashboard.pipelineTitle')}</title>
+        <line
+          x1={padX}
+          y1={baseY}
+          x2={width - padX}
+          y2={baseY}
+          stroke="var(--border)"
+          strokeWidth={1}
+        />
+        {data.map((row, idx) => {
+          const x = padX + idx * (barWidth + barGap);
+          const pubH = Math.round((row.published / maxTotal) * chartHeight);
+          const pendH = Math.round((row.pending / maxTotal) * chartHeight);
+          const chgH = Math.round((row.changesRequested / maxTotal) * chartHeight);
+          const total = row.published + row.pending + row.changesRequested;
+          const shortLabel = t(`contentShort.${row.type}`);
+
+          return (
+            <g key={row.type}>
+              <rect
+                x={x}
+                y={baseY - chartHeight}
+                width={barWidth}
+                height={chartHeight}
+                rx={10}
+                fill="var(--surface-subtle)"
+              />
+              {pubH > 0 && (
+                <rect
+                  x={x}
+                  y={baseY - pubH}
+                  width={barWidth}
+                  height={pubH}
+                  rx={8}
+                  fill="var(--brand-teal)"
+                />
+              )}
+              {pendH > 0 && (
+                <rect
+                  x={x}
+                  y={baseY - pubH - pendH}
+                  width={barWidth}
+                  height={pendH}
+                  rx={6}
+                  fill="var(--progress-butter)"
+                />
+              )}
+              {chgH > 0 && (
+                <rect
+                  x={x}
+                  y={baseY - pubH - pendH - chgH}
+                  width={barWidth}
+                  height={chgH}
+                  rx={6}
+                  fill="var(--progress-lavender)"
+                />
+              )}
+              <text
+                x={x + barWidth / 2}
+                y={baseY - Math.max(pubH + pendH + chgH, 6) - 6}
+                textAnchor="middle"
+                fontSize={10}
+                fontFamily="JetBrains Mono, monospace"
+                fontWeight="700"
+                fill="var(--text-muted)"
+              >
+                {total}
+              </text>
+              <text
+                x={x + barWidth / 2}
+                y={baseY + 18}
+                textAnchor="middle"
+                fontSize={10}
+                fontWeight="700"
+                fill="var(--text-secondary)"
+              >
+                {shortLabel}
+              </text>
+            </g>
+          );
+        })}
+      </svg>
+    </div>
+  );
+}
+
+export function AdminDashboardPage() {
+  const { t, i18n } = useTranslation('admin');
+  const dashboardQuery = useAdminDashboardQuery();
+  const auditQuery = useAdminAuditLogsQuery({ page: 1, pageSize: 5 });
+
+  if (dashboardQuery.isLoading) {
+    return (
+      <div className="space-y-6">
+        <Skeleton className="h-10 w-64" />
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <Skeleton variant="card" />
+          <Skeleton variant="card" />
+          <Skeleton variant="card" />
+          <Skeleton variant="card" />
+        </div>
+        <Skeleton variant="card" className="h-64" />
+      </div>
+    );
+  }
+
+  if (dashboardQuery.isError || !dashboardQuery.data) {
+    return <ErrorState onRetry={() => void dashboardQuery.refetch()} />;
+  }
+
+  const d = dashboardQuery.data;
+
+  const kpis = [
+    {
+      label: t('dashboard.kpis.students'),
+      value: d.studentsCount,
+      to: '/admin/users?role=Student',
+      icon: GraduationCap,
+      accent: 'bg-[var(--ice-halo-surface)] text-[var(--ice-halo-ink)]',
+    },
+    {
+      label: t('dashboard.kpis.parents'),
+      value: d.parentsCount,
+      to: '/admin/users?role=Parent',
+      icon: Users,
+      accent: 'bg-[var(--butter-surface)] text-[var(--butter-ink)]',
+    },
+    {
+      label: t('dashboard.kpis.pendingRevisions'),
+      value: d.pendingRevisionsCount,
+      to: '/admin/content/lessons?status=PendingReview',
+      icon: FileWarning,
+      accent: 'bg-[var(--lavender-surface)] text-[var(--lavender-ink)]',
+    },
+    {
+      label: t('dashboard.kpis.communityPosts'),
+      value: d.communityPostsCount,
+      to: '/admin/community',
+      icon: MessageSquareWarning,
+      accent: 'bg-[var(--surface-teal)] text-[var(--text-on-bezel)]',
+    },
+  ];
+
+  const quickActions = [
+    { label: t('dashboard.actions.newLesson'), to: '/admin/content/lessons/new', icon: BookCopy },
+    { label: t('dashboard.actions.manageUsers'), to: '/admin/users', icon: Users },
+    { label: t('dashboard.actions.generateAi'), to: '/admin/ai-questions', icon: Sparkles },
+    {
+      label: t('dashboard.actions.moderateCommunity'),
+      to: '/admin/community',
+      icon: MessageSquareWarning,
+    },
+    { label: t('dashboard.actions.manageSources'), to: '/admin/ai-sources', icon: Database },
+  ];
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="space-y-1">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-[var(--text)]">
+            {t('dashboardTitle')}
+          </h1>
+          <p className="text-sm text-[var(--text-secondary)]">{t('dashboard.subtitle')}</p>
+        </div>
+        <Chip variant="teal" size="sm">
+          {t('shell.workspaceLabel')}
+        </Chip>
+      </div>
+
+      {/* KPI Row */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        {kpis.map((kpi) => {
+          const Icon = kpi.icon;
+          return (
+            <Link key={kpi.label} to={kpi.to} className="group block">
+              <Card
+                padding="md"
+                className="h-full transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:border-[var(--brand-teal)]"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="space-y-2">
+                    <span className="text-xs font-mono font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                      {kpi.label}
+                    </span>
+                    <div className="text-3xl font-extrabold text-[var(--text)] font-mono">
+                      {kpi.value}
+                    </div>
+                  </div>
+                  <span
+                    className={`flex h-11 w-11 items-center justify-center rounded-2xl ${kpi.accent}`}
+                  >
+                    <Icon className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                </div>
+              </Card>
+            </Link>
+          );
+        })}
+      </div>
+
+      {/* Main Split: SVG Pipeline + Quick Actions */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
+        <Card padding="lg" className="xl:col-span-8 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-lg font-extrabold text-[var(--text)]">
+                {t('dashboard.pipelineTitle')}
+              </h2>
+              <p className="text-xs text-[var(--text-muted)]">{t('dashboard.pipelineSubtitle')}</p>
+            </div>
+            <Link
+              to="/admin/content/lessons"
+              className="inline-flex items-center gap-1 text-xs font-bold text-[var(--brand-teal)] hover:underline"
+            >
+              <span>{t('nav.content')}</span>
+              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+          {d.pipelineByType && <ContentPipelineSvgChart data={d.pipelineByType} />}
+        </Card>
+
+        <Card padding="lg" className="xl:col-span-4 space-y-4">
+          <h2 className="text-lg font-extrabold text-[var(--text)]">
+            {t('dashboard.quickActionsTitle')}
+          </h2>
+          <div className="flex flex-col gap-2">
+            {quickActions.map((act) => {
+              const Icon = act.icon;
+              return (
+                <Link
+                  key={act.to}
+                  to={act.to}
+                  className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3.5 py-2.5 text-sm font-bold text-[var(--text)] hover:border-[var(--brand-teal)] hover:bg-[var(--ice-halo-surface)] transition-colors"
+                >
+                  <span className="flex items-center gap-2.5 min-w-0">
+                    <Icon
+                      className="h-4 w-4 shrink-0 text-[var(--brand-teal)]"
+                      aria-hidden="true"
+                    />
+                    <span className="truncate">{act.label}</span>
+                  </span>
+                  <ArrowUpRight
+                    className="h-4 w-4 shrink-0 text-[var(--text-muted)]"
+                    aria-hidden="true"
+                  />
+                </Link>
+              );
+            })}
+          </div>
+        </Card>
+      </div>
+
+      {/* Bottom Split: Revisions Attention Queue + Audit Snapshot */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <Card padding="lg" className="space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-lg font-extrabold text-[var(--text)]">
+              {t('dashboard.revisionsQueueTitle')}
+            </h2>
+            <Link
+              to="/admin/content/lessons"
+              className="text-xs font-bold text-[var(--brand-teal)] hover:underline"
+            >
+              {t('nav.content')}
+            </Link>
+          </div>
+
+          {!d.recentRevisions || d.recentRevisions.length === 0 ? (
+            <p className="text-sm text-[var(--text-muted)]">{t('dashboard.revisionsQueueEmpty')}</p>
+          ) : (
+            <div className="space-y-2.5">
+              {d.recentRevisions.map((item) => (
+                <div
+                  key={`${item.contentType}-${item.id}`}
+                  className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-4 py-3"
+                >
+                  <div className="min-w-0 space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Chip variant="neutral" size="sm">
+                        {t(`contentTypes.${item.contentType}`)}
+                      </Chip>
+                      <RevisionStatusChip status={item.revisionStatus} />
+                    </div>
+                    <p className="text-sm font-bold text-[var(--text)] truncate">{item.title}</p>
+                    <p className="text-xs text-[var(--text-muted)] truncate">{item.parentTitle}</p>
+                  </div>
+                  {item.latestRevisionId && (
+                    <Link
+                      to={`/admin/revisions/${item.latestRevisionId}`}
+                      className="shrink-0 rounded-full bg-[var(--primary)] px-3 py-1.5 text-xs font-bold text-[var(--primary-fg)] hover:bg-[var(--primary-hover)]"
+                    >
+                      {t('dashboard.reviewAction')}
+                    </Link>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </Card>
+
+        <Card padding="lg" className="space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-lg font-extrabold text-[var(--text)]">
+              {t('dashboard.recentAuditTitle')}
+            </h2>
+            <Link
+              to="/admin/audit-log"
+              className="inline-flex items-center gap-1 text-xs font-bold text-[var(--brand-teal)] hover:underline"
+            >
+              <ClipboardList className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{t('dashboard.viewAllAudit')}</span>
+            </Link>
+          </div>
+
+          {auditQuery.data?.items.length ? (
+            <div className="space-y-2.5">
+              {auditQuery.data.items.map((log) => (
+                <div
+                  key={log.logId}
+                  className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-4 py-2.5"
+                >
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono text-[11px] font-bold text-[var(--brand-teal)]">
+                        {log.action}
+                      </span>
+                      <span className="text-xs font-bold text-[var(--text)] truncate">
+                        {log.entityTitle || log.entityId}
+                      </span>
+                    </div>
+                    <p className="text-xs text-[var(--text-muted)]">
+                      {log.actorName} · {log.actorRole}
+                    </p>
+                  </div>
+                  <span className="shrink-0 font-mono text-[11px] text-[var(--text-muted)]">
+                    {formatDateTime(log.loggedAt, i18n.language)}
+                  </span>
+                </div>
+              ))}
+            </div>
+          ) : null}
+        </Card>
+      </div>
+    </div>
+  );
+}

@@ -32,6 +32,16 @@ export function formatTime(value: string | number | Date, locale?: string): stri
   }).format(date);
 }
 
+/**
+ * Formats calendar date + time using Latin/Western numerals (0-9).
+ */
+export function formatDateTime(value: string | number | Date, locale?: string): string {
+  const d = formatDate(value, locale);
+  const tm = formatTime(value, locale);
+  if (!d) return '';
+  return tm ? `${d} · ${tm}` : d;
+}
+
 export function formatClockSeconds(totalSeconds: number): string {
   const safe = Math.max(0, Math.floor(totalSeconds));
   const mins = Math.floor(safe / 60);

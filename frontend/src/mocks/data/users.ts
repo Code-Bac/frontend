@@ -4,6 +4,8 @@ export interface MockAccount extends UserSummary {
   password: string;
   emailVerified: boolean;
   isActive: boolean;
+  accountStatus?: 'Active' | 'Suspended' | 'Banned';
+  createdAt?: string;
   lockedSeconds?: number;
   streak: StreakSummary;
 }
@@ -85,7 +87,39 @@ export const MOCK_ACCOUNTS: MockAccount[] = [
     isFirstLogin: false,
     emailVerified: true,
     isActive: true,
+    accountStatus: 'Active',
+    createdAt: '2026-10-14T11:20:00Z',
     lockedSeconds: 45,
     streak: { current: 3, longest: 8 },
+  },
+  {
+    id: '77777777-7777-4777-8777-777777777777',
+    fullName: 'Nadia Farouk',
+    email: 'parent@codebac.eg',
+    password: 'BacParent@2026',
+    role: 'Parent',
+    gender: 'Female',
+    avatarKey: 'nadia',
+    isFirstLogin: false,
+    emailVerified: true,
+    isActive: true,
+    accountStatus: 'Active',
+    createdAt: '2026-10-08T09:15:00Z',
+    streak: { current: 0, longest: 0 },
+  },
+  {
+    id: '88888888-8888-4888-8888-888888888888',
+    fullName: 'Tarek El-Masry',
+    email: 'reviewer@codebac.eg',
+    password: 'BacReviewer@2026',
+    role: 'Reviewer',
+    gender: 'Male',
+    avatarKey: 'tarek',
+    isFirstLogin: false,
+    emailVerified: true,
+    isActive: true,
+    accountStatus: 'Active',
+    createdAt: '2026-10-03T15:00:00Z',
+    streak: { current: 0, longest: 0 },
   },
 ];

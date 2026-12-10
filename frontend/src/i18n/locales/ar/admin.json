@@ -14,8 +14,415 @@
     "workspaceLabel": "لوحة الإدارة",
     "navLabel": "قائمة الإدارة",
     "openMenu": "افتح القائمة",
-    "phase3Notice": "صفحات الأدمن (A1–A10) هتتبني في المرحلة الثالثة. القائمة الجانبية والصلاحيات والمظهر شغالين."
+    "phase3Notice": "صفحات الأدمن (A1–A10) شغالة بالكامل."
   },
-  "dashboardTitle": "لوحة تحكم الإدارة"
+  "dashboardTitle": "لوحة تحكم الإدارة",
+  "common": {
+    "all": "الكل",
+    "search": "بحث",
+    "actions": "إجراءات",
+    "updatedAt": "آخر تحديث",
+    "createdAt": "تاريخ الإنشاء",
+    "status": "الحالة",
+    "cancel": "إلغاء",
+    "save": "حفظ",
+    "delete": "حذف",
+    "restore": "استرجاع",
+    "view": "عرض",
+    "backToContent": "رجوع لإدارة المحتوى"
+  },
+  "status": {
+    "Published": "منشور",
+    "PendingReview": "قيد المراجعة",
+    "ChangesRequested": "مطلوب تعديلات",
+    "Deleted": "محذوف",
+    "Active": "نشط",
+    "Suspended": "موقوف مؤقتاً",
+    "Banned": "محظور",
+    "Draft": "مسودة",
+    "Submitted": "تم الإرسال",
+    "Indexed": "مفهرس",
+    "Indexing": "جاري الفهرسة",
+    "Pending": "في الانتظار",
+    "Failed": "فشل"
+  },
+  "contentTypes": {
+    "subjects": "المواد",
+    "units": "الوحدات",
+    "lessons": "الدروس",
+    "questions": "الأسئلة",
+    "resources": "المصادر",
+    "summaries": "الملخصات",
+    "exercises": "التمارين",
+    "quizzes": "الكويزات",
+    "mock-exams": "الامتحانات التجريبية",
+    "glossary": "القاموس"
+  },
+  "contentShort": {
+    "subjects": "مواد",
+    "units": "وحدات",
+    "lessons": "دروس",
+    "questions": "أسئلة",
+    "resources": "مصادر",
+    "summaries": "ملخصات",
+    "exercises": "تمارين",
+    "quizzes": "كويزات",
+    "mock-exams": "تجريبي",
+    "glossary": "قاموس"
+  },
+  "difficulties": {
+    "Easy": "سهل",
+    "Medium": "متوسط",
+    "Hard": "صعب"
+  },
+  "questionTypes": {
+    "MultipleChoice": "اختيار من متعدد",
+    "TrueFalse": "صح أم خطأ"
+  },
+  "dashboard": {
+    "subtitle": "تابع الطلبة، مراجعات المحتوى، أمان الذكاء الاصطناعي، ونشاط المجتمع من مكان واحد.",
+    "kpis": {
+      "students": "الطلبة",
+      "parents": "أولياء الأمور",
+      "pendingRevisions": "مراجعات منتظرة",
+      "communityPosts": "منشورات المجتمع"
+    },
+    "pipelineTitle": "حالة خط نشر المحتوى",
+    "pipelineSubtitle": "توزيع المحتوى عبر كل الـ 10 أنواع التعليمية",
+    "pipelineLegendPublished": "منشور",
+    "pipelineLegendPending": "معلق",
+    "pipelineLegendChanges": "مطلوب تعديل",
+    "quickActionsTitle": "اختصارات الإدارة",
+    "actions": {
+      "newLesson": "إنشاء درس جديد",
+      "manageUsers": "إدارة المستخدمين والمراجعين",
+      "generateAi": "توليد أسئلة مسودة بالذكاء",
+      "moderateCommunity": "إدارة منشورات المجتمع",
+      "manageSources": "إدارة مصادر المعرفة"
+    },
+    "revisionsQueueTitle": "مراجعات محتاجة متابعة",
+    "revisionsQueueEmpty": "مفيش مراجعات معلقة أو مطلوبة للتعديل دلوقتي.",
+    "reviewAction": "فحص",
+    "recentAuditTitle": "أحدث سجل العمليات",
+    "viewAllAudit": "كل السجل"
+  },
+  "users": {
+    "title": "المستخدمين والمراجعين",
+    "subtitle": "ابحث في الحسابات، تحكم في الحالة، رقّي مراجعين، أو أنشئ حساب مراجع جديد.",
+    "createReviewer": "إنشاء حساب مراجع",
+    "searchPlaceholder": "ابحث بالاسم أو الإيميل...",
+    "roleFilter": "تصفية حسب الدور",
+    "roles": {
+      "All": "كل الأدوار",
+      "Student": "طالب",
+      "Parent": "ولي أمر",
+      "Admin": "أدمن",
+      "Reviewer": "مراجع"
+    },
+    "columns": {
+      "user": "المستخدم",
+      "role": "الدور",
+      "status": "الحالة",
+      "joined": "تاريخ الانضمام",
+      "actions": "الإجراءات"
+    },
+    "verifiedTag": "موثق",
+    "unverifiedTag": "غير موثق",
+    "youTag": "أنت",
+    "selfProtectionHint": "حماية ذاتية",
+    "actions": {
+      "suspend": "إيقاف مؤقت",
+      "ban": "حظر",
+      "reactivate": "تفعيل",
+      "promote": "ترقية لمراجع"
+    },
+    "confirm": {
+      "suspendTitle": "إيقاف {{name}} مؤقتاً؟",
+      "suspendDesc": "هيتم منع المستخدم من تسجيل الدخول لحد ما تفعّل حسابه تاني.",
+      "banTitle": "حظر {{name}}؟",
+      "banDesc": "هيتم حظر المستخدم في المنصة، وتقدر تعيد تفعيله لاحقاً لو احتجت.",
+      "promoteTitle": "ترقية {{name}} لدور مراجع؟",
+      "promoteDesc": "هياخد صلاحيات المراجع عشان يعتمد أو يطلب تعديلات على المحتوى."
+    },
+    "toasts": {
+      "suspend": "تم إيقاف المستخدم مؤقتاً.",
+      "ban": "تم حظر المستخدم.",
+      "reactivate": "تم إعادة تفعيل المستخدم.",
+      "promote": "تمت ترقية المستخدم إلى مراجع.",
+      "reviewerCreated": "تم إنشاء حساب المراجع بنجاح."
+    },
+    "modal": {
+      "title": "إنشاء حساب مراجع جديد",
+      "subtitle": "حسابات المراجعين بتتعمل من خلال الأدمن فقط عشان يعتمدوا المحتوى قبل النشر.",
+      "fullName": "الاسم بالكامل",
+      "email": "البريد الإلكتروني",
+      "password": "كلمة مرور قوية مؤقتة",
+      "submit": "إنشاء المراجع",
+      "validationName": "اكتب اسم المراجع بالكامل.",
+      "validationEmail": "اكتب بريد إلكتروني صحيح.",
+      "validationPassword": "لازم كلمة المرور تستوفي كل شروط الأمان."
+    },
+    "emptyTitle": "مفيش مستخدمين مطابقين",
+    "emptyDesc": "جرب تغيّر كلمة البحث أو تصفية الدور."
+  },
+  "content": {
+    "title": "إدارة المحتوى",
+    "subtitle": "أي إضافة أو تعديل على المحتوى بيتحفظ كمراجعة معلقة لحد ما المراجع يعتمده.",
+    "newButton": "إضافة {{type}}",
+    "searchPlaceholder": "ابحث بالعنوان أو الوحدة...",
+    "statusFilter": "حالة المراجعة",
+    "columns": {
+      "title": "العنوان",
+      "parent": "التصنيف الأب",
+      "status": "الحالة",
+      "updated": "آخر تعديل",
+      "actions": "الإجراءات"
+    },
+    "actions": {
+      "edit": "تعديل",
+      "feedback": "ملاحظات المراجع",
+      "submitReview": "إرسال للمراجعة",
+      "softDelete": "حذف مؤقت",
+      "restore": "استرجاع"
+    },
+    "confirmDeleteTitle": "حذف \"{{title}}\" مؤقتاً؟",
+    "confirmDeleteDesc": "مش هيظهر للطلبة، لكن السجلات هتفضل محفوظة وتقدر تسترجعه في أي وقت.",
+    "toasts": {
+      "deleted": "تم الحذف المؤقت للمحتوى.",
+      "restored": "تم استرجاع المحتوى بنجاح.",
+      "submitted": "تم إرسال المراجعة لاعتماد المراجع."
+    },
+    "emptyTitle": "مفيش عناصر مطابقة في {{type}}",
+    "emptyDesc": "أضف عنصر جديد أو امسح التصفية."
+  },
+  "editor": {
+    "newTitle": "إضافة {{type}}",
+    "editTitle": "تعديل {{type}}",
+    "pendingNotice": "الحفظ بيعمل مراجعة جديدة قيد الانتظار. النسخة المنشورة بتفضل شغالة للطلبة لحد ما المراجع يعتمد التعديل.",
+    "saveAndSubmit": "حفظ وإرسال للمراجعة",
+    "livePreview": "معاينة حية للـ Markdown",
+    "markdownSource": "كود Markdown",
+    "splitView": "عرض مزدوج",
+    "previewPlaceholder": "_مفيش محتوى للمعاينة لسه._",
+    "toolbar": {
+      "h2": "عنوان",
+      "bold": "عريض",
+      "italic": "مائل",
+      "inlineCode": "كود",
+      "codeBlock": "مقطع بايثون",
+      "list": "قائمة"
+    },
+    "fields": {
+      "title": "العنوان",
+      "titleAr": "العنوان بالعربي (اختياري)",
+      "description": "الوصف",
+      "termLabel": "الترم / المسار",
+      "subjectId": "المادة",
+      "unitId": "الوحدة",
+      "lessonId": "الدرس",
+      "unitNumber": "رقم الوحدة",
+      "orderNumber": "الترتيب",
+      "estimatedDuration": "المدة المتوقعة (بالدقائق)",
+      "textbookReference": "المرجع في الكتاب المدرسي",
+      "contentMarkdown": "محتوى الدرس (Markdown — بدون HTML خام)",
+      "youtubeUrl": "رابط فيديو يوتيوب (يتحفظ كمصدر فيديو)",
+      "youtubeHint": "بيتحفظ كمصدر تعليمي من نوع video تابع للدرس.",
+      "glossaryTerms": "مصطلحات القاموس المرتبطة",
+      "glossarySearch": "ابحث عن مصطلح...",
+      "difficulty": "الصعوبة",
+      "questionType": "نوع السؤال",
+      "questionText": "نص السؤال",
+      "explanation": "الشرح والتفسير",
+      "options": "الاختيارات",
+      "correctOption": "الإجابة الصح",
+      "addOption": "إضافة اختيار",
+      "resourceType": "نوع المصدر",
+      "resourceTypes": {
+        "video": "فيديو (يوتيوب)",
+        "diagram": "رسم توضيحي",
+        "file": "ملف / وثيقة"
+      },
+      "url": "رابط المصدر",
+      "summaryScope": "نطاق الملخص",
+      "scopes": {
+        "Lesson": "ملخص درس",
+        "Unit": "ملخص وحدة"
+      },
+      "summaryContent": "محتوى الملخص (Markdown)",
+      "exerciseDescription": "نص المسألة (Markdown)",
+      "starterCode": "كود البداية (Python)",
+      "solutionCode": "كود الحل النموذجي (بيظهر بعد 5 محاولات)",
+      "noLanguageNotice": "لغة التنفيذ حالياً Python افتراضياً؛ اختيار اللغة مؤجل.",
+      "testCases": "حالات الاختبار (Test Cases)",
+      "addTestCase": "إضافة حالة اختبار",
+      "input": "المدخلات (stdin)",
+      "expectedOutput": "المخرجات المتوقعة",
+      "hiddenTestCase": "حالة مخفية",
+      "hints": "تلميحات متدرجة (حد أقصى 2)",
+      "hintLabel": "تلميح {{index}}",
+      "maxAttempts": "أقصى عدد محاولات",
+      "unlimitedAttempts": "محاولات غير محدودة",
+      "durationMinutes": "المدة (بالدقائق)",
+      "scorePolicy": "سياسة احتساب الدرجة",
+      "scorePolicies": {
+        "Highest": "أعلى درجة",
+        "Latest": "أحدث محاولة"
+      },
+      "selectedQuestions": "الأسئلة المختارة ({{count}})",
+      "termEn": "المصطلح بالإنجليزي",
+      "termAr": "المصطلح بالعربي",
+      "definitionEn": "التعريف بالإنجليزي",
+      "definitionAr": "التعريف بالعربي"
+    },
+    "validation": {
+      "requiredField": "هذا الحقل مطلوب.",
+      "optionsMin": "أضف اختيارين على الأقل.",
+      "oneCorrectOption": "حدد إجابة صحيحة واحدة بالضبط.",
+      "atLeastOneTestCase": "أضف حالة اختبار واحدة على الأقل مع المخرج المتوقع.",
+      "invalidYoutubeUrl": "اكتب رابط يوتيوب صحيح يبدأ بـ https://.",
+      "invalidUrl": "اكتب رابط صحيح يبدأ بـ http:// أو https://.",
+      "atLeastOneQuestion": "اختار سؤال واحد على الأقل.",
+      "positiveNumber": "لازم القيمة تكون 1 على الأقل."
+    },
+    "submittedToast": "تم حفظ المراجعة #{{num}} وإرسالها للمراجعة."
+  },
+  "revisions": {
+    "title": "ملاحظات المراجعة",
+    "revisionLabel": "مراجعة رقم #{{num}}",
+    "reviewerFeedbackTitle": "تعليق المراجع",
+    "noFeedbackYet": "لا توجد تعليقات من المراجع بعد. الحالة الحالية: {{status}}.",
+    "reviewedAt": "تاريخ المراجعة {{date}}",
+    "submittedAt": "تاريخ الإنشاء {{date}}",
+    "readOnlyNotice": "التعديل متاح فقط للمراجعات قيد الانتظار أو المطلوب فيها تعديلات.",
+    "jsonSnapshotToggle": "عرض نسخة JSON الخام",
+    "updateAndResubmit": "تحديث وإعادة الإرسال للمراجعة",
+    "resubmittedToast": "تم تحديث المراجعة وإرسالها تاني للاعتماد."
+  },
+  "aiQuestions": {
+    "title": "أسئلة الذكاء الاصطناعي المقترحة",
+    "subtitle": "ولّد مسودات أسئلة ملتزمة بالمنهج لكل درس، عدّلها مباشرة، وابعتها لقائمة مراجعة الأسئلة.",
+    "generatorTitle": "توليد مسودات جديدة",
+    "lessonLabel": "الدرس المستهدف",
+    "countLabel": "عدد الأسئلة",
+    "difficultyLabel": "مستوى الصعوبة",
+    "focusLabel": "نقطة تركيز (اختياري)",
+    "focusPlaceholder": "مثلاً: حدود الحلقات في range()",
+    "generateButton": "توليد الأسئلة",
+    "generatedToast": "تم توليد {{count}} مسودة أسئلة من المنهج.",
+    "curriculumBoundedBadge": "مسودة ملتزمة بالمنهج",
+    "editDraft": "تعديل المسودة",
+    "saveDraftEdit": "إنهاء التعديل",
+    "submitRevision": "إرسال كمراجعة سؤال",
+    "discard": "تجاهل",
+    "submittedToast": "تم إرسال السؤال لقائمة المراجعة.",
+    "discardedToast": "تم حذف المسودة.",
+    "submittedLink": "عرض المراجعة",
+    "validationDraft": "اكتب نص السؤال وأضف اختيارين على الأقل مع إجابة صحيحة واحدة قبل الإرسال.",
+    "emptyTitle": "مفيش مسودات ذكاء اصطناعي دلوقتي",
+    "emptyDesc": "اختار درس فوق وولّد أسئلة تدريبية."
+  },
+  "community": {
+    "title": "إدارة المجتمع",
+    "subtitle": "تصفح أسئلة الطلبة وردودهم، واحذف أي محتوى مخالف.",
+    "searchPlaceholder": "ابحث في المنشورات، الردود، أو الأسماء...",
+    "lessonFilter": "تصفية حسب الدرس",
+    "allLessons": "كل الدروس",
+    "answersCount": "{{count}} ردود",
+    "bestAnswerBadge": "أفضل إجابة",
+    "deletePost": "حذف المنشور",
+    "deleteAnswer": "حذف الرد",
+    "noAnswers": "مفيش ردود على السؤال ده لسه.",
+    "confirmDeletePostTitle": "حذف المنشور نهائياً؟",
+    "confirmDeletePostDesc": "هيتم حذف \"{{title}}\" وكل ردوده بشكل نهائي.",
+    "confirmDeleteAnswerTitle": "حذف الرد نهائياً؟",
+    "confirmDeleteAnswerDesc": "هيتم حذف الرد بتاع {{author}} بشكل نهائي.",
+    "postDeletedToast": "تم حذف المنشور.",
+    "answerDeletedToast": "تم حذف الرد.",
+    "emptyTitle": "مفيش منشورات مطابقة",
+    "emptyDesc": "جرب تمسح البحث أو تغير الدرس."
+  },
+  "auditLog": {
+    "title": "سجل العمليات",
+    "subtitle": "سجل موثق لكل إجراءات الإدارة والمراجعة على المنصة.",
+    "searchPlaceholder": "ابحث باسم المنفذ، الإجراء، أو العنصر...",
+    "entityFilter": "نوع الكيان",
+    "entities": {
+      "users": "المستخدمين",
+      "community": "المجتمع",
+      "ai-sources": "مصادر الذكاء"
+    },
+    "columns": {
+      "time": "التوقيت",
+      "actor": "المنفذ",
+      "action": "الإجراء",
+      "entity": "العنصر المستهدف"
+    },
+    "emptyTitle": "مفيش سجلات مطابقة",
+    "emptyDesc": "جرب تغير الفلتر أو البحث."
+  },
+  "aiSources": {
+    "title": "مصادر معرفة الذكاء الاصطناعي",
+    "subtitle": "إدارة الكتب الدراسية المعتمدة وأدلة المناهج المفهرسة للبحث الذكي (RAG).",
+    "addTitle": "إضافة مصدر معرفة معتمد",
+    "titleLabel": "عنوان المصدر",
+    "titlePlaceholder": "مثلاً: دليل تقييم بايثون الرسمي 2026",
+    "typeLabel": "نوع المصدر",
+    "types": {
+      "Textbook": "كتاب مدرسي رسمي",
+      "CurriculumGuide": "دليل المنهج",
+      "ApprovedNotes": "مذكرات معتمدة"
+    },
+    "refLabel": "اسم الملف أو الرابط",
+    "refPlaceholder": "MOE-BAC-CS-GUIDE.pdf أو https://...",
+    "addButton": "إضافة وبدء الفهرسة",
+    "addedToast": "تمت إضافة المصدر ووضعه في قائمة الفهرسة.",
+    "deletedToast": "تمت إزالة مصدر المعرفة.",
+    "chunksCount": "{{count}} مقطع",
+    "removeAction": "حذف",
+    "confirmRemoveTitle": "حذف مصدر المعرفة؟",
+    "confirmRemoveDesc": "هيتم إزالة \"{{title}}\" من مصادر الذكاء الاصطناعي.",
+    "columns": {
+      "source": "المصدر",
+      "type": "النوع",
+      "status": "حالة الفهرسة",
+      "chunks": "المقاطع",
+      "updated": "آخر تحديث",
+      "actions": "الإجراءات"
+    },
+    "emptyTitle": "مفيش مصادر معرفة مضافة",
+    "emptyDesc": "أضف كتاب مدرسي أو دليل معتمد من فوق."
+  },
+  "profile": {
+    "title": "حساب الأدمن",
+    "subtitle": "تعديل بيانات الأدمن، كلمة المرور، تفضيلات اللغة والمظهر، وإدارة الحساب.",
+    "accountSection": "بيانات الحساب",
+    "roleBadge": "الدور: Admin",
+    "fullNameLabel": "الاسم بالكامل",
+    "emailLabel": "البريد الإلكتروني",
+    "genderLabel": "النوع (اختياري)",
+    "genderOptions": {
+      "unset": "أفضل عدم التحديد",
+      "Male": "ذكر",
+      "Female": "أنثى"
+    },
+    "saveProfile": "حفظ التعديلات",
+    "savedToast": "تم تحديث البيانات.",
+    "validationName": "الاسم لازم يكون حرفين على الأقل.",
+    "preferencesSection": "لغة ومظهر اللوحة",
+    "languageLabel": "لغة الواجهة",
+    "themeLabel": "مظهر الألوان",
+    "securitySection": "تغيير كلمة المرور",
+    "currentPassword": "كلمة المرور الحالية",
+    "newPassword": "كلمة المرور الجديدة",
+    "confirmPassword": "تأكيد كلمة المرور",
+    "changePassword": "تحديث كلمة المرور",
+    "passwordChanged": "تم تحديث كلمة المرور.",
+    "validationCurrentPw": "اكتب كلمة المرور الحالية.",
+    "validationConfirmPw": "أكد كلمة المرور الجديدة.",
+    "dangerSection": "منطقة الخطر",
+    "dangerDesc": "تعطيل وإخفاء بيانات حسابك بشكل دائم.",
+    "deleteAccount": "حذف حسابي",
+    "deleteConfirmTitle": "تأكيد حذف حساب الأدمن؟",
+    "deleteConfirmDesc": "الإجراء ده هيخفي بيانات حسابك ويخرجك فوراً."
+  }
 }
-

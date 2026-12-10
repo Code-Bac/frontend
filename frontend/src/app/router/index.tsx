@@ -45,8 +45,55 @@ const AdminShell = lazy(() =>
 const ExamShell = lazy(() =>
   import('../../components/layout/ExamShell').then((m) => ({ default: m.ExamShell })),
 );
-const AdminPlaceholderPage = lazy(() =>
-  import('../../features/dev/RolePlaceholders').then((m) => ({ default: m.AdminPlaceholderPage })),
+const AdminDashboardPage = lazy(() =>
+  import('../../features/admin/pages/AdminDashboardPage').then((m) => ({
+    default: m.AdminDashboardPage,
+  })),
+);
+const AdminUsersPage = lazy(() =>
+  import('../../features/admin/pages/AdminUsersPage').then((m) => ({
+    default: m.AdminUsersPage,
+  })),
+);
+const AdminContentManagerPage = lazy(() =>
+  import('../../features/admin/pages/AdminContentManagerPage').then((m) => ({
+    default: m.AdminContentManagerPage,
+  })),
+);
+const AdminContentEditorPage = lazy(() =>
+  import('../../features/admin/pages/AdminContentEditorPage').then((m) => ({
+    default: m.AdminContentEditorPage,
+  })),
+);
+const AdminRevisionPage = lazy(() =>
+  import('../../features/admin/pages/AdminRevisionPage').then((m) => ({
+    default: m.AdminRevisionPage,
+  })),
+);
+const AdminAiQuestionsPage = lazy(() =>
+  import('../../features/admin/pages/AdminAiQuestionsPage').then((m) => ({
+    default: m.AdminAiQuestionsPage,
+  })),
+);
+const AdminCommunityPage = lazy(() =>
+  import('../../features/admin/pages/AdminCommunityPage').then((m) => ({
+    default: m.AdminCommunityPage,
+  })),
+);
+const AdminAuditLogPage = lazy(() =>
+  import('../../features/admin/pages/AdminAuditLogPage').then((m) => ({
+    default: m.AdminAuditLogPage,
+  })),
+);
+const AdminAiSourcesPage = lazy(() =>
+  import('../../features/admin/pages/AdminAiSourcesPage').then((m) => ({
+    default: m.AdminAiSourcesPage,
+  })),
+);
+const AdminProfilePage = lazy(() =>
+  import('../../features/admin/pages/AdminProfilePage').then((m) => ({
+    default: m.AdminProfilePage,
+  })),
 );
 const FutureRoleStubPage = lazy(() =>
   import('../../features/dev/RolePlaceholders').then((m) => ({ default: m.FutureRoleStubPage })),
@@ -278,45 +325,45 @@ const appRouter = createBrowserRouter([
             children: [
               {
                 index: true,
-                element: withSuspense(<AdminPlaceholderPage title="A1. Admin Dashboard" />),
+                element: withSuspense(<AdminDashboardPage />),
               },
-              { path: 'users', element: withSuspense(<AdminPlaceholderPage title="A2. Users" />) },
+              { path: 'users', element: withSuspense(<AdminUsersPage />) },
               { path: 'content', element: <Navigate to="/admin/content/subjects" replace /> },
               {
                 path: 'content/:type',
-                element: withSuspense(<AdminPlaceholderPage title="A3. Content Manager" />),
+                element: withSuspense(<AdminContentManagerPage />),
               },
               {
                 path: 'content/:type/new',
-                element: withSuspense(<AdminPlaceholderPage title="A4. New Content" />),
+                element: withSuspense(<AdminContentEditorPage />),
               },
               {
                 path: 'content/:type/:id',
-                element: withSuspense(<AdminPlaceholderPage title="A4. Edit Content" />),
+                element: withSuspense(<AdminContentEditorPage />),
               },
               {
                 path: 'revisions/:revisionId',
-                element: withSuspense(<AdminPlaceholderPage title="A5. Revision Feedback" />),
+                element: withSuspense(<AdminRevisionPage />),
               },
               {
                 path: 'ai-questions',
-                element: withSuspense(<AdminPlaceholderPage title="A6. AI Draft Questions" />),
+                element: withSuspense(<AdminAiQuestionsPage />),
               },
               {
                 path: 'community',
-                element: withSuspense(<AdminPlaceholderPage title="A7. Community Moderation" />),
+                element: withSuspense(<AdminCommunityPage />),
               },
               {
                 path: 'audit-log',
-                element: withSuspense(<AdminPlaceholderPage title="A8. Audit Log" />),
+                element: withSuspense(<AdminAuditLogPage />),
               },
               {
                 path: 'ai-sources',
-                element: withSuspense(<AdminPlaceholderPage title="A9. AI Knowledge Sources" />),
+                element: withSuspense(<AdminAiSourcesPage />),
               },
               {
                 path: 'profile',
-                element: withSuspense(<AdminPlaceholderPage title="A10. Admin Profile" />),
+                element: withSuspense(<AdminProfilePage />),
               },
             ],
           },

@@ -14,8 +14,415 @@
     "workspaceLabel": "Admin Studio",
     "navLabel": "Admin navigation",
     "openMenu": "Open menu",
-    "phase3Notice": "Admin pages (A1–A10) will be built in Phase 3. Side rail, role guards, and responsive shell are live."
+    "phase3Notice": "Admin pages (A1–A10) are live."
   },
-  "dashboardTitle": "Admin Dashboard"
+  "dashboardTitle": "Admin Dashboard",
+  "common": {
+    "all": "All",
+    "search": "Search",
+    "actions": "Actions",
+    "updatedAt": "Updated",
+    "createdAt": "Created",
+    "status": "Status",
+    "cancel": "Cancel",
+    "save": "Save",
+    "delete": "Delete",
+    "restore": "Restore",
+    "view": "View",
+    "backToContent": "Back to Content Manager"
+  },
+  "status": {
+    "Published": "Published",
+    "PendingReview": "Pending Review",
+    "ChangesRequested": "Changes Requested",
+    "Deleted": "Deleted",
+    "Active": "Active",
+    "Suspended": "Suspended",
+    "Banned": "Banned",
+    "Draft": "Draft",
+    "Submitted": "Submitted",
+    "Indexed": "Indexed",
+    "Indexing": "Indexing",
+    "Pending": "Pending",
+    "Failed": "Failed"
+  },
+  "contentTypes": {
+    "subjects": "Subjects",
+    "units": "Units",
+    "lessons": "Lessons",
+    "questions": "Questions",
+    "resources": "Resources",
+    "summaries": "Summaries",
+    "exercises": "Exercises",
+    "quizzes": "Quizzes",
+    "mock-exams": "Mock Exams",
+    "glossary": "Glossary"
+  },
+  "contentShort": {
+    "subjects": "Subj",
+    "units": "Units",
+    "lessons": "Less",
+    "questions": "Ques",
+    "resources": "Res",
+    "summaries": "Summ",
+    "exercises": "Exer",
+    "quizzes": "Quiz",
+    "mock-exams": "Mocks",
+    "glossary": "Gloss"
+  },
+  "difficulties": {
+    "Easy": "Easy",
+    "Medium": "Medium",
+    "Hard": "Hard"
+  },
+  "questionTypes": {
+    "MultipleChoice": "Multiple Choice",
+    "TrueFalse": "True / False"
+  },
+  "dashboard": {
+    "subtitle": "Monitor learners, content revisions, AI safety, and community health in one studio.",
+    "kpis": {
+      "students": "Students",
+      "parents": "Parents",
+      "pendingRevisions": "Pending Revisions",
+      "communityPosts": "Community Posts"
+    },
+    "pipelineTitle": "Curriculum Revision Pipeline",
+    "pipelineSubtitle": "Live distribution across all 10 educational content types",
+    "pipelineLegendPublished": "Published",
+    "pipelineLegendPending": "Pending",
+    "pipelineLegendChanges": "Changes Req.",
+    "quickActionsTitle": "Quick Admin Actions",
+    "actions": {
+      "newLesson": "Create New Lesson",
+      "manageUsers": "Manage Users & Reviewers",
+      "generateAi": "Generate AI Draft Questions",
+      "moderateCommunity": "Moderate Community",
+      "manageSources": "Manage AI Sources"
+    },
+    "revisionsQueueTitle": "Revisions Needing Attention",
+    "revisionsQueueEmpty": "No pending or change-requested revisions right now.",
+    "reviewAction": "Inspect",
+    "recentAuditTitle": "Recent Audit Activity",
+    "viewAllAudit": "Full Audit Log"
+  },
+  "users": {
+    "title": "Users & Reviewers",
+    "subtitle": "Search accounts, manage status, promote trusted reviewers, or provision reviewer access.",
+    "createReviewer": "Create Reviewer",
+    "searchPlaceholder": "Search by name or email...",
+    "roleFilter": "Filter by role",
+    "roles": {
+      "All": "All Roles",
+      "Student": "Student",
+      "Parent": "Parent",
+      "Admin": "Admin",
+      "Reviewer": "Reviewer"
+    },
+    "columns": {
+      "user": "User",
+      "role": "Role",
+      "status": "Status",
+      "joined": "Joined",
+      "actions": "Actions"
+    },
+    "verifiedTag": "Verified",
+    "unverifiedTag": "Unverified",
+    "youTag": "You",
+    "selfProtectionHint": "Self-protected",
+    "actions": {
+      "suspend": "Suspend",
+      "ban": "Ban",
+      "reactivate": "Reactivate",
+      "promote": "Promote to Reviewer"
+    },
+    "confirm": {
+      "suspendTitle": "Suspend {{name}}?",
+      "suspendDesc": "This user will be temporarily blocked from signing in until reactivated.",
+      "banTitle": "Ban {{name}}?",
+      "banDesc": "This user will be blocked across CodeBac. You can still reactivate later if needed.",
+      "promoteTitle": "Promote {{name}} to Reviewer?",
+      "promoteDesc": "They will gain Reviewer permissions to approve or request changes on content revisions."
+    },
+    "toasts": {
+      "suspend": "User suspended.",
+      "ban": "User banned.",
+      "reactivate": "User reactivated.",
+      "promote": "User promoted to Reviewer.",
+      "reviewerCreated": "Reviewer account created."
+    },
+    "modal": {
+      "title": "Create Reviewer Account",
+      "subtitle": "Reviewer accounts are provisioned by Admins and can approve or request changes on revisions.",
+      "fullName": "Full name",
+      "email": "Email address",
+      "password": "Temporary strong password",
+      "submit": "Create Reviewer",
+      "validationName": "Enter the reviewer's full name.",
+      "validationEmail": "Enter a valid email address.",
+      "validationPassword": "Password must satisfy all security rules below."
+    },
+    "emptyTitle": "No matching users",
+    "emptyDesc": "Try adjusting the role filter or search query."
+  },
+  "content": {
+    "title": "Content Manager",
+    "subtitle": "All educational creates and edits are saved as pending revisions until a Reviewer approves them.",
+    "newButton": "New {{type}}",
+    "searchPlaceholder": "Search title or parent...",
+    "statusFilter": "Revision status",
+    "columns": {
+      "title": "Title",
+      "parent": "Parent / Scope",
+      "status": "Status",
+      "updated": "Updated",
+      "actions": "Actions"
+    },
+    "actions": {
+      "edit": "Edit",
+      "feedback": "Revision Feedback",
+      "submitReview": "Submit",
+      "softDelete": "Soft Delete",
+      "restore": "Restore"
+    },
+    "confirmDeleteTitle": "Soft delete \"{{title}}\"?",
+    "confirmDeleteDesc": "Students will no longer see this item, while history and submissions remain intact. You can restore it anytime.",
+    "toasts": {
+      "deleted": "Content soft-deleted.",
+      "restored": "Content restored.",
+      "submitted": "Revision submitted for review."
+    },
+    "emptyTitle": "No {{type}} match these filters",
+    "emptyDesc": "Create a new item or clear your search/status filter."
+  },
+  "editor": {
+    "newTitle": "New {{type}}",
+    "editTitle": "Edit {{type}}",
+    "pendingNotice": "Saving creates a pending revision and submits it for Reviewer approval. Published items remain live for students until approved.",
+    "saveAndSubmit": "Save & Submit for Review",
+    "livePreview": "Live Markdown Preview",
+    "markdownSource": "Markdown Source",
+    "splitView": "Split View",
+    "previewPlaceholder": "_Nothing to preview yet._",
+    "toolbar": {
+      "h2": "Heading",
+      "bold": "Bold",
+      "italic": "Italic",
+      "inlineCode": "Code",
+      "codeBlock": "Python Block",
+      "list": "Bullet List"
+    },
+    "fields": {
+      "title": "Title",
+      "titleAr": "Arabic Title (optional)",
+      "description": "Description",
+      "termLabel": "Term / Track Label",
+      "subjectId": "Parent Subject",
+      "unitId": "Parent Unit",
+      "lessonId": "Parent Lesson",
+      "unitNumber": "Unit Number",
+      "orderNumber": "Order Number",
+      "estimatedDuration": "Estimated Duration (minutes)",
+      "textbookReference": "Textbook Reference",
+      "contentMarkdown": "Content (Markdown — raw HTML disabled)",
+      "youtubeUrl": "Video YouTube URL (saved as Video Resource)",
+      "youtubeHint": "Stored as a lesson Resource of type video when saved.",
+      "glossaryTerms": "Linked Glossary Terms",
+      "glossarySearch": "Filter glossary terms...",
+      "difficulty": "Difficulty",
+      "questionType": "Question Type",
+      "questionText": "Question Prompt",
+      "explanation": "Explanation",
+      "options": "Answer Options",
+      "correctOption": "Correct",
+      "addOption": "Add Option",
+      "resourceType": "Resource Type",
+      "resourceTypes": {
+        "video": "Video (YouTube)",
+        "diagram": "Diagram",
+        "file": "Document / File"
+      },
+      "url": "Resource URL",
+      "summaryScope": "Summary Scope",
+      "scopes": {
+        "Lesson": "Lesson Summary",
+        "Unit": "Unit Summary"
+      },
+      "summaryContent": "Summary Content (Markdown)",
+      "exerciseDescription": "Problem Statement (Markdown)",
+      "starterCode": "Starter Python Code",
+      "solutionCode": "Reference Solution Code (unlocked after 5 attempts)",
+      "noLanguageNotice": "Execution language defaults to Python per schema; language selector is deferred.",
+      "testCases": "Test Cases",
+      "addTestCase": "Add Test Case",
+      "input": "Input (stdin)",
+      "expectedOutput": "Expected Output",
+      "hiddenTestCase": "Hidden test case",
+      "hints": "Progressive Hints (up to 2)",
+      "hintLabel": "Hint {{index}}",
+      "maxAttempts": "Max Attempts",
+      "unlimitedAttempts": "Unlimited attempts",
+      "durationMinutes": "Duration (minutes)",
+      "scorePolicy": "Score Policy",
+      "scorePolicies": {
+        "Highest": "Highest Attempt",
+        "Latest": "Latest Attempt"
+      },
+      "selectedQuestions": "Included Questions ({{count}})",
+      "termEn": "English Term",
+      "termAr": "Arabic Term",
+      "definitionEn": "English Definition",
+      "definitionAr": "Arabic Definition"
+    },
+    "validation": {
+      "requiredField": "This field is required.",
+      "optionsMin": "Provide at least 2 answer options.",
+      "oneCorrectOption": "Select exactly one correct answer option.",
+      "atLeastOneTestCase": "Add at least one test case with expected output.",
+      "invalidYoutubeUrl": "Enter a valid https:// YouTube URL.",
+      "invalidUrl": "Enter a valid http:// or https:// URL.",
+      "atLeastOneQuestion": "Select at least one question.",
+      "positiveNumber": "Must be at least 1."
+    },
+    "submittedToast": "Pending revision #{{num}} saved and submitted for review."
+  },
+  "revisions": {
+    "title": "Revision Feedback",
+    "revisionLabel": "Revision #{{num}}",
+    "reviewerFeedbackTitle": "Reviewer Feedback",
+    "noFeedbackYet": "No reviewer comments yet. This revision is currently {{status}}.",
+    "reviewedAt": "Reviewed {{date}}",
+    "submittedAt": "Created {{date}}",
+    "readOnlyNotice": "Only revisions that are Pending Review or have Changes Requested can be modified here.",
+    "jsonSnapshotToggle": "Inspect Raw JSON Snapshot",
+    "updateAndResubmit": "Update & Resubmit for Review",
+    "resubmittedToast": "Revision updated and resubmitted for approval."
+  },
+  "aiQuestions": {
+    "title": "AI Draft Questions",
+    "subtitle": "Generate curriculum-bounded draft questions per lesson, edit them inline, and submit approved drafts as question revisions.",
+    "generatorTitle": "Generate New Drafts",
+    "lessonLabel": "Target Lesson",
+    "countLabel": "Question Count",
+    "difficultyLabel": "Difficulty",
+    "focusLabel": "Focus Sub-topic (optional)",
+    "focusPlaceholder": "e.g. off-by-one boundaries in range()",
+    "generateButton": "Generate Drafts",
+    "generatedToast": "Generated {{count}} curriculum-bounded draft questions.",
+    "curriculumBoundedBadge": "Curriculum-Bounded Draft",
+    "editDraft": "Edit Draft",
+    "saveDraftEdit": "Done Editing",
+    "submitRevision": "Submit as Question Revision",
+    "discard": "Discard",
+    "submittedToast": "Draft submitted to Question Review queue.",
+    "discardedToast": "Draft discarded.",
+    "submittedLink": "View Revision",
+    "validationDraft": "Enter a prompt and at least 2 options with 1 correct answer before submitting.",
+    "emptyTitle": "No AI draft questions yet",
+    "emptyDesc": "Choose a lesson above and generate practice drafts."
+  },
+  "community": {
+    "title": "Community Moderation",
+    "subtitle": "Browse student Q&A threads, inspect replies, and remove inappropriate posts or answers.",
+    "searchPlaceholder": "Search posts, answers, or authors...",
+    "lessonFilter": "Filter by lesson",
+    "allLessons": "All Lessons",
+    "answersCount": "{{count}} answers",
+    "bestAnswerBadge": "Best Answer",
+    "deletePost": "Delete Post",
+    "deleteAnswer": "Remove",
+    "noAnswers": "No answers posted on this thread yet.",
+    "confirmDeletePostTitle": "Delete community post?",
+    "confirmDeletePostDesc": "This permanently deletes \"{{title}}\" and all of its answers.",
+    "confirmDeleteAnswerTitle": "Delete community answer?",
+    "confirmDeleteAnswerDesc": "This permanently deletes this reply by {{author}}.",
+    "postDeletedToast": "Community post deleted.",
+    "answerDeletedToast": "Community answer deleted.",
+    "emptyTitle": "No community posts found",
+    "emptyDesc": "Try clearing your search or lesson filter."
+  },
+  "auditLog": {
+    "title": "Audit Log",
+    "subtitle": "Immutable ledger of administrative and review actions across CodeBac.",
+    "searchPlaceholder": "Search actor, action, or entity...",
+    "entityFilter": "Entity Type",
+    "entities": {
+      "users": "Users",
+      "community": "Community",
+      "ai-sources": "AI Sources"
+    },
+    "columns": {
+      "time": "Timestamp",
+      "actor": "Actor",
+      "action": "Action",
+      "entity": "Target Entity"
+    },
+    "emptyTitle": "No audit entries match",
+    "emptyDesc": "Try changing your entity filter or search text."
+  },
+  "aiSources": {
+    "title": "AI Knowledge Sources",
+    "subtitle": "Manage the approved curriculum textbooks, rubrics, and notes indexed by the AI RAG pipeline.",
+    "addTitle": "Add Curriculum Knowledge Source",
+    "titleLabel": "Source Title",
+    "titlePlaceholder": "e.g. Secondary 2 Algorithms Official Errata 2026",
+    "typeLabel": "Source Type",
+    "types": {
+      "Textbook": "Official Textbook",
+      "CurriculumGuide": "Curriculum Guide",
+      "ApprovedNotes": "Approved Notes"
+    },
+    "refLabel": "Document Reference or URL",
+    "refPlaceholder": "MOE-BAC-CS-ERRATA.pdf or https://...",
+    "addButton": "Add Source & Queue Indexing",
+    "addedToast": "Knowledge source added and queued for indexing.",
+    "deletedToast": "Knowledge source removed.",
+    "chunksCount": "{{count}} chunks",
+    "removeAction": "Remove",
+    "confirmRemoveTitle": "Remove knowledge source?",
+    "confirmRemoveDesc": "\"{{title}}\" will be removed from future AI grounding retrieval.",
+    "columns": {
+      "source": "Source",
+      "type": "Type",
+      "status": "RAG Status",
+      "chunks": "Chunks",
+      "updated": "Updated",
+      "actions": "Actions"
+    },
+    "emptyTitle": "No knowledge sources configured",
+    "emptyDesc": "Add an approved textbook or guide above."
+  },
+  "profile": {
+    "title": "Admin Profile",
+    "subtitle": "Manage your administrator identity, password, display preferences, and account access.",
+    "accountSection": "Admin Account Details",
+    "roleBadge": "Role: Admin",
+    "fullNameLabel": "Full name",
+    "emailLabel": "Email address",
+    "genderLabel": "Gender (optional)",
+    "genderOptions": {
+      "unset": "Prefer not to say",
+      "Male": "Male",
+      "Female": "Female"
+    },
+    "saveProfile": "Save Changes",
+    "savedToast": "Profile updated.",
+    "validationName": "Full name must be at least 2 characters.",
+    "preferencesSection": "Studio Language & Theme",
+    "languageLabel": "Interface Language",
+    "themeLabel": "Color Theme",
+    "securitySection": "Change Password",
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "confirmPassword": "Confirm new password",
+    "changePassword": "Update Password",
+    "passwordChanged": "Password updated.",
+    "validationCurrentPw": "Enter your current password.",
+    "validationConfirmPw": "Confirm your new password.",
+    "dangerSection": "Danger Zone",
+    "dangerDesc": "Permanently deactivate and anonymize your account.",
+    "deleteAccount": "Delete My Account",
+    "deleteConfirmTitle": "Delete your Admin account?",
+    "deleteConfirmDesc": "This action anonymizes your account and signs you out immediately."
+  }
 }
-

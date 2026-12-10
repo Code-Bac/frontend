@@ -1,5 +1,6 @@
 import { http, HttpResponse } from 'msw';
 import type { GlobalSearchResponse, QuestionBankCheckResponse } from '../../features/student/types';
+import { adminProposedHandlers } from './admin';
 import {
   computeLessonStatusForStore,
   getCommunityPostsStore,
@@ -219,4 +220,5 @@ export const proposedHandlers = [
       { status: 200 },
     );
   }),
+  ...adminProposedHandlers,
 ];
