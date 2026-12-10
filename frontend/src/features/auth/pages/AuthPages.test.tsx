@@ -254,4 +254,29 @@ describe('Auth Pages (X1-X4)', () => {
     await user.click(screen.getByRole('button', { name: /update password/i }));
     expect(await screen.findByText(/password updated/i)).toBeInTheDocument();
   });
+
+  it('X2 Register password rules stay neutral while empty and reflect valid or violated rules live', async () => {
+    const user = userEvent.setup();
+    renderAt('/register');
+
+    const rulesList = screen.getByRole('list');
+    const ruleItems = Array.from(rulesList.querySelectorAll('li'));
+    expect(ruleItems).toHaveLength(7);
+    expect(ruleItems.every((li) => li.getAttribute('data-status') === 'idle')).toBe(true);
+
+    const pwdInput = screen.getByLabelText(/^password/i, { selector: 'input' });
+    await user.type(pwdInput, 'Pass123!م');
+    expect(screen.getByText(/no arabic characters/i).closest('li')).toHaveAttribute(
+      'data-status',
+      'fail',
+    );
+
+    await user.clear(pwdInput);
+    await user.type(pwdInput, 'BacStudent@2026');
+    expect(
+      Array.from(rulesList.querySelectorAll('li')).every(
+        (li) => li.getAttribute('data-status') === 'pass',
+      ),
+    ).toBe(true);
+  });
 });

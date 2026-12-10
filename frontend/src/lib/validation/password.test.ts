@@ -25,6 +25,12 @@ describe('password validation rules', () => {
     expect(isStrongPassword('Pass123!م')).toBe(false);
   });
 
+  it('returns false for all rules when password is empty', () => {
+    const emptyChecks = evaluatePassword('');
+    expect(Object.values(emptyChecks).every((passed) => passed === false)).toBe(true);
+    expect(isStrongPassword('')).toBe(false);
+  });
+
   it('rejects common passwords even if complexity passes', () => {
     expect(evaluatePassword('Abcd1234!').notCommon).toBe(false);
     expect(isStrongPassword('Abcd1234!')).toBe(false);

@@ -31,6 +31,7 @@ export interface PasswordChecks {
 }
 
 export function evaluatePassword(value: string): PasswordChecks {
+  const hasValue = value.length > 0;
   const normalized = value.trim();
   return {
     minLength: value.length >= 8,
@@ -38,10 +39,11 @@ export function evaluatePassword(value: string): PasswordChecks {
     hasLower: /[a-z]/.test(value),
     hasNumber: /[0-9]/.test(value),
     hasSpecial: /[^A-Za-z0-9\s]/.test(value),
-    noArabic: !ARABIC_CHAR_RE.test(value),
+    noArabic: hasValue && !ARABIC_CHAR_RE.test(value),
     notCommon:
-      normalized.length === 0 ||
-      (!COMMON_PASSWORDS.has(normalized.toLowerCase()) && !COMMON_PASSWORDS.has(normalized)),
+      normalized.length > 0 &&
+      !COMMON_PASSWORDS.has(normalized.toLowerCase()) &&
+      !COMMON_PASSWORDS.has(normalized),
   };
 }
 
