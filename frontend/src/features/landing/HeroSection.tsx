@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   Clock,
+  Crown,
   GraduationCap,
   Play,
   Search,
@@ -47,7 +48,7 @@ export function HeroSection({ onOpenModal }: HeroSectionProps) {
   const lang = i18n.language;
   const heroRef = useRef<HTMLElement>(null);
   const [peerQuery, setPeerQuery] = useState('');
-  const [activeCardId, setActiveCardId] = useState('u24');
+  const [activeCardId, setActiveCardId] = useState('c4');
   const [lbMode, setLbMode] = useState<'week' | 'all'>('week');
 
   useEffect(() => {
@@ -119,15 +120,33 @@ export function HeroSection({ onOpenModal }: HeroSectionProps) {
     (WORKSPACE_CARDS.find((c) => c.id === activeCardId && !('isLavender' in c)) as
       PeerCardItem | undefined) ?? (WORKSPACE_CARDS[3] as PeerCardItem);
 
-  const lbData = LANDING_LEADERBOARD[lbMode];
-
-  const rankBadgeClass = {
-    lavender: 'bg-[var(--lavender-surface)] text-[var(--text)]',
-    butter: 'bg-[var(--butter-surface)] text-[var(--butter-ink)]',
-    ice: 'bg-[var(--ice-halo-surface)] text-[var(--ice-halo-ink)]',
-    success: 'bg-[var(--success-surface)] text-[var(--success-ink)]',
-    danger: 'bg-[var(--danger-surface)] text-[var(--danger-ink)]',
-  };
+  const lbEntries = LANDING_LEADERBOARD[lbMode];
+  const podiumSlots = [
+    {
+      entry: lbEntries[1],
+      rank: 2,
+      heightClass: 'h-14',
+      toneClass:
+        'bg-[var(--lavender-surface)] text-[var(--lavender-ink)] border-[var(--lavender-border)]',
+    },
+    {
+      entry: lbEntries[0],
+      rank: 1,
+      heightClass: 'h-20',
+      toneClass:
+        'bg-[var(--butter-surface)] text-[var(--butter-ink)] border-[var(--butter-border)]',
+    },
+    {
+      entry: lbEntries[2],
+      rank: 3,
+      heightClass: 'h-11',
+      toneClass:
+        'bg-[var(--ice-halo-surface)] text-[var(--ice-halo-ink)] border-[var(--border-teal-subtle)]',
+    },
+  ].filter((slot): slot is typeof slot & { entry: NonNullable<(typeof lbEntries)[number]> } =>
+    Boolean(slot.entry),
+  );
+  const restRows = lbEntries.slice(3);
 
   return (
     <section
@@ -600,100 +619,122 @@ export function HeroSection({ onOpenModal }: HeroSectionProps) {
                   </div>
                 </div>
 
-                {/* Right 4 cols: Leaderboard */}
-                <div className="rounded-[24px] border border-[var(--border-subtle)] bg-[var(--surface-card-glass)] p-4 sm:p-5 lg:col-span-4">
-                  <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <h3 className="text-lg font-extrabold text-[var(--text)]">{t('lbTitle')}</h3>
-                      <Trophy
-                        className="h-5 w-5 shrink-0 text-[var(--trophy-ink)]"
-                        aria-hidden="true"
-                      />
-                    </div>
-
-                    <div className="inline-flex shrink-0 rounded-full border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-0.5 text-[11px] font-bold">
-                      <button
-                        type="button"
-                        onClick={() => setLbMode('week')}
-                        className={cn(
-                          'cursor-pointer whitespace-nowrap rounded-full px-2.5 py-1 transition-all',
-                          lbMode === 'week'
-                            ? 'bg-[var(--primary)] text-[var(--primary-fg)]'
-                            : 'text-[var(--text-secondary)] hover:text-[var(--text)]',
-                        )}
-                      >
-                        {t('lbWeek')}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setLbMode('all')}
-                        className={cn(
-                          'cursor-pointer whitespace-nowrap rounded-full px-2.5 py-1 transition-all',
-                          lbMode === 'all'
-                            ? 'bg-[var(--primary)] text-[var(--primary-fg)]'
-                            : 'text-[var(--text-secondary)] hover:text-[var(--text)]',
-                        )}
-                      >
-                        {t('lbAll')}
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Champion */}
-                  <div
-                    key={lbMode}
-                    className="mb-5 flex flex-col items-center pt-1 text-center animate-pop"
-                  >
-                    <div className="relative mb-2">
-                      <div className="h-16 w-16 rounded-full bg-[var(--lavender-surface)] p-1 shadow-sm">
-                        <ClayAvatar
-                          avatarKey={lbData.champion.avatar}
-                          className="mx-auto h-14 w-14"
+                {/* Right 4 cols: Mini Podium Leaderboard (matching Student Home) */}
+                <div className="flex flex-col justify-between gap-4 rounded-[24px] border border-[var(--border-subtle)] bg-[var(--surface)] p-4 shadow-bento sm:p-5 lg:col-span-4">
+                  <div className="space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <Trophy
+                          className="h-4 w-4 shrink-0 text-[var(--trophy-ink)]"
+                          aria-hidden="true"
                         />
+                        <h3 className="text-sm font-extrabold text-[var(--text)]">
+                          {t('lbTitle')}
+                        </h3>
                       </div>
-                      <span className="absolute -bottom-1 left-1/2 flex h-5 w-5 -translate-x-1/2 items-center justify-center rounded-full border border-[var(--surface)] bg-[var(--butter-pill)] text-[10px] font-extrabold text-[var(--vantablack)] shadow-sm">
-                        1
-                      </span>
-                    </div>
-                    <div className="mt-1 text-sm font-extrabold text-[var(--text)]">
-                      {pickText(lbData.champion.name, lang)}
-                    </div>
-                    <span className="mt-1.5 inline-block -rotate-2 rounded-full bg-[var(--bezel)] px-3 py-1 text-[10px] font-bold text-[var(--text-on-bezel)] shadow-sm">
-                      {t('completedPct', { pct: lbData.champion.pctNum })}
-                    </span>
-                  </div>
 
-                  {/* Rows 2-6 */}
-                  <div className="space-y-2">
-                    {lbData.rows.map((r, idx) => (
-                      <div
-                        key={`${lbMode}-${r.rank}`}
-                        className="animate-row-in flex items-center justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] px-3 py-2 shadow-sm transition-transform hover:translate-x-1 rtl:hover:-translate-x-1"
-                        style={{ animationDelay: `${idx * 55}ms` }}
-                      >
-                        <div className="flex min-w-0 items-center gap-2.5">
-                          <div className="h-8 w-8 shrink-0 overflow-hidden rounded-full bg-[var(--surface-subtle)]">
-                            <ClayAvatar avatarKey={r.avatar} className="h-8 w-8" />
-                          </div>
-                          <div className="min-w-0">
-                            <div className="truncate text-xs font-bold text-[var(--text)]">
-                              {pickText(r.name, lang)}
-                            </div>
-                            <div className="text-[10px] text-[var(--text-muted)]">
-                              {t('completedPct', { pct: r.pctNum })}
-                            </div>
-                          </div>
-                        </div>
-                        <span
+                      <div className="inline-flex shrink-0 rounded-full border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-0.5 text-[11px] font-bold">
+                        <button
+                          type="button"
+                          aria-pressed={lbMode === 'week'}
+                          onClick={() => setLbMode('week')}
                           className={cn(
-                            'flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-extrabold',
-                            rankBadgeClass[r.tone],
+                            'cursor-pointer whitespace-nowrap rounded-full px-2.5 py-1 transition-colors',
+                            lbMode === 'week'
+                              ? 'bg-[var(--primary)] text-[var(--primary-fg)]'
+                              : 'text-[var(--text-secondary)] hover:text-[var(--text)]',
                           )}
                         >
-                          {r.rank}
-                        </span>
+                          {t('lbWeek')}
+                        </button>
+                        <button
+                          type="button"
+                          aria-pressed={lbMode === 'all'}
+                          onClick={() => setLbMode('all')}
+                          className={cn(
+                            'cursor-pointer whitespace-nowrap rounded-full px-2.5 py-1 transition-colors',
+                            lbMode === 'all'
+                              ? 'bg-[var(--primary)] text-[var(--primary-fg)]'
+                              : 'text-[var(--text-secondary)] hover:text-[var(--text)]',
+                          )}
+                        >
+                          {t('lbAll')}
+                        </button>
                       </div>
-                    ))}
+                    </div>
+
+                    {/* Top-3 Visual Podium (#2 — #1 — #3) */}
+                    <div
+                      key={lbMode}
+                      className="animate-pop grid grid-cols-3 items-end gap-2 rounded-2xl bg-[var(--surface-subtle)] p-3 text-center"
+                    >
+                      {podiumSlots.map(({ entry, rank, heightClass, toneClass }) => {
+                        const localizedName = pickText(entry.name, lang);
+                        const shortName = localizedName.split(' ')[0] || localizedName;
+                        return (
+                          <div key={entry.rank} className="flex min-w-0 flex-col items-center">
+                            <div className="relative mb-1">
+                              {rank === 1 && (
+                                <Crown
+                                  className="mx-auto mb-0.5 h-4 w-4 text-[var(--trophy-ink)]"
+                                  aria-hidden="true"
+                                />
+                              )}
+                              <div className="h-11 w-11 overflow-hidden rounded-full bg-[var(--surface)] p-0.5 shadow-sm">
+                                <ClayAvatar avatarKey={entry.avatar} className="h-10 w-10" />
+                              </div>
+                            </div>
+                            <div className="max-w-full truncate text-[11px] font-extrabold text-[var(--text)]">
+                              {shortName}
+                            </div>
+                            <div className="mb-1.5 font-mono text-[10px] font-semibold text-[var(--text-secondary)]">
+                              {entry.points.toLocaleString('en-US')}
+                            </div>
+                            <div
+                              dir="ltr"
+                              className={cn(
+                                'flex w-full items-center justify-center rounded-t-xl border font-mono text-xs font-extrabold shadow-inner',
+                                heightClass,
+                                toneClass,
+                              )}
+                            >
+                              #{rank}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    {/* Remaining Rows (#4 - #6) */}
+                    <div className="space-y-1.5">
+                      {restRows.map((entry, idx) => (
+                        <div
+                          key={`${lbMode}-${entry.rank}`}
+                          className={cn(
+                            'animate-row-in flex items-center justify-between gap-2 rounded-xl border px-3 py-1.5',
+                            entry.highlight
+                              ? 'border-[var(--brand-teal)] bg-[var(--ice-halo-surface)]'
+                              : 'border-transparent bg-[var(--surface-subtle)]',
+                          )}
+                          style={{ animationDelay: `${idx * 55}ms` }}
+                        >
+                          <div className="flex min-w-0 items-center gap-2">
+                            <span className="h-6 w-6 shrink-0 overflow-hidden rounded-full bg-[var(--surface)]">
+                              <ClayAvatar avatarKey={entry.avatar} className="h-6 w-6" />
+                            </span>
+                            <span className="truncate text-xs font-bold text-[var(--text)]">
+                              {pickText(entry.name, lang)}
+                            </span>
+                          </div>
+                          <span
+                            dir="ltr"
+                            className="shrink-0 font-mono text-[10px] font-bold text-[var(--brand-teal)]"
+                          >
+                            #{entry.rank} • {entry.points.toLocaleString('en-US')}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 </div>
               </div>

@@ -40,187 +40,135 @@ export type WorkspaceCard = PeerCardItem | LavenderFeatureCard;
 
 export const WORKSPACE_CARDS: WorkspaceCard[] = [
   {
-    id: 'u19',
-    unit: '19',
+    id: 'c1',
+    unit: '12',
     unitLabel: { en: 'Unit', ar: 'الوحدة' },
     name: { en: 'Omar Khaled', ar: 'عمر خالد' },
-    role: { en: 'Python Track', ar: 'مسار بايثون' },
+    role: { en: 'Python Track', ar: 'مسار Python' },
     avatar: 'omar',
-    lesson: { en: 'Functions & Scope', ar: 'الدوال ونطاق المتغيرات' },
+    lesson: { en: 'Functions & Scope', ar: 'Functions و Scope' },
     duration: { en: '45 min', ar: '45 د' },
     pillTone: 'ice',
     progressWidth: 'w-2/3',
     desc: {
       en: 'Master parameters, return values, and local vs. global scope with 6 guided Python exercises.',
-      ar: 'أتقن المعاملات وقيم الإرجاع والفرق بين النطاق المحلي والعام مع 6 تمارين بايثون موجهة.',
+      ar: 'اتعلّم الـ Parameters والـ Return وفرق الـ Local والـ Global Scope مع 6 تمارين.',
     },
   },
   {
-    id: 'u21',
-    unit: '21',
+    id: 'c2',
+    unit: '12',
     unitLabel: { en: 'Unit', ar: 'الوحدة' },
     name: { en: 'Salma Tarek', ar: 'سلمى طارق' },
-    role: { en: 'Algorithms', ar: 'الخوارزميات' },
+    role: { en: 'Algorithms', ar: 'Algorithms' },
     avatar: 'salma',
-    lesson: { en: 'Binary Search Trees', ar: 'البحث الثنائي' },
+    lesson: { en: 'Binary Search', ar: 'خوارزمية Binary Search' },
     duration: { en: '18 min', ar: '18 د' },
     pillTone: 'butter',
     progressWidth: 'w-1/2',
     desc: {
       en: 'Visual step-by-step trace of divide-and-conquer search and O(log n) complexity.',
-      ar: 'تتبع مرئي خطوة بخطوة لخوارزمية البحث الثنائي وكفاءة O(log n).',
+      ar: 'اتتبع خطوة بخطوة إزاي Binary Search بتلاقي العنصر بسرعة O(log n).',
     },
   },
   {
-    id: 'u22',
-    unit: '22',
+    id: 'c3',
+    unit: '13',
     unitLabel: { en: 'Unit', ar: 'الوحدة' },
     name: { en: 'Youssef Adel', ar: 'يوسف عادل' },
-    role: { en: 'Web & JS', ar: 'الويب و JS' },
+    role: { en: 'Web & JS', ar: 'Web & JS' },
     avatar: 'youssef',
-    lesson: { en: 'DOM & Async Events', ar: 'التفاعل مع DOM والأحداث' },
+    lesson: { en: 'DOM & JS Events', ar: 'JS DOM & Events' },
     duration: { en: '35 min', ar: '35 د' },
     pillTone: 'ice',
     progressWidth: 'w-4/5',
     desc: {
       en: 'Build interactive Baccalaureate web components using clean JavaScript event listeners.',
-      ar: 'صمّم عناصر ويب تفاعلية لمشاريع البكالوريا باستخدام JavaScript بشكل منظم.',
+      ar: 'ابني صفحات تفاعلية بالـ JavaScript Event Listeners وتعديل الـ DOM.',
     },
   },
   {
-    id: 'u24',
-    unit: '24',
+    id: 'c4',
+    unit: '12',
     unitLabel: { en: 'Unit', ar: 'الوحدة' },
     name: { en: 'Mariam Hassan', ar: 'مريم حسن' },
-    role: { en: 'Exam Prep', ar: 'تحضير الامتحان' },
+    role: { en: 'Exam Prep', ar: 'مراجعة البكالوريا' },
     avatar: 'mariam',
-    lesson: { en: 'Tracing Nested Loops', ar: 'تتبع الحلقات المتداخلة' },
+    lesson: { en: 'Tracing Nested Loops', ar: 'تتبع الـ Nested Loops' },
     duration: { en: '45 min', ar: '45 د' },
     pillTone: 'butter',
     progressWidth: 'w-3/4',
     desc: {
       en: 'Interactive walkthrough of nested loop complexity & common Bac exam pitfalls.',
-      ar: 'شرح تفاعلي لتعقيد الحلقات المتداخلة وأشهر الأخطاء في أسئلة امتحان البكالوريا.',
+      ar: 'تتبع عملي لـ Nested Loops في Python وأشهر التريكات في امتحان البكالوريا.',
     },
   },
   {
     id: 'lavender',
     isLavender: true,
-    title: { en: 'Data Structures & Loops', ar: 'هياكل البيانات والحلقات' },
+    title: { en: '2D Lists & Loops', ar: 'الـ 2D Lists و Loops في Python' },
     time: '08:30',
     badge: { en: 'Micro-Lesson • 08:30', ar: 'درس سريع • 08:30' },
     desc: {
       en: 'Learn how nested loops iterate over 2D lists and matrices—one of the highest-weighted topics in the Baccalaureate Computer Science exam.',
-      ar: 'اتعلم إزاي الحلقات المتداخلة بتتعامل مع القوائم ثنائية الأبعاد والمصفوفات — من أهم موضوعات امتحان علوم الحاسب.',
+      ar: 'اتعلم إزاي تتعامل مع الـ 2D Lists والمصفوفات بـ Nested Loops — من أهم نقط امتحان البكالوريا.',
     },
   },
   {
-    id: 'u26',
-    unit: '26',
+    id: 'c6',
+    unit: '09',
     unitLabel: { en: 'Unit', ar: 'الوحدة' },
     name: { en: 'Karim Nabil', ar: 'كريم نبيل' },
-    role: { en: 'Databases', ar: 'قواعد البيانات' },
+    role: { en: 'Databases & SQL', ar: 'Databases & SQL' },
     avatar: 'karim',
-    lesson: { en: 'SQL Joins & Queries', ar: 'استعلامات SQL والربط' },
+    lesson: { en: 'SQL Joins & Queries', ar: 'استعلامات SQL و JOIN' },
     duration: { en: '56 min', ar: '56 د' },
     pillTone: 'ice',
     progressWidth: 'w-3/5',
     desc: {
       en: 'Write clean SELECT, JOIN, and GROUP BY queries on real student enrollment tables.',
-      ar: 'اكتب استعلامات SELECT و JOIN و GROUP BY على جداول طلاب حقيقية.',
+      ar: 'اكتب أوامر SELECT و JOIN و GROUP BY على جداول طلاب حقيقية.',
     },
   },
 ];
 
-export const LANDING_LEADERBOARD = {
-  week: {
-    champion: {
-      name: { en: 'Kamal Tarek', ar: 'كمال طارق' },
-      avatar: 'kamal',
-      pctNum: 100,
+export interface LandingLeaderboardEntry {
+  rank: number;
+  name: LocalizedText;
+  avatar: string;
+  points: number;
+  highlight?: boolean;
+}
+
+export const LANDING_LEADERBOARD: Record<'week' | 'all', LandingLeaderboardEntry[]> = {
+  week: [
+    { rank: 1, name: { en: 'Kamal Tarek', ar: 'كمال طارق' }, avatar: 'kamal', points: 1490 },
+    { rank: 2, name: { en: 'Omar Khaled', ar: 'عمر خالد' }, avatar: 'omar', points: 1380 },
+    { rank: 3, name: { en: 'Salma Tarek', ar: 'سلمى طارق' }, avatar: 'salma', points: 1240 },
+    {
+      rank: 4,
+      name: { en: 'Youssef Adel', ar: 'يوسف عادل' },
+      avatar: 'youssef',
+      points: 1120,
+      highlight: true,
     },
-    rows: [
-      {
-        rank: 2,
-        name: { en: 'Omar Khaled', ar: 'عمر خالد' },
-        pctNum: 92,
-        avatar: 'omar',
-        tone: 'lavender' as const,
-      },
-      {
-        rank: 3,
-        name: { en: 'Salma Tarek', ar: 'سلمى طارق' },
-        pctNum: 89,
-        avatar: 'salma',
-        tone: 'butter' as const,
-      },
-      {
-        rank: 4,
-        name: { en: 'Youssef Adel', ar: 'يوسف عادل' },
-        pctNum: 84,
-        avatar: 'youssef',
-        tone: 'ice' as const,
-      },
-      {
-        rank: 5,
-        name: { en: 'Mariam Hassan', ar: 'مريم حسن' },
-        pctNum: 78,
-        avatar: 'mariam',
-        tone: 'success' as const,
-      },
-      {
-        rank: 6,
-        name: { en: 'Karim Nabil', ar: 'كريم نبيل' },
-        pctNum: 71,
-        avatar: 'karim',
-        tone: 'danger' as const,
-      },
-    ],
-  },
-  all: {
-    champion: {
-      name: { en: 'Nourhan Ali', ar: 'نورهان علي' },
-      avatar: 'nourhan',
-      pctNum: 100,
+    { rank: 5, name: { en: 'Mariam Hassan', ar: 'مريم حسن' }, avatar: 'mariam', points: 960 },
+    { rank: 6, name: { en: 'Karim Nabil', ar: 'كريم نبيل' }, avatar: 'karim', points: 840 },
+  ],
+  all: [
+    { rank: 1, name: { en: 'Nourhan Ali', ar: 'نورهان علي' }, avatar: 'nourhan', points: 3420 },
+    { rank: 2, name: { en: 'Kamal Tarek', ar: 'كمال طارق' }, avatar: 'kamal', points: 3290 },
+    { rank: 3, name: { en: 'Mariam Hassan', ar: 'مريم حسن' }, avatar: 'mariam', points: 3110 },
+    { rank: 4, name: { en: 'Omar Khaled', ar: 'عمر خالد' }, avatar: 'omar', points: 2890 },
+    { rank: 5, name: { en: 'Salma Tarek', ar: 'سلمى طارق' }, avatar: 'salma', points: 2640 },
+    {
+      rank: 6,
+      name: { en: 'Youssef Adel', ar: 'يوسف عادل' },
+      avatar: 'youssef',
+      points: 2480,
+      highlight: true,
     },
-    rows: [
-      {
-        rank: 2,
-        name: { en: 'Kamal Tarek', ar: 'كمال طارق' },
-        pctNum: 98,
-        avatar: 'kamal',
-        tone: 'lavender' as const,
-      },
-      {
-        rank: 3,
-        name: { en: 'Mariam Hassan', ar: 'مريم حسن' },
-        pctNum: 95,
-        avatar: 'mariam',
-        tone: 'butter' as const,
-      },
-      {
-        rank: 4,
-        name: { en: 'Omar Khaled', ar: 'عمر خالد' },
-        pctNum: 91,
-        avatar: 'omar',
-        tone: 'ice' as const,
-      },
-      {
-        rank: 5,
-        name: { en: 'Salma Tarek', ar: 'سلمى طارق' },
-        pctNum: 88,
-        avatar: 'salma',
-        tone: 'success' as const,
-      },
-      {
-        rank: 6,
-        name: { en: 'Youssef Adel', ar: 'يوسف عادل' },
-        pctNum: 86,
-        avatar: 'youssef',
-        tone: 'danger' as const,
-      },
-    ],
-  },
+  ],
 };
 
 export type RoadmapYearKey = 'year1' | 'year2';
