@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Play, RotateCcw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { BrandLogo, ClayAvatar } from '../../components/ui';
+import { ClayAvatar } from '../../components/ui';
 import { cn } from '../../lib/utils/cn';
 import {
   LANDING_FAQS,
@@ -13,6 +13,7 @@ import {
   SANDBOX_PRESETS,
   type SandboxPresetKey,
 } from './landingData';
+import { LandingFooter } from './LandingFooter';
 import { LearningRoadmap } from './LearningRoadmap';
 
 function triggerConfettiFromTokens(originEl: HTMLElement | null) {
@@ -746,104 +747,7 @@ export function LandingSections({
         </div>
       </section>
 
-      <footer className="border-t border-[var(--border)] bg-[var(--bg)] px-4 pt-14 pb-10 sm:px-6">
-        <div className="mx-auto max-w-7xl">
-          <div className="mb-12 grid grid-cols-2 gap-8 md:grid-cols-4">
-            <div className="col-span-2 md:col-span-1">
-              <div className="mb-3 text-[var(--text)]">
-                <BrandLogo size="lg" />
-              </div>
-              <p className="max-w-xs text-xs leading-relaxed text-[var(--text-secondary)]">
-                {t('footerTagline')}
-              </p>
-            </div>
-
-            <div>
-              <h4 className="mb-3 text-xs font-bold uppercase tracking-wider text-[var(--text)]">
-                {t('footerTracks')}
-              </h4>
-              <ul className="space-y-2 text-xs text-[var(--text-secondary)]">
-                <li>
-                  <a href="#tracks" className="hover:text-[var(--text)]">
-                    {t('footerLinks.pythonCore')}
-                  </a>
-                </li>
-                <li>
-                  <a href="#tracks" className="hover:text-[var(--text)]">
-                    {t('footerLinks.algorithmsLogic')}
-                  </a>
-                </li>
-                <li>
-                  <a href="#tracks" className="hover:text-[var(--text)]">
-                    {t('footerLinks.webSql')}
-                  </a>
-                </li>
-                <li>
-                  <a href="#tracks" className="hover:text-[var(--text)]">
-                    {t('footerLinks.bacPrep')}
-                  </a>
-                </li>
-              </ul>
-            </div>
-
-            <div>
-              <h4 className="mb-3 text-xs font-bold uppercase tracking-wider text-[var(--text)]">
-                {t('footerPlatform')}
-              </h4>
-              <ul className="space-y-2 text-xs text-[var(--text-secondary)]">
-                <li>
-                  <a href="#workspace-preview" className="hover:text-[var(--text)]">
-                    {t('footerLinks.peerWorkspace')}
-                  </a>
-                </li>
-                <li>
-                  <a href="#sandbox" className="hover:text-[var(--text)]">
-                    {t('footerLinks.liveIde')}
-                  </a>
-                </li>
-                <li>
-                  <a href="#flashcards" className="hover:text-[var(--text)]">
-                    {t('footerLinks.flashcards3d')}
-                  </a>
-                </li>
-                <li>
-                  <Link to="/login" className="hover:text-[var(--text)]">
-                    {t('logIn')}
-                  </Link>
-                </li>
-              </ul>
-            </div>
-
-            <div>
-              <h4 className="mb-3 text-xs font-bold uppercase tracking-wider text-[var(--text)]">
-                {t('footerCommunity')}
-              </h4>
-              <ul className="space-y-2 text-xs text-[var(--text-secondary)]">
-                <li>
-                  <a href="#workspace-preview" className="hover:text-[var(--text)]">
-                    {t('footerLinks.weeklyLeaderboard')}
-                  </a>
-                </li>
-                <li>
-                  <a href="#faq" className="hover:text-[var(--text)]">
-                    {t('footerLinks.studyGroups')}
-                  </a>
-                </li>
-                <li>
-                  <a href="#faq" className="hover:text-[var(--text)]">
-                    {t('footerLinks.helpCenter')}
-                  </a>
-                </li>
-              </ul>
-            </div>
-          </div>
-
-          <div className="flex flex-col items-center justify-between gap-3 border-t border-[var(--border)] pt-6 text-xs text-[var(--text-muted)] sm:flex-row">
-            <span>{t('footerCopyright')}</span>
-            {/* <span className="font-mono text-[var(--brand-teal)]">{t('footerInteractive')}</span> */}
-          </div>
-        </div>
-      </footer>
+      <LandingFooter />
     </>
   );
 }

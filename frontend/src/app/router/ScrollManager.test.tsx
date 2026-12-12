@@ -52,4 +52,3 @@ describe('ScrollManager', () => {
     scrollSpy.mockRestore();
   });
 });
-
