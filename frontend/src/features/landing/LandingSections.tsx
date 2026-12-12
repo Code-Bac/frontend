@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import { Play, RotateCcw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
@@ -237,7 +237,7 @@ export function LandingSections({
                         <span className="text-sm font-bold">{pickText(p.title, lang)}</span>
                         <span
                           className={cn(
-                            'rounded-full px-2 py-0.5 font-mono text-[11px]',
+                            'rounded-full px-2.5 py-0.5 text-[11px] font-bold',
                             active
                               ? 'bg-white/15 text-[var(--text-on-bezel)]'
                               : key === 'binary'
@@ -341,7 +341,7 @@ export function LandingSections({
       <section id="flashcards" className="px-4 py-16 sm:px-6 sm:py-24">
         <div className="mx-auto max-w-7xl">
           <div className="reveal mx-auto mb-12 max-w-2xl text-center">
-            <span className="mb-3 inline-block rounded-full bg-[var(--lavender-surface)] px-3 py-1 font-mono text-xs font-bold uppercase tracking-wider text-[var(--text)]">
+            <span className="mb-3 inline-block rounded-full bg-[var(--lavender-surface)] px-3 py-1 text-xs font-bold text-[var(--text)]">
               {t('fcBadge')}
             </span>
             <h2 className="mb-3 text-3xl font-extrabold tracking-tight text-[var(--text)] sm:text-4xl">
@@ -378,7 +378,7 @@ export function LandingSections({
                   {/* Front */}
                   <div className="flashcard-face flex flex-col justify-between rounded-[28px] border-2 border-[var(--border)] bg-[var(--surface)] p-6 shadow-bento sm:p-8">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="rounded-full bg-[var(--lavender-surface)] px-3 py-1 font-mono text-xs font-bold text-[var(--text)]">
+                      <span className="rounded-full bg-[var(--lavender-surface)] px-3 py-1 text-xs font-bold text-[var(--text)]">
                         {pickText(activeCard.tag, lang)}
                       </span>
                       <span className="flex shrink-0 items-center gap-1 text-xs font-semibold text-[var(--text-muted)]">
@@ -404,7 +404,7 @@ export function LandingSections({
                   {/* Back */}
                   <div className="flashcard-face flashcard-back flex flex-col justify-between rounded-[28px] border-2 border-[var(--bezel)] bg-[var(--surface-teal)] p-6 text-[var(--text-on-bezel)] shadow-lifted sm:p-8">
                     <div className="flex items-center justify-between">
-                      <span className="rounded-full bg-[var(--ice-halo)] px-3 py-1 font-mono text-xs font-bold text-[var(--vantablack)]">
+                      <span className="rounded-full bg-[var(--ice-halo)] px-3 py-1 text-xs font-bold text-[var(--vantablack)]">
                         {t('answerAndCode')}
                       </span>
                       <span className="text-xs text-[var(--text-muted-on-bezel)]">
@@ -603,33 +603,41 @@ export function LandingSections({
           </div>
 
           <div className="mb-20 grid grid-cols-1 gap-6 md:grid-cols-3">
-            {LANDING_TESTIMONIALS.map((item) => (
+            {LANDING_TESTIMONIALS.map((item, idx) => (
               <div
                 key={item.avatar}
-                className="reveal testimonial-card flex flex-col justify-between rounded-[26px] border border-[var(--border-subtle)] bg-[var(--surface)] p-6 shadow-bento transition-all hover:-translate-y-1.5 hover:shadow-lifted"
+                className="reveal h-full"
+                style={{ transitionDelay: `${idx * 110}ms` }}
               >
-                <div>
-                  <div className="mb-4 flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-3">
-                      <div className="h-12 w-12 overflow-hidden rounded-full bg-[var(--surface-subtle)]">
-                        <ClayAvatar avatarKey={item.avatar} className="h-12 w-12" />
-                      </div>
-                      <div>
-                        <div className="text-sm font-extrabold text-[var(--text)]">
-                          {pickText(item.name, lang)}
+                <div
+                  className="testimonial-float h-full"
+                  style={{ '--card-float-delay': `${idx * 1.2}s` } as CSSProperties}
+                >
+                  <article className="testimonial-card relative flex h-full flex-col justify-between overflow-hidden rounded-[26px] border border-[var(--border-subtle)] bg-[var(--surface)] p-6 shadow-bento">
+                    <div>
+                      <div className="mb-4 flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-3">
+                          <div className="testimonial-avatar h-12 w-12 overflow-hidden rounded-full bg-[var(--surface-subtle)]">
+                            <ClayAvatar avatarKey={item.avatar} className="h-12 w-12" />
+                          </div>
+                          <div>
+                            <div className="text-sm font-extrabold text-[var(--text)]">
+                              {pickText(item.name, lang)}
+                            </div>
+                            <div className="text-xs text-[var(--text-muted)]">
+                              {pickText(item.city, lang)}
+                            </div>
+                          </div>
                         </div>
-                        <div className="text-xs text-[var(--text-muted)]">
-                          {pickText(item.city, lang)}
-                        </div>
+                        <span className="tilted-pill shrink-0 -rotate-2 rounded-full bg-[var(--bezel)] px-3 py-1 text-[10px] font-bold text-[var(--text-on-bezel)]">
+                          {pickText(item.badge, lang)}
+                        </span>
                       </div>
+                      <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+                        “{pickText(item.quote, lang)}”
+                      </p>
                     </div>
-                    <span className="tilted-pill shrink-0 -rotate-2 rounded-full bg-[var(--bezel)] px-3 py-1 text-[10px] font-bold text-[var(--text-on-bezel)]">
-                      {pickText(item.badge, lang)}
-                    </span>
-                  </div>
-                  <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
-                    “{pickText(item.quote, lang)}”
-                  </p>
+                  </article>
                 </div>
               </div>
             ))}

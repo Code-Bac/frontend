@@ -30,7 +30,7 @@ describe('LearningRoadmap', () => {
     }
   });
 
-  it('renders the 4 milestones in English and opens modal preview with full payload', async () => {
+  it('defaults to 1st Baccalaureate milestones in English, switches cleanly to 2nd Baccalaureate, and opens modal preview', async () => {
     const user = userEvent.setup();
     const onOpenModal = vi.fn();
 
@@ -42,15 +42,27 @@ describe('LearningRoadmap', () => {
 
     expect(screen.getByText('Learning Roadmap')).toBeInTheDocument();
     expect(screen.getByText('Your Path to Baccalaureate CS')).toBeInTheDocument();
-    expect(screen.getAllByText('Python Foundations & Loops').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('Timed Baccalaureate Mocks').length).toBeGreaterThan(0);
+
+    const year1Tab = screen.getByRole('tab', { name: '1st Baccalaureate' });
+    const year2Tab = screen.getByRole('tab', { name: '2nd Baccalaureate' });
+    expect(year1Tab).toHaveAttribute('aria-selected', 'true');
+    expect(year2Tab).toHaveAttribute('aria-selected', 'false');
+
+    expect(screen.getAllByText('Digital Safety & Encryption').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('GenAI Prompts & Web Apps').length).toBeGreaterThan(0);
+
+    await user.click(year2Tab);
+    expect(year2Tab).toHaveAttribute('aria-selected', 'true');
+    expect(year1Tab).toHaveAttribute('aria-selected', 'false');
+    expect(screen.getAllByText('AI Ethics & Network Defense').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Machine Learning & LLMs').length).toBeGreaterThan(0);
 
     const previewButtons = screen.getAllByRole('button', { name: /preview/i });
     await user.click(previewButtons[previewButtons.length - 1]!);
     expect(onOpenModal).toHaveBeenCalledWith(
-      'Timed Baccalaureate Mocks',
-      'Unit 20 • Exam Prep • 3 Attempts • +5 pts / Q',
-      '60-minute Ministry-style timed mocks with instant weak-topic AI study paths.',
+      'Machine Learning & LLMs',
+      'Part 2 • Ch. 7 • Part 2 • AI Frontiers',
+      'Supervised vs Unsupervised ML, Neural Networks backpropagation, next-token prediction & RLHF.',
     );
   });
 
@@ -136,7 +148,8 @@ describe('LearningRoadmap', () => {
     }
   });
 
-  it('renders localized Arabic roadmap headings cleanly', async () => {
+  it('renders localized Arabic roadmap headings cleanly and switches between Year 1 and Year 2', async () => {
+    const user = userEvent.setup();
     await i18n.changeLanguage('ar');
     render(
       <I18nextProvider i18n={i18n}>
@@ -144,8 +157,19 @@ describe('LearningRoadmap', () => {
       </I18nextProvider>,
     );
 
-    expect(screen.getByText('خريطة التعلم')).toBeInTheDocument();
-    expect(screen.getByText('رحلتك في برمجة البكالوريا')).toBeInTheDocument();
-    expect(screen.getAllByText('أساسيات بايثون والحلقات').length).toBeGreaterThan(0);
+    expect(screen.getByText('خطتك في منهج البرمجة')).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'سنة أولى بكالوريا' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    expect(screen.getAllByText('أمان البيانات والـ Encryption').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('بناء Web Apps بالـ JS و AI').length).toBeGreaterThan(0);
+
+    await user.click(screen.getByRole('tab', { name: 'سنة تانية بكالوريا' }));
+    expect(screen.getByRole('tab', { name: 'سنة تانية بكالوريا' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    expect(screen.getAllByText('الـ Machine Learning ونماذج LLMs').length).toBeGreaterThan(0);
   });
 });

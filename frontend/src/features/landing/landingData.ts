@@ -223,6 +223,8 @@ export const LANDING_LEADERBOARD = {
   },
 };
 
+export type RoadmapYearKey = 'year1' | 'year2';
+
 export interface LandingRoadmapStep {
   num: string;
   threshold: number;
@@ -234,60 +236,118 @@ export interface LandingRoadmapStep {
   meta: LocalizedText;
 }
 
-export const LANDING_ROADMAP_STEPS: LandingRoadmapStep[] = [
-  {
-    num: '01',
-    threshold: 0.16,
-    tone: 'bezel',
-    unit: { en: 'Unit 01 • Python Core', ar: 'الوحدة 01 • بايثون الأساسي' },
-    title: { en: 'Python Foundations & Loops', ar: 'أساسيات بايثون والحلقات' },
-    desc: {
-      en: 'Variables, lists, functions & dry-run loop tracing directly from the official textbook.',
-      ar: 'المتغيرات، القوائم، الدوال وتتبع الحلقات مباشرة من الكتاب المدرسي.',
+export const LANDING_ROADMAP_BY_YEAR: Record<RoadmapYearKey, LandingRoadmapStep[]> = {
+  year1: [
+    {
+      num: '01',
+      threshold: 0.16,
+      tone: 'bezel',
+      unit: { en: 'Units 1–3 • Security & Rights', ar: 'الوحدة 1–3 • الأمن والخصوصية' },
+      title: { en: 'Digital Safety & Encryption', ar: 'أمان البيانات والـ Encryption' },
+      desc: {
+        en: 'Privacy laws, Malware threats, 2FA authentication, Digital Signatures & HTTPS / TLS.',
+        ar: 'حماية البيانات الشخصية، أنواع الـ Malware، تفعيل الـ 2FA، والـ Encryption في HTTPS.',
+      },
+      chip: 'HTTPS / 2FA',
+      meta: { en: 'Units 1–3 • Foundations', ar: '3 وحدات • الأساسيات' },
     },
-    chip: 'def solve():',
-    meta: { en: 'Textbook p. 34 • 6 Labs', ar: 'الكتاب ص 34 • 6 تمارين' },
-  },
-  {
-    num: '02',
-    threshold: 0.38,
-    tone: 'butter',
-    unit: { en: 'Unit 04 • Algorithms', ar: 'الوحدة 04 • الخوارزميات' },
-    title: { en: 'Binary Search & Recursion', ar: 'البحث الثنائي والاستدعاء الذاتي' },
-    desc: {
-      en: 'Master O(log n) divide-and-conquer search, sorting steps, and call stack frames.',
-      ar: 'أتقن البحث الثنائي O(log n)، خوارزميات الترتيب، وتتبع مكدّس الاستدعاء.',
+    {
+      num: '02',
+      threshold: 0.38,
+      tone: 'butter',
+      unit: { en: 'Units 6–8 • Systems & Networks', ar: 'الوحدة 6–8 • الأنظمة والشبكات' },
+      title: { en: 'Binary, Logic Gates & TCP/IP', ar: 'الـ Binary، الدوائر والشبكات' },
+      desc: {
+        en: 'Binary/Hex conversions, RGB images, Logic Adders, DNS, IPv4 & TCP vs UDP packets.',
+        ar: 'تحويلات الـ Binary والـ Hex، ألوان RGB، بوابات الـ Logic، وعناوين IP و TCP/UDP.',
+      },
+      chip: 'TCP / UDP',
+      meta: { en: 'Units 6–8 • Architecture', ar: '3 وحدات • البنية التحتية' },
     },
-    chip: 'O(log n)',
-    meta: { en: 'Textbook p. 54 • 5 Labs', ar: 'الكتاب ص 54 • 5 تمارين' },
-  },
-  {
-    num: '03',
-    threshold: 0.6,
-    tone: 'lavender',
-    unit: { en: 'Unit 11 • Web & SQL', ar: 'الوحدة 11 • الويب وقواعد البيانات' },
-    title: { en: 'JS DOM & Relational SQL', ar: 'أحداث DOM واستعلامات SQL' },
-    desc: {
-      en: 'Wire interactive browser events and filter grouped database tables with HAVING.',
-      ar: 'برمج أحداث المتصفح التفاعلية وصفّ الجداول العلائقية بـ GROUP BY و HAVING.',
+    {
+      num: '03',
+      threshold: 0.6,
+      tone: 'lavender',
+      unit: { en: 'Units 9–12 • SQL & Python', ar: 'الوحدة 9–12 • SQL و Python' },
+      title: { en: 'Databases, Flowcharts & Python', ar: 'قواعد البيانات والـ Python' },
+      desc: {
+        en: 'Relational SQL queries, Flowcharts, loops (for/while), 1D/2D lists & Python functions.',
+        ar: 'جداول SQL، رسم الـ Flowcharts، الحلقات والـ Lists، وكتابة Functions بـ Python.',
+      },
+      chip: 'def solve():',
+      meta: { en: 'Units 9–12 • Core Coding', ar: '4 وحدات • برمجة و SQL' },
     },
-    chip: 'SELECT *',
-    meta: { en: 'Textbook p. 71 • 5 Labs', ar: 'الكتاب ص 71 • 5 تمارين' },
-  },
-  {
-    num: '04',
-    threshold: 0.8,
-    tone: 'teal',
-    unit: { en: 'Unit 20 • Exam Prep', ar: 'الوحدة 20 • الاستعداد للامتحان' },
-    title: { en: 'Timed Baccalaureate Mocks', ar: 'امتحانات البكالوريا التجريبية' },
-    desc: {
-      en: '60-minute Ministry-style timed mocks with instant weak-topic AI study paths.',
-      ar: 'امتحانات موقوتة على نمط الوزارة مع تشخيص فوري لنقاط الضعف وخطة مراجعة.',
+    {
+      num: '04',
+      threshold: 0.8,
+      tone: 'teal',
+      unit: { en: 'Unit 13 • AI & Web Projects', ar: 'الوحدة 13 • مشاريع الويب والـ AI' },
+      title: { en: 'GenAI Prompts & Web Apps', ar: 'بناء Web Apps بالـ JS و AI' },
+      desc: {
+        en: 'Prompt Engineering with Copilot and building interactive HTML/CSS/JS quiz & canvas game apps.',
+        ar: 'توظيف الـ Generative AI مع HTML و CSS و JS عشان تبني تطبيق اختبارات ولعبة تفاعلية.',
+      },
+      chip: 'HTML / JS',
+      meta: { en: 'Capstone • Web & GenAI', ar: 'المشروع العملي • ويب و AI' },
     },
-    chip: '60:00 TIMED',
-    meta: { en: '3 Attempts • +5 pts / Q', ar: '3 محاولات • +5 نقاط للسؤال' },
-  },
-];
+  ],
+  year2: [
+    {
+      num: '01',
+      threshold: 0.16,
+      tone: 'bezel',
+      unit: { en: 'Part 1 • Ch. 1–2', ar: 'ترم 1 • الفصل 1–2' },
+      title: { en: 'AI Ethics & Network Defense', ar: 'الـ AI والأمن السيبراني' },
+      desc: {
+        en: 'Explainable AI (XAI), algorithmic bias, TLS handshake, VPN, DMZ isolation & Zero Trust.',
+        ar: 'فهم الـ Algorithmic Bias والـ XAI، وتأمين الشبكات بالـ TLS، الـ VPN، الـ DMZ و Zero Trust.',
+      },
+      chip: 'Zero Trust',
+      meta: { en: 'Part 1 • Security & AI', ar: 'الترم الأول • أمن و AI' },
+    },
+    {
+      num: '02',
+      threshold: 0.38,
+      tone: 'butter',
+      unit: { en: 'Part 1 • Ch. 3–4', ar: 'ترم 1 • الفصل 3–4' },
+      title: { en: '3-Tier Web Apps & CRAP UX', ar: 'تطبيقات الـ 3-Tier وتصميم الـ UX' },
+      desc: {
+        en: 'Frontend/Backend/DB tiers, HTTP GET/POST, JSON APIs, Wireframes, CRAP rules & A/B testing.',
+        ar: 'الربط بين الـ Frontend والـ Backend بـ APIs و JSON، وتصميم UX بمبادئ CRAP و A/B Testing.',
+      },
+      chip: 'GET / POST',
+      meta: { en: 'Part 1 • Web & UX', ar: 'الترم الأول • ويب و UX' },
+    },
+    {
+      num: '03',
+      threshold: 0.6,
+      tone: 'lavender',
+      unit: { en: 'Part 2 • Ch. 5–6', ar: 'ترم 2 • الفصل 5–6' },
+      title: { en: 'Data Cleaning & Regression', ar: 'تنظيف الـ Data والـ Regression' },
+      desc: {
+        en: 'Min-Max & Z-score scaling, Open Data APIs, p-value hypothesis testing & R² / RMSE metrics.',
+        ar: 'تطبيق الـ Min-Max Scaling، سحب الـ Data من APIs، اختبارات p-value وتقييم R² و RMSE.',
+      },
+      chip: 'R² / RMSE',
+      meta: { en: 'Part 2 • Data Science', ar: 'الترم الثاني • علم البيانات' },
+    },
+    {
+      num: '04',
+      threshold: 0.8,
+      tone: 'teal',
+      unit: { en: 'Part 2 • Ch. 7', ar: 'ترم 2 • الفصل 7' },
+      title: { en: 'Machine Learning & LLMs', ar: 'الـ Machine Learning ونماذج LLMs' },
+      desc: {
+        en: 'Supervised vs Unsupervised ML, Neural Networks backpropagation, next-token prediction & RLHF.',
+        ar: 'الفرق بين Supervised و Unsupervised ML، تدريب الـ Neural Networks، وضبط LLMs بـ RLHF.',
+      },
+      chip: 'ML / RLHF',
+      meta: { en: 'Part 2 • AI Frontiers', ar: 'الترم الثاني • ذكاء اصطناعي' },
+    },
+  ],
+};
+
+export const LANDING_ROADMAP_STEPS = LANDING_ROADMAP_BY_YEAR.year1;
 
 export type SandboxPresetKey = 'grade' | 'binary' | 'recursion';
 
@@ -305,11 +365,11 @@ export const SANDBOX_PRESETS: Record<
   }
 > = {
   grade: {
-    title: { en: 'Python: Grade Calculator', ar: 'بايثون: حاسبة التقديرات' },
-    unit: { en: 'Unit 19', ar: 'الوحدة 19' },
+    title: { en: 'Python: Grade Calculator', ar: 'Python: حاسبة الدرجات (if / elif)' },
+    unit: { en: '1st Bac • Unit 12', ar: '1st Bac • Logic' },
     summary: {
       en: 'Compute weighted Bac CS score & assign distinction tier.',
-      ar: 'احسب تقدير علوم الحاسب وطابق الشروط حسب الدرجة.',
+      ar: 'احسب التقدير حسب الدرجة بشروط if / elif في Python.',
     },
     unitTone: 'bezel',
     file: 'grade_calculator.py',
@@ -319,8 +379,8 @@ export const SANDBOX_PRESETS: Record<
         '✨ Hint 2/2: Use elif score >= 75: return "Very Good (B)" and fall back to return "Pass (C)" for all other scores.',
       ],
       ar: [
-        '💡 تلميحة 1/2: اختبر الشرط الأعلى (score >= 90) الأول عشان الدرجات الكبيرة ماتدخلش في شرط أقل بالخطأ.',
-        '✨ تلميحة 2/2: استخدم elif score >= 75: return "Very Good (B)" وبعدها return "Pass (C)" لباقي الدرجات.',
+        '💡 Hint 1/2: اختبر الشرط الأعلى (score >= 90) الأول عشان الدرجات الكبيرة ما تدخلش في شرط أقل بالغلط.',
+        '✨ Hint 2/2: استخدم elif score >= 75: return "Very Good (B)" وبعدها return "Pass (C)" لباقي الدرجات.',
       ],
     },
     code: `def bac_grade(score):\n    if score >= 90:\n        return "Distinction (A+)"\n    elif score >= 75:\n        return "Very Good (B)"\n    return "Pass (C)"\n\nprint("Student Result:", bac_grade(94))`,
@@ -335,11 +395,11 @@ export const SANDBOX_PRESETS: Record<
     ],
   },
   binary: {
-    title: { en: 'Algorithms: Binary Search', ar: 'الخوارزميات: البحث الثنائي' },
-    unit: { en: 'Unit 21', ar: 'الوحدة 21' },
+    title: { en: 'Algorithms: Binary Search', ar: 'Algorithms: البحث بـ Binary Search' },
+    unit: { en: '1st Bac • Algorithms', ar: '1st Bac • Algorithms' },
     summary: {
-      en: 'Find target student ID in O(log n) sorted array steps.',
-      ar: 'ابحث عن رقم الطالب في مصفوفة مرتبة بتعقيد O(log n).',
+      en: 'Find target student ID in O(log n) sorted list steps.',
+      ar: 'دوّر على رقم الطالب جوه List مترتبة بسرعة O(log n).',
     },
     unitTone: 'ice',
     file: 'binary_search.py',
@@ -349,8 +409,8 @@ export const SANDBOX_PRESETS: Record<
         '✨ Hint 2/2: If arr[mid] < target, move low = mid + 1; otherwise move high = mid - 1 until low > high.',
       ],
       ar: [
-        '💡 تلميحة 1/2: في كل خطوة احسب المنتصف mid = (low + high) // 2 وقارن arr[mid] بالقيمة المطلوبة.',
-        '✨ تلميحة 2/2: لو arr[mid] < target حرّك low = mid + 1، غير كده حرّك high = mid - 1 لحد ما low > high.',
+        '💡 Hint 1/2: في كل خطوة احسب النص mid = (low + high) // 2 وقارن arr[mid] بالرقم اللي بتدور عليه.',
+        '✨ Hint 2/2: لو arr[mid] < target حرّك low = mid + 1، غير كده حرّك high = mid - 1 لحد ما low > high.',
       ],
     },
     code: `def binary_search(arr, target):\n    low, high = 0, len(arr) - 1\n    while low <= high:\n        mid = (low + high) // 2\n        if arr[mid] == target:\n            return mid\n        elif arr[mid] < target:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return -1\n\nprint("Index:", binary_search([10, 24, 35, 48, 62], 48))`,
@@ -365,11 +425,11 @@ export const SANDBOX_PRESETS: Record<
     ],
   },
   recursion: {
-    title: { en: 'Logic: Recursion Trace', ar: 'المنطق: تتبع الاستدعاء الذاتي' },
-    unit: { en: 'Unit 24', ar: 'الوحدة 24' },
+    title: { en: 'Logic: Recursion & Base Case', ar: 'Logic: تتبع الـ Recursion والـ Base Case' },
+    unit: { en: '1st Bac • Functions', ar: '1st Bac • Functions' },
     summary: {
       en: 'Trace factorial call stack & verify base-case termination.',
-      ar: 'تتبع مكدس دالة المضروب واتأكد من شرط التوقف.',
+      ar: 'تتبع الـ Call Stack بتاع دالة Factorial واتأكد من الـ Base Case.',
     },
     unitTone: 'lavender',
     file: 'recursion_trace.py',
@@ -379,8 +439,8 @@ export const SANDBOX_PRESETS: Record<
         '✨ Hint 2/2: Return 1 when n <= 1, and multiply n * factorial(n - 1) for the recursive step.',
       ],
       ar: [
-        '💡 تلميحة 1/2: أي دالة تستدعي نفسها لازم يكون عندها Base Case يوقف الاستدعاء قبل ما يكبر إلى ما لا نهاية.',
-        '✨ تلميحة 2/2: رجّع 1 لما n <= 1، واضرب n * factorial(n - 1) في خطوة الاستدعاء الذاتي.',
+        '💡 Hint 1/2: أي Function بتعمل Recursion لازم يكون عندها Base Case يوقفها قبل ما تلف إلى ما لا نهاية.',
+        '✨ Hint 2/2: رجّع 1 لما n <= 1، واضرب n * factorial(n - 1) في خطوة الـ Recursion.',
       ],
     },
     code: `def factorial(n):\n    if n <= 1:\n        return 1\n    return n * factorial(n - 1)\n\nfor k in range(1, 6):\n    print(f"{k}! = {factorial(k)}")`,
@@ -401,52 +461,52 @@ export const LANDING_FLASHCARDS: {
   code: string;
 }[] = [
   {
-    tag: { en: 'Binary Search • 1/4', ar: 'البحث الثنائي • 1/4' },
+    tag: { en: '1st Bac • TCP vs UDP • 1/4', ar: '1st Bac • TCP vs UDP • 1/4' },
     q: {
-      en: 'What is the worst-case time complexity of Binary Search on a sorted list of n elements?',
-      ar: 'ما هو التعقيد الزمني لأسوأ حالة في البحث الثنائي (Binary Search) لقائمة مرتبة من n عنصر؟',
+      en: 'When do networks use TCP instead of UDP during data transmission?',
+      ar: 'إمتى الشبكة بتستخدم TCP وإمتى بتستخدم UDP في نقل الـ Data؟',
     },
     a: {
-      en: 'O(log n) — Each comparison eliminates half of the remaining search space.',
-      ar: 'O(log n) — كل مقارنة تستبعد نصف العناصر المتبقية في مساحة البحث.',
+      en: 'TCP guarantees reliable, ordered delivery (web/email), while UDP prioritizes real-time speed (video calls & streaming).',
+      ar: 'TCP بيضمن وصول الـ Packets كاملة ومترتبة زي الويب والـ Email، إنما UDP أسرع للـ Real-time زي مكالمات الفيديو والـ Streaming.',
     },
-    code: 'mid = (low + high) // 2',
+    code: 'protocol = "TCP"  # reliable & ordered (HTTP, Email)\nstream   = "UDP"  # fast real-time (Video, Gaming)',
   },
   {
-    tag: { en: 'List vs Tuple • 2/4', ar: 'القوائم والصفوف • 2/4' },
+    tag: { en: '1st Bac • Python • 2/4', ar: '1st Bac • Python • 2/4' },
     q: {
-      en: 'What is the difference between a Python list and a tuple?',
-      ar: 'ما الفرق بين القائمة (List) والصف (Tuple) في بايثون؟',
+      en: 'How do you add a new score to a Python list and loop over all items?',
+      ar: 'إزاي نضيف درجة جديدة جوه List في Python ونلف على كل الدرجات بـ Loop؟',
     },
     a: {
-      en: 'Lists are mutable (can be modified in place), whereas tuples are immutable and faster for fixed records.',
-      ar: 'القوائم قابلة للتعديل (Mutable)، أما الصفوف فهي غير قابلة للتعديل (Immutable) وأسرع للبيانات الثابتة.',
+      en: 'Use .append() to add an element to the end of the list, then iterate through it with a for loop.',
+      ar: 'بنستخدم .append() عشان نضيف عنصر في آخر الـ List، وبعدها نلف عليهم بـ for Loop عادية.',
     },
-    code: 'scores = [95, 88]     # mutable\ncoords = (30.0, 31.2) # immutable',
+    code: 'scores = [88, 92]\nscores.append(95)\nfor s in scores:\n    print(s)',
   },
   {
-    tag: { en: 'SQL HAVING • 3/4', ar: 'قواعد البيانات • 3/4' },
+    tag: { en: '2nd Bac • Web APIs • 3/4', ar: '2nd Bac • Web APIs • 3/4' },
     q: {
-      en: 'Which SQL clause filters grouped aggregate results like COUNT(*) > 5?',
-      ar: 'أي جملة في SQL تُستخدم لتصفية نتائج التجميع مثل COUNT(*) > 5؟',
+      en: 'What is the difference between HTTP GET and POST requests in a 3-Tier Web App?',
+      ar: 'إيه الفرق بين HTTP GET و POST لما الـ Frontend يكلم الـ Backend API؟',
     },
     a: {
-      en: 'HAVING — WHERE filters individual rows before grouping; HAVING filters groups after GROUP BY.',
-      ar: 'HAVING — جملة WHERE تصفّي الصفوف قبل التجميع، بينما HAVING تصفّي المجموعات بعد GROUP BY.',
+      en: 'GET retrieves data from the server, while POST submits new data and returns structured JSON with a status code (like 200).',
+      ar: 'GET بنجيب بيها Data من الـ Server، إنما POST بنبعت بيها Data جديدة وبيرد علينا بـ JSON و Status Code زي 200.',
     },
-    code: 'SELECT track, COUNT(*) FROM students\nGROUP BY track HAVING COUNT(*) > 5;',
+    code: 'GET  /api/lessons     -> 200 OK (fetch data)\nPOST /api/submissions -> 200 OK { "status": "saved" }',
   },
   {
-    tag: { en: 'Base Case • 4/4', ar: 'الاستدعاء الذاتي • 4/4' },
+    tag: { en: '2nd Bac • ML & AI • 4/4', ar: '2nd Bac • ML & AI • 4/4' },
     q: {
-      en: 'What happens if a recursive function is missing a valid base case?',
-      ar: 'ماذا يحدث إذا غاب شرط التوقف (Base Case) عن دالة الاستدعاء الذاتي؟',
+      en: 'What is the main difference between Supervised and Unsupervised Learning?',
+      ar: 'إيه الفرق الأساسي بين الـ Supervised Learning والـ Unsupervised Learning؟',
     },
     a: {
-      en: 'Infinite recursion occurs until Python raises a RecursionError (stack overflow).',
-      ar: 'يحدث استدعاء ذاتي لا نهائي حتى يُظهر بايثون خطأ RecursionError بسبب امتلاء المكدس.',
+      en: 'Supervised Learning trains on labeled data for Classification, while Unsupervised Learning groups unlabeled data via Clustering.',
+      ar: 'الـ Supervised بيتدرب على Data ليها Labels للتصنيف والتوقع، إنما الـ Unsupervised بيعمل Clustering للـ Data من غير Labels.',
     },
-    code: 'if n == 0: return 1  # essential base case',
+    code: '# Supervised:   (features, label) -> Classification\n# Unsupervised: (features only)   -> Clustering',
   },
 ];
 
@@ -459,32 +519,32 @@ export const LANDING_TESTIMONIALS: {
 }[] = [
   {
     name: { en: 'Salma Tarek', ar: 'سلمى طارق' },
-    city: { en: 'Cairo • Bac CS', ar: 'القاهرة • علوم الحاسب' },
+    city: { en: 'Cairo • Bac CS', ar: 'القاهرة • CS' },
     avatar: 'salma',
     badge: { en: '99% Mock Score', ar: '99% في التجريبي' },
     quote: {
       en: 'The 15-minute micro-lessons and instant Python sandbox turned recursion from my hardest unit into my favorite topic.',
-      ar: 'الدروس السريعة والمحرر المباشر حولوا الاستدعاء الذاتي من أصعب وحدة عندي لأكتر درس بحبه.',
+      ar: 'الدروس القصيرة وإني بطبّق الـ Code بإيدي خلّوا الـ Recursion من أصعب درس عندي لأكتر حاجة بحب أحلها.',
     },
   },
   {
     name: { en: 'Omar Khaled', ar: 'عمر خالد' },
-    city: { en: 'Alexandria • Bac CS', ar: 'الإسكندرية • علوم الحاسب' },
+    city: { en: 'Alexandria • Bac CS', ar: 'الإسكندرية • CS' },
     avatar: 'omar',
-    badge: { en: '42-Day Streak', ar: 'سلسلة 42 يوم' },
+    badge: { en: '42-Day Streak', ar: '42 يوم Streak' },
     quote: {
       en: 'Competing on the weekly peer leaderboard kept me coding every single evening. My parents love the weekly mastery ring!',
-      ar: 'المنافسة في لوحة المتصدرين الأسبوعية خلتني أتدرب كل يوم، وأهلي بيتابعوا تقرير الإتقان الأسبوعي بسهولة.',
+      ar: 'التحدي على الـ Leaderboard كل أسبوع شجعني أحل Code كل يوم، وأهلي بيتابعوا الـ Progress بتاعي بسهولة.',
     },
   },
   {
     name: { en: 'Mariam Hassan', ar: 'مريم حسن' },
-    city: { en: 'Minya • Bac CS', ar: 'المنيا • علوم الحاسب' },
+    city: { en: 'Minya • Bac CS', ar: 'المنيا • CS' },
     avatar: 'mariam',
     badge: { en: 'Top 3 Cohort', ar: 'ضمن أول 3' },
     quote: {
       en: 'I practice 3D bilingual flashcards on my phone on the bus. Everything matches our Egyptian Baccalaureate CS syllabus.',
-      ar: 'براجع بالبطاقات التفاعلية من موبايلي في أي وقت، وكل كلمة متطابقة مع منهج البكالوريا المصرية.',
+      ar: 'براجع بالـ Flashcards من موبايلي في أي وقت، وكل حاجة ماشية بالظبط مع منهج البكالوريا المصرية.',
     },
   },
 ];
