@@ -1,255 +1,429 @@
-import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, BookOpen, Check, Copy, KeyRound, Rocket } from 'lucide-react';
+import { useState } from 'react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  Copy,
+  GraduationCap,
+  MapPin,
+  School,
+  UserRound,
+} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate } from 'react-router-dom';
-import { Button, Card, Chip, ErrorState, Skeleton } from '../../../components/ui';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../../../app/providers/AuthProvider';
+import { Button, Card, ClayAvatar, Input, Select } from '../../../components/ui';
+import { AVATAR_PRESETS, type AvatarKey } from '../../../components/ui/avatarPresets';
 import { cn } from '../../../lib/utils/cn';
 import { copyTextToClipboard } from '../../../lib/utils/format';
-import { useLinkingCodeQuery, useSubjectsQuery } from '../hooks/useStudentQueries';
+import egyptLocations from '../data/egyptLocations.json';
+import { useLinkingCodeQuery, useUpdateProfileMutation } from '../hooks/useStudentQueries';
+
+type StudyType = 'General' | 'Azhar';
+type LocationOption = { id: string; ar: string; en: string };
+
+const steps = [1, 2, 3, 4] as const;
+const maleAvatars: AvatarKey[] = [
+  'omar',
+  'youssef',
+  'karim',
+  'kamal',
+  'adam',
+  'ziad',
+  'ali',
+  'seif',
+  'hazem',
+  'hamza',
+  'mostafa',
+];
+const femaleAvatars: AvatarKey[] = [
+  'salma',
+  'mariam',
+  'nourhan',
+  'yasmin',
+  'farida',
+  'jana',
+  'malak',
+  'noha',
+  'reem',
+  'huda',
+];
+const grades = ['First Baccalaureate', 'Second Baccalaureate'];
 
 export function WelcomePage() {
   const { t, i18n } = useTranslation('student');
+  const { user } = useAuth();
   const navigate = useNavigate();
+  const updateProfile = useUpdateProfileMutation();
+  const linkingCodeQuery = useLinkingCodeQuery();
   const isAr = i18n.language.startsWith('ar');
-
-  const linkingQuery = useLinkingCodeQuery();
-  const subjectsQuery = useSubjectsQuery();
-
-  const [step, setStep] = useState<1 | 2 | 3>(1);
-  const [selectedSubjectId, setSelectedSubjectId] = useState<string>('');
+  const [step, setStep] = useState<(typeof steps)[number]>(1);
+  const [fullName, setFullName] = useState(user?.fullName ?? '');
+  const [gender, setGender] = useState<'Male' | 'Female' | ''>(
+    user?.gender === 'Male' || user?.gender === 'Female' ? user.gender : '',
+  );
+  const [avatarKey, setAvatarKey] = useState<AvatarKey>(
+    (user?.avatarKey && user.avatarKey in AVATAR_PRESETS ? user.avatarKey : 'omar') as AvatarKey,
+  );
+  const [governorateId, setGovernorateId] = useState(user?.governorateId ?? '');
+  const [cityId, setCityId] = useState(user?.cityId ?? '');
+  const [schoolName, setSchoolName] = useState(user?.schoolName ?? '');
+  const [grade, setGrade] = useState(user?.grade ?? '');
+  const [studyType, setStudyType] = useState<StudyType | ''>(user?.studyType ?? '');
   const [copied, setCopied] = useState(false);
-  const copyTimerRef = useRef<number | null>(null);
+  const [error, setError] = useState('');
+  const [saveError, setSaveError] = useState('');
 
-  useEffect(() => {
-    return () => {
-      if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
-    };
-  }, []);
-
-  const subjects = subjectsQuery.data ?? [];
-  const activeSubjectId = selectedSubjectId || subjects[0]?.id || '';
-  const selectedSubject = subjects.find((s) => s.id === activeSubjectId) ?? subjects[0];
-  const firstLessonRoute = selectedSubject?.firstLessonId
-    ? `/app/lessons/${selectedSubject.firstLessonId}`
-    : '/app/curriculum';
+  const governorates = egyptLocations.governorates as LocationOption[];
+  const cities = (egyptLocations.cities as (LocationOption & { governorateId: string })[]).filter(
+    (city) => city.governorateId === governorateId,
+  );
+  const avatarOptions = gender === 'Female' ? femaleAvatars : maleAvatars;
+  const selectedAvatar = avatarOptions.includes(avatarKey) ? avatarKey : avatarOptions[0];
+  const displayLocation = (option: LocationOption) => (isAr ? option.ar : option.en);
+  const invitationCode = linkingCodeQuery.data?.code;
 
   const handleCopyCode = async () => {
-    const code = linkingQuery.data?.code;
-    if (!code) return;
-    const ok = await copyTextToClipboard(code);
-    if (!ok) return;
-    setCopied(true);
-    if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
-    copyTimerRef.current = window.setTimeout(() => setCopied(false), 2000);
+    if (!invitationCode) return;
+    const didCopy = await copyTextToClipboard(invitationCode);
+    if (didCopy) {
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
+    }
   };
 
-  if (linkingQuery.isLoading || subjectsQuery.isLoading) {
-    return (
-      <div className="space-y-6 py-4">
-        <Skeleton className="h-10 w-64" />
-        <Skeleton variant="card" />
-        <Skeleton variant="card" />
-      </div>
-    );
-  }
+  const continueStep = () => {
+    setError('');
+    if (step === 1 && (fullName.trim().length < 2 || !gender)) {
+      setError(t('welcome.validationBasics'));
+      return;
+    }
+    if (step === 2 && (!governorateId || !cityId || !schoolName.trim())) {
+      setError(t('welcome.validationLocation'));
+      return;
+    }
+    if (step === 3 && (!grade || !studyType)) {
+      setError(t('welcome.validationStudy'));
+      return;
+    }
+    if (step < 4) setStep((current) => (current + 1) as (typeof steps)[number]);
+  };
 
-  if (linkingQuery.isError || subjectsQuery.isError) {
-    return (
-      <ErrorState
-        onRetry={() => {
-          void linkingQuery.refetch();
-          void subjectsQuery.refetch();
-        }}
-      />
-    );
-  }
+  const finishSetup = async () => {
+    setSaveError('');
+    try {
+      await updateProfile.mutateAsync({
+        fullName: fullName.trim(),
+        gender: gender || null,
+        avatarKey: selectedAvatar,
+        governorateId,
+        cityId,
+        schoolName: schoolName.trim(),
+        grade,
+        studyType: studyType as StudyType,
+      });
+      navigate('/app/dashboard', { replace: true });
+    } catch {
+      setSaveError(t('welcome.saveError'));
+    }
+  };
+
+  const isLastStep = step === 4;
+  const BackIcon = isAr ? ArrowRight : ArrowLeft;
+  const ForwardIcon = isAr ? ArrowLeft : ArrowRight;
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6 py-2">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="space-y-1.5">
-          <Chip variant="ice">{t('welcome.badge')}</Chip>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[var(--text)]">
+    <main
+      dir={isAr ? 'rtl' : 'ltr'}
+      className="min-h-dvh bg-[var(--bg)] px-4 py-6 text-[var(--text)] sm:px-8 sm:py-8"
+    >
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
+        <div className="ambient-orb absolute -start-24 -top-24 h-72 w-72 rounded-full bg-[var(--ice-halo)]" />
+        <div className="ambient-orb absolute -end-24 bottom-0 h-64 w-64 rounded-full bg-[var(--lavender-card)]" />
+      </div>
+      <div className="relative mx-auto w-full max-w-[560px] space-y-5">
+        <header className="space-y-2 text-end">
+          <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
             {t('welcome.title')}
           </h1>
-          <p className="text-sm text-[var(--text-secondary)]">{t('welcome.subtitle')}</p>
-        </div>
+          <p className="text-sm leading-6 text-[var(--text-secondary)]">{t('welcome.subtitle')}</p>
+        </header>
 
-        <Link
-          to="/app/dashboard"
-          className="text-xs font-bold text-[var(--brand-teal)] underline underline-offset-4 hover:text-[var(--text)]"
-        >
-          {t('welcome.skip')}
-        </Link>
-      </div>
-
-      {/* Stepper */}
-      <div className="grid grid-cols-3 gap-2">
-        {[1, 2, 3].map((n) => (
-          <button
-            key={n}
-            type="button"
-            onClick={() => setStep(n as 1 | 2 | 3)}
-            className={cn(
-              'cursor-pointer rounded-2xl border px-3 py-2 text-start text-xs font-bold transition-all',
-              step === n
-                ? 'border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-fg)]'
-                : step > n
-                  ? 'border-[var(--success-border)] bg-[var(--success-surface)] text-[var(--success-ink)]'
-                  : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)]',
-            )}
-          >
-            {n === 1
-              ? t('welcome.step1Title')
-              : n === 2
-                ? t('welcome.step2Title')
-                : t('welcome.step3Title')}
-          </button>
-        ))}
-      </div>
-
-      {/* Step 1: Linking code */}
-      {step === 1 && (
-        <Card padding="lg" className="space-y-5">
-          <div className="flex items-start gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[var(--lavender-surface)] text-[var(--lavender-ink)]">
-              <KeyRound className="h-5 w-5" aria-hidden="true" />
-            </div>
-            <div className="space-y-1">
-              <h2 className="text-lg font-extrabold text-[var(--text)]">
-                {t('welcome.step1Title')}
-              </h2>
-              <p className="text-sm text-[var(--text-secondary)]">{t('welcome.step1Explain')}</p>
-            </div>
+        <Card variant="subtle" padding="sm" className="flex items-center justify-between gap-4">
+          <div className="min-w-0 text-end">
+            <p className="truncate text-sm font-semibold">
+              {t('welcome.accountName', { name: user?.fullName ?? fullName })}
+            </p>
+            <p dir="ltr" className="truncate text-start text-sm text-[var(--text-secondary)]">
+              {user?.email}
+            </p>
           </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface-subtle)] p-4">
-            <div className="space-y-1">
-              <span
-                className="font-mono text-xl font-extrabold tracking-wider text-[var(--text)]"
-                dir="ltr"
-              >
-                {linkingQuery.data?.code ?? 'CB-0000-EG'}
-              </span>
-              <div>
-                <Chip variant={linkingQuery.data?.used ? 'success' : 'neutral'} size="sm">
-                  {linkingQuery.data?.used ? t('welcome.codeUsed') : t('welcome.codeNotUsed')}
-                </Chip>
-              </div>
-            </div>
-
-            <Button variant="secondary" onClick={handleCopyCode}>
-              {copied ? (
-                <Check className="h-4 w-4" aria-hidden="true" />
-              ) : (
-                <Copy className="h-4 w-4" aria-hidden="true" />
-              )}
-              <span>{copied ? t('common.copied') : t('common.copy')}</span>
-            </Button>
-          </div>
-
-          <div className="flex justify-end">
-            <Button onClick={() => setStep(2)}>
-              <span>{t('welcome.nextStep')}</span>
-              <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
-            </Button>
-          </div>
+          <ClayAvatar
+            avatarKey={selectedAvatar}
+            className="h-11 w-11 rounded-full border border-[var(--border)] bg-[var(--ice-halo-surface)] p-0.5"
+          />
         </Card>
-      )}
 
-      {/* Step 2: Pick a textbook */}
-      {step === 2 && (
-        <Card padding="lg" className="space-y-5">
-          <div className="space-y-1">
-            <h2 className="text-lg font-extrabold text-[var(--text)]">{t('welcome.step2Title')}</h2>
-            <p className="text-sm text-[var(--text-secondary)]">{t('welcome.step2Desc')}</p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            {subjects.map((sub) => {
-              const selected = sub.id === activeSubjectId;
-              return (
-                <button
-                  key={sub.id}
-                  type="button"
-                  onClick={() => setSelectedSubjectId(sub.id)}
+        <div aria-label={t('welcome.progressLabel')} className="flex items-start">
+          {steps.map((n, index) => (
+            <div key={n} className="flex flex-1 flex-col items-center">
+              <div className="flex w-full items-center">
+                {index > 0 && (
+                  <span
+                    className={cn(
+                      'h-1 flex-1',
+                      n <= step ? 'bg-[var(--brand-teal)]' : 'bg-[var(--border-subtle)]',
+                    )}
+                  />
+                )}
+                <div
                   className={cn(
-                    'flex cursor-pointer flex-col justify-between gap-3 rounded-2xl border p-4 text-start transition-all',
-                    selected
-                      ? 'border-2 border-[var(--brand-teal)] bg-[var(--ice-halo-surface)] shadow-sm'
-                      : 'border-[var(--border)] bg-[var(--surface)] hover:border-[var(--brand-teal)]',
+                    'grid h-10 w-10 shrink-0 place-items-center rounded-full text-sm font-bold',
+                    n < step
+                      ? 'bg-[var(--success-surface)] text-[var(--success-ink)]'
+                      : n === step
+                        ? 'bg-[var(--primary)] text-[var(--primary-fg)] ring-4 ring-[var(--ice-halo-surface)]'
+                        : 'bg-[var(--surface-subtle)] text-[var(--text-muted)]',
                   )}
                 >
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <BookOpen className="h-4 w-4 text-[var(--brand-teal)]" aria-hidden="true" />
-                      <Chip variant="neutral" size="sm">
-                        {t('welcome.unitsCount', { count: sub.totalUnits })}
-                      </Chip>
-                    </div>
-                    <h3 className="text-sm font-extrabold text-[var(--text)]">
-                      {isAr ? sub.titleAr : sub.title}
-                    </h3>
-                    <p className="text-xs text-[var(--text-secondary)]">
-                      {isAr ? sub.subtitleAr : sub.subtitle}
-                    </p>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="flex items-center justify-between gap-3">
-            <Button variant="ghost" onClick={() => setStep(1)}>
-              {t('welcome.prevStep')}
-            </Button>
-            <Button onClick={() => setStep(3)}>
-              <span>{t('welcome.nextStep')}</span>
-              <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
-            </Button>
-          </div>
-        </Card>
-      )}
-
-      {/* Step 3: Open first lesson */}
-      {step === 3 && (
-        <Card padding="lg" variant="lavender" className="space-y-5">
-          <div className="flex items-start gap-3">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[var(--surface)] text-[var(--text)] shadow-sm">
-              <Rocket className="h-6 w-6 text-[var(--brand-teal)]" aria-hidden="true" />
+                  {n < step ? <Check className="h-4 w-4" /> : n}
+                </div>
+                {index < steps.length - 1 && (
+                  <span
+                    className={cn(
+                      'h-1 flex-1',
+                      n < step ? 'bg-[var(--brand-teal)]' : 'bg-[var(--border-subtle)]',
+                    )}
+                  />
+                )}
+              </div>
+              <span className="mt-2 text-[10px] text-[var(--text-muted)]">
+                {t(`welcome.step${n}Short`)}
+              </span>
             </div>
-            <div className="space-y-1">
-              <h2 className="text-lg font-extrabold text-[var(--text)]">
-                {t('welcome.step3Title')}
-              </h2>
-              <p className="text-sm text-[var(--text-secondary)]">
-                {t('welcome.step3Desc', {
-                  subject: selectedSubject
-                    ? isAr
-                      ? selectedSubject.titleAr
-                      : selectedSubject.title
-                    : t('welcome.fallbackSubject'),
-                })}
+          ))}
+        </div>
+
+        <h2 className="text-end text-base font-bold">{t(`welcome.step${step}Title`)}</h2>
+
+        <Card padding="md" className="space-y-5">
+          {step === 1 && (
+            <div className="space-y-4">
+              <Input
+                label={t('welcome.fullName')}
+                value={fullName}
+                onChange={(event) => setFullName(event.target.value)}
+                startIcon={<UserRound className="h-4 w-4" />}
+              />
+              <div className="space-y-2">
+                <p className="text-xs font-semibold text-[var(--text-secondary)]">
+                  {t('welcome.gender')}
+                </p>
+                <div className="grid grid-cols-2 gap-3">
+                  {(['Female', 'Male'] as const).map((value) => (
+                    <button
+                      key={value}
+                      type="button"
+                      onClick={() => {
+                        setGender(value);
+                        setAvatarKey(value === 'Female' ? 'salma' : 'omar');
+                      }}
+                      className={cn(
+                        'rounded-[24px] border p-3 text-center transition',
+                        gender === value
+                          ? 'border-[var(--brand-teal)] bg-[var(--ice-halo-surface)] ring-2 ring-[var(--border-teal-subtle)]'
+                          : 'border-[var(--border-subtle)] bg-[var(--surface-subtle)] hover:border-[var(--brand-teal)]',
+                      )}
+                    >
+                      <ClayAvatar
+                        avatarKey={value === 'Female' ? 'salma' : 'omar'}
+                        className="mx-auto h-20 w-20"
+                      />
+                      <span className="mt-1 block text-sm font-semibold">
+                        {t(`welcome.gender${value}`)}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+              {gender && (
+                <div className="space-y-2">
+                  <p className="text-xs font-semibold text-[var(--text-secondary)]">
+                    {t('welcome.avatar')}
+                  </p>
+                  <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+                    {avatarOptions.map((option) => (
+                      <button
+                        key={option}
+                        type="button"
+                        aria-label={t(`welcome.avatarNames.${option}`)}
+                        aria-pressed={selectedAvatar === option}
+                        onClick={() => setAvatarKey(option)}
+                        className={cn(
+                          'relative flex min-w-0 flex-col items-center gap-1 rounded-2xl border-2 px-2 py-3 text-center transition',
+                          selectedAvatar === option
+                            ? 'border-[var(--brand-teal)] bg-[var(--ice-halo-surface)] shadow-sm'
+                            : 'border-transparent bg-[var(--surface-subtle)] hover:border-[var(--border)]',
+                        )}
+                      >
+                        {selectedAvatar === option && (
+                          <Check className="absolute end-2 top-2 h-3.5 w-3.5 text-[var(--brand-teal)]" />
+                        )}
+                        <ClayAvatar avatarKey={option} className="h-14 w-14 sm:h-16 sm:w-16" />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {step === 2 && (
+            <div className="space-y-4">
+              <Select
+                label={t('welcome.governorate')}
+                value={governorateId}
+                onChange={(event) => {
+                  setGovernorateId(event.target.value);
+                  setCityId('');
+                }}
+                placeholder={t('welcome.chooseGovernorate')}
+                options={governorates.map((option) => ({
+                  value: option.id,
+                  label: displayLocation(option),
+                }))}
+              />
+              <Select
+                label={t('welcome.city')}
+                value={cityId}
+                onChange={(event) => setCityId(event.target.value)}
+                disabled={!governorateId}
+                placeholder={t('welcome.chooseCity')}
+                options={cities.map((option) => ({
+                  value: option.id,
+                  label: displayLocation(option),
+                }))}
+              />
+              <Input
+                label={t('welcome.school')}
+                value={schoolName}
+                onChange={(event) => setSchoolName(event.target.value)}
+                startIcon={<School className="h-4 w-4" />}
+              />
+              <p className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
+                <MapPin className="h-4 w-4 text-[var(--brand-teal)]" />
+                {t('welcome.locationHint')}
               </p>
             </div>
-          </div>
+          )}
 
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <Button variant="ghost" onClick={() => setStep(2)}>
+          {step === 3 && (
+            <div className="space-y-4">
+              <Select
+                label={t('welcome.grade')}
+                value={grade}
+                onChange={(event) => setGrade(event.target.value)}
+                placeholder={t('welcome.chooseGrade')}
+                options={grades.map((value, index) => ({
+                  value,
+                  label: t(`welcome.gradeOptions.${index}`),
+                }))}
+              />
+              <p className="text-xs font-semibold text-[var(--text-secondary)]">
+                {t('welcome.studyType')}
+              </p>
+              <div className="grid grid-cols-2 gap-3">
+                {(['General', 'Azhar'] as const).map((value) => (
+                  <button
+                    key={value}
+                    type="button"
+                    aria-pressed={studyType === value}
+                    onClick={() => setStudyType(value)}
+                    className={cn(
+                      'rounded-[24px] border p-5 text-center transition',
+                      studyType === value
+                        ? 'border-[var(--brand-teal)] bg-[var(--ice-halo-surface)] ring-2 ring-[var(--border-teal-subtle)]'
+                        : 'border-[var(--border-subtle)] bg-[var(--surface-subtle)] hover:border-[var(--brand-teal)]',
+                    )}
+                  >
+                    <span className="mx-auto mb-2 grid h-10 w-10 place-items-center rounded-full bg-[var(--ice-halo-surface)] text-[var(--brand-teal)]">
+                      <GraduationCap className="h-5 w-5" />
+                    </span>
+                    <span className="block font-semibold">{t(`welcome.study${value}`)}</span>
+                    <span className="text-xs text-[var(--text-secondary)]">
+                      {t(`welcome.study${value}Caption`)}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {step === 4 && (
+            <div className="space-y-4">
+              <p className="rounded-2xl border border-[var(--border-teal-subtle)] bg-[var(--ice-halo-surface)] px-3 py-3 text-sm leading-6 text-[var(--text-secondary)]">
+                {t('welcome.parentCodeHint')}
+              </p>
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-3 sm:p-4">
+                <span
+                  dir="ltr"
+                  className="font-mono text-lg font-extrabold tracking-wider text-[var(--text)]"
+                >
+                  {linkingCodeQuery.isLoading
+                    ? t('welcome.codeLoading')
+                    : invitationCode || t('welcome.codeUnavailable')}
+                </span>
+                <Button
+                  variant="secondary"
+                  disabled={!invitationCode}
+                  onClick={handleCopyCode}
+                  leftIcon={copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                >
+                  {copied ? t('welcome.copied') : t('welcome.copyCode')}
+                </Button>
+              </div>
+            </div>
+          )}
+
+          {(error || saveError) && (
+            <p role="alert" className="text-sm font-semibold text-[var(--danger-ink)]">
+              {error || saveError}
+            </p>
+          )}
+        </Card>
+
+        <div className="flex flex-row-reverse gap-2">
+          <Button
+            fullWidth
+            shimmer
+            loading={isLastStep && updateProfile.isPending}
+            onClick={isLastStep ? finishSetup : continueStep}
+            variant="primary"
+          >
+            {isLastStep ? t('welcome.saveFinish') : t('welcome.nextStep')}
+            <ForwardIcon className="h-4 w-4" />
+          </Button>
+          {step > 1 && (
+            <Button
+              variant="secondary"
+              className="shrink-0"
+              onClick={() => {
+                setError('');
+                setStep((current) => (current - 1) as (typeof steps)[number]);
+              }}
+            >
+              <BackIcon className="h-4 w-4" />
               {t('welcome.prevStep')}
             </Button>
-            <div className="flex flex-wrap gap-2">
-              <Button variant="secondary" onClick={() => navigate('/app/dashboard')}>
-                {t('welcome.skip')}
-              </Button>
-              <Button shimmer onClick={() => navigate(firstLessonRoute)}>
-                <span>{t('welcome.openFirstLesson')}</span>
-                <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
-              </Button>
-            </div>
-          </div>
-        </Card>
-      )}
-    </div>
+          )}
+        </div>
+
+        {isLastStep && (
+          <Button variant="ghost" fullWidth loading={updateProfile.isPending} onClick={finishSetup}>
+            {t('welcome.skipParent')}
+          </Button>
+        )}
+      </div>
+    </main>
   );
 }

@@ -440,7 +440,7 @@ export function HeroSection({ onOpenModal }: HeroSectionProps) {
 
             {/* Inner Workspace */}
             <div className="rounded-[24px] bg-[var(--bg)] p-4 sm:rounded-[30px] sm:p-6 lg:p-7">
-              <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+              <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
                 {/* Left 8 cols */}
                 <div className="lg:col-span-8">
                   <div className="mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
@@ -619,9 +619,9 @@ export function HeroSection({ onOpenModal }: HeroSectionProps) {
                   </div>
                 </div>
 
-                {/* Right 4 cols: Mini Podium Leaderboard (matching Student Home) */}
-                <div className="flex flex-col justify-between gap-4 rounded-[24px] border border-[var(--border-subtle)] bg-[var(--surface)] p-4 shadow-bento sm:p-5 lg:col-span-4">
-                  <div className="space-y-3">
+                {/* Right 4 cols: Mini Podium Leaderboard (matching Student Home height & style) */}
+                <div className="flex h-full flex-col rounded-[24px] border border-[var(--border-subtle)] bg-[var(--surface)] p-4 shadow-bento sm:p-5 lg:col-span-4">
+                  <div className="flex flex-1 flex-col gap-3.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
                         <Trophy
@@ -705,13 +705,13 @@ export function HeroSection({ onOpenModal }: HeroSectionProps) {
                       })}
                     </div>
 
-                    {/* Remaining Rows (#4 - #6) */}
-                    <div className="space-y-1.5">
+                    {/* Remaining Rows (#4 - #8) */}
+                    <div className="flex flex-1 flex-col justify-between gap-2">
                       {restRows.map((entry, idx) => (
                         <div
                           key={`${lbMode}-${entry.rank}`}
                           className={cn(
-                            'animate-row-in flex items-center justify-between gap-2 rounded-xl border px-3 py-1.5',
+                            'animate-row-in flex items-center justify-between gap-2 rounded-xl border px-3 py-2',
                             entry.highlight
                               ? 'border-[var(--brand-teal)] bg-[var(--ice-halo-surface)]'
                               : 'border-transparent bg-[var(--surface-subtle)]',
@@ -719,8 +719,8 @@ export function HeroSection({ onOpenModal }: HeroSectionProps) {
                           style={{ animationDelay: `${idx * 55}ms` }}
                         >
                           <div className="flex min-w-0 items-center gap-2">
-                            <span className="h-6 w-6 shrink-0 overflow-hidden rounded-full bg-[var(--surface)]">
-                              <ClayAvatar avatarKey={entry.avatar} className="h-6 w-6" />
+                            <span className="h-7 w-7 shrink-0 overflow-hidden rounded-full bg-[var(--surface)]">
+                              <ClayAvatar avatarKey={entry.avatar} className="h-7 w-7" />
                             </span>
                             <span className="truncate text-xs font-bold text-[var(--text)]">
                               {pickText(entry.name, lang)}

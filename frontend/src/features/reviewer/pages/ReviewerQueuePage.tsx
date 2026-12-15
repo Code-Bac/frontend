@@ -1,8 +1,17 @@
 import { useState } from 'react';
-import { CheckCircle2, Clock3, Eye, FileWarning, Search } from 'lucide-react';
+import {
+  ArrowRight,
+  CheckCircle2,
+  Clock3,
+  Eye,
+  FileWarning,
+  RotateCcw,
+  Search,
+} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
+  Button,
   Card,
   Chip,
   Input,
@@ -13,7 +22,7 @@ import {
 } from '../../../components/ui';
 import { buttonClasses } from '../../../components/ui/buttonStyles';
 import { getApiErrorMessage } from '../../../lib/api/errorMessages';
-import { formatDateTime } from '../../../lib/utils/format';
+import { formatDateTime, pickLocalized } from '../../../lib/utils/format';
 import { RevisionStatusChip } from '../../admin/components/AdminStatusChip';
 import { ADMIN_CONTENT_TYPES } from '../../admin/types';
 import { useReviewerQueueQuery } from '../hooks/useReviewerQueries';
@@ -55,7 +64,20 @@ export function ReviewerQueuePage() {
     setSearchParams(sp, { replace: true });
   };
 
+  const hasCustomFilters =
+    Boolean(search.trim()) || typeFilter !== 'All' || statusFilter !== 'PendingReview';
+
+  const handleClearFilters = () => {
+    setSearch('');
+    setSearchParams({}, { replace: true });
+  };
+
   const counts = queueQuery.data?.counts ?? { pending: 0, changesRequested: 0, published: 0 };
+  const items = queueQuery.data?.items ?? [];
+  const nextPendingRevisionId =
+    queueQuery.data?.nextPendingRevisionId ??
+    items.find((item) => item.status === 'PendingReview')?.revisionId ??
+    null;
 
   const columns: TableColumn<ReviewerRevisionQueueItem>[] = [
     {
@@ -63,9 +85,20 @@ export function ReviewerQueuePage() {
       header: t('queue.columns.title'),
       isPrimaryMobile: true,
       render: (row) => (
-        <div className="space-y-0.5 min-w-0">
-          <div className="font-bold text-[var(--text)] truncate max-w-md">{row.title}</div>
-          <div className="text-xs text-[var(--text-muted)] truncate">{row.parentTitle}</div>
+        <div className="space-y-1 min-w-0">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="font-bold text-[var(--text)] truncate max-w-md">
+              {pickLocalized(row.title, row.titleAr, i18n.language)}
+            </span>
+            {row.isNewContent !== undefined && (
+              <Chip variant={row.isNewContent ? 'lavender' : 'teal'} size="sm">
+                {row.isNewContent ? t('queue.newBadge') : t('queue.updateBadge')}
+              </Chip>
+            )}
+          </div>
+          <div className="text-xs text-[var(--text-muted)] truncate">
+            {pickLocalized(row.parentTitle, row.parentTitleAr, i18n.language)}
+          </div>
         </div>
       ),
     },
@@ -83,7 +116,9 @@ export function ReviewerQueuePage() {
       header: t('queue.columns.revision'),
       render: (row) => (
         <Chip variant="ice" size="sm">
-          #{row.revisionNumber}
+          <span className="font-mono" dir="ltr">
+            #{row.revisionNumber}
+          </span>
         </Chip>
       ),
     },
@@ -96,7 +131,7 @@ export function ReviewerQueuePage() {
       key: 'submitted',
       header: t('queue.columns.submitted'),
       render: (row) => (
-        <span className="font-mono text-xs text-[var(--text-muted)] whitespace-nowrap">
+        <span className="text-xs tabular-nums text-[var(--text-muted)] whitespace-nowrap">
           {formatDateTime(row.createdAt, i18n.language)}
         </span>
       ),
@@ -146,11 +181,23 @@ export function ReviewerQueuePage() {
 
   return (
     <div className="space-y-6">
-      <div className="space-y-1">
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-[var(--text)]">
-          {t('queue.title')}
-        </h1>
-        <p className="text-sm text-[var(--text-secondary)]">{t('queue.subtitle')}</p>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="space-y-1">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-[var(--text)]">
+            {t('queue.title')}
+          </h1>
+          <p className="text-sm text-[var(--text-secondary)]">{t('queue.subtitle')}</p>
+        </div>
+
+        {counts.pending > 0 && nextPendingRevisionId && (
+          <Link
+            to={`/reviewer/revisions/${nextPendingRevisionId}`}
+            className={buttonClasses({ variant: 'primary', size: 'md' })}
+          >
+            <span>{t('queue.reviewNextBtn')}</span>
+            <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+          </Link>
+        )}
       </div>
 
       {/* KPI Quick Filters */}
@@ -163,7 +210,7 @@ export function ReviewerQueuePage() {
               key={kpi.status}
               type="button"
               aria-pressed={active}
-              onClick={() => setFilterParam('status', kpi.status)}
+              onClick={() => setFilterParam('status', active ? 'All' : kpi.status)}
               className="text-start cursor-pointer"
             >
               <Card
@@ -176,10 +223,10 @@ export function ReviewerQueuePage() {
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="space-y-1.5">
-                    <span className="text-xs font-mono font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                    <span className="text-xs font-extrabold text-[var(--text-muted)]">
                       {kpi.label}
                     </span>
-                    <div className="text-3xl font-extrabold font-mono text-[var(--text)]">
+                    <div className="text-3xl font-extrabold font-mono text-[var(--text)]" dir="ltr">
                       {kpi.value}
                     </div>
                   </div>
@@ -198,7 +245,7 @@ export function ReviewerQueuePage() {
       {/* Filter Bar */}
       <Card padding="md">
         <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
-          <div className="sm:col-span-6">
+          <div className={hasCustomFilters ? 'sm:col-span-5' : 'sm:col-span-6'}>
             <Input
               aria-label={t('queue.searchPlaceholder')}
               placeholder={t('queue.searchPlaceholder')}
@@ -223,7 +270,7 @@ export function ReviewerQueuePage() {
               ]}
             />
           </div>
-          <div className="sm:col-span-3">
+          <div className={hasCustomFilters ? 'sm:col-span-2' : 'sm:col-span-3'}>
             <Select
               aria-label={t('queue.typeFilter')}
               value={typeFilter}
@@ -237,12 +284,26 @@ export function ReviewerQueuePage() {
               ]}
             />
           </div>
+          {hasCustomFilters && (
+            <div className="sm:col-span-2">
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="w-full"
+                leftIcon={<RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />}
+                onClick={handleClearFilters}
+              >
+                {t('queue.clearFilters')}
+              </Button>
+            </div>
+          )}
         </div>
       </Card>
 
       <Table
         columns={columns}
-        data={queueQuery.data?.items ?? []}
+        data={items}
         keyExtractor={(row) => row.revisionId}
         caption={t('queue.title')}
         loading={queueQuery.isLoading}

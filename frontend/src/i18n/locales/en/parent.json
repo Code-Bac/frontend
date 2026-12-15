@@ -4,7 +4,7 @@
     "navLabel": "Parent navigation",
     "openMenu": "Open menu",
     "roleChip": "Parent",
-    "readOnlyRule": "Read-only student progress monitoring. AI tutor chats and code submissions remain private."
+    "readOnlyRule": "Read-only student progress monitoring. AI Tutor chats and code submissions remain private."
   },
   "nav": {
     "dashboard": "Student Progress",
@@ -19,6 +19,14 @@
     "linkStudentBtn": "Link Another Student",
     "noStudentsTitle": "No linked students yet",
     "noStudentsDesc": "Ask your student for their single-use Parent Linking Code from their profile page.",
+    "health": {
+      "excellent": "On Track & Strong Momentum",
+      "excellentDesc": "Consistent progress across lessons and assessments — great pace to keep up.",
+      "steady": "Steady Progress",
+      "steadyDesc": "Moving smoothly through the curriculum, with a few topics ready for quick review.",
+      "needsFocus": "Needs Review Focus",
+      "needsFocusDesc": "A few flagged lessons need extra practice soon to solidify exam readiness."
+    },
     "kpis": {
       "completion": "Course Completion",
       "lessons": "Completed Lessons",
@@ -27,11 +35,30 @@
     },
     "streakDays": "{{count}} days",
     "longestStreak": "Best: {{count}} days",
+    "performanceSnapshot": {
+      "quizAvg": "Quiz Avg",
+      "mockAvg": "Mock Avg",
+      "completedCount": "Assessments",
+      "noScore": "—"
+    },
     "masteryTitle": "Unit Mastery Breakdown",
     "masteryRingLabel": "Overall completion {{percent}}%",
     "lessonsProgress": "{{completed}} / {{total}} lessons",
+    "subjectFilterAll": "All Subjects",
+    "unitStatus": {
+      "completed": "Completed",
+      "inProgress": "In Progress",
+      "notStarted": "Not Started"
+    },
     "assessmentsTitle": "Quiz & Mock Exam Scores",
     "assessmentsEmpty": "No quiz or mock exam attempts submitted yet.",
+    "assessmentsFilterEmpty": "No assessments match the selected type.",
+    "trendTitle": "Recent Assessment Score Trend",
+    "assessmentFilter": {
+      "all": "All",
+      "quiz": "Quizzes",
+      "mockExam": "Mock Exams"
+    },
     "assessmentCols": {
       "title": "Assessment",
       "kind": "Type",
@@ -45,6 +72,7 @@
     },
     "weakTopicsTitle": "Topics Needing Practice",
     "weakTopicsEmpty": "No weak topics flagged right now — great momentum!",
+    "targetHint": "75% mastery target — needs +{{gap}}% here",
     "accuracy": "{{percent}}% accuracy",
     "pointsShort": "{{count}} pts"
   },
@@ -62,8 +90,8 @@
     "roleBadge": "Role: Parent",
     "linkedStudentsTitle": "Linked Students ({{count}})",
     "viewDashboard": "View Progress",
+    "linkAnotherBtn": "Link Another Student",
     "deleteConfirmTitle": "Delete your Parent account?",
     "deleteConfirmDesc": "This anonymizes your Parent account and signs you out immediately."
   }
 }
-

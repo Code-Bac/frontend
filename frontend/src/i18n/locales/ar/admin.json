@@ -1,22 +1,22 @@
 {
   "nav": {
-    "dashboard": "لوحة التحكم",
+    "dashboard": "Dashboard",
     "users": "المستخدمين",
     "content": "المحتوى",
-    "aiQuestions": "أسئلة الذكاء",
+    "aiQuestions": "أسئلة الـ AI",
     "community": "المجتمع",
-    "auditLog": "سجل العمليات",
-    "aiSources": "مصادر المعرفة",
+    "auditLog": "Audit Log",
+    "aiSources": "مصادر الـ AI",
     "profile": "حسابي",
     "logout": "تسجيل خروج"
   },
   "shell": {
-    "workspaceLabel": "لوحة الإدارة",
-    "navLabel": "قائمة الإدارة",
+    "workspaceLabel": "لوحة الـ Admin",
+    "navLabel": "قائمة الـ Admin",
     "openMenu": "افتح القائمة",
-    "phase3Notice": "صفحات الأدمن (A1–A10) شغالة بالكامل."
+    "footerNote": "أي تعديل في المنهج بيتبعت كـ Revision للـ Reviewer قبل النشر للطلبة."
   },
-  "dashboardTitle": "لوحة تحكم الإدارة",
+  "dashboardTitle": "لوحة تحكم الـ Admin",
   "common": {
     "all": "الكل",
     "search": "بحث",
@@ -29,7 +29,8 @@
     "delete": "حذف",
     "restore": "استرجاع",
     "view": "عرض",
-    "backToContent": "رجوع لإدارة المحتوى"
+    "backToContent": "رجوع لإدارة المحتوى",
+    "clearFilters": "مسح الفلاتر"
   },
   "status": {
     "Published": "منشور",
@@ -40,7 +41,7 @@
     "Suspended": "موقوف مؤقتاً",
     "Banned": "محظور",
     "Draft": "مسودة",
-    "Submitted": "تم الإرسال",
+    "Submitted": "اتبعت للمراجعة",
     "Indexed": "مفهرس",
     "Indexing": "جاري الفهرسة",
     "Pending": "في الانتظار",
@@ -54,8 +55,8 @@
     "resources": "المصادر",
     "summaries": "الملخصات",
     "exercises": "التمارين",
-    "quizzes": "الكويزات",
-    "mock-exams": "الامتحانات التجريبية",
+    "quizzes": "Quizzes",
+    "mock-exams": "Mock Exams",
     "glossary": "القاموس"
   },
   "contentShort": {
@@ -66,8 +67,8 @@
     "resources": "مصادر",
     "summaries": "ملخصات",
     "exercises": "تمارين",
-    "quizzes": "كويزات",
-    "mock-exams": "تجريبي",
+    "quizzes": "Quizzes",
+    "mock-exams": "Mocks",
     "glossary": "قاموس"
   },
   "difficulties": {
@@ -77,47 +78,50 @@
   },
   "questionTypes": {
     "MultipleChoice": "اختيار من متعدد",
-    "TrueFalse": "صح أم خطأ"
+    "TrueFalse": "صح ولا غلط"
   },
   "dashboard": {
-    "subtitle": "تابع الطلبة، مراجعات المحتوى، أمان الذكاء الاصطناعي، ونشاط المجتمع من مكان واحد.",
+    "subtitle": "تابع الطلبة، مراجعات المحتوى، أمان الـ AI، ونشاط المجتمع من مكان واحد.",
     "kpis": {
       "students": "الطلبة",
       "parents": "أولياء الأمور",
-      "pendingRevisions": "مراجعات منتظرة",
-      "communityPosts": "منشورات المجتمع"
+      "pendingRevisions": "Revisions مستنية",
+      "communityPosts": "بوستات المجتمع"
     },
     "pipelineTitle": "حالة خط نشر المحتوى",
-    "pipelineSubtitle": "توزيع المحتوى عبر كل الـ 10 أنواع التعليمية",
+    "pipelineSubtitle": "توزيع المحتوى على كل الـ 10 أنواع — دوس على أي عمود تفتحه على طول",
     "pipelineLegendPublished": "منشور",
     "pipelineLegendPending": "معلق",
     "pipelineLegendChanges": "مطلوب تعديل",
-    "quickActionsTitle": "اختصارات الإدارة",
+    "pipelineTotalBadge": "إجمالي: {{count}}",
+    "quickActionsTitle": "اختصارات سريعة",
     "actions": {
-      "newLesson": "إنشاء درس جديد",
-      "manageUsers": "إدارة المستخدمين والمراجعين",
-      "generateAi": "توليد أسئلة مسودة بالذكاء",
-      "moderateCommunity": "إدارة منشورات المجتمع",
-      "manageSources": "إدارة مصادر المعرفة"
+      "newLesson": "إضافة درس جديد",
+      "manageUsers": "إدارة المستخدمين والـ Reviewers",
+      "generateAi": "توليد مسودات أسئلة بالـ AI",
+      "moderateCommunity": "إدارة بوستات المجتمع",
+      "manageSources": "إدارة مصادر الـ AI (RAG)"
     },
-    "revisionsQueueTitle": "مراجعات محتاجة متابعة",
-    "revisionsQueueEmpty": "مفيش مراجعات معلقة أو مطلوبة للتعديل دلوقتي.",
+    "revisionsQueueTitle": "Revisions محتاجة متابعة",
+    "revisionsQueueEmpty": "مفيش Revisions معلقة أو محتاجة تعديل دلوقتي.",
     "reviewAction": "فحص",
-    "recentAuditTitle": "أحدث سجل العمليات",
-    "viewAllAudit": "كل السجل"
+    "recentAuditTitle": "آخر الحركات في الـ Audit Log",
+    "viewAllAudit": "كل الـ Audit Log"
   },
   "users": {
-    "title": "المستخدمين والمراجعين",
-    "subtitle": "ابحث في الحسابات، تحكم في الحالة، رقّي مراجعين، أو أنشئ حساب مراجع جديد.",
-    "createReviewer": "إنشاء حساب مراجع",
-    "searchPlaceholder": "ابحث بالاسم أو الإيميل...",
+    "title": "المستخدمين والـ Reviewers",
+    "subtitle": "دوّر في الحسابات، تحكم في حالتها، رقّي Reviewer، أو اعمل حساب Reviewer جديد.",
+    "createReviewer": "إنشاء حساب Reviewer",
+    "searchPlaceholder": "دوّر بالاسم أو الإيميل...",
     "roleFilter": "تصفية حسب الدور",
+    "statusFilter": "حالة الحساب",
+    "allStatuses": "كل الحالات",
     "roles": {
       "All": "كل الأدوار",
       "Student": "طالب",
       "Parent": "ولي أمر",
-      "Admin": "أدمن",
-      "Reviewer": "مراجع"
+      "Admin": "Admin",
+      "Reviewer": "Reviewer"
     },
     "columns": {
       "user": "المستخدم",
@@ -126,51 +130,53 @@
       "joined": "تاريخ الانضمام",
       "actions": "الإجراءات"
     },
-    "verifiedTag": "موثق",
-    "unverifiedTag": "غير موثق",
+    "verifiedTag": "موثّق",
+    "unverifiedTag": "مش موثّق",
     "youTag": "أنت",
-    "selfProtectionHint": "حماية ذاتية",
+    "selfProtectionHint": "حماية لحسابك الشخصي",
     "actions": {
       "suspend": "إيقاف مؤقت",
       "ban": "حظر",
       "reactivate": "تفعيل",
-      "promote": "ترقية لمراجع"
+      "promote": "ترقية لـ Reviewer"
     },
     "confirm": {
       "suspendTitle": "إيقاف {{name}} مؤقتاً؟",
-      "suspendDesc": "هيتم منع المستخدم من تسجيل الدخول لحد ما تفعّل حسابه تاني.",
+      "suspendDesc": "المستخدم مش هيقدر يسجل دخول لحد ما تفعّل حسابه تاني.",
       "banTitle": "حظر {{name}}؟",
-      "banDesc": "هيتم حظر المستخدم في المنصة، وتقدر تعيد تفعيله لاحقاً لو احتجت.",
-      "promoteTitle": "ترقية {{name}} لدور مراجع؟",
-      "promoteDesc": "هياخد صلاحيات المراجع عشان يعتمد أو يطلب تعديلات على المحتوى."
+      "banDesc": "الحساب هيتحظر على المنصة، وتقدر تفعّله تاني بعدين لو احتجت.",
+      "promoteTitle": "ترقية {{name}} لدور Reviewer؟",
+      "promoteDesc": "هياخد صلاحيات الـ Reviewer عشان يعتمد أو يطلب تعديلات على المحتوى."
     },
     "toasts": {
-      "suspend": "تم إيقاف المستخدم مؤقتاً.",
-      "ban": "تم حظر المستخدم.",
-      "reactivate": "تم إعادة تفعيل المستخدم.",
-      "promote": "تمت ترقية المستخدم إلى مراجع.",
-      "reviewerCreated": "تم إنشاء حساب المراجع بنجاح."
+      "suspend": "الحساب اتوقف مؤقتاً.",
+      "ban": "الحساب اتحظر.",
+      "reactivate": "الحساب اتفعّل من تاني.",
+      "promote": "المستخدم اترقّى لدور Reviewer.",
+      "reviewerCreated": "حساب الـ Reviewer اتعمل بنجاح."
     },
     "modal": {
-      "title": "إنشاء حساب مراجع جديد",
-      "subtitle": "حسابات المراجعين بتتعمل من خلال الأدمن فقط عشان يعتمدوا المحتوى قبل النشر.",
+      "title": "إنشاء حساب Reviewer جديد",
+      "subtitle": "حسابات الـ Reviewers بتتعمل من الـ Admin بس عشان يراجعوا المحتوى قبل النشر.",
       "fullName": "الاسم بالكامل",
-      "email": "البريد الإلكتروني",
-      "password": "كلمة مرور قوية مؤقتة",
-      "submit": "إنشاء المراجع",
-      "validationName": "اكتب اسم المراجع بالكامل.",
-      "validationEmail": "اكتب بريد إلكتروني صحيح.",
-      "validationPassword": "لازم كلمة المرور تستوفي كل شروط الأمان."
+      "email": "الإيميل",
+      "password": "كلمة سر قوية مؤقتة",
+      "submit": "إنشاء الـ Reviewer",
+      "validationName": "اكتب اسم الـ Reviewer بالكامل.",
+      "validationEmail": "اكتب إيميل صحيح.",
+      "validationPassword": "لازم كلمة السر تستوفي كل شروط الأمان اللي تحت."
     },
     "emptyTitle": "مفيش مستخدمين مطابقين",
-    "emptyDesc": "جرب تغيّر كلمة البحث أو تصفية الدور."
+    "emptyDesc": "جرّب تغيّر البحث أو الفلاتر."
   },
   "content": {
     "title": "إدارة المحتوى",
-    "subtitle": "أي إضافة أو تعديل على المحتوى بيتحفظ كمراجعة معلقة لحد ما المراجع يعتمده.",
+    "subtitle": "أي إضافة أو تعديل على المحتوى بيتحفظ كـ Revision في الانتظار لحد ما الـ Reviewer يعتمده.",
     "newButton": "إضافة {{type}}",
-    "searchPlaceholder": "ابحث بالعنوان أو الوحدة...",
-    "statusFilter": "حالة المراجعة",
+    "itemsCount": "{{count}} عنصر",
+    "reviewerNotePrefix": "ملاحظة الـ Reviewer:",
+    "searchPlaceholder": "دوّر بالعنوان أو الوحدة...",
+    "statusFilter": "حالة الـ Revision",
     "columns": {
       "title": "العنوان",
       "parent": "التصنيف الأب",
@@ -180,36 +186,38 @@
     },
     "actions": {
       "edit": "تعديل",
-      "feedback": "ملاحظات المراجع",
+      "feedback": "ملاحظات الـ Reviewer",
       "submitReview": "إرسال للمراجعة",
       "softDelete": "حذف مؤقت",
       "restore": "استرجاع"
     },
     "confirmDeleteTitle": "حذف \"{{title}}\" مؤقتاً؟",
-    "confirmDeleteDesc": "مش هيظهر للطلبة، لكن السجلات هتفضل محفوظة وتقدر تسترجعه في أي وقت.",
+    "confirmDeleteDesc": "مش هيظهر للطلبة، بس السجلات هتفضل محفوظة وتقدر تسترجعه في أي وقت.",
     "toasts": {
-      "deleted": "تم الحذف المؤقت للمحتوى.",
-      "restored": "تم استرجاع المحتوى بنجاح.",
-      "submitted": "تم إرسال المراجعة لاعتماد المراجع."
+      "deleted": "المحتوى اتحذف مؤقتاً.",
+      "restored": "المحتوى رجع تاني بنجاح.",
+      "submitted": "الـ Revision اتبعت لاعتماد الـ Reviewer."
     },
     "emptyTitle": "مفيش عناصر مطابقة في {{type}}",
-    "emptyDesc": "أضف عنصر جديد أو امسح التصفية."
+    "emptyDesc": "أضف عنصر جديد أو امسح الفلاتر."
   },
   "editor": {
     "newTitle": "إضافة {{type}}",
     "editTitle": "تعديل {{type}}",
-    "pendingNotice": "الحفظ بيعمل مراجعة جديدة قيد الانتظار. النسخة المنشورة بتفضل شغالة للطلبة لحد ما المراجع يعتمد التعديل.",
+    "pendingNotice": "الحفظ بيعمل Revision جديد في الانتظار. النسخة المنشورة بتفضل شغالة للطلبة لحد ما الـ Reviewer يعتمد التعديل.",
     "saveAndSubmit": "حفظ وإرسال للمراجعة",
+    "validationSummary": "في {{count}} خانات محتاجين تصحيح فوق قبل الإرسال.",
+    "unsavedChanges": "تعديلات مش محفوظة",
     "livePreview": "معاينة حية للـ Markdown",
     "markdownSource": "كود Markdown",
     "splitView": "عرض مزدوج",
-    "previewPlaceholder": "_مفيش محتوى للمعاينة لسه._",
+    "previewPlaceholder": "_لسه مفيش محتوى للمعاينة._",
     "toolbar": {
       "h2": "عنوان",
       "bold": "عريض",
       "italic": "مائل",
       "inlineCode": "كود",
-      "codeBlock": "مقطع بايثون",
+      "codeBlock": "كود Python",
       "list": "قائمة"
     },
     "fields": {
@@ -222,13 +230,13 @@
       "lessonId": "الدرس",
       "unitNumber": "رقم الوحدة",
       "orderNumber": "الترتيب",
-      "estimatedDuration": "المدة المتوقعة (بالدقائق)",
+      "estimatedDuration": "المدة المتوقعة (دقايق)",
       "textbookReference": "المرجع في الكتاب المدرسي",
       "contentMarkdown": "محتوى الدرس (Markdown — بدون HTML خام)",
-      "youtubeUrl": "رابط فيديو يوتيوب (يتحفظ كمصدر فيديو)",
+      "youtubeUrl": "رابط فيديو YouTube (بيتحفظ كمصدر فيديو)",
       "youtubeHint": "بيتحفظ كمصدر تعليمي من نوع video تابع للدرس.",
       "glossaryTerms": "مصطلحات القاموس المرتبطة",
-      "glossarySearch": "ابحث عن مصطلح...",
+      "glossarySearch": "دوّر على مصطلح...",
       "difficulty": "الصعوبة",
       "questionType": "نوع السؤال",
       "questionText": "نص السؤال",
@@ -238,7 +246,7 @@
       "addOption": "إضافة اختيار",
       "resourceType": "نوع المصدر",
       "resourceTypes": {
-        "video": "فيديو (يوتيوب)",
+        "video": "فيديو (YouTube)",
         "diagram": "رسم توضيحي",
         "file": "ملف / وثيقة"
       },
@@ -253,20 +261,20 @@
       "starterCode": "كود البداية (Python)",
       "solutionCode": "كود الحل النموذجي (بيظهر بعد 5 محاولات)",
       "noLanguageNotice": "لغة التنفيذ حالياً Python افتراضياً؛ اختيار اللغة مؤجل.",
-      "testCases": "حالات الاختبار (Test Cases)",
-      "addTestCase": "إضافة حالة اختبار",
+      "testCases": "Test Cases",
+      "addTestCase": "إضافة Test Case",
       "input": "المدخلات (stdin)",
       "expectedOutput": "المخرجات المتوقعة",
-      "hiddenTestCase": "حالة مخفية",
+      "hiddenTestCase": "Test Case مخفي",
       "hints": "تلميحات متدرجة (حد أقصى 2)",
       "hintLabel": "تلميح {{index}}",
       "maxAttempts": "أقصى عدد محاولات",
-      "unlimitedAttempts": "محاولات غير محدودة",
-      "durationMinutes": "المدة (بالدقائق)",
+      "unlimitedAttempts": "محاولات مفتوحة",
+      "durationMinutes": "المدة (دقايق)",
       "scorePolicy": "سياسة احتساب الدرجة",
       "scorePolicies": {
         "Highest": "أعلى درجة",
-        "Latest": "أحدث محاولة"
+        "Latest": "آخر محاولة"
       },
       "selectedQuestions": "الأسئلة المختارة ({{count}})",
       "termEn": "المصطلح بالإنجليزي",
@@ -275,31 +283,31 @@
       "definitionAr": "التعريف بالعربي"
     },
     "validation": {
-      "requiredField": "هذا الحقل مطلوب.",
+      "requiredField": "الخانة دي مطلوبة.",
       "optionsMin": "أضف اختيارين على الأقل.",
-      "oneCorrectOption": "حدد إجابة صحيحة واحدة بالضبط.",
-      "atLeastOneTestCase": "أضف حالة اختبار واحدة على الأقل مع المخرج المتوقع.",
-      "invalidYoutubeUrl": "اكتب رابط يوتيوب صحيح يبدأ بـ https://.",
+      "oneCorrectOption": "اختار إجابة صح واحدة بالظبط.",
+      "atLeastOneTestCase": "أضف Test Case واحد على الأقل مع المخرج المتوقع.",
+      "invalidYoutubeUrl": "اكتب رابط YouTube صحيح يبدأ بـ https://.",
       "invalidUrl": "اكتب رابط صحيح يبدأ بـ http:// أو https://.",
       "atLeastOneQuestion": "اختار سؤال واحد على الأقل.",
-      "positiveNumber": "لازم القيمة تكون 1 على الأقل."
+      "positiveNumber": "لازم الرقم يكون 1 على الأقل."
     },
-    "submittedToast": "تم حفظ المراجعة #{{num}} وإرسالها للمراجعة."
+    "submittedToast": "الـ Revision #{{num}} اتحفظ واتبعت للمراجعة."
   },
   "revisions": {
-    "title": "ملاحظات المراجعة",
-    "revisionLabel": "مراجعة رقم #{{num}}",
-    "reviewerFeedbackTitle": "تعليق المراجع",
-    "noFeedbackYet": "لا توجد تعليقات من المراجع بعد. الحالة الحالية: {{status}}.",
-    "reviewedAt": "تاريخ المراجعة {{date}}",
-    "submittedAt": "تاريخ الإنشاء {{date}}",
-    "readOnlyNotice": "التعديل متاح فقط للمراجعات قيد الانتظار أو المطلوب فيها تعديلات.",
-    "jsonSnapshotToggle": "عرض نسخة JSON الخام",
+    "title": "ملاحظات الـ Revision",
+    "revisionLabel": "Revision #{{num}}",
+    "reviewerFeedbackTitle": "تعليق الـ Reviewer",
+    "noFeedbackYet": "لسه مفيش تعليقات من الـ Reviewer. الحالة دلوقتي: {{status}}.",
+    "reviewedAt": "اتراجع يوم {{date}}",
+    "submittedAt": "اتعمل يوم {{date}}",
+    "readOnlyNotice": "التعديل متاح بس للـ Revisions اللي في الانتظار أو المطلوب فيها تعديلات.",
+    "jsonSnapshotToggle": "عرض كود JSON الخام",
     "updateAndResubmit": "تحديث وإعادة الإرسال للمراجعة",
-    "resubmittedToast": "تم تحديث المراجعة وإرسالها تاني للاعتماد."
+    "resubmittedToast": "الـ Revision اتحدّث واتبعت تاني للاعتماد."
   },
   "aiQuestions": {
-    "title": "أسئلة الذكاء الاصطناعي المقترحة",
+    "title": "مسودات أسئلة الـ AI",
     "subtitle": "ولّد مسودات أسئلة ملتزمة بالمنهج لكل درس، عدّلها مباشرة، وابعتها لقائمة مراجعة الأسئلة.",
     "generatorTitle": "توليد مسودات جديدة",
     "lessonLabel": "الدرس المستهدف",
@@ -308,64 +316,111 @@
     "focusLabel": "نقطة تركيز (اختياري)",
     "focusPlaceholder": "مثلاً: حدود الحلقات في range()",
     "generateButton": "توليد الأسئلة",
-    "generatedToast": "تم توليد {{count}} مسودة أسئلة من المنهج.",
-    "curriculumBoundedBadge": "مسودة ملتزمة بالمنهج",
+    "generatedToast": "اتولّد {{count}} مسودة أسئلة من المنهج.",
+    "curriculumBoundedBadge": "مسودة من المنهج",
+    "filters": {
+      "all": "الكل ({{count}})",
+      "draft": "مسودات ({{count}})",
+      "submitted": "اتبعتت ({{count}})"
+    },
     "editDraft": "تعديل المسودة",
     "saveDraftEdit": "إنهاء التعديل",
     "submitRevision": "إرسال كمراجعة سؤال",
-    "discard": "تجاهل",
-    "submittedToast": "تم إرسال السؤال لقائمة المراجعة.",
-    "discardedToast": "تم حذف المسودة.",
-    "submittedLink": "عرض المراجعة",
-    "validationDraft": "اكتب نص السؤال وأضف اختيارين على الأقل مع إجابة صحيحة واحدة قبل الإرسال.",
-    "emptyTitle": "مفيش مسودات ذكاء اصطناعي دلوقتي",
+    "discard": "حذف المسودة",
+    "submittedToast": "السؤال اتبعت لقائمة المراجعة.",
+    "discardedToast": "المسودة اتشالت.",
+    "submittedLink": "عرض الـ Revision",
+    "validationDraft": "اكتب نص السؤال وأضف اختيارين على الأقل مع إجابة صح واحدة قبل الإرسال.",
+    "emptyTitle": "مفيش مسودات AI دلوقتي",
     "emptyDesc": "اختار درس فوق وولّد أسئلة تدريبية."
   },
   "community": {
     "title": "إدارة المجتمع",
-    "subtitle": "تصفح أسئلة الطلبة وردودهم، واحذف أي محتوى مخالف.",
-    "searchPlaceholder": "ابحث في المنشورات، الردود، أو الأسماء...",
+    "subtitle": "تصفح أسئلة الطلبة وردودهم، وشيل أي محتوى مخالف.",
+    "searchPlaceholder": "دوّر في البوستات، الردود، أو الأسماء...",
     "lessonFilter": "تصفية حسب الدرس",
     "allLessons": "كل الدروس",
+    "filters": {
+      "all": "كل البوستات",
+      "unanswered": "من غير ردود",
+      "resolved": "فيها أفضل إجابة"
+    },
     "answersCount": "{{count}} ردود",
     "bestAnswerBadge": "أفضل إجابة",
-    "deletePost": "حذف المنشور",
+    "deletePost": "حذف البوست",
     "deleteAnswer": "حذف الرد",
-    "noAnswers": "مفيش ردود على السؤال ده لسه.",
-    "confirmDeletePostTitle": "حذف المنشور نهائياً؟",
-    "confirmDeletePostDesc": "هيتم حذف \"{{title}}\" وكل ردوده بشكل نهائي.",
+    "noAnswers": "لسه مفيش ردود على السؤال ده.",
+    "confirmDeletePostTitle": "حذف البوست نهائياً؟",
+    "confirmDeletePostDesc": "البوست \"{{title}}\" وكل ردوده هيتحذفوا نهائياً.",
     "confirmDeleteAnswerTitle": "حذف الرد نهائياً؟",
-    "confirmDeleteAnswerDesc": "هيتم حذف الرد بتاع {{author}} بشكل نهائي.",
-    "postDeletedToast": "تم حذف المنشور.",
-    "answerDeletedToast": "تم حذف الرد.",
-    "emptyTitle": "مفيش منشورات مطابقة",
-    "emptyDesc": "جرب تمسح البحث أو تغير الدرس."
+    "confirmDeleteAnswerDesc": "الرد بتاع {{author}} هيتحذف نهائياً.",
+    "postDeletedToast": "البوست اتحذف.",
+    "answerDeletedToast": "الرد اتحذف.",
+    "emptyTitle": "مفيش بوستات مطابقة",
+    "emptyDesc": "جرّب تمسح البحث أو تغيّر الفلاتر."
   },
   "auditLog": {
-    "title": "سجل العمليات",
-    "subtitle": "سجل موثق لكل إجراءات الإدارة والمراجعة على المنصة.",
-    "searchPlaceholder": "ابحث باسم المنفذ، الإجراء، أو العنصر...",
-    "entityFilter": "نوع الكيان",
+    "title": "Audit Log — سجل العمليات",
+    "subtitle": "سجل موثّق لكل إجراءات الـ Admin والـ Reviewer على المنصة.",
+    "searchPlaceholder": "دوّر باسم المنفّذ، الإجراء، أو العنصر...",
+    "entityFilter": "نوع العنصر",
+    "actionFilter": "نوع الإجراء",
+    "allActions": "كل الإجراءات",
+    "actions": {
+      "APPROVE_REVISION": "اعتماد ونشر",
+      "REQUEST_CHANGES": "طلب تعديلات",
+      "SUBMIT_REVISION": "إرسال للمراجعة",
+      "RESUBMIT_REVISION": "إعادة إرسال",
+      "CREATE_CONTENT": "إضافة محتوى",
+      "SOFT_DELETE": "حذف مؤقت",
+      "RESTORE_CONTENT": "استرجاع محتوى",
+      "SUSPEND_USER": "إيقاف مؤقت",
+      "BAN_USER": "حظر حساب",
+      "REACTIVATE_USER": "تفعيل حساب",
+      "PROMOTE_REVIEWER": "ترقية لـ Reviewer",
+      "CREATE_REVIEWER": "إنشاء Reviewer",
+      "DELETE_POST": "حذف بوست",
+      "DELETE_ANSWER": "حذف رد",
+      "ADD_AI_SOURCE": "إضافة مصدر AI",
+      "REMOVE_AI_SOURCE": "حذف مصدر AI",
+      "GENERATE_AI_QUESTIONS": "توليد أسئلة AI"
+    },
     "entities": {
       "users": "المستخدمين",
       "community": "المجتمع",
-      "ai-sources": "مصادر الذكاء"
+      "ai-sources": "مصادر الـ AI",
+      "revisions": "Revisions",
+      "subjects": "المواد",
+      "units": "الوحدات",
+      "lessons": "الدروس",
+      "questions": "الأسئلة",
+      "resources": "المصادر",
+      "summaries": "الملخصات",
+      "exercises": "التمارين",
+      "quizzes": "Quizzes",
+      "mock-exams": "Mock Exams",
+      "glossary": "القاموس"
     },
     "columns": {
       "time": "التوقيت",
-      "actor": "المنفذ",
+      "actor": "المنفّذ",
       "action": "الإجراء",
       "entity": "العنصر المستهدف"
     },
     "emptyTitle": "مفيش سجلات مطابقة",
-    "emptyDesc": "جرب تغير الفلتر أو البحث."
+    "emptyDesc": "جرّب تغيّر الفلتر أو البحث."
   },
   "aiSources": {
-    "title": "مصادر معرفة الذكاء الاصطناعي",
-    "subtitle": "إدارة الكتب الدراسية المعتمدة وأدلة المناهج المفهرسة للبحث الذكي (RAG).",
+    "title": "مصادر معرفة الـ AI (RAG)",
+    "subtitle": "إدارة الكتب الدراسية المعتمدة وأدلة المناهج المفهرسة للبحث الذكي.",
+    "summary": {
+      "indexed": "مصادر مفهرسة",
+      "totalChunks": "إجمالي المقاطع (Chunks)",
+      "pending": "جاري / في الانتظار"
+    },
     "addTitle": "إضافة مصدر معرفة معتمد",
     "titleLabel": "عنوان المصدر",
-    "titlePlaceholder": "مثلاً: دليل تقييم بايثون الرسمي 2026",
+    "titlePlaceholder": "مثلاً: دليل تقييم Python الرسمي 2026",
     "typeLabel": "نوع المصدر",
     "types": {
       "Textbook": "كتاب مدرسي رسمي",
@@ -375,16 +430,16 @@
     "refLabel": "اسم الملف أو الرابط",
     "refPlaceholder": "MOE-BAC-CS-GUIDE.pdf أو https://...",
     "addButton": "إضافة وبدء الفهرسة",
-    "addedToast": "تمت إضافة المصدر ووضعه في قائمة الفهرسة.",
-    "deletedToast": "تمت إزالة مصدر المعرفة.",
+    "addedToast": "المصدر اتضاف واتحط في قائمة الفهرسة.",
+    "deletedToast": "مصدر المعرفة اتشال.",
     "chunksCount": "{{count}} مقطع",
     "removeAction": "حذف",
     "confirmRemoveTitle": "حذف مصدر المعرفة؟",
-    "confirmRemoveDesc": "هيتم إزالة \"{{title}}\" من مصادر الذكاء الاصطناعي.",
+    "confirmRemoveDesc": "المصدر \"{{title}}\" هيتشال من مصادر الـ AI.",
     "columns": {
       "source": "المصدر",
       "type": "النوع",
-      "status": "حالة الفهرسة",
+      "status": "حالة الـ RAG",
       "chunks": "المقاطع",
       "updated": "آخر تحديث",
       "actions": "الإجراءات"
@@ -393,36 +448,10 @@
     "emptyDesc": "أضف كتاب مدرسي أو دليل معتمد من فوق."
   },
   "profile": {
-    "title": "حساب الأدمن",
-    "subtitle": "تعديل بيانات الأدمن، كلمة المرور، تفضيلات اللغة والمظهر، وإدارة الحساب.",
-    "accountSection": "بيانات الحساب",
+    "title": "حساب الـ Admin",
+    "subtitle": "تعديل بيانات الـ Admin، كلمة السر، تفضيلات اللغة والمظهر، وإدارة الحساب.",
     "roleBadge": "الدور: Admin",
-    "fullNameLabel": "الاسم بالكامل",
-    "emailLabel": "البريد الإلكتروني",
-    "genderLabel": "النوع (اختياري)",
-    "genderOptions": {
-      "unset": "أفضل عدم التحديد",
-      "Male": "ذكر",
-      "Female": "أنثى"
-    },
-    "saveProfile": "حفظ التعديلات",
-    "savedToast": "تم تحديث البيانات.",
-    "validationName": "الاسم لازم يكون حرفين على الأقل.",
-    "preferencesSection": "لغة ومظهر اللوحة",
-    "languageLabel": "لغة الواجهة",
-    "themeLabel": "مظهر الألوان",
-    "securitySection": "تغيير كلمة المرور",
-    "currentPassword": "كلمة المرور الحالية",
-    "newPassword": "كلمة المرور الجديدة",
-    "confirmPassword": "تأكيد كلمة المرور",
-    "changePassword": "تحديث كلمة المرور",
-    "passwordChanged": "تم تحديث كلمة المرور.",
-    "validationCurrentPw": "اكتب كلمة المرور الحالية.",
-    "validationConfirmPw": "أكد كلمة المرور الجديدة.",
-    "dangerSection": "منطقة الخطر",
-    "dangerDesc": "تعطيل وإخفاء بيانات حسابك بشكل دائم.",
-    "deleteAccount": "حذف حسابي",
-    "deleteConfirmTitle": "تأكيد حذف حساب الأدمن؟",
-    "deleteConfirmDesc": "الإجراء ده هيخفي بيانات حسابك ويخرجك فوراً."
+    "deleteConfirmTitle": "تأكيد حذف حساب الـ Admin؟",
+    "deleteConfirmDesc": "الخطوة دي هتخفي بيانات حسابك وتخرجك فوراً."
   }
 }

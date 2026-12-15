@@ -4,6 +4,41 @@ import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            {
+              name: 'react-vendor',
+              test: /[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/,
+              priority: 30,
+            },
+            {
+              name: 'router-query',
+              test: /[\\/]node_modules[\\/](react-router|react-router-dom|@tanstack[\\/]react-query)[\\/]/,
+              priority: 25,
+            },
+            {
+              name: 'i18n-vendor',
+              test: /[\\/]node_modules[\\/](i18next|react-i18next)[\\/]/,
+              priority: 20,
+            },
+            {
+              name: 'codemirror-vendor',
+              test: /[\\/]node_modules[\\/](@codemirror|@lezer)[\\/]/,
+              priority: 20,
+            },
+            {
+              name: 'markdown-vendor',
+              test: /[\\/]node_modules[\\/](react-markdown|remark-|rehype-|mdast-|micromark|unist-|unified|vfile|hast-)[\\/]/,
+              priority: 20,
+            },
+          ],
+        },
+      },
+    },
+  },
   optimizeDeps: {
     include: [
       'react',

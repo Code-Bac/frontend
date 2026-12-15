@@ -93,32 +93,36 @@
     "rateLimit": "حد الطلبات",
     "sessionExpired": "انتهاء الجلسة"
   },
+  "sidebar": {
+    "collapse": "تصغير القائمة",
+    "expand": "توسيع القائمة"
+  },
   "accountProfile": {
     "accountSection": "بيانات الحساب",
     "fullNameLabel": "الاسم بالكامل",
-    "emailLabel": "البريد الإلكتروني",
+    "emailLabel": "الإيميل",
     "genderLabel": "النوع (اختياري)",
     "genderOptions": {
-      "unset": "أفضل عدم التحديد",
+      "unset": "مش حابب أحدد",
       "Male": "ذكر",
       "Female": "أنثى"
     },
     "saveProfile": "حفظ التعديلات",
-    "savedToast": "تم تحديث البيانات.",
+    "savedToast": "بياناتك اتحدّثت بنجاح.",
     "validationName": "الاسم لازم يكون حرفين على الأقل.",
-    "preferencesSection": "تفضيلات اللغة والمظهر",
+    "preferencesSection": "اللغة والمظهر",
     "languageLabel": "لغة الواجهة",
     "themeLabel": "مظهر الألوان",
-    "securitySection": "تغيير كلمة المرور",
-    "currentPassword": "كلمة المرور الحالية",
-    "newPassword": "كلمة المرور الجديدة",
-    "confirmPassword": "تأكيد كلمة المرور",
-    "changePassword": "تحديث كلمة المرور",
-    "passwordChanged": "تم تحديث كلمة المرور.",
-    "validationCurrentPw": "اكتب كلمة المرور الحالية.",
-    "validationConfirmPw": "أكد كلمة المرور الجديدة.",
+    "securitySection": "تغيير كلمة السر",
+    "currentPassword": "كلمة السر الحالية",
+    "newPassword": "كلمة السر الجديدة",
+    "confirmPassword": "تأكيد كلمة السر",
+    "changePassword": "تحديث كلمة السر",
+    "passwordChanged": "كلمة السر اتحدّثت بنجاح.",
+    "validationCurrentPw": "اكتب كلمة السر الحالية.",
+    "validationConfirmPw": "أكّد كلمة السر الجديدة.",
     "dangerSection": "منطقة الخطر",
-    "dangerDesc": "تعطيل وإخفاء بيانات حسابك بشكل دائم.",
+    "dangerDesc": "تعطيل وإخفاء بيانات حسابك بشكل نهائي.",
     "deleteAccount": "حذف حسابي"
   }
 }

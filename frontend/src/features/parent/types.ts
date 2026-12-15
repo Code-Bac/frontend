@@ -14,7 +14,9 @@ export interface LinkedStudentSummary {
 export interface ParentUnitProgressItem {
   unitId: string;
   unitTitle: string;
+  unitTitleAr?: string;
   subjectTitle: string;
+  subjectTitleAr?: string;
   completedLessons: number;
   totalLessons: number;
   completionPercent: number;
@@ -24,6 +26,7 @@ export interface ParentAssessmentScoreItem {
   id: string;
   kind: 'quiz' | 'mockExam';
   title: string;
+  titleAr?: string;
   score: number;
   maxScore: number;
   countedScore: number;
@@ -33,7 +36,9 @@ export interface ParentAssessmentScoreItem {
 export interface ParentWeakTopicItem {
   lessonId: string;
   lessonTitle: string;
+  lessonTitleAr?: string;
   unitTitle: string;
+  unitTitleAr?: string;
   accuracyPercent: number;
 }
 

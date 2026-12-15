@@ -1,10 +1,43 @@
-export type AvatarKey = 'omar' | 'salma' | 'youssef' | 'mariam' | 'karim' | 'kamal' | 'nourhan';
+export type AvatarKey =
+  | 'omar'
+  | 'salma'
+  | 'youssef'
+  | 'mariam'
+  | 'karim'
+  | 'kamal'
+  | 'nourhan'
+  | 'yasmin'
+  | 'farida'
+  | 'jana'
+  | 'malak'
+  | 'adam'
+  | 'ziad'
+  | 'ali'
+  | 'seif'
+  | 'hazem'
+  | 'hamza'
+  | 'mostafa'
+  | 'noha'
+  | 'reem'
+  | 'huda';
 
 export interface AvatarPalette {
   skin: string;
   skinShade: string;
   hair: string;
-  hairStyle: 'parted' | 'bun' | 'curly' | 'bob' | 'beanie' | 'short';
+  hairStyle:
+    | 'parted'
+    | 'bun'
+    | 'curly'
+    | 'bob'
+    | 'beanie'
+    | 'short'
+    | 'long'
+    | 'hijab'
+    | 'braids'
+    | 'spiky'
+    | 'afro'
+    | 'cap';
   outfit: string;
   accent: string;
   collar: 'vest' | 'crew' | 'tie' | 'hoodie';
@@ -76,6 +109,132 @@ export const AVATAR_PRESETS: Record<AvatarKey, AvatarPalette> = {
     accent: '#DFF3F7',
     collar: 'crew',
     crown: true,
+  },
+  yasmin: {
+    skin: '#F5D2BE',
+    skinShade: '#D9A78B',
+    hair: '#2B211C',
+    hairStyle: 'long',
+    outfit: '#8D78B8',
+    accent: '#F3D4FE',
+    collar: 'hoodie',
+  },
+  farida: {
+    skin: '#EFC2A6',
+    skinShade: '#CC9170',
+    hair: '#314C56',
+    hairStyle: 'hijab',
+    outfit: '#D98C74',
+    accent: '#FFF0A8',
+    collar: 'crew',
+  },
+  jana: {
+    skin: '#F7D8C4',
+    skinShade: '#DEB096',
+    hair: '#5B392A',
+    hairStyle: 'curly',
+    outfit: '#508D83',
+    accent: '#DFF3F7',
+    collar: 'hoodie',
+  },
+  malak: {
+    skin: '#F1C6AA',
+    skinShade: '#CF9675',
+    hair: '#3A281E',
+    hairStyle: 'braids',
+    outfit: '#C3698A',
+    accent: '#FFFFFF',
+    collar: 'crew',
+  },
+  adam: {
+    skin: '#F2CCB4',
+    skinShade: '#D49E80',
+    hair: '#34251E',
+    hairStyle: 'spiky',
+    outfit: '#287A91',
+    accent: '#DFF3F7',
+    collar: 'tie',
+  },
+  ziad: {
+    skin: '#B97E5F',
+    skinShade: '#88573F',
+    hair: '#211A17',
+    hairStyle: 'afro',
+    outfit: '#7C6FA8',
+    accent: '#F3D4FE',
+    collar: 'crew',
+  },
+  ali: {
+    skin: '#F5D2BE',
+    skinShade: '#D9A78B',
+    hair: '#292523',
+    hairStyle: 'cap',
+    outfit: '#5B8A65',
+    accent: '#FFF0A8',
+    collar: 'hoodie',
+  },
+  seif: {
+    skin: '#EFC2A6',
+    skinShade: '#CC9170',
+    hair: '#5A3A28',
+    hairStyle: 'parted',
+    outfit: '#C06D45',
+    accent: '#FFFFFF',
+    collar: 'vest',
+  },
+  hazem: {
+    skin: '#F5D2BE',
+    skinShade: '#D9A78B',
+    hair: '#32231D',
+    hairStyle: 'curly',
+    outfit: '#365F9B',
+    accent: '#FFFFFF',
+    collar: 'tie',
+  },
+  hamza: {
+    skin: '#D6A27F',
+    skinShade: '#A97554',
+    hair: '#261D19',
+    hairStyle: 'short',
+    outfit: '#397B70',
+    accent: '#DFF3F7',
+    collar: 'hoodie',
+  },
+  mostafa: {
+    skin: '#F1C6AA',
+    skinShade: '#CF9675',
+    hair: '#493024',
+    hairStyle: 'beanie',
+    outfit: '#B45F55',
+    accent: '#FFFFFF',
+    collar: 'crew',
+  },
+  noha: {
+    skin: '#F3CCB5',
+    skinShade: '#D6A184',
+    hair: '#4B3026',
+    hairStyle: 'bob',
+    outfit: '#548E9C',
+    accent: '#DFF3F7',
+    collar: 'crew',
+  },
+  reem: {
+    skin: '#F7D8C4',
+    skinShade: '#DEB096',
+    hair: '#30231F',
+    hairStyle: 'bun',
+    outfit: '#C0788C',
+    accent: '#FFFFFF',
+    collar: 'hoodie',
+  },
+  huda: {
+    skin: '#EFC2A6',
+    skinShade: '#CC9170',
+    hair: '#455969',
+    hairStyle: 'hijab',
+    outfit: '#B88C47',
+    accent: '#FFF0A8',
+    collar: 'crew',
   },
 };
 

@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import {
   ArrowUpRight,
   BookCopy,
@@ -10,17 +11,20 @@ import {
   Users,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Card, Chip, ErrorState, Skeleton } from '../../../components/ui';
-import { formatDateTime } from '../../../lib/utils/format';
+import { formatDateTime, pickLocalized } from '../../../lib/utils/format';
 import { RevisionStatusChip } from '../components/AdminStatusChip';
 import { useAdminAuditLogsQuery, useAdminDashboardQuery } from '../hooks/useAdminQueries';
 import type { AdminContentType } from '../types';
+import { getAuditActionDisplay } from '../utils/auditLabels';
 
 function ContentPipelineSvgChart({
   data,
+  onSelectType,
 }: {
   data: { type: AdminContentType; published: number; pending: number; changesRequested: number }[];
+  onSelectType: (type: AdminContentType) => void;
 }) {
   const { t } = useTranslation('admin');
   if (data.length === 0) return null;
@@ -79,9 +83,24 @@ function ContentPipelineSvgChart({
           const chgH = Math.round((row.changesRequested / maxTotal) * chartHeight);
           const total = row.published + row.pending + row.changesRequested;
           const shortLabel = t(`contentShort.${row.type}`);
+          const fullLabel = t(`contentTypes.${row.type}`);
 
           return (
-            <g key={row.type}>
+            <g
+              key={row.type}
+              role="button"
+              tabIndex={0}
+              aria-label={`${fullLabel}: ${total}`}
+              onClick={() => onSelectType(row.type)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  onSelectType(row.type);
+                }
+              }}
+              className="cursor-pointer transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-[var(--brand-teal)]"
+            >
+              <title>{`${fullLabel}: ${total}`}</title>
               <rect
                 x={x}
                 y={baseY - chartHeight}
@@ -151,8 +170,14 @@ function ContentPipelineSvgChart({
 
 export function AdminDashboardPage() {
   const { t, i18n } = useTranslation('admin');
+  const navigate = useNavigate();
   const dashboardQuery = useAdminDashboardQuery();
   const auditQuery = useAdminAuditLogsQuery({ page: 1, pageSize: 5 });
+
+  const pipelineTotal = useMemo(() => {
+    const list = dashboardQuery.data?.pipelineByType ?? [];
+    return list.reduce((sum, r) => sum + r.published + r.pending + r.changesRequested, 0);
+  }, [dashboardQuery.data?.pipelineByType]);
 
   if (dashboardQuery.isLoading) {
     return (
@@ -244,10 +269,10 @@ export function AdminDashboardPage() {
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="space-y-2">
-                    <span className="text-xs font-mono font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                    <span className="text-xs font-extrabold text-[var(--text-muted)]">
                       {kpi.label}
                     </span>
-                    <div className="text-3xl font-extrabold text-[var(--text)] font-mono">
+                    <div className="text-3xl font-extrabold text-[var(--text)] font-mono" dir="ltr">
                       {kpi.value}
                     </div>
                   </div>
@@ -268,9 +293,16 @@ export function AdminDashboardPage() {
         <Card padding="lg" className="xl:col-span-8 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-lg font-extrabold text-[var(--text)]">
-                {t('dashboard.pipelineTitle')}
-              </h2>
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-lg font-extrabold text-[var(--text)]">
+                  {t('dashboard.pipelineTitle')}
+                </h2>
+                {pipelineTotal > 0 && (
+                  <Chip variant="neutral" size="sm">
+                    {t('dashboard.pipelineTotalBadge', { count: pipelineTotal })}
+                  </Chip>
+                )}
+              </div>
               <p className="text-xs text-[var(--text-muted)]">{t('dashboard.pipelineSubtitle')}</p>
             </div>
             <Link
@@ -278,10 +310,15 @@ export function AdminDashboardPage() {
               className="inline-flex items-center gap-1 text-xs font-bold text-[var(--brand-teal)] hover:underline"
             >
               <span>{t('nav.content')}</span>
-              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              <ArrowUpRight className="h-3.5 w-3.5 rtl:-scale-x-100" aria-hidden="true" />
             </Link>
           </div>
-          {d.pipelineByType && <ContentPipelineSvgChart data={d.pipelineByType} />}
+          {d.pipelineByType && (
+            <ContentPipelineSvgChart
+              data={d.pipelineByType}
+              onSelectType={(type) => navigate(`/admin/content/${type}`)}
+            />
+          )}
         </Card>
 
         <Card padding="lg" className="xl:col-span-4 space-y-4">
@@ -305,7 +342,7 @@ export function AdminDashboardPage() {
                     <span className="truncate">{act.label}</span>
                   </span>
                   <ArrowUpRight
-                    className="h-4 w-4 shrink-0 text-[var(--text-muted)]"
+                    className="h-4 w-4 shrink-0 text-[var(--text-muted)] rtl:-scale-x-100"
                     aria-hidden="true"
                   />
                 </Link>
@@ -346,8 +383,12 @@ export function AdminDashboardPage() {
                       </Chip>
                       <RevisionStatusChip status={item.revisionStatus} />
                     </div>
-                    <p className="text-sm font-bold text-[var(--text)] truncate">{item.title}</p>
-                    <p className="text-xs text-[var(--text-muted)] truncate">{item.parentTitle}</p>
+                    <p className="text-sm font-bold text-[var(--text)] truncate">
+                      {pickLocalized(item.title, item.titleAr, i18n.language)}
+                    </p>
+                    <p className="text-xs text-[var(--text-muted)] truncate">
+                      {pickLocalized(item.parentTitle, item.parentTitleAr, i18n.language)}
+                    </p>
                   </div>
                   {item.latestRevisionId && (
                     <Link
@@ -379,29 +420,35 @@ export function AdminDashboardPage() {
 
           {auditQuery.data?.items.length ? (
             <div className="space-y-2.5">
-              {auditQuery.data.items.map((log) => (
-                <div
-                  key={log.logId}
-                  className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-4 py-2.5"
-                >
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-[11px] font-bold text-[var(--brand-teal)]">
-                        {log.action}
-                      </span>
-                      <span className="text-xs font-bold text-[var(--text)] truncate">
-                        {log.entityTitle || log.entityId}
-                      </span>
+              {auditQuery.data.items.map((log) => {
+                const actionMeta = getAuditActionDisplay(log.action, t);
+                const entityDisplay = log.entityTitle
+                  ? pickLocalized(log.entityTitle, log.entityTitleAr, i18n.language)
+                  : log.entityId;
+                return (
+                  <div
+                    key={log.logId}
+                    className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-4 py-2.5"
+                  >
+                    <div className="min-w-0 space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Chip variant={actionMeta.variant} size="sm">
+                          {actionMeta.label}
+                        </Chip>
+                        <span className="text-xs font-bold text-[var(--text)] truncate">
+                          {entityDisplay}
+                        </span>
+                      </div>
+                      <p className="text-xs text-[var(--text-muted)]">
+                        {log.actorName} · {t(`users.roles.${log.actorRole}`)}
+                      </p>
                     </div>
-                    <p className="text-xs text-[var(--text-muted)]">
-                      {log.actorName} · {log.actorRole}
-                    </p>
+                    <span className="shrink-0 text-[11px] tabular-nums text-[var(--text-muted)]">
+                      {formatDateTime(log.loggedAt, i18n.language)}
+                    </span>
                   </div>
-                  <span className="shrink-0 font-mono text-[11px] text-[var(--text-muted)]">
-                    {formatDateTime(log.loggedAt, i18n.language)}
-                  </span>
-                </div>
-              ))}
+                );
+              })}
             </div>
           ) : null}
         </Card>

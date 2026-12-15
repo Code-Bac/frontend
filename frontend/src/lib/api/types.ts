@@ -12,6 +12,11 @@ export interface UserSummary {
   leaderboardOptIn?: boolean;
   totalPoints?: number;
   isFirstLogin?: boolean;
+  governorateId?: string;
+  cityId?: string;
+  schoolName?: string;
+  grade?: string;
+  studyType?: 'General' | 'Azhar';
 }
 
 export interface StreakSummary {

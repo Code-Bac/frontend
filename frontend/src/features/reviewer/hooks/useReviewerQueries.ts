@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { adminKeys } from '../../admin/hooks/useAdminQueries';
 import { reviewerApi } from '../api/reviewerApi';
 
@@ -19,6 +19,7 @@ export function useReviewerQueueQuery(filters: {
   return useQuery({
     queryKey: reviewerKeys.queue(filters),
     queryFn: () => reviewerApi.getQueue(filters),
+    placeholderData: keepPreviousData,
   });
 }
 

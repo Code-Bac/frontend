@@ -25,6 +25,7 @@ export function AdminShell() {
       profileLabel={t('nav.profile')}
       logoutLabel={t('nav.logout')}
       defaultAvatarKey="kamal"
+      railFooter={t('shell.footerNote')}
       navItems={[
         { to: '/admin', end: true, label: t('nav.dashboard'), icon: LayoutDashboard },
         { to: '/admin/users', label: t('nav.users'), icon: Users },

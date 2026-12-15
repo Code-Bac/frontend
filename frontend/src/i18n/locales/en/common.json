@@ -77,6 +77,10 @@
     "rateLimit": "Rate limit",
     "sessionExpired": "Session expired"
   },
+  "sidebar": {
+    "collapse": "Collapse sidebar",
+    "expand": "Expand sidebar"
+  },
   "accountProfile": {
     "accountSection": "Account Details",
     "fullNameLabel": "Full name",

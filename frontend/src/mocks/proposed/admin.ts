@@ -199,6 +199,7 @@ export const adminProposedHandlers = [
 
     const url = new URL(request.url);
     const lessonId = (url.searchParams.get('lessonId') || '').trim();
+    const resolution = (url.searchParams.get('resolution') || '').trim();
     const search = (url.searchParams.get('search') || '').trim().toLowerCase();
     const page = Math.max(1, Number(url.searchParams.get('page') || 1));
     const pageSize = Math.max(1, Number(url.searchParams.get('pageSize') || 10));
@@ -225,6 +226,11 @@ export const adminProposedHandlers = [
 
     if (lessonId && lessonId !== 'All') {
       items = items.filter((p) => p.lessonId === lessonId);
+    }
+    if (resolution === 'unanswered') {
+      items = items.filter((p) => p.answerCount === 0);
+    } else if (resolution === 'resolved') {
+      items = items.filter((p) => p.hasBestAnswer);
     }
     if (search) {
       items = items.filter(

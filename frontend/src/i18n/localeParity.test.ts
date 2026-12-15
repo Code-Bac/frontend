@@ -1,0 +1,91 @@
+import { describe, expect, it } from 'vitest';
+import arAdmin from './locales/ar/admin.json';
+import arCommon from './locales/ar/common.json';
+import arErrors from './locales/ar/errors.json';
+import arParent from './locales/ar/parent.json';
+import arReviewer from './locales/ar/reviewer.json';
+import enAdmin from './locales/en/admin.json';
+import enCommon from './locales/en/common.json';
+import enErrors from './locales/en/errors.json';
+import enParent from './locales/en/parent.json';
+import enReviewer from './locales/en/reviewer.json';
+
+function flatten(obj: Record<string, unknown>, prefix = ''): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [k, v] of Object.entries(obj)) {
+    const key = prefix ? `${prefix}.${k}` : k;
+    if (v && typeof v === 'object' && !Array.isArray(v)) {
+      Object.assign(out, flatten(v as Record<string, unknown>, key));
+    } else {
+      out[key] = String(v);
+    }
+  }
+  return out;
+}
+
+function extractPlaceholders(text: string): string[] {
+  const matches = text.match(/\{\{\s*[\w.]+\s*\}\}/g) ?? [];
+  return [...new Set(matches.map((m) => m.replace(/\s+/g, '')))].sort();
+}
+
+describe('Portal locale parity & Egyptian Arabic guardrails', () => {
+  const strictPairs: Array<[string, Record<string, unknown>, Record<string, unknown>]> = [
+    ['admin', enAdmin, arAdmin],
+    ['reviewer', enReviewer, arReviewer],
+    ['parent', enParent, arParent],
+    ['errors', enErrors, arErrors],
+  ];
+
+  for (const [ns, enObj, arObj] of strictPairs) {
+    it(`${ns} has exact EN/AR key and placeholder parity`, () => {
+      const enFlat = flatten(enObj);
+      const arFlat = flatten(arObj);
+      expect(Object.keys(arFlat).sort()).toEqual(Object.keys(enFlat).sort());
+      for (const key of Object.keys(enFlat)) {
+        expect(
+          extractPlaceholders(arFlat[key] ?? ''),
+          `placeholder mismatch at ${ns}.${key}`,
+        ).toEqual(extractPlaceholders(enFlat[key] ?? ''));
+      }
+    });
+  }
+
+  it('common has EN/AR parity outside language-specific plural suffixes', () => {
+    const enFlat = flatten(enCommon);
+    const arFlat = flatten(arCommon);
+    const nonPluralEn = Object.keys(enFlat)
+      .filter((k) => !k.startsWith('plurals.'))
+      .sort();
+    const nonPluralAr = Object.keys(arFlat)
+      .filter((k) => !k.startsWith('plurals.'))
+      .sort();
+    expect(nonPluralAr).toEqual(nonPluralEn);
+    for (const key of nonPluralEn) {
+      expect(
+        extractPlaceholders(arFlat[key] ?? ''),
+        `placeholder mismatch at common.${key}`,
+      ).toEqual(extractPlaceholders(enFlat[key] ?? ''));
+    }
+  });
+
+  it('portal Arabic locales exclude banned stiff-MSA phrasing and dev leftover keys', () => {
+    const portalAr = {
+      ...flatten(arAdmin, 'admin'),
+      ...flatten(arReviewer, 'reviewer'),
+      ...flatten(arParent, 'parent'),
+    };
+    expect(portalAr['admin.shell.phase3Notice']).toBeUndefined();
+    const bannedPatterns = [
+      /(?<![\p{L}\p{M}])لا يوجد(?![\p{L}\p{M}])/u,
+      /(?<![\p{L}\p{M}])لا توجد(?![\p{L}\p{M}])/u,
+      /(?<![\p{L}\p{M}])يُستخدم(?![\p{L}\p{M}])/u,
+      /(?<![\p{L}\p{M}])لم يتم(?![\p{L}\p{M}])/u,
+      /(?<![\p{L}\p{M}])يرجى(?![\p{L}\p{M}])/u,
+    ];
+    for (const [key, val] of Object.entries(portalAr)) {
+      for (const pattern of bannedPatterns) {
+        expect(val, `stiff MSA pattern ${pattern} found in ${key}`).not.toMatch(pattern);
+      }
+    }
+  });
+});

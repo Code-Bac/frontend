@@ -111,7 +111,9 @@ export const parentHandlers = [
       return {
         unitId: u.id,
         unitTitle: `Unit ${u.unitNumber}: ${u.title}`,
+        unitTitleAr: `الوحدة ${u.unitNumber}: ${u.titleAr}`,
         subjectTitle: subject?.title ?? 'Baccalaureate CS',
+        subjectTitleAr: subject?.titleAr ?? 'بكالوريا علوم الحاسب',
         completedLessons: done,
         totalLessons: unitLessons.length,
         completionPercent:
@@ -121,10 +123,24 @@ export const parentHandlers = [
 
     const assessmentsHistory = Object.entries(store.assessmentAttempts).flatMap(([id, list]) => {
       const meta = SEED_ASSESSMENTS.find((a) => a.id === id);
+      const lesson = meta?.lessonId ? SEED_LESSONS.find((l) => l.id === meta.lessonId) : undefined;
+      const unit = meta?.unitId ? SEED_UNITS.find((u) => u.id === meta.unitId) : undefined;
+      const kind = meta?.kind ?? 'quiz';
+      const titleAr =
+        kind === 'mockExam'
+          ? unit
+            ? `Mock Exam — ${unit.titleAr}`
+            : undefined
+          : lesson
+            ? `Quiz — ${lesson.titleAr}`
+            : unit
+              ? `Quiz — ${unit.titleAr}`
+              : undefined;
       return list.map((att) => ({
         id: att.attemptId,
-        kind: meta?.kind ?? 'quiz',
+        kind,
         title: meta?.title ?? att.title,
+        titleAr,
         score: att.score,
         maxScore: att.maxScore,
         countedScore: att.countedScore,
@@ -139,7 +155,9 @@ export const parentHandlers = [
       return {
         lessonId,
         lessonTitle: l?.title ?? lessonId,
+        lessonTitleAr: l?.titleAr,
         unitTitle: u ? `Unit ${u.unitNumber}: ${u.title}` : 'Curriculum',
+        unitTitleAr: u ? `الوحدة ${u.unitNumber}: ${u.titleAr}` : 'المنهج',
         accuracyPercent: acc,
       };
     });

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Check, Edit3, Send, Sparkles, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
@@ -16,6 +16,7 @@ import {
 } from '../../../components/ui';
 import { getApiErrorMessage } from '../../../lib/api/errorMessages';
 import { cn } from '../../../lib/utils/cn';
+import { pickLocalized } from '../../../lib/utils/format';
 import type { DifficultyLevel } from '../../student/types';
 import { QuestionOptionsEditor } from '../components/QuestionOptionsEditor';
 import {
@@ -28,7 +29,7 @@ import {
 import type { AiDraftQuestionItem } from '../types';
 
 export function AdminAiQuestionsPage() {
-  const { t } = useTranslation('admin');
+  const { t, i18n } = useTranslation('admin');
   const { pushToast } = useToast();
 
   const refsQuery = useAdminReferencesQuery();
@@ -45,8 +46,22 @@ export function AdminAiQuestionsPage() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editedDrafts, setEditedDrafts] = useState<Record<string, AiDraftQuestionItem>>({});
   const [draftErrors, setDraftErrors] = useState<Record<string, string>>({});
+  const [statusFilter, setStatusFilter] = useState<'all' | 'draft' | 'submitted'>('all');
 
   const effectiveLessonId = selectedLessonId || lessons[0]?.id || '';
+  const allDrafts = draftsQuery.data ?? [];
+
+  const { draftCount, submittedCount, visibleDrafts } = useMemo(() => {
+    const dCount = allDrafts.filter((d) => d.status === 'Draft').length;
+    const sCount = allDrafts.filter((d) => d.status === 'Submitted').length;
+    const visible =
+      statusFilter === 'all'
+        ? allDrafts
+        : allDrafts.filter((d) =>
+            statusFilter === 'draft' ? d.status === 'Draft' : d.status === 'Submitted',
+          );
+    return { draftCount: dCount, submittedCount: sCount, visibleDrafts: visible };
+  }, [allDrafts, statusFilter]);
 
   const handleGenerate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -147,8 +162,6 @@ export function AdminAiQuestionsPage() {
     );
   }
 
-  const drafts = draftsQuery.data ?? [];
-
   return (
     <div className="space-y-6">
       <div className="space-y-1">
@@ -176,7 +189,10 @@ export function AdminAiQuestionsPage() {
               label={t('aiQuestions.lessonLabel')}
               value={effectiveLessonId}
               onChange={(e) => setSelectedLessonId(e.target.value)}
-              options={lessons.map((l) => ({ value: l.id, label: l.title }))}
+              options={lessons.map((l) => ({
+                value: l.id,
+                label: pickLocalized(l.title, l.titleAr, i18n.language),
+              }))}
             />
           </div>
           <div className="sm:col-span-2">
@@ -227,12 +243,40 @@ export function AdminAiQuestionsPage() {
         </form>
       </Card>
 
+      {/* Draft Status Filter Pills */}
+      {allDrafts.length > 0 && (
+        <div className="flex flex-wrap items-center gap-1.5">
+          {(
+            [
+              { key: 'all', count: allDrafts.length },
+              { key: 'draft', count: draftCount },
+              { key: 'submitted', count: submittedCount },
+            ] as const
+          ).map((item) => (
+            <button
+              key={item.key}
+              type="button"
+              aria-pressed={statusFilter === item.key}
+              onClick={() => setStatusFilter(item.key)}
+              className={cn(
+                'rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors cursor-pointer',
+                statusFilter === item.key
+                  ? 'bg-[var(--bezel)] text-[var(--text-on-bezel)]'
+                  : 'bg-[var(--surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text)]',
+              )}
+            >
+              {t(`aiQuestions.filters.${item.key}`, { count: item.count })}
+            </button>
+          ))}
+        </div>
+      )}
+
       {/* Draft Cards */}
-      {drafts.length === 0 ? (
+      {visibleDrafts.length === 0 ? (
         <EmptyState title={t('aiQuestions.emptyTitle')} description={t('aiQuestions.emptyDesc')} />
       ) : (
         <div className="space-y-4">
-          {drafts.map((raw) => {
+          {visibleDrafts.map((raw) => {
             const draft = getDraftState(raw);
             const isEditing = editingId === draft.id;
             const isDraft = draft.status === 'Draft';
@@ -355,6 +399,9 @@ export function AdminAiQuestionsPage() {
                               : 'border-[var(--border-subtle)] bg-[var(--surface-subtle)] text-[var(--text-secondary)]',
                           )}
                         >
+                          <span className="font-mono text-[11px] opacity-80">
+                            {String.fromCharCode(65 + idx)}.
+                          </span>
                           {opt.isCorrect && <Check className="h-3.5 w-3.5 shrink-0" />}
                           <span>{opt.optionText}</span>
                         </div>

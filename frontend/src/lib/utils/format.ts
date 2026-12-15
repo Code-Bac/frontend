@@ -3,33 +3,71 @@ function toValidDate(value: string | number | Date): Date | null {
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
+const dateFormatterCache = new Map<string, Intl.DateTimeFormat>();
+const timeFormatterCache = new Map<string, Intl.DateTimeFormat>();
+
+function getDateFormatter(tag: string): Intl.DateTimeFormat {
+  let fmt = dateFormatterCache.get(tag);
+  if (!fmt) {
+    fmt = new Intl.DateTimeFormat(tag, {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      numberingSystem: 'latn',
+    });
+    dateFormatterCache.set(tag, fmt);
+  }
+  return fmt;
+}
+
+function getTimeFormatter(tag: string): Intl.DateTimeFormat {
+  let fmt = timeFormatterCache.get(tag);
+  if (!fmt) {
+    fmt = new Intl.DateTimeFormat(tag, {
+      hour: '2-digit',
+      minute: '2-digit',
+      numberingSystem: 'latn',
+    });
+    timeFormatterCache.set(tag, fmt);
+  }
+  return fmt;
+}
+
 /**
- * Formats calendar dates using Latin/Western numerals (0-9) even in Arabic locales.
+ * Picks the Arabic string when the active language is Arabic and a non-empty Arabic
+ * value is provided; otherwise falls back cleanly to the English/primary string.
+ */
+export function pickLocalized(
+  enText: string | undefined | null,
+  arText: string | undefined | null,
+  locale?: string,
+): string {
+  if (locale?.toLowerCase().startsWith('ar') && arText && arText.trim().length > 0) {
+    return arText;
+  }
+  return enText ?? arText ?? '';
+}
+
+/**
+ * Formats calendar dates using cached Intl.DateTimeFormat instances and
+ * Latin/Western numerals (0-9) even in Arabic locales.
  */
 export function formatDate(value: string | number | Date, locale?: string): string {
   const date = toValidDate(value);
   if (!date) return '';
-  const tag = locale?.startsWith('ar') ? 'ar-EG-u-nu-latn' : 'en-GB-u-nu-latn';
-  return new Intl.DateTimeFormat(tag, {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-    numberingSystem: 'latn',
-  }).format(date);
+  const tag = locale?.toLowerCase().startsWith('ar') ? 'ar-EG-u-nu-latn' : 'en-GB-u-nu-latn';
+  return getDateFormatter(tag).format(date);
 }
 
 /**
- * Formats clock time using Latin/Western numerals (0-9) even in Arabic locales.
+ * Formats clock time using cached Intl.DateTimeFormat instances and
+ * Latin/Western numerals (0-9) even in Arabic locales.
  */
 export function formatTime(value: string | number | Date, locale?: string): string {
   const date = toValidDate(value);
   if (!date) return '';
-  const tag = locale?.startsWith('ar') ? 'ar-EG-u-nu-latn' : 'en-GB-u-nu-latn';
-  return new Intl.DateTimeFormat(tag, {
-    hour: '2-digit',
-    minute: '2-digit',
-    numberingSystem: 'latn',
-  }).format(date);
+  const tag = locale?.toLowerCase().startsWith('ar') ? 'ar-EG-u-nu-latn' : 'en-GB-u-nu-latn';
+  return getTimeFormatter(tag).format(date);
 }
 
 /**

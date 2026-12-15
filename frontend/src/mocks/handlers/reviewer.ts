@@ -65,18 +65,29 @@ export const reviewerHandlers = [
       })
       .map((rev) => {
         const content = s.content.find((c) => c.id === rev.contentId);
+        const hasPriorPublished = Array.from(s.revisions.values()).some(
+          (other) =>
+            other.contentId === rev.contentId &&
+            other.revisionId !== rev.revisionId &&
+            other.status === 'Published' &&
+            other.revisionNumber < rev.revisionNumber,
+        );
         return {
           revisionId: rev.revisionId,
           contentType: rev.contentType,
           contentId: rev.contentId,
           title: content?.title ?? rev.revisionId,
+          titleAr: content?.titleAr,
           parentTitle: content?.parentTitle ?? rev.contentType,
+          parentTitleAr: content?.parentTitleAr,
           revisionNumber: rev.revisionNumber,
+          isNewContent: !hasPriorPublished && rev.revisionNumber === 1,
           status: content?.isDeleted ? 'Deleted' : rev.status,
           createdByName: 'Hisham Mansour',
           createdAt: rev.createdAt,
           reviewedAt: rev.reviewedAt,
           reviewerFeedback: rev.reviewerFeedback,
+          reviewerFeedbackAr: rev.reviewerFeedbackAr ?? null,
         };
       });
 
@@ -85,6 +96,10 @@ export const reviewerHandlers = [
       changesRequested: allRevisions.filter((r) => r.status === 'ChangesRequested').length,
       published: allRevisions.filter((r) => r.status === 'Published').length,
     };
+    const nextPendingRevisionId =
+      allRevisions
+        .filter((r) => r.status === 'PendingReview')
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0]?.revisionId ?? null;
 
     let filtered = allRevisions.filter((r) => r.status !== 'Deleted');
     if (statusFilter !== 'All') {
@@ -96,7 +111,10 @@ export const reviewerHandlers = [
     if (search) {
       filtered = filtered.filter(
         (r) =>
-          r.title.toLowerCase().includes(search) || r.parentTitle.toLowerCase().includes(search),
+          r.title.toLowerCase().includes(search) ||
+          (r.titleAr || '').toLowerCase().includes(search) ||
+          r.parentTitle.toLowerCase().includes(search) ||
+          (r.parentTitleAr || '').toLowerCase().includes(search),
       );
     }
 
@@ -110,6 +128,7 @@ export const reviewerHandlers = [
         pageSize,
         totalCount: filtered.length,
         counts,
+        nextPendingRevisionId,
       },
       { status: 200 },
     );
@@ -165,7 +184,9 @@ export const reviewerHandlers = [
       contentType: rev.contentType,
       contentId: rev.contentId,
       title: content?.title ?? rev.revisionId,
+      titleAr: content?.titleAr,
       parentTitle: content?.parentTitle ?? rev.contentType,
+      parentTitleAr: content?.parentTitleAr,
       revisionNumber: rev.revisionNumber,
       status: rev.status,
       isNewContent: !publishedData && rev.revisionNumber === 1,
@@ -173,6 +194,7 @@ export const reviewerHandlers = [
       createdAt: rev.createdAt,
       reviewedAt: rev.reviewedAt,
       reviewerFeedback: rev.reviewerFeedback,
+      reviewerFeedbackAr: rev.reviewerFeedbackAr ?? null,
       contentData: rev.contentData,
       publishedData,
       diffFields,
@@ -212,7 +234,9 @@ export const reviewerHandlers = [
     if (target) {
       const meta = resolveParentTitle(rev.contentType, rev.contentData, s);
       target.title = meta.title;
+      target.titleAr = meta.titleAr;
       target.parentTitle = meta.parentTitle;
+      target.parentTitleAr = meta.parentTitleAr;
       target.summaryMeta = meta.summaryMeta;
       target.data = rev.contentData;
       target.latestRevisionId = rev.revisionId;
@@ -292,6 +316,7 @@ export const reviewerHandlers = [
       const now = new Date().toISOString();
       rev.status = 'ChangesRequested';
       rev.reviewerFeedback = comment;
+      rev.reviewerFeedbackAr = null;
       rev.reviewedAt = now;
 
       const target = s.content.find((c) => c.id === rev.contentId);

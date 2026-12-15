@@ -489,5 +489,16 @@ export type PagedCommunityPosts = PaginatedResponse<CommunityPostSummary>;
 export type PagedQuestions = PaginatedResponse<QuestionBankItem>;
 export type PagedGlossaryTerms = PaginatedResponse<GlossaryTermDto>;
 export type ProfileUpdatePayload = Partial<
-  Pick<UserSummary, 'fullName' | 'gender' | 'leaderboardOptIn'>
+  Pick<
+    UserSummary,
+    | 'fullName'
+    | 'gender'
+    | 'leaderboardOptIn'
+    | 'avatarKey'
+    | 'governorateId'
+    | 'cityId'
+    | 'schoolName'
+    | 'grade'
+    | 'studyType'
+  >
 >;

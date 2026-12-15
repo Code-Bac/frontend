@@ -179,7 +179,7 @@ export function MarkdownEditorField({
 
         {tab !== 'write' && (
           <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-4 min-h-[180px] overflow-auto">
-            <div className="mb-2 flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--text-muted)]">
+            <div className="mb-2 flex items-center gap-1.5 text-xs font-extrabold text-[var(--text-muted)]">
               <Eye className="h-3 w-3" aria-hidden="true" />
               <span>{t('editor.livePreview')}</span>
             </div>

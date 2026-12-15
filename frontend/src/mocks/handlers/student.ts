@@ -433,6 +433,12 @@ export const studentHandlers = [
       fullName?: string;
       gender?: 'Male' | 'Female' | null;
       leaderboardOptIn?: boolean;
+      avatarKey?: string;
+      governorateId?: string;
+      cityId?: string;
+      schoolName?: string;
+      grade?: string;
+      studyType?: 'General' | 'Azhar';
     };
     const updated = updateMockAccount(auth.id, (acc) => {
       if (typeof body.fullName === 'string' && body.fullName.trim().length >= 2) {
@@ -444,6 +450,13 @@ export const studentHandlers = [
       if (typeof body.leaderboardOptIn === 'boolean') {
         acc.leaderboardOptIn = body.leaderboardOptIn;
       }
+      if (typeof body.avatarKey === 'string') acc.avatarKey = body.avatarKey;
+      if (typeof body.governorateId === 'string') acc.governorateId = body.governorateId;
+      if (typeof body.cityId === 'string') acc.cityId = body.cityId;
+      if (typeof body.schoolName === 'string') acc.schoolName = body.schoolName.trim();
+      if (typeof body.grade === 'string') acc.grade = body.grade;
+      if (body.studyType === 'General' || body.studyType === 'Azhar')
+        acc.studyType = body.studyType;
       acc.isFirstLogin = false;
     });
     if (!updated) return problem(404, 'UNKNOWN_ERROR', 'User not found.');
@@ -455,6 +468,11 @@ export const studentHandlers = [
         role: updated.role,
         gender: updated.gender,
         avatarKey: updated.avatarKey,
+        governorateId: updated.governorateId,
+        cityId: updated.cityId,
+        schoolName: updated.schoolName,
+        grade: updated.grade,
+        studyType: updated.studyType,
         leaderboardOptIn: updated.leaderboardOptIn,
         totalPoints: updated.totalPoints,
         isFirstLogin: updated.isFirstLogin,

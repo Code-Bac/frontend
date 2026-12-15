@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../../../app/providers/AuthProvider';
 import { adminApi } from '../api/adminApi';
 import type {
@@ -38,6 +38,7 @@ export function useAdminDashboardQuery() {
 
 export function useAdminUsersQuery(filters: {
   role?: string;
+  accountStatus?: string;
   search?: string;
   page?: number;
   pageSize?: number;
@@ -45,6 +46,7 @@ export function useAdminUsersQuery(filters: {
   return useQuery({
     queryKey: adminKeys.users(filters),
     queryFn: () => adminApi.getUsers(filters),
+    placeholderData: keepPreviousData,
   });
 }
 
@@ -100,6 +102,7 @@ export function useAdminContentListQuery(
     queryKey: adminKeys.contentList(type, filters),
     queryFn: () => adminApi.getContentList(type, filters),
     enabled,
+    placeholderData: keepPreviousData,
   });
 }
 
@@ -232,6 +235,7 @@ export function useDiscardAiDraftMutation() {
 
 export function useAdminCommunityPostsQuery(filters: {
   lessonId?: string;
+  resolution?: 'unanswered' | 'resolved';
   search?: string;
   page?: number;
   pageSize?: number;
@@ -239,6 +243,7 @@ export function useAdminCommunityPostsQuery(filters: {
   return useQuery({
     queryKey: adminKeys.communityPosts(filters),
     queryFn: () => adminApi.getCommunityPosts(filters),
+    placeholderData: keepPreviousData,
   });
 }
 
@@ -257,6 +262,7 @@ export function useDeleteCommunityItemMutation() {
 
 export function useAdminAuditLogsQuery(filters: {
   entityType?: string;
+  action?: string;
   search?: string;
   page?: number;
   pageSize?: number;
@@ -264,6 +270,7 @@ export function useAdminAuditLogsQuery(filters: {
   return useQuery({
     queryKey: adminKeys.auditLogs(filters),
     queryFn: () => adminApi.getAuditLogs(filters),
+    placeholderData: keepPreviousData,
   });
 }
 
@@ -271,6 +278,7 @@ export function useAdminAiSourcesQuery(page: number) {
   return useQuery({
     queryKey: adminKeys.aiSources(page),
     queryFn: () => adminApi.getAiSources({ page, pageSize: 10 }),
+    placeholderData: keepPreviousData,
   });
 }
 

@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { Award, MessageSquare, Search, Trash2 } from 'lucide-react';
+import { Award, MessageSquare, RotateCcw, Search, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../../../app/providers/ToastProvider';
 import {
   Button,
   Card,
   Chip,
+  ClayAvatar,
   ConfirmModal,
   EmptyState,
   ErrorState,
@@ -15,7 +16,8 @@ import {
   Skeleton,
 } from '../../../components/ui';
 import { getApiErrorMessage } from '../../../lib/api/errorMessages';
-import { formatDateTime } from '../../../lib/utils/format';
+import { cn } from '../../../lib/utils/cn';
+import { formatDateTime, pickLocalized } from '../../../lib/utils/format';
 import {
   useAdminCommunityPostsQuery,
   useAdminReferencesQuery,
@@ -31,17 +33,33 @@ export function AdminCommunityPage() {
 
   const [search, setSearch] = useState('');
   const [lessonId, setLessonId] = useState('All');
+  const [resolutionFilter, setResolutionFilter] = useState<'all' | 'unanswered' | 'resolved'>(
+    'all',
+  );
   const [page, setPage] = useState(1);
   const [deleteTarget, setDeleteTarget] = useState<DeleteTarget | null>(null);
 
   const refsQuery = useAdminReferencesQuery();
   const postsQuery = useAdminCommunityPostsQuery({
     lessonId: lessonId === 'All' ? undefined : lessonId,
+    resolution: resolutionFilter === 'all' ? undefined : resolutionFilter,
     search: search.trim() || undefined,
     page,
     pageSize: 8,
   });
   const deleteMutation = useDeleteCommunityItemMutation();
+
+  const visiblePosts = postsQuery.data?.items ?? [];
+
+  const hasActiveFilters =
+    Boolean(search.trim()) || lessonId !== 'All' || resolutionFilter !== 'all';
+
+  const handleClearFilters = () => {
+    setSearch('');
+    setLessonId('All');
+    setResolutionFilter('all');
+    setPage(1);
+  };
 
   const handleConfirmDelete = async () => {
     if (!deleteTarget) return;
@@ -70,7 +88,42 @@ export function AdminCommunityPage() {
       </div>
 
       {/* Filters */}
-      <Card padding="md">
+      <Card padding="md" className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap gap-1.5">
+            {(['all', 'unanswered', 'resolved'] as const).map((key) => (
+              <button
+                key={key}
+                type="button"
+                aria-pressed={resolutionFilter === key}
+                onClick={() => {
+                  setResolutionFilter(key);
+                  setPage(1);
+                }}
+                className={cn(
+                  'rounded-full px-3 py-1 text-xs font-bold transition-colors cursor-pointer',
+                  resolutionFilter === key
+                    ? 'bg-[var(--bezel)] text-[var(--text-on-bezel)]'
+                    : 'bg-[var(--surface-subtle)] text-[var(--text-secondary)] hover:text-[var(--text)]',
+                )}
+              >
+                {t(`community.filters.${key}`)}
+              </button>
+            ))}
+          </div>
+          {hasActiveFilters && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              leftIcon={<RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />}
+              onClick={handleClearFilters}
+            >
+              {t('common.clearFilters')}
+            </Button>
+          )}
+        </div>
+
         <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
           <div className="sm:col-span-8">
             <Input
@@ -94,7 +147,10 @@ export function AdminCommunityPage() {
               }}
               options={[
                 { value: 'All', label: t('community.allLessons') },
-                ...(refsQuery.data?.lessons ?? []).map((l) => ({ value: l.id, label: l.title })),
+                ...(refsQuery.data?.lessons ?? []).map((l) => ({
+                  value: l.id,
+                  label: pickLocalized(l.title, l.titleAr, i18n.language),
+                })),
               ]}
             />
           </div>
@@ -108,15 +164,18 @@ export function AdminCommunityPage() {
         </div>
       ) : postsQuery.isError ? (
         <ErrorState onRetry={() => void postsQuery.refetch()} />
-      ) : (postsQuery.data?.items.length ?? 0) === 0 ? (
+      ) : visiblePosts.length === 0 ? (
         <EmptyState title={t('community.emptyTitle')} description={t('community.emptyDesc')} />
       ) : (
         <div className="space-y-4">
-          {postsQuery.data!.items.map((post) => (
+          {visiblePosts.map((post) => (
             <Card key={post.id} padding="lg" className="space-y-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="space-y-1.5 min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
+                    <span className="h-7 w-7 overflow-hidden rounded-full bg-[var(--ice-halo-surface)] shrink-0">
+                      <ClayAvatar avatarKey="youssef" className="h-7 w-7" />
+                    </span>
                     <span className="font-bold text-xs text-[var(--text)]">{post.authorName}</span>
                     {post.lessonTitle && (
                       <Chip variant="ice" size="sm">
@@ -127,7 +186,7 @@ export function AdminCommunityPage() {
                       <MessageSquare className="h-3 w-3 me-1 inline" aria-hidden="true" />
                       {t('community.answersCount', { count: post.answerCount })}
                     </Chip>
-                    <span className="font-mono text-[11px] text-[var(--text-muted)]">
+                    <span className="text-[11px] tabular-nums text-[var(--text-muted)]">
                       {formatDateTime(post.createdAt, i18n.language)}
                     </span>
                   </div>
@@ -168,7 +227,7 @@ export function AdminCommunityPage() {
                               {t('community.bestAnswerBadge')}
                             </Chip>
                           )}
-                          <span className="font-mono text-[11px] text-[var(--text-muted)]">
+                          <span className="text-[11px] tabular-nums text-[var(--text-muted)]">
                             {formatDateTime(ans.createdAt, i18n.language)}
                           </span>
                         </div>

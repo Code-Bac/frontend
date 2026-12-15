@@ -14,7 +14,7 @@
     "workspaceLabel": "Admin Studio",
     "navLabel": "Admin navigation",
     "openMenu": "Open menu",
-    "phase3Notice": "Admin pages (A1–A10) are live."
+    "footerNote": "Curriculum edits are saved as pending revisions for Reviewer approval."
   },
   "dashboardTitle": "Admin Dashboard",
   "common": {
@@ -29,7 +29,8 @@
     "delete": "Delete",
     "restore": "Restore",
     "view": "View",
-    "backToContent": "Back to Content Manager"
+    "backToContent": "Back to Content Manager",
+    "clearFilters": "Clear filters"
   },
   "status": {
     "Published": "Published",
@@ -88,10 +89,11 @@
       "communityPosts": "Community Posts"
     },
     "pipelineTitle": "Curriculum Revision Pipeline",
-    "pipelineSubtitle": "Live distribution across all 10 educational content types",
+    "pipelineSubtitle": "Live distribution across all 10 educational content types — click any bar to open",
     "pipelineLegendPublished": "Published",
     "pipelineLegendPending": "Pending",
     "pipelineLegendChanges": "Changes Req.",
+    "pipelineTotalBadge": "Total: {{count}}",
     "quickActionsTitle": "Quick Admin Actions",
     "actions": {
       "newLesson": "Create New Lesson",
@@ -112,6 +114,8 @@
     "createReviewer": "Create Reviewer",
     "searchPlaceholder": "Search by name or email...",
     "roleFilter": "Filter by role",
+    "statusFilter": "Account status",
+    "allStatuses": "All Statuses",
     "roles": {
       "All": "All Roles",
       "Student": "Student",
@@ -169,6 +173,8 @@
     "title": "Content Manager",
     "subtitle": "All educational creates and edits are saved as pending revisions until a Reviewer approves them.",
     "newButton": "New {{type}}",
+    "itemsCount": "{{count}} items",
+    "reviewerNotePrefix": "Reviewer note:",
     "searchPlaceholder": "Search title or parent...",
     "statusFilter": "Revision status",
     "columns": {
@@ -200,6 +206,8 @@
     "editTitle": "Edit {{type}}",
     "pendingNotice": "Saving creates a pending revision and submits it for Reviewer approval. Published items remain live for students until approved.",
     "saveAndSubmit": "Save & Submit for Review",
+    "validationSummary": "{{count}} fields need attention above before submitting.",
+    "unsavedChanges": "Unsaved edits",
     "livePreview": "Live Markdown Preview",
     "markdownSource": "Markdown Source",
     "splitView": "Split View",
@@ -310,6 +318,11 @@
     "generateButton": "Generate Drafts",
     "generatedToast": "Generated {{count}} curriculum-bounded draft questions.",
     "curriculumBoundedBadge": "Curriculum-Bounded Draft",
+    "filters": {
+      "all": "All ({{count}})",
+      "draft": "Drafts ({{count}})",
+      "submitted": "Submitted ({{count}})"
+    },
     "editDraft": "Edit Draft",
     "saveDraftEdit": "Done Editing",
     "submitRevision": "Submit as Question Revision",
@@ -327,6 +340,11 @@
     "searchPlaceholder": "Search posts, answers, or authors...",
     "lessonFilter": "Filter by lesson",
     "allLessons": "All Lessons",
+    "filters": {
+      "all": "All Posts",
+      "unanswered": "Unanswered",
+      "resolved": "Best Answer"
+    },
     "answersCount": "{{count}} answers",
     "bestAnswerBadge": "Best Answer",
     "deletePost": "Delete Post",
@@ -346,10 +364,42 @@
     "subtitle": "Immutable ledger of administrative and review actions across CodeBac.",
     "searchPlaceholder": "Search actor, action, or entity...",
     "entityFilter": "Entity Type",
+    "actionFilter": "Action Type",
+    "allActions": "All Actions",
+    "actions": {
+      "APPROVE_REVISION": "Approved & Published",
+      "REQUEST_CHANGES": "Changes Requested",
+      "SUBMIT_REVISION": "Submitted Revision",
+      "RESUBMIT_REVISION": "Resubmitted Revision",
+      "CREATE_CONTENT": "Created Content",
+      "SOFT_DELETE": "Soft Deleted",
+      "RESTORE_CONTENT": "Restored Content",
+      "SUSPEND_USER": "Suspended User",
+      "BAN_USER": "Banned User",
+      "REACTIVATE_USER": "Reactivated User",
+      "PROMOTE_REVIEWER": "Promoted to Reviewer",
+      "CREATE_REVIEWER": "Created Reviewer",
+      "DELETE_POST": "Deleted Post",
+      "DELETE_ANSWER": "Deleted Answer",
+      "ADD_AI_SOURCE": "Added AI Source",
+      "REMOVE_AI_SOURCE": "Removed AI Source",
+      "GENERATE_AI_QUESTIONS": "Generated AI Drafts"
+    },
     "entities": {
       "users": "Users",
       "community": "Community",
-      "ai-sources": "AI Sources"
+      "ai-sources": "AI Sources",
+      "revisions": "Revisions",
+      "subjects": "Subjects",
+      "units": "Units",
+      "lessons": "Lessons",
+      "questions": "Questions",
+      "resources": "Resources",
+      "summaries": "Summaries",
+      "exercises": "Exercises",
+      "quizzes": "Quizzes",
+      "mock-exams": "Mock Exams",
+      "glossary": "Glossary"
     },
     "columns": {
       "time": "Timestamp",
@@ -363,6 +413,11 @@
   "aiSources": {
     "title": "AI Knowledge Sources",
     "subtitle": "Manage the approved curriculum textbooks, rubrics, and notes indexed by the AI RAG pipeline.",
+    "summary": {
+      "indexed": "Indexed Sources",
+      "totalChunks": "Total RAG Chunks",
+      "pending": "Indexing / Pending"
+    },
     "addTitle": "Add Curriculum Knowledge Source",
     "titleLabel": "Source Title",
     "titlePlaceholder": "e.g. Secondary 2 Algorithms Official Errata 2026",
@@ -395,33 +450,7 @@
   "profile": {
     "title": "Admin Profile",
     "subtitle": "Manage your administrator identity, password, display preferences, and account access.",
-    "accountSection": "Admin Account Details",
     "roleBadge": "Role: Admin",
-    "fullNameLabel": "Full name",
-    "emailLabel": "Email address",
-    "genderLabel": "Gender (optional)",
-    "genderOptions": {
-      "unset": "Prefer not to say",
-      "Male": "Male",
-      "Female": "Female"
-    },
-    "saveProfile": "Save Changes",
-    "savedToast": "Profile updated.",
-    "validationName": "Full name must be at least 2 characters.",
-    "preferencesSection": "Studio Language & Theme",
-    "languageLabel": "Interface Language",
-    "themeLabel": "Color Theme",
-    "securitySection": "Change Password",
-    "currentPassword": "Current password",
-    "newPassword": "New password",
-    "confirmPassword": "Confirm new password",
-    "changePassword": "Update Password",
-    "passwordChanged": "Password updated.",
-    "validationCurrentPw": "Enter your current password.",
-    "validationConfirmPw": "Confirm your new password.",
-    "dangerSection": "Danger Zone",
-    "dangerDesc": "Permanently deactivate and anonymize your account.",
-    "deleteAccount": "Delete My Account",
     "deleteConfirmTitle": "Delete your Admin account?",
     "deleteConfirmDesc": "This action anonymizes your account and signs you out immediately."
   }

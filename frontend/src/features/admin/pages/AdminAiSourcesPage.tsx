@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Database, Plus, Trash2 } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { CheckCircle2, Clock3, Database, Layers, Plus, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../../../app/providers/ToastProvider';
 import {
@@ -36,6 +36,16 @@ export function AdminAiSourcesPage() {
   const sourcesQuery = useAdminAiSourcesQuery(page);
   const createMutation = useCreateAiSourceMutation();
   const deleteMutation = useDeleteAiSourceMutation();
+
+  const ragStats = useMemo(() => {
+    const list = sourcesQuery.data?.items ?? [];
+    const indexed = list.filter((s) => s.indexingStatus === 'Indexed').length;
+    const pending = list.filter(
+      (s) => s.indexingStatus === 'Pending' || s.indexingStatus === 'Indexing',
+    ).length;
+    const totalChunks = list.reduce((sum, s) => sum + s.chunksCount, 0);
+    return { indexed, pending, totalChunks };
+  }, [sourcesQuery.data?.items]);
 
   const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -98,7 +108,7 @@ export function AdminAiSourcesPage() {
       key: 'chunks',
       header: t('aiSources.columns.chunks'),
       render: (row) => (
-        <span className="font-mono text-xs font-bold text-[var(--text-secondary)]">
+        <span className="text-xs font-bold tabular-nums text-[var(--text-secondary)]">
           {t('aiSources.chunksCount', { count: row.chunksCount })}
         </span>
       ),
@@ -107,7 +117,7 @@ export function AdminAiSourcesPage() {
       key: 'updated',
       header: t('aiSources.columns.updated'),
       render: (row) => (
-        <span className="font-mono text-xs text-[var(--text-muted)]">
+        <span className="text-xs tabular-nums text-[var(--text-muted)]">
           {formatDate(row.updatedAt, i18n.language)}
         </span>
       ),
@@ -136,6 +146,55 @@ export function AdminAiSourcesPage() {
           {t('aiSources.title')}
         </h1>
         <p className="text-sm text-[var(--text-secondary)]">{t('aiSources.subtitle')}</p>
+      </div>
+
+      {/* RAG Health Summary Strip */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <Card padding="md">
+          <div className="flex items-center justify-between gap-3">
+            <div className="space-y-1">
+              <span className="text-xs font-extrabold text-[var(--text-muted)]">
+                {t('aiSources.summary.indexed')}
+              </span>
+              <div className="text-2xl font-extrabold font-mono text-[var(--text)]" dir="ltr">
+                {ragStats.indexed}
+              </div>
+            </div>
+            <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[var(--success-surface)] text-[var(--success-ink)]">
+              <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
+            </span>
+          </div>
+        </Card>
+        <Card padding="md">
+          <div className="flex items-center justify-between gap-3">
+            <div className="space-y-1">
+              <span className="text-xs font-extrabold text-[var(--text-muted)]">
+                {t('aiSources.summary.totalChunks')}
+              </span>
+              <div className="text-2xl font-extrabold font-mono text-[var(--text)]" dir="ltr">
+                {ragStats.totalChunks.toLocaleString('en-US')}
+              </div>
+            </div>
+            <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[var(--ice-halo-surface)] text-[var(--ice-halo-ink)]">
+              <Layers className="h-5 w-5" aria-hidden="true" />
+            </span>
+          </div>
+        </Card>
+        <Card padding="md">
+          <div className="flex items-center justify-between gap-3">
+            <div className="space-y-1">
+              <span className="text-xs font-extrabold text-[var(--text-muted)]">
+                {t('aiSources.summary.pending')}
+              </span>
+              <div className="text-2xl font-extrabold font-mono text-[var(--text)]" dir="ltr">
+                {ragStats.pending}
+              </div>
+            </div>
+            <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[var(--butter-surface)] text-[var(--butter-ink)]">
+              <Clock3 className="h-5 w-5" aria-hidden="true" />
+            </span>
+          </div>
+        </Card>
       </div>
 
       {/* Add Source Card */}

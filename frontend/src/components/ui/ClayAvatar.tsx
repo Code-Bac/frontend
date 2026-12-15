@@ -129,6 +129,51 @@ export function ClayAvatar({
           fill={a.hair}
         />
       )}
+      {a.hairStyle === 'long' && (
+        <path
+          d="M20 59 C15 24 30 13 50 14 C73 13 84 27 80 61 L72 73 L69 45 C67 31 60 26 50 27 C39 26 31 32 30 46 L29 73 Z"
+          fill={a.hair}
+        />
+      )}
+      {a.hairStyle === 'hijab' && (
+        <path
+          d="M19 52 C17 16 34 9 50 9 C68 9 83 19 81 52 L88 71 Q69 83 50 76 Q31 84 12 71 Z M28 48 C28 27 37 19 50 19 C64 19 72 28 72 48 L68 59 Q50 67 32 59 Z"
+          fill={a.hair}
+          fillRule="evenodd"
+        />
+      )}
+      {a.hairStyle === 'braids' && (
+        <>
+          <path
+            d="M22 47 C20 22 34 14 50 14 C68 14 80 24 78 48 L73 69 L65 49 C62 31 57 26 50 27 C41 26 35 33 34 49 L29 69 Z"
+            fill={a.hair}
+          />
+          <path d="M25 47 Q16 59 25 72 Q18 82 29 91 Q37 81 30 72 Q38 60 32 49 Z" fill={a.hair} />
+          <path d="M75 47 Q84 59 75 72 Q82 82 71 91 Q63 81 70 72 Q62 60 68 49 Z" fill={a.hair} />
+        </>
+      )}
+      {a.hairStyle === 'spiky' && (
+        <path
+          d="M24 43 L20 29 L34 34 L33 18 L45 29 L53 13 L59 29 L74 20 L68 36 L80 34 L76 47 C69 34 61 30 50 30 C39 30 30 35 24 43 Z"
+          fill={a.hair}
+        />
+      )}
+      {a.hairStyle === 'afro' && (
+        <>
+          <circle cx="31" cy="29" r="12" fill={a.hair} />
+          <circle cx="43" cy="19" r="13" fill={a.hair} />
+          <circle cx="58" cy="18" r="13" fill={a.hair} />
+          <circle cx="70" cy="29" r="12" fill={a.hair} />
+          <circle cx="25" cy="39" r="9" fill={a.hair} />
+          <circle cx="75" cy="39" r="9" fill={a.hair} />
+        </>
+      )}
+      {a.hairStyle === 'cap' && (
+        <>
+          <path d="M24 39 C25 18 38 13 52 14 C67 14 76 23 76 40 Z" fill={a.hair} />
+          <path d="M23 37 Q51 31 78 39 Q69 47 28 45 Z" fill={a.outfit} />
+        </>
+      )}
 
       {crown && (
         <path

@@ -175,6 +175,7 @@ export const adminHandlers = [
 
     const url = new URL(request.url);
     const role = (url.searchParams.get('role') || '').trim();
+    const accountStatus = (url.searchParams.get('accountStatus') || '').trim();
     const search = (url.searchParams.get('search') || '').trim().toLowerCase();
     const page = Math.max(1, Number(url.searchParams.get('page') || 1));
     const pageSize = Math.max(1, Number(url.searchParams.get('pageSize') || 10));
@@ -182,6 +183,9 @@ export const adminHandlers = [
     let items = getMockAccounts().map(toAdminUser);
     if (role && role !== 'All') {
       items = items.filter((u) => u.role === role);
+    }
+    if (accountStatus && accountStatus !== 'All') {
+      items = items.filter((u) => u.accountStatus === accountStatus);
     }
     if (search) {
       items = items.filter(
@@ -435,7 +439,9 @@ export const adminHandlers = [
       items = items.filter(
         (item) =>
           item.title.toLowerCase().includes(search) ||
-          item.parentTitle.toLowerCase().includes(search),
+          (item.titleAr || '').toLowerCase().includes(search) ||
+          item.parentTitle.toLowerCase().includes(search) ||
+          (item.parentTitleAr || '').toLowerCase().includes(search),
       );
     }
 
@@ -488,7 +494,9 @@ export const adminHandlers = [
       id: contentId,
       contentType: rawType,
       title: meta.title,
+      titleAr: meta.titleAr,
       parentTitle: meta.parentTitle,
+      parentTitleAr: meta.parentTitleAr,
       revisionStatus: 'PendingReview',
       latestRevisionId: revisionId,
       isDeleted: false,
@@ -569,7 +577,9 @@ export const adminHandlers = [
     const meta = resolveParentTitle(rawType, body, s);
 
     item.title = meta.title;
+    item.titleAr = meta.titleAr;
     item.parentTitle = meta.parentTitle;
+    item.parentTitleAr = meta.parentTitleAr;
     item.summaryMeta = meta.summaryMeta;
     item.latestRevisionId = revisionId;
     item.revisionStatus = 'PendingReview';
@@ -834,6 +844,7 @@ export const adminHandlers = [
 
     const url = new URL(request.url);
     const entityType = (url.searchParams.get('entityType') || '').trim();
+    const action = (url.searchParams.get('action') || '').trim();
     const search = (url.searchParams.get('search') || '').trim().toLowerCase();
     const page = Math.max(1, Number(url.searchParams.get('page') || 1));
     const pageSize = Math.max(1, Number(url.searchParams.get('pageSize') || 10));
@@ -842,12 +853,16 @@ export const adminHandlers = [
     if (entityType && entityType !== 'All') {
       items = items.filter((l) => l.entityType === entityType);
     }
+    if (action && action !== 'All') {
+      items = items.filter((l) => l.action === action);
+    }
     if (search) {
       items = items.filter(
         (l) =>
           l.actorName.toLowerCase().includes(search) ||
           l.action.toLowerCase().includes(search) ||
           (l.entityTitle || '').toLowerCase().includes(search) ||
+          (l.entityTitleAr || '').toLowerCase().includes(search) ||
           l.entityId.toLowerCase().includes(search),
       );
     }

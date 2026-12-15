@@ -70,12 +70,16 @@ export interface AdminContentListItem {
   id: string;
   contentType: AdminContentType;
   title: string;
+  titleAr?: string;
   parentTitle: string;
+  parentTitleAr?: string;
   revisionStatus: RevisionStatus;
   latestRevisionId: string | null;
   isDeleted: boolean;
   updatedAt: string;
   summaryMeta?: string;
+  reviewerFeedback?: string | null;
+  reviewerFeedbackAr?: string | null;
 }
 
 export type PagedAdminContent = PaginatedResponse<AdminContentListItem>;
@@ -216,6 +220,7 @@ export interface AdminRevisionDetail {
   revisionNumber: number;
   status: RevisionStatus;
   reviewerFeedback: string | null;
+  reviewerFeedbackAr?: string | null;
   reviewedAt: string | null;
   createdAt: string;
   contentData: AdminContentDataMap[AdminContentType];
@@ -301,6 +306,7 @@ export interface AdminAuditLogItem {
   entityType: string;
   entityId: string;
   entityTitle?: string;
+  entityTitleAr?: string;
   loggedAt: string;
 }
 

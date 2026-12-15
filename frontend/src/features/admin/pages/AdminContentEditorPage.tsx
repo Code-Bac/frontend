@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeft, Info, Send } from 'lucide-react';
+import { AlertCircle, ArrowLeft, Info, Send } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useToast } from '../../../app/providers/ToastProvider';
@@ -45,7 +45,9 @@ function EditorFormInner({
 
   const [formData, setFormData] = useState<AdminContentDataMap[AdminContentType]>(initialData);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [isDirty, setIsDirty] = useState(false);
   const saveMutation = useSaveAndSubmitContentMutation(contentType, itemId);
+  const errorCount = Object.keys(errors).length;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -79,6 +81,7 @@ function EditorFormInner({
           value={formData}
           onChange={(next) => {
             setFormData(next);
+            setIsDirty(true);
             if (Object.keys(errors).length > 0) setErrors({});
           }}
           refs={refs}
@@ -86,20 +89,39 @@ function EditorFormInner({
         />
       </Card>
 
-      <div className="flex flex-wrap items-center justify-end gap-3">
-        <Link
-          to={`/admin/content/${contentType}`}
-          className={buttonClasses({ variant: 'ghost', size: 'md' })}
+      {errorCount > 0 && (
+        <div
+          role="alert"
+          className="flex items-center gap-2 rounded-2xl border border-[var(--danger-border)] bg-[var(--danger-surface)] px-4 py-3 text-xs font-bold text-[var(--danger-ink)]"
         >
-          {t('common.cancel')}
-        </Link>
-        <Button
-          type="submit"
-          loading={saveMutation.isPending}
-          leftIcon={<Send className="h-4 w-4" aria-hidden="true" />}
-        >
-          {t('editor.saveAndSubmit')}
-        </Button>
+          <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>{t('editor.validationSummary', { count: errorCount })}</span>
+        </div>
+      )}
+
+      <div className="sticky bottom-3 z-20 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)]/95 p-3 shadow-bento backdrop-blur-sm">
+        <div>
+          {isDirty && (
+            <Chip variant="butter" size="sm">
+              {t('editor.unsavedChanges')}
+            </Chip>
+          )}
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <Link
+            to={`/admin/content/${contentType}`}
+            className={buttonClasses({ variant: 'ghost', size: 'md' })}
+          >
+            {t('common.cancel')}
+          </Link>
+          <Button
+            type="submit"
+            loading={saveMutation.isPending}
+            leftIcon={<Send className="h-4 w-4" aria-hidden="true" />}
+          >
+            {t('editor.saveAndSubmit')}
+          </Button>
+        </div>
       </div>
     </form>
   );

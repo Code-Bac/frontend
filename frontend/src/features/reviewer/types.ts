@@ -6,13 +6,17 @@ export interface ReviewerRevisionQueueItem {
   contentType: AdminContentType;
   contentId: string | null;
   title: string;
+  titleAr?: string;
   parentTitle: string;
+  parentTitleAr?: string;
   revisionNumber: number;
+  isNewContent?: boolean;
   status: RevisionStatus;
   createdByName: string;
   createdAt: string;
   reviewedAt: string | null;
   reviewerFeedback: string | null;
+  reviewerFeedbackAr?: string | null;
 }
 
 export interface ReviewerQueueResponse extends PaginatedResponse<ReviewerRevisionQueueItem> {
@@ -21,6 +25,7 @@ export interface ReviewerQueueResponse extends PaginatedResponse<ReviewerRevisio
     changesRequested: number;
     published: number;
   };
+  nextPendingRevisionId?: string | null;
 }
 
 export interface RevisionDiffEntry {
@@ -35,7 +40,9 @@ export interface ReviewerRevisionDetail {
   contentType: AdminContentType;
   contentId: string | null;
   title: string;
+  titleAr?: string;
   parentTitle: string;
+  parentTitleAr?: string;
   revisionNumber: number;
   status: RevisionStatus;
   isNewContent: boolean;
@@ -43,6 +50,7 @@ export interface ReviewerRevisionDetail {
   createdAt: string;
   reviewedAt: string | null;
   reviewerFeedback: string | null;
+  reviewerFeedbackAr?: string | null;
   contentData: AdminContentDataMap[AdminContentType];
   publishedData: AdminContentDataMap[AdminContentType] | null;
   diffFields: RevisionDiffEntry[];

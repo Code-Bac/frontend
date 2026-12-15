@@ -290,15 +290,60 @@ describe('Admin Portal Pages (A1-A10)', () => {
     expect(await screen.findByText('Knowledge source removed.')).toBeInTheDocument();
   });
 
-  it('renders Arabic RTL Admin Dashboard labels cleanly', async () => {
+  it('renders Arabic RTL Admin Dashboard labels and localized audit log chips cleanly', async () => {
     renderAdminRoute('/admin');
     expect(await screen.findByRole('heading', { name: 'Admin Dashboard' })).toBeInTheDocument();
 
     await i18n.changeLanguage('ar');
-    expect(await screen.findByRole('heading', { name: 'لوحة تحكم الإدارة' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'لوحة تحكم الـ Admin' })).toBeInTheDocument();
     expect(document.documentElement.getAttribute('dir')).toBe('rtl');
-    expect(screen.getByText('تجريبي')).toBeInTheDocument();
+    expect(screen.getByText('Mocks')).toBeInTheDocument();
+    expect(await screen.findByText('طلب تعديلات')).toBeInTheDocument();
     await i18n.changeLanguage('en');
+  });
+
+  it('collapses and persists the portal bezel rail via localStorage', async () => {
+    window.localStorage.removeItem('codebac.portalRailCollapsed');
+    const user = userEvent.setup();
+    renderAdminRoute('/admin');
+
+    expect(await screen.findByRole('heading', { name: 'Admin Dashboard' })).toBeInTheDocument();
+    const sidebar = document.getElementById('portal-sidebar');
+    expect(sidebar).toHaveAttribute('data-collapsed', 'false');
+
+    await user.click(screen.getByRole('button', { name: 'Collapse sidebar' }));
+    expect(sidebar).toHaveAttribute('data-collapsed', 'true');
+    expect(window.localStorage.getItem('codebac.portalRailCollapsed')).toBe('true');
+
+    await user.click(screen.getByRole('button', { name: 'Expand sidebar' }));
+    expect(sidebar).toHaveAttribute('data-collapsed', 'false');
+    expect(window.localStorage.getItem('codebac.portalRailCollapsed')).toBe('false');
+  });
+
+  it('A2 filters users by account status and resets via clear filters', async () => {
+    const user = userEvent.setup();
+    renderAdminRoute('/admin/users');
+
+    expect(await screen.findByRole('heading', { name: 'Users & Reviewers' })).toBeInTheDocument();
+    await user.selectOptions(screen.getByLabelText('Account status'), 'Suspended');
+    await waitFor(() => {
+      expect(within(screen.getByRole('table')).getByText('Karim Nabil')).toBeInTheDocument();
+    });
+
+    await user.click(screen.getByRole('button', { name: 'Clear filters' }));
+    await waitFor(() => {
+      expect(within(screen.getByRole('table')).getByText('Youssef Adel')).toBeInTheDocument();
+    });
+  });
+
+  it('A3 shows inline Reviewer feedback snippet on ChangesRequested content rows', async () => {
+    renderAdminRoute('/admin/content/lessons?status=ChangesRequested');
+
+    expect(await screen.findByRole('heading', { name: 'Content Manager' })).toBeInTheDocument();
+    const table = await screen.findByRole('table');
+    expect(within(table).getByText('Recursion Base Cases & Call Stack')).toBeInTheDocument();
+    expect(within(table).getByText(/Reviewer note:/i)).toBeInTheDocument();
+    expect(within(table).getByText(/fact\(4\)/i)).toBeInTheDocument();
   });
 
   it('A10 updates Admin profile without student-only linking code UI', async () => {

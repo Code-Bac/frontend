@@ -38,8 +38,13 @@ export const adminApi = {
   getDashboard: () => apiRequest<AdminDashboardSummary>('/admin/dashboard'),
 
   // A2: Users
-  getUsers: (params: { role?: string; search?: string; page?: number; pageSize?: number }) =>
-    apiRequest<PagedAdminUsers>(`/admin/users${qs(params)}`),
+  getUsers: (params: {
+    role?: string;
+    accountStatus?: string;
+    search?: string;
+    page?: number;
+    pageSize?: number;
+  }) => apiRequest<PagedAdminUsers>(`/admin/users${qs(params)}`),
 
   suspendUser: (userId: string) =>
     apiRequest<AdminUserItem>(`/admin/users/${userId}/suspend`, { method: 'POST' }),
@@ -128,6 +133,7 @@ export const adminApi = {
   // A7: Community Moderation
   getCommunityPosts: (params: {
     lessonId?: string;
+    resolution?: 'unanswered' | 'resolved';
     search?: string;
     page?: number;
     pageSize?: number;
@@ -142,6 +148,7 @@ export const adminApi = {
   // A8: Audit Log
   getAuditLogs: (params: {
     entityType?: string;
+    action?: string;
     search?: string;
     page?: number;
     pageSize?: number;

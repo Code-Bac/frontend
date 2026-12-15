@@ -154,6 +154,8 @@ export const LANDING_LEADERBOARD: Record<'week' | 'all', LandingLeaderboardEntry
     },
     { rank: 5, name: { en: 'Mariam Hassan', ar: 'مريم حسن' }, avatar: 'mariam', points: 960 },
     { rank: 6, name: { en: 'Karim Nabil', ar: 'كريم نبيل' }, avatar: 'karim', points: 840 },
+    { rank: 7, name: { en: 'Nourhan Ali', ar: 'نورهان علي' }, avatar: 'nourhan', points: 790 },
+    { rank: 8, name: { en: 'Ziad Ashraf', ar: 'زياد أشرف' }, avatar: 'omar', points: 720 },
   ],
   all: [
     { rank: 1, name: { en: 'Nourhan Ali', ar: 'نورهان علي' }, avatar: 'nourhan', points: 3420 },
@@ -168,6 +170,8 @@ export const LANDING_LEADERBOARD: Record<'week' | 'all', LandingLeaderboardEntry
       points: 2480,
       highlight: true,
     },
+    { rank: 7, name: { en: 'Karim Nabil', ar: 'كريم نبيل' }, avatar: 'karim', points: 2310 },
+    { rank: 8, name: { en: 'Ziad Ashraf', ar: 'زياد أشرف' }, avatar: 'omar', points: 2150 },
   ],
 };
 

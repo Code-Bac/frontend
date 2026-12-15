@@ -1,4 +1,4 @@
-import { Users } from 'lucide-react';
+import { ArrowRight, Plus, Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { AccountProfileView } from '../../../components/layout/AccountProfileView';
@@ -20,9 +20,15 @@ export function ParentProfilePage() {
             {t('profile.linkedStudentsTitle', { count: students.length })}
           </h2>
         </div>
-        <Link to="/parent" className={buttonClasses({ variant: 'secondary', size: 'sm' })}>
-          {t('profile.viewDashboard')}
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link to="/parent?link=1" className={buttonClasses({ variant: 'primary', size: 'sm' })}>
+            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{t('profile.linkAnotherBtn')}</span>
+          </Link>
+          <Link to="/parent" className={buttonClasses({ variant: 'secondary', size: 'sm' })}>
+            {t('profile.viewDashboard')}
+          </Link>
+        </div>
       </div>
 
       {students.length === 0 ? (
@@ -30,9 +36,10 @@ export function ParentProfilePage() {
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {students.map((st) => (
-            <div
+            <Link
               key={st.studentId}
-              className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3.5 py-3"
+              to={`/parent?student=${encodeURIComponent(st.studentId)}`}
+              className="group flex items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3.5 py-3 transition-colors hover:border-[var(--brand-teal)] hover:bg-[var(--surface)]"
             >
               <div className="flex items-center gap-2.5 min-w-0">
                 <span className="h-9 w-9 overflow-hidden rounded-full bg-[var(--ice-halo-surface)] shrink-0">
@@ -40,16 +47,24 @@ export function ParentProfilePage() {
                 </span>
                 <div className="min-w-0">
                   <div className="text-sm font-bold text-[var(--text)] truncate">{st.fullName}</div>
-                  <div className="font-mono text-xs text-[var(--text-muted)]">
-                    {st.overallCompletionPercent}% ·{' '}
-                    {t('dashboard.pointsShort', { count: st.totalPoints })}
+                  <div className="text-xs tabular-nums text-[var(--text-muted)]">
+                    <span className="font-mono" dir="ltr">
+                      {st.overallCompletionPercent}%
+                    </span>{' '}
+                    · {t('dashboard.pointsShort', { count: st.totalPoints })}
                   </div>
                 </div>
               </div>
-              <Chip variant="ice" size="sm">
-                {st.badgeLevel}
-              </Chip>
-            </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <Chip variant="ice" size="sm">
+                  {st.badgeLevel}
+                </Chip>
+                <ArrowRight
+                  className="h-4 w-4 text-[var(--text-muted)] transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
+                  aria-hidden="true"
+                />
+              </div>
+            </Link>
           ))}
         </div>
       )}

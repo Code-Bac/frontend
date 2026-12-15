@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { parentApi } from '../api/parentApi';
 
 export const parentKeys = {
@@ -19,6 +19,7 @@ export function useParentStudentDashboardQuery(studentId?: string) {
     queryKey: parentKeys.dashboard(studentId ?? 'none'),
     queryFn: () => parentApi.getStudentDashboard(studentId!),
     enabled: Boolean(studentId),
+    placeholderData: keepPreviousData,
   });
 }
 

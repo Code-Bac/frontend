@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Search } from 'lucide-react';
+import { RotateCcw, Search } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import {
+  Button,
   Card,
   Chip,
   Input,
@@ -11,29 +12,45 @@ import {
   type TableColumn,
 } from '../../../components/ui';
 import { getApiErrorMessage } from '../../../lib/api/errorMessages';
-import { formatDateTime } from '../../../lib/utils/format';
+import { formatDateTime, pickLocalized } from '../../../lib/utils/format';
 import { useAdminAuditLogsQuery } from '../hooks/useAdminQueries';
 import { ADMIN_CONTENT_TYPES, type AdminAuditLogItem } from '../types';
+import {
+  AUDIT_FILTER_ACTIONS,
+  getAuditActionDisplay,
+  getAuditEntityLabel,
+} from '../utils/auditLabels';
 
 export function AdminAuditLogPage() {
   const { t, i18n } = useTranslation('admin');
   const [entityType, setEntityType] = useState('All');
+  const [actionFilter, setActionFilter] = useState('All');
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
 
   const logsQuery = useAdminAuditLogsQuery({
     entityType: entityType === 'All' ? undefined : entityType,
+    action: actionFilter === 'All' ? undefined : actionFilter,
     search: search.trim() || undefined,
     page,
     pageSize: 12,
   });
+
+  const hasActiveFilters = Boolean(search.trim()) || entityType !== 'All' || actionFilter !== 'All';
+
+  const handleClearFilters = () => {
+    setSearch('');
+    setEntityType('All');
+    setActionFilter('All');
+    setPage(1);
+  };
 
   const columns: TableColumn<AdminAuditLogItem>[] = [
     {
       key: 'time',
       header: t('auditLog.columns.time'),
       render: (row) => (
-        <span className="font-mono text-xs text-[var(--text-muted)] whitespace-nowrap">
+        <span className="text-xs tabular-nums text-[var(--text-muted)] whitespace-nowrap">
           {formatDateTime(row.loggedAt, i18n.language)}
         </span>
       ),
@@ -54,11 +71,19 @@ export function AdminAuditLogPage() {
       key: 'action',
       header: t('auditLog.columns.action'),
       isPrimaryMobile: true,
-      render: (row) => (
-        <Chip variant="ice" size="sm">
-          <span className="font-mono">{row.action}</span>
-        </Chip>
-      ),
+      render: (row) => {
+        const meta = getAuditActionDisplay(row.action, t);
+        return (
+          <div className="space-y-0.5">
+            <Chip variant={meta.variant} size="sm">
+              {meta.label}
+            </Chip>
+            <div className="font-mono text-[10px] text-[var(--text-muted)]" dir="ltr">
+              {row.action}
+            </div>
+          </div>
+        );
+      },
     },
     {
       key: 'entity',
@@ -66,10 +91,15 @@ export function AdminAuditLogPage() {
       render: (row) => (
         <div className="space-y-0.5">
           <div className="text-sm font-bold text-[var(--text)]">
-            {row.entityTitle || row.entityId}
+            {row.entityTitle
+              ? pickLocalized(row.entityTitle, row.entityTitleAr, i18n.language)
+              : row.entityId}
           </div>
-          <div className="font-mono text-[11px] text-[var(--text-muted)]">
-            {row.entityType} · {row.entityId}
+          <div className="text-[11px] text-[var(--text-muted)]">
+            <span className="font-bold">{getAuditEntityLabel(row.entityType, t)}</span> ·{' '}
+            <span className="font-mono" dir="ltr">
+              {row.entityId}
+            </span>
           </div>
         </div>
       ),
@@ -87,7 +117,7 @@ export function AdminAuditLogPage() {
 
       <Card padding="md">
         <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
-          <div className="sm:col-span-8">
+          <div className={hasActiveFilters ? 'sm:col-span-4' : 'sm:col-span-6'}>
             <Input
               aria-label={t('auditLog.searchPlaceholder')}
               placeholder={t('auditLog.searchPlaceholder')}
@@ -99,7 +129,7 @@ export function AdminAuditLogPage() {
               }}
             />
           </div>
-          <div className="sm:col-span-4">
+          <div className="sm:col-span-3">
             <Select
               aria-label={t('auditLog.entityFilter')}
               value={entityType}
@@ -119,6 +149,37 @@ export function AdminAuditLogPage() {
               ]}
             />
           </div>
+          <div className="sm:col-span-3">
+            <Select
+              aria-label={t('auditLog.actionFilter')}
+              value={actionFilter}
+              onChange={(e) => {
+                setActionFilter(e.target.value);
+                setPage(1);
+              }}
+              options={[
+                { value: 'All', label: t('auditLog.allActions') },
+                ...AUDIT_FILTER_ACTIONS.map((code) => ({
+                  value: code,
+                  label: getAuditActionDisplay(code, t).label,
+                })),
+              ]}
+            />
+          </div>
+          {hasActiveFilters && (
+            <div className="sm:col-span-2">
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="w-full"
+                leftIcon={<RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />}
+                onClick={handleClearFilters}
+              >
+                {t('common.clearFilters')}
+              </Button>
+            </div>
+          )}
         </div>
       </Card>
 

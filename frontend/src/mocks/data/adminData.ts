@@ -35,7 +35,9 @@ export interface StoredAdminContent<T extends AdminContentType = AdminContentTyp
   id: string;
   contentType: T;
   title: string;
+  titleAr?: string;
   parentTitle: string;
+  parentTitleAr?: string;
   revisionStatus: RevisionStatus;
   latestRevisionId: string | null;
   isDeleted: boolean;
@@ -72,7 +74,9 @@ function createSeedStore(): AdminMockStore {
       id: sub.id,
       contentType: 'subjects',
       title: sub.title,
+      titleAr: sub.titleAr,
       parentTitle: sub.termLabel,
+      parentTitleAr: sub.termLabel,
       revisionStatus: 'Published',
       latestRevisionId: revId,
       isDeleted: false,
@@ -109,7 +113,9 @@ function createSeedStore(): AdminMockStore {
       id: unit.id,
       contentType: 'units',
       title: `Unit ${unit.unitNumber}: ${unit.title}`,
+      titleAr: `الوحدة ${unit.unitNumber}: ${unit.titleAr}`,
       parentTitle: sub?.title ?? 'Baccalaureate CS',
+      parentTitleAr: sub?.titleAr ?? 'بكالوريا علوم الحاسب',
       revisionStatus: 'Published',
       latestRevisionId: revId,
       isDeleted: false,
@@ -150,7 +156,9 @@ function createSeedStore(): AdminMockStore {
       id: lesson.id,
       contentType: 'lessons',
       title: lesson.title,
+      titleAr: lesson.titleAr,
       parentTitle: unit ? `Unit ${unit.unitNumber}: ${unit.title}` : 'Curriculum',
+      parentTitleAr: unit ? `الوحدة ${unit.unitNumber}: ${unit.titleAr}` : 'المنهج',
       revisionStatus: 'Published',
       latestRevisionId: revId,
       isDeleted: false,
@@ -175,7 +183,7 @@ function createSeedStore(): AdminMockStore {
   const lessonChangesData: LessonContentData = {
     unitId: 'unit-3',
     title: 'Recursion Base Cases & Call Stack',
-    titleAr: 'الاستدعاء الذاتي ومكدس الاستدعاءات',
+    titleAr: 'الـ Recursion والـ Call Stack',
     orderNumber: 2,
     estimatedDuration: 25,
     textbookReference: 'Secondary 2 Part 1, p. 18',
@@ -188,7 +196,9 @@ function createSeedStore(): AdminMockStore {
     id: 'l-recursion-draft',
     contentType: 'lessons',
     title: lessonChangesData.title,
+    titleAr: lessonChangesData.titleAr,
     parentTitle: 'Unit 3: Searching Algorithms & Complexity',
+    parentTitleAr: 'الوحدة 3: خوارزميات البحث والـ Complexity',
     revisionStatus: 'ChangesRequested',
     latestRevisionId: lessonChangesRevId,
     isDeleted: false,
@@ -204,6 +214,8 @@ function createSeedStore(): AdminMockStore {
     status: 'ChangesRequested',
     reviewerFeedback:
       'Please add a step-by-step call stack trace table for fact(4) and link the Stack Overflow risk note before approval.',
+    reviewerFeedbackAr:
+      'يا ريت تضيف جدول تتبع خطوة بخطوة لـ fact(4) وتوضّح خطر الـ Stack Overflow قبل ما نعتمد الدرس.',
     reviewedAt: '2026-12-08T14:35:00Z',
     createdAt: '2026-12-08T11:20:00Z',
     contentData: lessonChangesData,
@@ -409,7 +421,9 @@ function createSeedStore(): AdminMockStore {
     id: 'q-pending-1',
     contentType: 'questions',
     title: 'How many stars are printed by range(3) nested pattern?',
+    titleAr: 'كام نجمة بتتطبع من loop بتاعة range(3) المتداخلة؟',
     parentTitle: 'Tracing Loops & Factorial Iteration',
+    parentTitleAr: 'تتبع الـ Loops وتكرار الـ Factorial',
     revisionStatus: 'PendingReview',
     latestRevisionId: pendingQuestionRevId,
     isDeleted: false,
@@ -545,7 +559,9 @@ function createSeedStore(): AdminMockStore {
     id: 'quiz-pending-bs',
     contentType: 'quizzes',
     title: pendingQuizData.title,
+    titleAr: 'Quiz إتقان تتبع الـ Binary Search',
     parentTitle: 'Binary Search & Logarithmic Time',
+    parentTitleAr: 'الـ Binary Search وزمن الـ O(log n)',
     revisionStatus: 'PendingReview',
     latestRevisionId: pendingQuizRevId,
     isDeleted: false,
@@ -614,6 +630,7 @@ function createSeedStore(): AdminMockStore {
       entityType: 'lessons',
       entityId: 'l-recursion-draft',
       entityTitle: 'Recursion Base Cases & Call Stack',
+      entityTitleAr: 'الـ Recursion والـ Call Stack',
       loggedAt: '2026-12-08T14:35:00Z',
     },
     {
@@ -625,6 +642,7 @@ function createSeedStore(): AdminMockStore {
       entityType: 'quizzes',
       entityId: 'quiz-pending-bs',
       entityTitle: 'Binary Search Trace Mastery Quiz',
+      entityTitleAr: 'Quiz إتقان تتبع الـ Binary Search',
       loggedAt: '2026-12-09T10:15:00Z',
     },
     {
@@ -636,6 +654,7 @@ function createSeedStore(): AdminMockStore {
       entityType: 'questions',
       entityId: 'q-pending-1',
       entityTitle: 'Nested range(3) star count question',
+      entityTitleAr: 'سؤال عدد النجوم في range(3)',
       loggedAt: '2026-12-09T09:40:00Z',
     },
     {
@@ -647,6 +666,7 @@ function createSeedStore(): AdminMockStore {
       entityType: 'resources',
       entityId: 'res-legacy-1',
       entityTitle: 'Legacy Flowchart Slide Deck (2024)',
+      entityTitleAr: 'سلايدز الـ Flowchart القديمة (2024)',
       loggedAt: '2026-12-04T09:00:00Z',
     },
     {
@@ -669,6 +689,7 @@ function createSeedStore(): AdminMockStore {
       entityType: 'ai-sources',
       entityId: 'src-1',
       entityTitle: 'Egyptian Baccalaureate CS Textbook — Secondary 1',
+      entityTitleAr: 'كتاب الوزارة علوم الحاسب — أولى ثانوي',
       loggedAt: '2026-12-01T09:00:00Z',
     },
   ];
@@ -761,71 +782,97 @@ export function resolveParentTitle(
   type: AdminContentType,
   data: AdminContentDataMap[AdminContentType],
   s: AdminMockStore,
-): { title: string; parentTitle: string; summaryMeta?: string } {
-  const findTitle = (targetType: AdminContentType, id?: string) =>
-    s.content.find((item) => item.contentType === targetType && item.id === id)?.title;
+): {
+  title: string;
+  titleAr?: string;
+  parentTitle: string;
+  parentTitleAr?: string;
+  summaryMeta?: string;
+} {
+  const findItem = (targetType: AdminContentType, id?: string) =>
+    s.content.find((item) => item.contentType === targetType && item.id === id);
 
   switch (type) {
     case 'subjects': {
       const d = data as SubjectContentData;
-      return { title: d.title, parentTitle: d.termLabel || 'Baccalaureate CS' };
+      return {
+        title: d.title,
+        titleAr: d.titleAr?.trim() || undefined,
+        parentTitle: d.termLabel || 'Baccalaureate CS',
+        parentTitleAr: d.termLabel || undefined,
+      };
     }
     case 'units': {
       const d = data as UnitContentData;
+      const parent = findItem('subjects', d.subjectId);
       return {
         title: `Unit ${d.unitNumber}: ${d.title}`,
-        parentTitle: findTitle('subjects', d.subjectId) || 'Subject',
+        titleAr: d.titleAr?.trim() ? `الوحدة ${d.unitNumber}: ${d.titleAr.trim()}` : undefined,
+        parentTitle: parent?.title || 'Subject',
+        parentTitleAr: parent?.titleAr,
       };
     }
     case 'lessons': {
       const d = data as LessonContentData;
+      const parent = findItem('units', d.unitId);
       return {
         title: d.title,
-        parentTitle: findTitle('units', d.unitId) || 'Unit',
+        titleAr: d.titleAr?.trim() || undefined,
+        parentTitle: parent?.title || 'Unit',
+        parentTitleAr: parent?.titleAr,
         summaryMeta: `${d.estimatedDuration} min`,
       };
     }
     case 'questions': {
       const d = data as QuestionContentData;
+      const parent = findItem('lessons', d.lessonId);
       return {
         title: d.questionText.replace(/`/g, '').slice(0, 72),
-        parentTitle: findTitle('lessons', d.lessonId) || 'Lesson',
+        parentTitle: parent?.title || 'Lesson',
+        parentTitleAr: parent?.titleAr,
         summaryMeta: `${d.difficulty} · ${d.questionType}`,
       };
     }
     case 'resources': {
       const d = data as ResourceContentData;
+      const parent = findItem('lessons', d.lessonId);
       return {
         title: d.title,
-        parentTitle: findTitle('lessons', d.lessonId) || 'Lesson',
+        parentTitle: parent?.title || 'Lesson',
+        parentTitleAr: parent?.titleAr,
         summaryMeta: d.resourceType,
       };
     }
     case 'summaries': {
       const d = data as SummaryContentData;
-      const scopeTitle =
-        d.scope === 'Lesson'
-          ? findTitle('lessons', d.lessonId) || 'Lesson'
-          : findTitle('units', d.unitId) || 'Unit';
+      const parent =
+        d.scope === 'Lesson' ? findItem('lessons', d.lessonId) : findItem('units', d.unitId);
+      const scopeTitle = parent?.title || (d.scope === 'Lesson' ? 'Lesson' : 'Unit');
       return {
         title: `Summary: ${scopeTitle}`,
+        titleAr: parent?.titleAr ? `ملخص: ${parent.titleAr}` : undefined,
         parentTitle: scopeTitle,
+        parentTitleAr: parent?.titleAr,
         summaryMeta: d.scope,
       };
     }
     case 'exercises': {
       const d = data as ExerciseContentData;
+      const parent = findItem('lessons', d.lessonId);
       return {
         title: d.title,
-        parentTitle: findTitle('lessons', d.lessonId) || 'Lesson',
+        parentTitle: parent?.title || 'Lesson',
+        parentTitleAr: parent?.titleAr,
         summaryMeta: d.difficulty,
       };
     }
     case 'quizzes': {
       const d = data as QuizContentData;
+      const parent = findItem('lessons', d.lessonId);
       return {
         title: d.title,
-        parentTitle: findTitle('lessons', d.lessonId) || 'Lesson',
+        parentTitle: parent?.title || 'Lesson',
+        parentTitleAr: parent?.titleAr,
         summaryMeta: `${d.questionIds.length} Qs · ${d.scorePolicy}`,
       };
     }
@@ -834,6 +881,7 @@ export function resolveParentTitle(
       return {
         title: d.title,
         parentTitle: 'Timed Baccalaureate Mock',
+        parentTitleAr: 'Mock Exam بكالوريا بوقت محدد',
         summaryMeta: `${d.durationMinutes} min · ${d.questionIds.length} Qs`,
       };
     }
@@ -842,6 +890,7 @@ export function resolveParentTitle(
       return {
         title: `${d.termEn} — ${d.termAr}`,
         parentTitle: 'Bilingual Glossary',
+        parentTitleAr: 'القاموس ثنائي اللغة',
         summaryMeta: d.termAr,
       };
     }
@@ -849,16 +898,23 @@ export function resolveParentTitle(
 }
 
 export function toAdminListItem(item: StoredAdminContent): AdminContentListItem {
+  const latestRev = item.latestRevisionId
+    ? getAdminStore().revisions.get(item.latestRevisionId)
+    : undefined;
   return {
     id: item.id,
     contentType: item.contentType,
     title: item.title,
+    titleAr: item.titleAr,
     parentTitle: item.parentTitle,
+    parentTitleAr: item.parentTitleAr,
     revisionStatus: item.isDeleted ? 'Deleted' : item.revisionStatus,
     latestRevisionId: item.latestRevisionId,
     isDeleted: item.isDeleted,
     updatedAt: item.updatedAt,
     summaryMeta: item.summaryMeta,
+    reviewerFeedback: latestRev?.reviewerFeedback ?? null,
+    reviewerFeedbackAr: latestRev?.reviewerFeedbackAr ?? null,
   };
 }
 

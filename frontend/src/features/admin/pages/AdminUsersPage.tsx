@@ -1,5 +1,14 @@
 import { useState } from 'react';
-import { Ban, CheckCircle2, Plus, Search, ShieldCheck, UserCheck, UserX } from 'lucide-react';
+import {
+  Ban,
+  CheckCircle2,
+  Plus,
+  RotateCcw,
+  Search,
+  ShieldCheck,
+  UserCheck,
+  UserX,
+} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../../app/providers/AuthProvider';
@@ -18,6 +27,7 @@ import {
   type TableColumn,
 } from '../../../components/ui';
 import { getApiErrorMessage } from '../../../lib/api/errorMessages';
+import { cn } from '../../../lib/utils/cn';
 import { formatDate } from '../../../lib/utils/format';
 import { isStrongPassword } from '../../../lib/validation/password';
 import { PasswordChecklist } from '../../auth/components/PasswordChecklist';
@@ -41,6 +51,7 @@ export function AdminUsersPage() {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const roleFilter = searchParams.get('role') || 'All';
+  const [statusFilter, setStatusFilter] = useState('All');
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
 
@@ -61,6 +72,7 @@ export function AdminUsersPage() {
 
   const usersQuery = useAdminUsersQuery({
     role: roleFilter === 'All' ? undefined : roleFilter,
+    accountStatus: statusFilter === 'All' ? undefined : statusFilter,
     search: search.trim() || undefined,
     page,
     pageSize: 10,
@@ -75,6 +87,15 @@ export function AdminUsersPage() {
     if (nextRole === 'All') sp.delete('role');
     else sp.set('role', nextRole);
     setSearchParams(sp, { replace: true });
+  };
+
+  const hasActiveFilters = Boolean(search.trim()) || roleFilter !== 'All' || statusFilter !== 'All';
+
+  const handleClearFilters = () => {
+    setSearch('');
+    setStatusFilter('All');
+    setPage(1);
+    setSearchParams({}, { replace: true });
   };
 
   const executeUserAction = async (
@@ -185,7 +206,7 @@ export function AdminUsersPage() {
       key: 'joined',
       header: t('users.columns.joined'),
       render: (row) => (
-        <span className="font-mono text-xs text-[var(--text-muted)]">
+        <span className="text-xs tabular-nums text-[var(--text-muted)]">
           {formatDate(row.createdAt, i18n.language)}
         </span>
       ),
@@ -271,9 +292,41 @@ export function AdminUsersPage() {
       </div>
 
       {/* Filter Bar */}
-      <Card padding="md">
+      <Card padding="md" className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap gap-1.5">
+            {(['All', 'Student', 'Parent', 'Reviewer', 'Admin'] as const).map((r) => (
+              <button
+                key={r}
+                type="button"
+                aria-pressed={roleFilter === r}
+                onClick={() => handleRoleChange(r)}
+                className={cn(
+                  'rounded-full px-3 py-1 text-xs font-bold transition-colors cursor-pointer',
+                  roleFilter === r
+                    ? 'bg-[var(--bezel)] text-[var(--text-on-bezel)]'
+                    : 'bg-[var(--surface-subtle)] text-[var(--text-secondary)] hover:text-[var(--text)]',
+                )}
+              >
+                {t(`users.roles.${r}`)}
+              </button>
+            ))}
+          </div>
+          {hasActiveFilters && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              leftIcon={<RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />}
+              onClick={handleClearFilters}
+            >
+              {t('common.clearFilters')}
+            </Button>
+          )}
+        </div>
+
         <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
-          <div className="sm:col-span-8">
+          <div className="sm:col-span-6">
             <Input
               aria-label={t('users.searchPlaceholder')}
               placeholder={t('users.searchPlaceholder')}
@@ -285,7 +338,7 @@ export function AdminUsersPage() {
               }}
             />
           </div>
-          <div className="sm:col-span-4">
+          <div className="sm:col-span-3">
             <Select
               aria-label={t('users.roleFilter')}
               value={roleFilter}
@@ -296,6 +349,22 @@ export function AdminUsersPage() {
                 { value: 'Parent', label: t('users.roles.Parent') },
                 { value: 'Reviewer', label: t('users.roles.Reviewer') },
                 { value: 'Admin', label: t('users.roles.Admin') },
+              ]}
+            />
+          </div>
+          <div className="sm:col-span-3">
+            <Select
+              aria-label={t('users.statusFilter')}
+              value={statusFilter}
+              onChange={(e) => {
+                setStatusFilter(e.target.value);
+                setPage(1);
+              }}
+              options={[
+                { value: 'All', label: t('users.allStatuses') },
+                { value: 'Active', label: t('status.Active') },
+                { value: 'Suspended', label: t('status.Suspended') },
+                { value: 'Banned', label: t('status.Banned') },
               ]}
             />
           </div>

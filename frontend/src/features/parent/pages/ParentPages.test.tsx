@@ -114,4 +114,24 @@ describe('Parent Portal', () => {
     expect(await screen.findByText(/420 نقطة/)).toBeInTheDocument();
     await i18n.changeLanguage('en');
   });
+
+  it('renders structured Parent performance Bento with assessment filters and Egyptian Arabic copy', async () => {
+    const user = userEvent.setup();
+    renderParentRoute('/parent');
+
+    expect(await screen.findByRole('heading', { name: 'Youssef Adel' })).toBeInTheDocument();
+    expect(screen.getByText('Quiz Avg')).toBeInTheDocument();
+    expect(screen.getByText('Mock Avg')).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Recent Assessment Score Trend' })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Quizzes' }));
+    expect(within(screen.getByRole('table')).getByText(/Unit 1 Checkup/i)).toBeInTheDocument();
+
+    await i18n.changeLanguage('ar');
+    expect(
+      await screen.findByRole('heading', { name: 'لوحة متابعة ولي الأمر' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('متوسط Quizzes')).toBeInTheDocument();
+    await i18n.changeLanguage('en');
+  });
 });

@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { ArrowLeft, Code2, Info, MessageSquareWarning, Send } from 'lucide-react';
+import { AlertCircle, ArrowLeft, Code2, Info, MessageSquareWarning, Send } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useToast } from '../../../app/providers/ToastProvider';
 import { Button, Card, Chip, ErrorState, Skeleton } from '../../../components/ui';
 import { buttonClasses } from '../../../components/ui/buttonStyles';
 import { getApiErrorMessage } from '../../../lib/api/errorMessages';
-import { formatDateTime } from '../../../lib/utils/format';
+import { formatDateTime, pickLocalized } from '../../../lib/utils/format';
 import { AdminContentFormFields } from '../components/AdminContentFormFields';
 import { RevisionStatusChip } from '../components/AdminStatusChip';
 import {
@@ -37,10 +37,19 @@ function RevisionFormInner({
     revision.contentData,
   );
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [isDirty, setIsDirty] = useState(false);
   const [showJson, setShowJson] = useState(false);
 
   const resubmitMutation = useResubmitRevisionMutation(revision.revisionId);
   const canEdit = revision.status === 'ChangesRequested' || revision.status === 'PendingReview';
+  const errorCount = Object.keys(errors).length;
+  const feedbackText = revision.reviewerFeedback
+    ? pickLocalized(
+        revision.reviewerFeedback,
+        revision.reviewerFeedbackAr ?? undefined,
+        i18n.language,
+      )
+    : null;
 
   const handleResubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -76,7 +85,7 @@ function RevisionFormInner({
             <span>{t('revisions.reviewerFeedbackTitle')}</span>
           </div>
           {revision.reviewedAt && (
-            <span className="font-mono text-xs opacity-80">
+            <span className="text-xs tabular-nums opacity-80">
               {t('revisions.reviewedAt', {
                 date: formatDateTime(revision.reviewedAt, i18n.language),
               })}
@@ -84,8 +93,7 @@ function RevisionFormInner({
           )}
         </div>
         <p className="text-sm font-semibold leading-relaxed">
-          {revision.reviewerFeedback ||
-            t('revisions.noFeedbackYet', { status: t(`status.${revision.status}`) })}
+          {feedbackText || t('revisions.noFeedbackYet', { status: t(`status.${revision.status}`) })}
         </p>
       </Card>
 
@@ -105,6 +113,7 @@ function RevisionFormInner({
               value={formData}
               onChange={(next) => {
                 setFormData(next);
+                setIsDirty(true);
                 if (Object.keys(errors).length > 0) setErrors({});
               }}
               refs={refs}
@@ -112,6 +121,16 @@ function RevisionFormInner({
             />
           </Card>
         </fieldset>
+
+        {errorCount > 0 && (
+          <div
+            role="alert"
+            className="flex items-center gap-2 rounded-2xl border border-[var(--danger-border)] bg-[var(--danger-surface)] px-4 py-3 text-xs font-bold text-[var(--danger-ink)]"
+          >
+            <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{t('editor.validationSummary', { count: errorCount })}</span>
+          </div>
+        )}
 
         {/* Raw JSON Snapshot Inspection */}
         <div className="space-y-2">
@@ -134,22 +153,31 @@ function RevisionFormInner({
           )}
         </div>
 
-        <div className="flex flex-wrap items-center justify-end gap-3">
-          <Link
-            to={`/admin/content/${revision.contentType}`}
-            className={buttonClasses({ variant: 'ghost', size: 'md' })}
-          >
-            {t('common.cancel')}
-          </Link>
-          {canEdit && (
-            <Button
-              type="submit"
-              loading={resubmitMutation.isPending}
-              leftIcon={<Send className="h-4 w-4" aria-hidden="true" />}
+        <div className="sticky bottom-3 z-20 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)]/95 p-3 shadow-bento backdrop-blur-sm">
+          <div>
+            {canEdit && isDirty && (
+              <Chip variant="butter" size="sm">
+                {t('editor.unsavedChanges')}
+              </Chip>
+            )}
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <Link
+              to={`/admin/content/${revision.contentType}`}
+              className={buttonClasses({ variant: 'ghost', size: 'md' })}
             >
-              {t('revisions.updateAndResubmit')}
-            </Button>
-          )}
+              {t('common.cancel')}
+            </Link>
+            {canEdit && (
+              <Button
+                type="submit"
+                loading={resubmitMutation.isPending}
+                leftIcon={<Send className="h-4 w-4" aria-hidden="true" />}
+              >
+                {t('revisions.updateAndResubmit')}
+              </Button>
+            )}
+          </div>
         </div>
       </form>
     </div>
@@ -193,7 +221,7 @@ export function AdminRevisionPage() {
           <h1 className="text-2xl sm:text-3xl font-extrabold text-[var(--text)]">
             {t('revisions.title')}
           </h1>
-          <p className="text-xs font-mono text-[var(--text-muted)]">
+          <p className="text-xs tabular-nums text-[var(--text-muted)]">
             {t('revisions.submittedAt', { date: formatDateTime(rev.createdAt, i18n.language) })}
           </p>
         </div>

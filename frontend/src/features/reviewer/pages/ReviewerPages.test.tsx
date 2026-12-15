@@ -159,4 +159,22 @@ describe('Reviewer Portal', () => {
     expect(screen.getByRole('heading', { name: 'Account Details' })).toBeInTheDocument();
     expect(screen.queryByText('Admin Account Details')).not.toBeInTheDocument();
   });
+
+  it('renders human field labels, quick feedback chips, and Egyptian Arabic copy on revision detail', async () => {
+    const user = userEvent.setup();
+    renderReviewerRoute('/reviewer/revisions/rev-q-pending-1');
+
+    expect(await screen.findByText('Question Prompt')).toBeInTheDocument();
+    expect(screen.getByText('Answer Options')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Syllabus accuracy' }));
+    expect(screen.getByLabelText(/Feedback comment/i)).toHaveValue(
+      '- Please verify alignment with the official Egyptian Baccalaureate syllabus.',
+    );
+
+    await i18n.changeLanguage('ar');
+    expect(await screen.findByText('نص السؤال')).toBeInTheDocument();
+    expect(screen.getByText('الاختيارات')).toBeInTheDocument();
+    await i18n.changeLanguage('en');
+  });
 });

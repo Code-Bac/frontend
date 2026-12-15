@@ -4,7 +4,7 @@
     "navLabel": "قائمة ولي الأمر",
     "openMenu": "افتح القائمة",
     "roleChip": "ولي أمر",
-    "readOnlyRule": "متابعة للقراءة فقط. محادثات المدرس الذكي ومحاولات الكود تظل خاصة بالطالب."
+    "readOnlyRule": "متابعة للقراءة فقط — محادثات الـ AI Tutor ومحاولات الكود بتفضل خاصة بالطالب."
   },
   "nav": {
     "dashboard": "تقدم الطالب",
@@ -13,25 +13,52 @@
   },
   "dashboard": {
     "title": "لوحة متابعة ولي الأمر",
-    "subtitle": "تابع تقدم ابنك أو بنتك في منهج البكالوريا، نتائج الامتحانات، وانتظام المذاكرة للقراءة فقط.",
-    "privacyBanner": "متابعة للقراءة فقط: تعرض التقدم المعتمد، السلاسل اليومية، والدرجات. محادثات المدرس الذكي وأكواد التمارين تظل خاصة بالطالب.",
+    "subtitle": "تابع تقدم ابنك أو بنتك في منهج البكالوريا، نتايج الامتحانات، وانتظام المذاكرة للقراءة فقط.",
+    "privacyBanner": "متابعة للقراءة فقط: بتشوف التقدم المعتمد، الـ Streak اليومي، والدرجات. محادثات الـ AI Tutor وأكواد التمارين بتفضل خاصة بالطالب.",
     "selectStudent": "الطالب المرتبط",
-    "linkStudentBtn": "ربط طالب آخر",
-    "noStudentsTitle": "لا يوجد طلبة مرتبطون بعد",
+    "linkStudentBtn": "ربط طالب تاني",
+    "noStudentsTitle": "مفيش طلبة مربوطين لسه",
     "noStudentsDesc": "اطلب من الطالب كود ربط ولي الأمر من صفحة حسابه.",
+    "health": {
+      "excellent": "أداء ممتاز ومستقر",
+      "excellentDesc": "ماشي بمعدل كويس في الدروس والامتحانات — استمر على نفس النظام.",
+      "steady": "تقدم كويس ومستمر",
+      "steadyDesc": "المستوى ماشي كويس، ومع شوية مراجعة على الدروس اللي محتاجة تركيز هيقفلها.",
+      "needsFocus": "محتاج تركيز ومراجعة",
+      "needsFocusDesc": "في كام درس محتاجين مراجعة قريب عشان يثبّت الأساسيات قبل الامتحان."
+    },
     "kpis": {
       "completion": "نسبة الإنجاز",
-      "lessons": "الدروس المكتملة",
-      "streak": "سلسلة المذاكرة",
-      "points": "مجموع النقاط"
+      "lessons": "الدروس اللي خلصها",
+      "streak": "الـ Streak اليومي",
+      "points": "مجموع النقط"
     },
     "streakDays": "{{count}} يوم",
-    "longestStreak": "الأطول: {{count}} يوم",
+    "longestStreak": "أطول Streak: {{count}} يوم",
+    "performanceSnapshot": {
+      "quizAvg": "متوسط Quizzes",
+      "mockAvg": "متوسط Mock Exams",
+      "completedCount": "التقييمات",
+      "noScore": "—"
+    },
     "masteryTitle": "التقدم حسب الوحدات",
     "masteryRingLabel": "نسبة الإنجاز الكلية {{percent}}%",
     "lessonsProgress": "{{completed}} / {{total}} دروس",
-    "assessmentsTitle": "نتائج الكويزات والامتحانات التجريبية",
-    "assessmentsEmpty": "لم يتم تسليم أي كويز أو امتحان تجريبي بعد.",
+    "subjectFilterAll": "كل المواد",
+    "unitStatus": {
+      "completed": "خلصت",
+      "inProgress": "شغّال فيها",
+      "notStarted": "لسه ما بدأش"
+    },
+    "assessmentsTitle": "نتايج الـ Quizzes والـ Mock Exams",
+    "assessmentsEmpty": "لسه مفيش أي Quiz أو Mock Exam اتسلّم.",
+    "assessmentsFilterEmpty": "مفيش تقييمات مطابقة للنوع اللي اخترته.",
+    "trendTitle": "تطور الدرجات في آخر التقييمات",
+    "assessmentFilter": {
+      "all": "الكل",
+      "quiz": "Quizzes",
+      "mockExam": "Mock Exams"
+    },
     "assessmentCols": {
       "title": "التقييم",
       "kind": "النوع",
@@ -40,30 +67,31 @@
       "date": "تاريخ التسليم"
     },
     "kinds": {
-      "quiz": "كويز",
-      "mockExam": "امتحان تجريبي"
+      "quiz": "Quiz",
+      "mockExam": "Mock Exam"
     },
-    "weakTopicsTitle": "موضوعات تحتاج مراجعة",
-    "weakTopicsEmpty": "لا توجد نقاط ضعف مسجلة حالياً — أداء ممتاز!",
+    "weakTopicsTitle": "دروس محتاجة مراجعة",
+    "weakTopicsEmpty": "مفيش نقط ضعف متسجلة دلوقتي — أداء ممتاز!",
+    "targetHint": "هدف الإتقان 75% — محتاج يرفع {{gap}}% في الدرس ده",
     "accuracy": "دقة {{percent}}%",
     "pointsShort": "{{count}} نقطة"
   },
   "linkModal": {
-    "title": "ربط حساب طالب إضافي",
-    "subtitle": "اكتب كود الربط (يُستخدم مرة واحدة) الموجود في صفحة حساب الطالب.",
+    "title": "ربط حساب طالب تاني",
+    "subtitle": "اكتب كود الربط (بيتستخدم مرة واحدة) الموجود في صفحة حساب الطالب.",
     "codeLabel": "كود ربط ولي الأمر",
     "codePlaceholder": "CB-2222-EG",
     "submit": "ربط الطالب",
-    "linkedToast": "تم ربط حساب {{name}} بحساب ولي الأمر بنجاح."
+    "linkedToast": "اتربط حساب {{name}} بحساب ولي الأمر بنجاح."
   },
   "profile": {
     "title": "حساب ولي الأمر",
-    "subtitle": "إدارة بياناتك الشخصية، الطلبة المرتبطين، وإعدادات الأمان.",
+    "subtitle": "إدارة بياناتك الشخصية، الطلبة المربوطين، وإعدادات الأمان.",
     "roleBadge": "الدور: ولي أمر",
-    "linkedStudentsTitle": "الطلبة المرتبطون ({{count}})",
-    "viewDashboard": "عرض التقدم",
+    "linkedStudentsTitle": "الطلبة المربوطين ({{count}})",
+    "viewDashboard": "شوف التقدم",
+    "linkAnotherBtn": "ربط طالب تاني",
     "deleteConfirmTitle": "تأكيد حذف حساب ولي الأمر؟",
-    "deleteConfirmDesc": "الإجراء ده هيخفي حسابك ويخرجك فوراً."
+    "deleteConfirmDesc": "الخطوة دي هتخفي حسابك وتخرجك فوراً."
   }
 }
-

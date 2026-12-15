@@ -84,6 +84,7 @@ export function StudentShell() {
       : isPracticeRoute || practiceToggled;
   const mobilePracticeOpen = mobilePracticePath === location.pathname;
   const avatarMenuOpen = avatarMenuPath === location.pathname;
+  const isWelcomeSetup = location.pathname === '/app/welcome';
 
   const mobilePracticeRef = useRef<HTMLDivElement>(null);
   const avatarRef = useRef<HTMLDivElement>(null);
@@ -155,6 +156,14 @@ export function StudentShell() {
   const totalPoints = user?.totalPoints ?? 0;
   const badgeLevel = deriveBadgeLevel(totalPoints);
   const platinumPct = Math.min(100, Math.round((totalPoints / PLATINUM_TARGET) * 100));
+
+  if (isWelcomeSetup) {
+    return (
+      <div className="min-h-dvh bg-[var(--bg)]">
+        <Outlet />
+      </div>
+    );
+  }
 
   const sidebarNavClass = ({ isActive }: { isActive: boolean }) =>
     cn(
