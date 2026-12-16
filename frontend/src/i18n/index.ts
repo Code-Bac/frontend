@@ -73,6 +73,7 @@ void i18n.use(initReactI18next).init({
   },
   lng: initialLang,
   fallbackLng: 'en',
+  returnEmptyString: true,
   defaultNS: 'common',
   interpolation: {
     escapeValue: false,

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import i18n from './index';
 import arAdmin from './locales/ar/admin.json';
 import arCommon from './locales/ar/common.json';
 import arErrors from './locales/ar/errors.json';
@@ -86,6 +87,21 @@ describe('Portal locale parity & Egyptian Arabic guardrails', () => {
       for (const pattern of bannedPatterns) {
         expect(val, `stiff MSA pattern ${pattern} found in ${key}`).not.toMatch(pattern);
       }
+    }
+  });
+
+  it('returns empty strings in Arabic without falling back to English', async () => {
+    const prevLang = i18n.language;
+    await i18n.changeLanguage('ar');
+    try {
+      expect(i18n.t('landing:learningPlan')).toBe('');
+      expect(i18n.t('landing:tracksBadge')).toBe('');
+      expect(i18n.t('landing:sandboxBadge')).toBe('');
+      expect(i18n.t('landing:fcBadge')).toBe('');
+      expect(i18n.t('landing:heroTitleLine2')).toBe('');
+      expect(i18n.t('common:language.toggleLabel')).toBe('');
+    } finally {
+      await i18n.changeLanguage(prevLang);
     }
   });
 });
