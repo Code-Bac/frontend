@@ -97,6 +97,7 @@
     "genderMale": "Boy",
     "genderFemale": "Girl",
     "avatar": "Choose your character",
+    "avatarOption": "Character {{index}}",
     "avatarNames": {
       "omar": "Omar",
       "youssef": "Youssef",

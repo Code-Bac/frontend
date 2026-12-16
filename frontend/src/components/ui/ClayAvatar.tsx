@@ -1,6 +1,8 @@
 import { useId } from 'react';
 import { cn } from '../../lib/utils/cn';
 import { AVATAR_PRESETS, ILLUSTRATION_TOKENS, type AvatarKey } from './avatarPresets';
+import { isSoftClayAvatarKey, SOFT_CLAY_AVATARS_BY_ID } from './softClayAvatars';
+import { SoftClayAvatarSvg } from './SoftClayAvatarSvg';
 
 export interface ClayAvatarProps {
   avatarKey?: string;
@@ -14,6 +16,17 @@ export function ClayAvatar({
   className = 'w-14 h-14',
 }: ClayAvatarProps) {
   const uid = useId().replace(/:/g, '_');
+
+  if (isSoftClayAvatarKey(avatarKey)) {
+    return (
+      <SoftClayAvatarSvg
+        avatar={SOFT_CLAY_AVATARS_BY_ID[avatarKey]}
+        showCrown={showCrown}
+        className={className}
+      />
+    );
+  }
+
   const key = (avatarKey in AVATAR_PRESETS ? avatarKey : 'omar') as AvatarKey;
   const a = AVATAR_PRESETS[key];
   const crown = showCrown ?? a.crown ?? false;

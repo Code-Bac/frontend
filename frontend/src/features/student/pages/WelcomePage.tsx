@@ -13,7 +13,12 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../app/providers/AuthProvider';
 import { Button, Card, ClayAvatar, Input, Select } from '../../../components/ui';
-import { AVATAR_PRESETS, type AvatarKey } from '../../../components/ui/avatarPresets';
+import {
+  isSoftClayAvatarKey,
+  SOFT_CLAY_FEMALE_KEYS,
+  SOFT_CLAY_MALE_KEYS,
+  type SoftClayAvatarKey,
+} from '../../../components/ui/softClayAvatars';
 import { cn } from '../../../lib/utils/cn';
 import { copyTextToClipboard } from '../../../lib/utils/format';
 import egyptLocations from '../data/egyptLocations.json';
@@ -23,31 +28,8 @@ type StudyType = 'General' | 'Azhar';
 type LocationOption = { id: string; ar: string; en: string };
 
 const steps = [1, 2, 3, 4] as const;
-const maleAvatars: AvatarKey[] = [
-  'omar',
-  'youssef',
-  'karim',
-  'kamal',
-  'adam',
-  'ziad',
-  'ali',
-  'seif',
-  'hazem',
-  'hamza',
-  'mostafa',
-];
-const femaleAvatars: AvatarKey[] = [
-  'salma',
-  'mariam',
-  'nourhan',
-  'yasmin',
-  'farida',
-  'jana',
-  'malak',
-  'noha',
-  'reem',
-  'huda',
-];
+const DEFAULT_MALE_AVATAR: SoftClayAvatarKey = 'male-1';
+const DEFAULT_FEMALE_AVATAR: SoftClayAvatarKey = 'female-2';
 const grades = ['First Baccalaureate', 'Second Baccalaureate'];
 
 export function WelcomePage() {
@@ -62,9 +44,10 @@ export function WelcomePage() {
   const [gender, setGender] = useState<'Male' | 'Female' | ''>(
     user?.gender === 'Male' || user?.gender === 'Female' ? user.gender : '',
   );
-  const [avatarKey, setAvatarKey] = useState<AvatarKey>(
-    (user?.avatarKey && user.avatarKey in AVATAR_PRESETS ? user.avatarKey : 'omar') as AvatarKey,
-  );
+  const [avatarKey, setAvatarKey] = useState<SoftClayAvatarKey>(() => {
+    if (isSoftClayAvatarKey(user?.avatarKey)) return user.avatarKey;
+    return user?.gender === 'Female' ? DEFAULT_FEMALE_AVATAR : DEFAULT_MALE_AVATAR;
+  });
   const [governorateId, setGovernorateId] = useState(user?.governorateId ?? '');
   const [cityId, setCityId] = useState(user?.cityId ?? '');
   const [schoolName, setSchoolName] = useState(user?.schoolName ?? '');
@@ -78,8 +61,13 @@ export function WelcomePage() {
   const cities = (egyptLocations.cities as (LocationOption & { governorateId: string })[]).filter(
     (city) => city.governorateId === governorateId,
   );
-  const avatarOptions = gender === 'Female' ? femaleAvatars : maleAvatars;
-  const selectedAvatar = avatarOptions.includes(avatarKey) ? avatarKey : avatarOptions[0];
+  const avatarOptions: readonly SoftClayAvatarKey[] =
+    gender === 'Female' ? SOFT_CLAY_FEMALE_KEYS : SOFT_CLAY_MALE_KEYS;
+  const selectedAvatar: SoftClayAvatarKey = avatarOptions.includes(avatarKey)
+    ? avatarKey
+    : gender === 'Female'
+      ? DEFAULT_FEMALE_AVATAR
+      : DEFAULT_MALE_AVATAR;
   const displayLocation = (option: LocationOption) => (isAr ? option.ar : option.en);
   const invitationCode = linkingCodeQuery.data?.code;
 
@@ -220,30 +208,37 @@ export function WelcomePage() {
                   {t('welcome.gender')}
                 </p>
                 <div className="grid grid-cols-2 gap-3">
-                  {(['Female', 'Male'] as const).map((value) => (
-                    <button
-                      key={value}
-                      type="button"
-                      onClick={() => {
-                        setGender(value);
-                        setAvatarKey(value === 'Female' ? 'salma' : 'omar');
-                      }}
-                      className={cn(
-                        'rounded-[24px] border p-3 text-center transition',
-                        gender === value
-                          ? 'border-[var(--brand-teal)] bg-[var(--ice-halo-surface)] ring-2 ring-[var(--border-teal-subtle)]'
-                          : 'border-[var(--border-subtle)] bg-[var(--surface-subtle)] hover:border-[var(--brand-teal)]',
-                      )}
-                    >
-                      <ClayAvatar
-                        avatarKey={value === 'Female' ? 'salma' : 'omar'}
-                        className="mx-auto h-20 w-20"
-                      />
-                      <span className="mt-1 block text-sm font-semibold">
-                        {t(`welcome.gender${value}`)}
-                      </span>
-                    </button>
-                  ))}
+                  {(['Female', 'Male'] as const).map((value) => {
+                    const previewAvatar =
+                      value === 'Female' ? DEFAULT_FEMALE_AVATAR : DEFAULT_MALE_AVATAR;
+                    return (
+                      <button
+                        key={value}
+                        type="button"
+                        aria-pressed={gender === value}
+                        onClick={() => {
+                          if (gender !== value) {
+                            setGender(value);
+                            setAvatarKey(previewAvatar);
+                          }
+                        }}
+                        className={cn(
+                          'group rounded-[24px] border p-3 text-center transition cursor-pointer',
+                          gender === value
+                            ? 'border-[var(--brand-teal)] bg-[var(--ice-halo-surface)] ring-2 ring-[var(--border-teal-subtle)]'
+                            : 'border-[var(--border-subtle)] bg-[var(--surface-subtle)] hover:border-[var(--brand-teal)]',
+                        )}
+                      >
+                        <ClayAvatar
+                          avatarKey={previewAvatar}
+                          className="mx-auto h-20 w-20 transition-transform duration-200 group-hover:scale-105"
+                        />
+                        <span className="mt-1 block text-sm font-semibold">
+                          {t(`welcome.gender${value}`)}
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
               {gender && (
@@ -251,16 +246,16 @@ export function WelcomePage() {
                   <p className="text-xs font-semibold text-[var(--text-secondary)]">
                     {t('welcome.avatar')}
                   </p>
-                  <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
-                    {avatarOptions.map((option) => (
+                  <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-5">
+                    {avatarOptions.map((option, index) => (
                       <button
                         key={option}
                         type="button"
-                        aria-label={t(`welcome.avatarNames.${option}`)}
+                        aria-label={t('welcome.avatarOption', { index: index + 1 })}
                         aria-pressed={selectedAvatar === option}
                         onClick={() => setAvatarKey(option)}
                         className={cn(
-                          'relative flex min-w-0 flex-col items-center gap-1 rounded-2xl border-2 px-2 py-3 text-center transition',
+                          'group relative flex min-w-0 flex-col items-center justify-center rounded-2xl border-2 px-2 py-3 text-center transition cursor-pointer',
                           selectedAvatar === option
                             ? 'border-[var(--brand-teal)] bg-[var(--ice-halo-surface)] shadow-sm'
                             : 'border-transparent bg-[var(--surface-subtle)] hover:border-[var(--border)]',
@@ -269,7 +264,10 @@ export function WelcomePage() {
                         {selectedAvatar === option && (
                           <Check className="absolute end-2 top-2 h-3.5 w-3.5 text-[var(--brand-teal)]" />
                         )}
-                        <ClayAvatar avatarKey={option} className="h-14 w-14 sm:h-16 sm:w-16" />
+                        <ClayAvatar
+                          avatarKey={option}
+                          className="h-16 w-16 transition-transform duration-200 group-hover:scale-105"
+                        />
                       </button>
                     ))}
                   </div>

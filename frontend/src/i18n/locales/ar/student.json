@@ -97,6 +97,7 @@
     "genderMale": "ذكر",
     "genderFemale": "أنثى",
     "avatar": "اختار شخصيتك",
+    "avatarOption": "شخصية {{index}}",
     "avatarNames": {
       "omar": "عمر",
       "youssef": "يوسف",
