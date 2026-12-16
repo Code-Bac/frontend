@@ -192,6 +192,9 @@ export function LandingSections({
     setJoinEmail('');
   };
 
+  const sandboxBadgeText = t('sandboxBadge').trim();
+  const fcBadgeText = t('fcBadge').trim();
+
   return (
     <>
       {/* 3. SCROLL-DRIVEN ALTERNATING LEARNING ROADMAP */}
@@ -206,9 +209,11 @@ export function LandingSections({
           <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-10">
             <div className="reveal space-y-6 lg:col-span-5">
               <div>
-                <span className="mb-3 inline-block rounded-full bg-[var(--butter-surface)] px-3 py-1 font-mono text-xs font-bold uppercase tracking-wider text-[var(--butter-ink)]">
-                  {t('sandboxBadge')}
-                </span>
+                {sandboxBadgeText && (
+                  <span className="mb-3 inline-block rounded-full bg-[var(--butter-surface)] px-3 py-1 font-mono text-xs font-bold uppercase tracking-wider text-[var(--butter-ink)]">
+                    {sandboxBadgeText}
+                  </span>
+                )}
                 <h2 className="mb-3 text-3xl font-extrabold tracking-tight text-[var(--text)] sm:text-4xl">
                   {t('sandboxTitle')}
                 </h2>
@@ -341,9 +346,11 @@ export function LandingSections({
       <section id="flashcards" className="px-4 py-16 sm:px-6 sm:py-24">
         <div className="mx-auto max-w-7xl">
           <div className="reveal mx-auto mb-12 max-w-2xl text-center">
-            <span className="mb-3 inline-block rounded-full bg-[var(--lavender-surface)] px-3 py-1 text-xs font-bold text-[var(--text)]">
-              {t('fcBadge')}
-            </span>
+            {fcBadgeText && (
+              <span className="mb-3 inline-block rounded-full bg-[var(--lavender-surface)] px-3 py-1 text-xs font-bold text-[var(--text)]">
+                {fcBadgeText}
+              </span>
+            )}
             <h2 className="mb-3 text-3xl font-extrabold tracking-tight text-[var(--text)] sm:text-4xl">
               {t('fcTitle')}
             </h2>

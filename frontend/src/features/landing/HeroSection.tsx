@@ -148,6 +148,9 @@ export function HeroSection({ onOpenModal }: HeroSectionProps) {
   );
   const restRows = lbEntries.slice(3);
 
+  const heroTitleLine2 = t('heroTitleLine2').trim();
+  const learningPlanText = t('learningPlan').trim();
+
   return (
     <section
       ref={heroRef}
@@ -363,7 +366,11 @@ export function HeroSection({ onOpenModal }: HeroSectionProps) {
 
           <h1 className="mb-5 text-4xl font-extrabold leading-[1.08] tracking-tight text-[var(--text)] sm:text-5xl lg:text-6xl">
             {t('heroTitleLine1')}
-            <br className="hidden sm:block" /> {t('heroTitleLine2')}
+            {heroTitleLine2 && (
+              <>
+                <br className="hidden sm:block" /> {heroTitleLine2}
+              </>
+            )}
           </h1>
 
           <p className="mx-auto mb-8 max-w-2xl text-base leading-relaxed text-[var(--text-secondary)] sm:text-lg">
@@ -414,10 +421,17 @@ export function HeroSection({ onOpenModal }: HeroSectionProps) {
               </div>
 
               <div className="hidden items-center gap-6 text-xs text-[var(--text-muted-on-bezel)] md:flex">
-                <span className="flex items-center gap-1.5 font-semibold text-[var(--text-on-bezel)]">
-                  <GraduationCap className="h-4 w-4" aria-hidden="true" />
-                  <span>{t('learningPlan')}</span>
-                </span>
+                {learningPlanText ? (
+                  <span className="flex items-center gap-1.5 font-semibold text-[var(--text-on-bezel)]">
+                    <GraduationCap className="h-4 w-4" aria-hidden="true" />
+                    <span>{learningPlanText}</span>
+                  </span>
+                ) : (
+                  <GraduationCap
+                    className="h-4 w-4 text-[var(--text-on-bezel)]"
+                    aria-hidden="true"
+                  />
+                )}
                 <Users className="h-4 w-4" aria-hidden="true" />
                 <Clock className="h-4 w-4" aria-hidden="true" />
                 <Terminal className="h-4 w-4" aria-hidden="true" />
