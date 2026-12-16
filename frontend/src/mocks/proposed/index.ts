@@ -1,6 +1,7 @@
 import { http, HttpResponse } from 'msw';
 import type { GlobalSearchResponse, QuestionBankCheckResponse } from '../../features/student/types';
 import { adminProposedHandlers } from './admin';
+import { notificationsProposedHandlers } from './notifications';
 import { parentProposedHandlers } from './parent';
 import {
   computeLessonStatusForStore,
@@ -223,4 +224,5 @@ export const proposedHandlers = [
   }),
   ...adminProposedHandlers,
   ...parentProposedHandlers,
+  ...notificationsProposedHandlers,
 ];

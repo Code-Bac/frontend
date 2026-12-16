@@ -81,6 +81,17 @@
     "collapse": "Collapse sidebar",
     "expand": "Expand sidebar"
   },
+  "notifications": {
+    "buttonLabel": "Notifications",
+    "unreadBadge": "{{count}} unread notifications",
+    "title": "Notifications",
+    "unreadCount": "{{count}} unread",
+    "markAllRead": "Mark all read",
+    "filterAll": "All",
+    "filterUnread": "Unread",
+    "emptyAll": "You're all caught up — no notifications yet.",
+    "emptyUnread": "No unread notifications right now."
+  },
   "accountProfile": {
     "accountSection": "Account Details",
     "fullNameLabel": "Full name",

@@ -6,6 +6,7 @@ import { resetMockAdminState } from '../mocks/data/adminData';
 import { resetMockParentState } from '../mocks/data/parentData';
 import { resetMockStudentState } from '../mocks/data/studentData';
 import { resetMockAuthState } from '../mocks/handlers/auth';
+import { resetMockNotificationsState } from '../mocks/proposed/notifications';
 import { server } from '../mocks/server';
 
 beforeAll(() => {
@@ -19,6 +20,7 @@ afterEach(() => {
   resetMockStudentState();
   resetMockAdminState();
   resetMockParentState();
+  resetMockNotificationsState();
   server.resetHandlers();
   window.localStorage.clear();
   window.sessionStorage.clear();

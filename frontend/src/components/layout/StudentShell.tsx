@@ -27,6 +27,7 @@ import { cn } from '../../lib/utils/cn';
 import { BrandLogo, ClayAvatar } from '../ui';
 import { LanguageToggle } from './LanguageToggle';
 import { ThemeToggle } from './ThemeToggle';
+import { NotificationsBell } from '../../features/notifications/components/NotificationsBell';
 
 const PLATINUM_TARGET = 3000;
 const SIDEBAR_STORAGE_KEY = 'codebac.sidebarCollapsed';
@@ -455,6 +456,8 @@ export function StudentShell() {
                 <Zap className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>{totalPoints.toLocaleString('en-US')}</span>
               </span>
+
+              <NotificationsBell />
 
               <div className="hidden md:flex">
                 <LanguageToggle variant="surface" />

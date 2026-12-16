@@ -97,6 +97,17 @@
     "collapse": "تصغير القائمة",
     "expand": "توسيع القائمة"
   },
+  "notifications": {
+    "buttonLabel": "الإشعارات",
+    "unreadBadge": "{{count}} إشعارات غير مقروءة",
+    "title": "الإشعارات",
+    "unreadCount": "{{count}} جديد",
+    "markAllRead": "تحديد الكل كمقروء",
+    "filterAll": "الكل",
+    "filterUnread": "غير مقروء",
+    "emptyAll": "مفيش إشعارات دلوقتي — كله تمام.",
+    "emptyUnread": "مفيش إشعارات جديدة غير مقروءة."
+  },
   "accountProfile": {
     "accountSection": "بيانات الحساب",
     "fullNameLabel": "الاسم بالكامل",

@@ -7,6 +7,7 @@ import { cn } from '../../lib/utils/cn';
 import { BrandLogo, Chip, ClayAvatar, Drawer, type ChipVariant } from '../ui';
 import { LanguageToggle } from './LanguageToggle';
 import { ThemeToggle } from './ThemeToggle';
+import { NotificationsBell } from '../../features/notifications/components/NotificationsBell';
 
 const PORTAL_RAIL_STORAGE_KEY = 'codebac.portalRailCollapsed';
 
@@ -264,6 +265,7 @@ export function PortalBezelShell({
           </div>
 
           <div className="flex items-center gap-2">
+            <NotificationsBell />
             <LanguageToggle variant="surface" />
             <ThemeToggle variant="surface" />
 
