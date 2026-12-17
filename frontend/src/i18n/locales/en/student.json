@@ -6,6 +6,7 @@
     "questionBank": "Question Bank",
     "quizzes": "Quizzes",
     "mockExams": "Mock Exams",
+    "focus": "Focus Timer",
     "community": "Community",
     "leaderboard": "Leaderboard",
     "progress": "Progress",
@@ -505,6 +506,135 @@
       "fullNameRequired": "Enter your full name (at least 2 characters).",
       "currentPasswordRequired": "Enter your current password.",
       "confirmPasswordRequired": "Confirm your new password."
+    }
+  },
+  "focus": {
+    "title": "Focus & Study Timer",
+    "subtitle": "Structure your study sessions with calm focus and sleep soundscapes.",
+    "todayBadge": "Today: {{done}} / {{goal}} min",
+    "timerSectionLabel": "Study and sleep timer",
+    "modeSelectorLabel": "Choose timer mode",
+    "modes": {
+      "pomodoro": "Pomodoro",
+      "deep": "Deep Work",
+      "sleep": "Sleep Timer",
+      "custom": "Custom"
+    },
+    "phases": {
+      "focus": "Focus Session",
+      "shortBreak": "Short Break",
+      "longBreak": "Long Break",
+      "sleep": "Sleep Wind-Down"
+    },
+    "roundsLabel": "Rounds",
+    "roundProgress": "Round {{current}} of {{total}}",
+    "status": {
+      "running": "Running",
+      "paused": "Paused",
+      "fadingOut": "Gently fading out..."
+    },
+    "controls": {
+      "start": "Start Session",
+      "pause": "Pause",
+      "reset": "Reset timer",
+      "skip": "Skip to next phase"
+    },
+    "goalLabel": "What are you studying now?",
+    "goalPlaceholder": "e.g., Python Unit 12 review or SQL practice...",
+    "defaultSessionGoal": "General study session",
+    "quickTopics": {
+      "python": "Python Practice",
+      "web": "HTML & CSS Web",
+      "sql": "Databases & SQL",
+      "security": "Information Security"
+    },
+    "sleep": {
+      "durationLabel": "Sleep timer duration",
+      "autoFadeNote": "Audio fades out and stops automatically when time ends"
+    },
+    "custom": {
+      "focusMinutes": "Focus (minutes)",
+      "breakMinutes": "Break (minutes)"
+    },
+    "settings": {
+      "autoStartBreak": "Auto-start breaks",
+      "chime": "Soft completion chime"
+    },
+    "audio": {
+      "sectionLabel": "Focus and sleep sounds",
+      "title": "Focus & Sleep Sounds",
+      "subtitle": "Tap any sound card to play or switch tracks immediately.",
+      "categoryLabel": "Sound categories",
+      "tabs": {
+        "focus": "Focus Music",
+        "sleep": "Sleep & Wind-Down"
+      },
+      "volume": "Volume",
+      "mute": "Mute audio",
+      "unmute": "Unmute audio",
+      "stop": "Stop",
+      "playing": "Playing",
+      "headphonesTip": "Best with headphones",
+      "backgroundHint": "Timer and audio stay active when you open lessons or exercises, with quick controls in the top bar."
+    },
+    "tracks": {
+      "lofi": {
+        "title": "Lo-Fi Chill Chords",
+        "desc": "Warm, gentle chord loops designed for distraction-free studying."
+      },
+      "rain": {
+        "title": "Soft Rain",
+        "desc": "Steady rainfall ambience to mask background distractions."
+      },
+      "brown": {
+        "title": "Deep Brown Noise",
+        "desc": "Warm low-frequency static ideal for deep concentration."
+      },
+      "cafe": {
+        "title": "Quiet Study Café",
+        "desc": "Cozy coffee-shop murmur for relaxed study momentum."
+      },
+      "alpha": {
+        "title": "Alpha Focus Waves",
+        "desc": "Smooth harmonic pad to support calm review sessions."
+      },
+      "ocean": {
+        "title": "Ocean Waves",
+        "desc": "Slow, rolling surf swells to unwind before sleep."
+      },
+      "pink": {
+        "title": "Soft Pink Noise",
+        "desc": "Balanced gentle static proven for deeper rest."
+      },
+      "night": {
+        "title": "Night Breeze",
+        "desc": "Calm evening breeze after a long day of studying."
+      },
+      "sleepPad": {
+        "title": "Deep Sleep Pad",
+        "desc": "Slow warm ambient drone that pairs with the sleep timer."
+      }
+    },
+    "log": {
+      "sectionLabel": "Daily study statistics",
+      "dailyGoalTitle": "Today's Study Goal",
+      "summary": "Completed {{sessions}} sessions ({{minutes}} min of your {{goal}} min daily goal).",
+      "changeGoal": "Adjust daily goal:",
+      "recentTitle": "Completed Today",
+      "emptyTitle": "No completed sessions yet today",
+      "emptyBody": "Start your first 25-minute focus session to log your study progress here."
+    },
+    "miniPill": {
+      "regionLabel": "Focus timer quick controls",
+      "openStudio": "Open Focus Timer"
+    },
+    "toasts": {
+      "focusDoneTitle": "Great work! Session complete",
+      "focusDoneBody": "Logged {{minutes}} focused minutes. Take a quick breather.",
+      "breakDoneTitle": "Break finished",
+      "breakDoneBody": "Ready for your next focus session?",
+      "sleepDoneTitle": "Sleep timer finished",
+      "sleepDoneBody": "Audio faded out automatically. Sleep well!"
     }
   }
 }

@@ -11,6 +11,7 @@ export interface SwitchProps {
   loading?: boolean;
   error?: string;
   id?: string;
+  tone?: 'default' | 'bezel';
   className?: string;
 }
 
@@ -23,6 +24,7 @@ export function Switch({
   loading = false,
   error,
   id: externalId,
+  tone = 'default',
   className,
 }: SwitchProps) {
   const autoId = useId();
@@ -69,18 +71,26 @@ export function Switch({
           className={cn(
             'relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border p-0.5 transition-colors duration-200',
             'cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed',
-            checked
-              ? 'bg-[var(--primary)] border-[var(--primary)]'
-              : 'bg-[var(--surface-subtle)] border-[var(--border)]',
+            tone === 'bezel'
+              ? checked
+                ? 'bg-[var(--ice-halo)] border-[var(--ice-halo)]'
+                : 'bg-white/15 border-white/25'
+              : checked
+                ? 'bg-[var(--primary)] border-[var(--primary)]'
+                : 'bg-[var(--surface-subtle)] border-[var(--border)]',
           )}
         >
           <span
             aria-hidden="true"
             className={cn(
               'flex h-5.5 w-5.5 items-center justify-center rounded-full shadow-sm transition-transform duration-200',
-              checked
-                ? 'translate-x-5 rtl:-translate-x-5 bg-[var(--primary-fg)] text-[var(--primary)]'
-                : 'translate-x-0 bg-[var(--surface)] text-[var(--text-muted)]',
+              tone === 'bezel'
+                ? checked
+                  ? 'translate-x-5 rtl:-translate-x-5 bg-[var(--vantablack)] text-[var(--ice-halo)]'
+                  : 'translate-x-0 bg-[var(--child-of-light)] text-[var(--vantablack)]'
+                : checked
+                  ? 'translate-x-5 rtl:-translate-x-5 bg-[var(--primary-fg)] text-[var(--primary)]'
+                  : 'translate-x-0 bg-[var(--surface)] text-[var(--text-muted)]',
             )}
           >
             {loading && <Loader2 className="h-3 w-3 animate-spin" />}

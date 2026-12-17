@@ -212,6 +212,11 @@ const CommunityPostDetailPage = lazy(() =>
 const ProfilePage = lazy(() =>
   import('../../features/student/pages/ProfilePage').then((m) => ({ default: m.ProfilePage })),
 );
+const FocusStudioPage = lazy(() =>
+  import('../../features/student/pages/FocusStudioPage').then((m) => ({
+    default: m.FocusStudioPage,
+  })),
+);
 
 function withSuspense(node: ReactNode) {
   return <Suspense fallback={<RouteFallback />}>{node}</Suspense>;
@@ -334,6 +339,10 @@ const appRouter = createBrowserRouter([
               {
                 path: 'community/:postId',
                 element: withSuspense(<CommunityPostDetailPage />),
+              },
+              {
+                path: 'focus',
+                element: withSuspense(<FocusStudioPage />),
               },
               {
                 path: 'profile',

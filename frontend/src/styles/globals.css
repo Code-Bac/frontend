@@ -888,6 +888,99 @@ html[dir='rtl'] {
   color: var(--primary);
 }
 
+/* Focus Studio active audio equalizer & accessible native range slider */
+.is-playing .eq-bar {
+  animation: eqBounce 0.78s ease-in-out infinite alternate;
+}
+
+.is-playing .eq-bar:nth-child(2) {
+  animation-delay: 0.14s;
+}
+
+.is-playing .eq-bar:nth-child(3) {
+  animation-delay: 0.28s;
+}
+
+.is-playing .eq-bar:nth-child(4) {
+  animation-delay: 0.1s;
+}
+
+input[type='range'].focus-range {
+  --slider-track-size: 0.45rem;
+  --slider-thumb-size: 1.1rem;
+  --slider-track-radius: 999px;
+  --slider-thumb-radius: 50%;
+  --slider-track-color: var(--border);
+  --slider-fill-color: var(--brand-teal);
+  --slider-thumb-color: var(--brand-teal);
+  --slider-direction: to right;
+
+  appearance: none;
+  inline-size: 100%;
+  block-size: 2rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+html[dir='rtl'] input[type='range'].focus-range {
+  --slider-direction: to left;
+}
+
+input[type='range'].focus-range::-webkit-slider-runnable-track {
+  block-size: var(--slider-track-size);
+  border: 0;
+  border-radius: var(--slider-track-radius);
+  background: linear-gradient(
+    var(--slider-direction),
+    var(--slider-fill-color) var(--slider-progress, 65%),
+    var(--slider-track-color) var(--slider-progress, 65%)
+  );
+}
+
+input[type='range'].focus-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  inline-size: var(--slider-thumb-size);
+  block-size: var(--slider-thumb-size);
+  margin-block-start: calc((var(--slider-track-size) - var(--slider-thumb-size)) / 2);
+  border: 2px solid var(--surface);
+  border-radius: var(--slider-thumb-radius);
+  background: var(--slider-thumb-color);
+  box-shadow: 0 2px 6px rgba(2, 1, 1, 0.22);
+}
+
+input[type='range'].focus-range::-moz-range-track {
+  block-size: var(--slider-track-size);
+  border: 0;
+  border-radius: var(--slider-track-radius);
+  background: var(--slider-track-color);
+}
+
+input[type='range'].focus-range::-moz-range-progress {
+  block-size: var(--slider-track-size);
+  border-radius: var(--slider-track-radius);
+  background: var(--slider-fill-color);
+}
+
+input[type='range'].focus-range::-moz-range-thumb {
+  inline-size: var(--slider-thumb-size);
+  block-size: var(--slider-thumb-size);
+  border: 2px solid var(--surface);
+  border-radius: var(--slider-thumb-radius);
+  background: var(--slider-thumb-color);
+  box-shadow: 0 2px 6px rgba(2, 1, 1, 0.22);
+}
+
+input[type='range'].focus-range:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+  border-radius: 999px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
