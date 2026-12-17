@@ -23,7 +23,7 @@ import {
 } from './landingData';
 
 interface HeroSectionProps {
-  onOpenModal: (title: string, badge: string, desc: string) => void;
+  onOpenModal: (title: string, badge: string, desc: string, snippet?: string) => void;
 }
 
 function WaveformSvg() {
@@ -494,7 +494,9 @@ export function HeroSection({ onOpenModal }: HeroSectionProps) {
                           <button
                             key={card.id}
                             type="button"
-                            onClick={() => onOpenModal(cardTitle, cardBadge, cardDesc)}
+                            onClick={() =>
+                              onOpenModal(cardTitle, cardBadge, cardDesc, card.walkthroughSnippet)
+                            }
                             className="peer-card relative flex min-h-[210px] cursor-pointer flex-col items-center justify-between overflow-hidden rounded-[24px] border border-[var(--lavender-border)] bg-[var(--lavender-surface)] p-5 text-center"
                           >
                             <span
@@ -624,6 +626,7 @@ export function HeroSection({ onOpenModal }: HeroSectionProps) {
                           pickText(activePeer.lesson, lang),
                           `${t('unitBadge', { unit: activePeer.unit })} • ${pickText(activePeer.duration, lang)}`,
                           pickText(activePeer.desc, lang),
+                          activePeer.walkthroughSnippet,
                         )
                       }
                       className="shrink-0 cursor-pointer rounded-full bg-[var(--primary)] px-3.5 py-2 text-xs font-bold text-[var(--primary-fg)] transition-all hover:bg-[var(--primary-hover)] active:scale-95"

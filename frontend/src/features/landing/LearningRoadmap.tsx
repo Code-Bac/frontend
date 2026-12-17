@@ -62,7 +62,7 @@ interface RoadmapCardProps {
   step: LandingRoadmapStep;
   lang: string;
   previewLabel: string;
-  onOpenModal: (title: string, badge: string, desc: string) => void;
+  onOpenModal: (title: string, badge: string, desc: string, snippet?: string) => void;
   focusDisabled?: boolean;
   className?: string;
 }
@@ -113,7 +113,7 @@ function RoadmapCard({
         <button
           type="button"
           tabIndex={focusDisabled ? -1 : undefined}
-          onClick={() => onOpenModal(title, `${unit} • ${meta}`, desc)}
+          onClick={() => onOpenModal(title, `${unit} • ${meta}`, desc, step.walkthroughSnippet)}
           className={cn(
             'shrink-0 cursor-pointer rounded-full px-3 py-1.5 text-[11px] font-extrabold transition-transform active:scale-95',
             tone.btn,
@@ -129,7 +129,7 @@ function RoadmapCard({
 export function LearningRoadmap({
   onOpenModal,
 }: {
-  onOpenModal: (title: string, badge: string, desc: string) => void;
+  onOpenModal: (title: string, badge: string, desc: string, snippet?: string) => void;
 }) {
   const { t, i18n } = useTranslation('landing');
   const lang = i18n.language;

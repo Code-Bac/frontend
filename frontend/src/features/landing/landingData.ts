@@ -25,6 +25,7 @@ export interface PeerCardItem {
   pillTone: 'ice' | 'butter';
   progressWidth: string;
   desc: LocalizedText;
+  walkthroughSnippet: string;
 }
 
 export interface LavenderFeatureCard {
@@ -34,6 +35,7 @@ export interface LavenderFeatureCard {
   time: string;
   badge: LocalizedText;
   desc: LocalizedText;
+  walkthroughSnippet: string;
 }
 
 export type WorkspaceCard = PeerCardItem | LavenderFeatureCard;
@@ -44,91 +46,97 @@ export const WORKSPACE_CARDS: WorkspaceCard[] = [
     unit: '12',
     unitLabel: { en: 'Unit', ar: 'الوحدة' },
     name: { en: 'Omar Khaled', ar: 'عمر خالد' },
-    role: { en: 'Python Track', ar: 'مسار Python' },
+    role: { en: '1st Bac • Python', ar: 'سنة أولى • Python' },
     avatar: 'omar',
-    lesson: { en: 'Functions & Scope', ar: 'Functions و Scope' },
-    duration: { en: '45 min', ar: '45 د' },
+    lesson: { en: 'Python Basics & if', ar: 'أساسيات Python و if' },
+    duration: { en: '30 min', ar: '30 د' },
     pillTone: 'ice',
     progressWidth: 'w-2/3',
     desc: {
-      en: 'Master parameters, return values, and local vs. global scope with 6 guided Python exercises.',
-      ar: 'اتعلّم الـ Parameters والـ Return وفرق الـ Local والـ Global Scope مع 6 تمارين.',
+      en: 'Learn variables, print(), and if/else conditions in Python with simple beginner examples.',
+      ar: 'اتعلّم المتغيرات والطباعة وشروط if و else في Python بأمثلة بسيطة من البداية.',
     },
+    walkthroughSnippet: `score = 88\n\nif score >= 50:\n    print("Passed! 🎉")\nelse:\n    print("Try again!")`,
   },
   {
     id: 'c2',
-    unit: '12',
+    unit: '01',
     unitLabel: { en: 'Unit', ar: 'الوحدة' },
     name: { en: 'Salma Tarek', ar: 'سلمى طارق' },
-    role: { en: 'Algorithms', ar: 'Algorithms' },
+    role: { en: '2nd Bac • AI Basics', ar: 'سنة تانية • الذكاء الاصطناعي' },
     avatar: 'salma',
-    lesson: { en: 'Binary Search', ar: 'خوارزمية Binary Search' },
-    duration: { en: '18 min', ar: '18 د' },
+    lesson: { en: 'How AI Works', ar: 'إزاي الـ AI بيشتغل؟' },
+    duration: { en: '20 min', ar: '20 د' },
     pillTone: 'butter',
     progressWidth: 'w-1/2',
     desc: {
-      en: 'Visual step-by-step trace of divide-and-conquer search and O(log n) complexity.',
-      ar: 'اتتبع خطوة بخطوة إزاي Binary Search بتلاقي العنصر بسرعة O(log n).',
+      en: 'Understand simply how AI learns from data and how to use it smartly in daily life.',
+      ar: 'افهم ببساطة إزاي الذكاء الاصطناعي بيتعلم من البيانات وإزاي نستخدمه صح في المذاكرة والحياة.',
     },
+    walkthroughSnippet: `1. Input Data  ->  10,000 labeled photos (Cat / Dog)\n2. AI Model    ->  Learns patterns (ears, eyes, fur)\n3. New Photo   ->  Predicts: "Cat" (96% sure)\n4. Human Check ->  Always verify AI answers!`,
   },
   {
     id: 'c3',
     unit: '13',
     unitLabel: { en: 'Unit', ar: 'الوحدة' },
     name: { en: 'Youssef Adel', ar: 'يوسف عادل' },
-    role: { en: 'Web & JS', ar: 'Web & JS' },
+    role: { en: '1st Bac • Web Design', ar: 'سنة أولى • تصميم الويب' },
     avatar: 'youssef',
-    lesson: { en: 'DOM & JS Events', ar: 'JS DOM & Events' },
+    lesson: { en: 'HTML & CSS Basics', ar: 'صفحة ويب بـ HTML و CSS' },
     duration: { en: '35 min', ar: '35 د' },
     pillTone: 'ice',
     progressWidth: 'w-4/5',
     desc: {
-      en: 'Build interactive Baccalaureate web components using clean JavaScript event listeners.',
-      ar: 'ابني صفحات تفاعلية بالـ JavaScript Event Listeners وتعديل الـ DOM.',
+      en: 'Build your first web page with HTML and CSS, and add simple interactivity with JavaScript.',
+      ar: 'اعمل أول صفحة ويب بنفسك باستخدام HTML و CSS وضيف عليها تفاعل بسيط بـ JavaScript.',
     },
+    walkthroughSnippet: `<h1 style="color: #0d9488;">Hello CodeBac!</h1>\n<button onclick="alert('Welcome! 👋')">\n  Click Me\n</button>`,
   },
   {
     id: 'c4',
-    unit: '12',
+    unit: '03',
     unitLabel: { en: 'Unit', ar: 'الوحدة' },
     name: { en: 'Mariam Hassan', ar: 'مريم حسن' },
-    role: { en: 'Exam Prep', ar: 'مراجعة البكالوريا' },
+    role: { en: '1st Bac • Online Safety', ar: 'سنة أولى • أمن المعلومات' },
     avatar: 'mariam',
-    lesson: { en: 'Tracing Nested Loops', ar: 'تتبع الـ Nested Loops' },
-    duration: { en: '45 min', ar: '45 د' },
+    lesson: { en: 'Protecting Your Account', ar: 'حماية حسابك وبياناتك' },
+    duration: { en: '25 min', ar: '25 د' },
     pillTone: 'butter',
     progressWidth: 'w-3/4',
     desc: {
-      en: 'Interactive walkthrough of nested loop complexity & common Bac exam pitfalls.',
-      ar: 'تتبع عملي لـ Nested Loops في Python وأشهر التريكات في امتحان البكالوريا.',
+      en: 'Learn how to protect your accounts from viruses and hacking with encryption and 2FA.',
+      ar: 'اعرف إزاي تحمي حساباتك من الاختراق والفيروسات باستخدام التشفير وخطوة التحقق الثنائية.',
     },
+    walkthroughSnippet: `Password :  S3cur3#Bac2026  ✓ Strong\n2FA Code :  482-910 (SMS)   ✓ Verified\nWebsite  :  https://codebac.eg (Locked 🔒)\nStatus   :  Account Protected!`,
   },
   {
     id: 'lavender',
     isLavender: true,
-    title: { en: '2D Lists & Loops', ar: 'الـ 2D Lists و Loops في Python' },
+    title: { en: 'Loops in Python', ar: 'التكرار (Loops) في Python' },
     time: '08:30',
     badge: { en: 'Micro-Lesson • 08:30', ar: 'درس سريع • 08:30' },
     desc: {
-      en: 'Learn how nested loops iterate over 2D lists and matrices—one of the highest-weighted topics in the Baccalaureate Computer Science exam.',
-      ar: 'اتعلم إزاي تتعامل مع الـ 2D Lists والمصفوفات بـ Nested Loops — من أهم نقط امتحان البكالوريا.',
+      en: 'A beginner-friendly walkthrough of repeating code with for and while loops in Python.',
+      ar: 'شرح بسيط لإزاي تكرر أوامر الكود بـ for و while في Python خطوة بخطوة للمبتدئين.',
     },
+    walkthroughSnippet: `for step in range(1, 5):\n    print("Step", step)\n\n# Output: Step 1, Step 2, Step 3, Step 4`,
   },
   {
     id: 'c6',
     unit: '09',
     unitLabel: { en: 'Unit', ar: 'الوحدة' },
     name: { en: 'Karim Nabil', ar: 'كريم نبيل' },
-    role: { en: 'Databases & SQL', ar: 'Databases & SQL' },
+    role: { en: '1st Bac • Databases', ar: 'سنة أولى • قواعد البيانات' },
     avatar: 'karim',
-    lesson: { en: 'SQL Joins & Queries', ar: 'استعلامات SQL و JOIN' },
-    duration: { en: '56 min', ar: '56 د' },
+    lesson: { en: 'Tables & SQL', ar: 'الجداول و SQL' },
+    duration: { en: '30 min', ar: '30 د' },
     pillTone: 'ice',
     progressWidth: 'w-3/5',
     desc: {
-      en: 'Write clean SELECT, JOIN, and GROUP BY queries on real student enrollment tables.',
-      ar: 'اكتب أوامر SELECT و JOIN و GROUP BY على جداول طلاب حقيقية.',
+      en: 'Learn how to organize data into tables and search it easily using simple SQL commands.',
+      ar: 'اتعلّم إزاي ننظم البيانات في جداول وندوّر فيها بسهولة بأوامر SQL البسيطة.',
     },
+    walkthroughSnippet: `SELECT name, score\nFROM students\nWHERE score >= 90\nORDER BY score DESC;`,
   },
 ];
 
@@ -186,6 +194,7 @@ export interface LandingRoadmapStep {
   desc: LocalizedText;
   chip: string;
   meta: LocalizedText;
+  walkthroughSnippet: string;
 }
 
 export const LANDING_ROADMAP_BY_YEAR: Record<RoadmapYearKey, LandingRoadmapStep[]> = {
@@ -202,6 +211,7 @@ export const LANDING_ROADMAP_BY_YEAR: Record<RoadmapYearKey, LandingRoadmapStep[
       },
       chip: 'HTTPS / 2FA',
       meta: { en: 'Units 1–3 • Foundations', ar: '3 وحدات • الأساسيات' },
+      walkthroughSnippet: `Plain Text  :  "MySecretNote"\nHTTPS / TLS :  "9f8e7a2c... (Encrypted 🔒)"\n2FA Login   :  Password + One-Time Code ✓`,
     },
     {
       num: '02',
@@ -215,6 +225,7 @@ export const LANDING_ROADMAP_BY_YEAR: Record<RoadmapYearKey, LandingRoadmapStep[
       },
       chip: 'TCP / UDP',
       meta: { en: 'Units 6–8 • Architecture', ar: '3 وحدات • البنية التحتية' },
+      walkthroughSnippet: `Decimal 13  ->  Binary: 1101\nAND Gate    ->  1 AND 1 = 1\nDNS Lookup  ->  codebac.eg -> 192.168.1.10`,
     },
     {
       num: '03',
@@ -228,6 +239,7 @@ export const LANDING_ROADMAP_BY_YEAR: Record<RoadmapYearKey, LandingRoadmapStep[
       },
       chip: 'def solve():',
       meta: { en: 'Units 9–12 • Core Coding', ar: '4 وحدات • برمجة و SQL' },
+      walkthroughSnippet: `grades = [90, 85, 95]\nfor g in grades:\n    print("Score:", g)`,
     },
     {
       num: '04',
@@ -241,6 +253,7 @@ export const LANDING_ROADMAP_BY_YEAR: Record<RoadmapYearKey, LandingRoadmapStep[
       },
       chip: 'HTML / JS',
       meta: { en: 'Capstone • Web & GenAI', ar: 'المشروع العملي • ويب و AI' },
+      walkthroughSnippet: `<button id="quizBtn">Check Answer</button>\n<script>\n  quizBtn.onclick = () => alert("Correct! ✅");\n</script>`,
     },
   ],
   year2: [
@@ -256,6 +269,7 @@ export const LANDING_ROADMAP_BY_YEAR: Record<RoadmapYearKey, LandingRoadmapStep[
       },
       chip: 'Zero Trust',
       meta: { en: 'Part 1 • Security & AI', ar: 'الترم الأول • أمن و AI' },
+      walkthroughSnippet: `Request -> Firewall -> DMZ -> Verify (Zero Trust)\nAI Check: Fair Data ✓ | Private ✓ | Explainable ✓`,
     },
     {
       num: '02',
@@ -269,6 +283,7 @@ export const LANDING_ROADMAP_BY_YEAR: Record<RoadmapYearKey, LandingRoadmapStep[
       },
       chip: 'GET / POST',
       meta: { en: 'Part 1 • Web & UX', ar: 'الترم الأول • ويب و UX' },
+      walkthroughSnippet: `GET /api/lessons/1 HTTP/1.1\nResponse 200 OK:\n{ "title": "Web Apps", "status": "done" }`,
     },
     {
       num: '03',
@@ -282,6 +297,7 @@ export const LANDING_ROADMAP_BY_YEAR: Record<RoadmapYearKey, LandingRoadmapStep[
       },
       chip: 'R² / RMSE',
       meta: { en: 'Part 2 • Data Science', ar: 'الترم الثاني • علم البيانات' },
+      walkthroughSnippet: `# Predict exam score with y = ax + b\nhours = 5\npredicted_score = 8 * hours + 55  # 95%`,
     },
     {
       num: '04',
@@ -295,13 +311,14 @@ export const LANDING_ROADMAP_BY_YEAR: Record<RoadmapYearKey, LandingRoadmapStep[
       },
       chip: 'ML / RLHF',
       meta: { en: 'Part 2 • AI Frontiers', ar: 'الترم الثاني • ذكاء اصطناعي' },
+      walkthroughSnippet: `Prompt : "Write a Python loop:"\nLLM    : Predicts next tokens step by step\nRule   : Always check & test AI answers!`,
     },
   ],
 };
 
 export const LANDING_ROADMAP_STEPS = LANDING_ROADMAP_BY_YEAR.year1;
 
-export type SandboxPresetKey = 'grade' | 'binary' | 'recursion';
+export type SandboxPresetKey = 'grade' | 'web' | 'webList' | 'js';
 
 export const SANDBOX_PRESETS: Record<
   SandboxPresetKey,
@@ -309,8 +326,9 @@ export const SANDBOX_PRESETS: Record<
     title: LocalizedText;
     unit: LocalizedText;
     summary: LocalizedText;
-    unitTone: 'ice' | 'lavender' | 'bezel';
+    unitTone: 'ice' | 'lavender' | 'bezel' | 'butter';
     file: string;
+    isHtml?: boolean;
     hints: { en: [string, string]; ar: [string, string] };
     code: string;
     lines: string[];
@@ -318,7 +336,7 @@ export const SANDBOX_PRESETS: Record<
 > = {
   grade: {
     title: { en: 'Python: Grade Calculator', ar: 'Python: حاسبة الدرجات (if / elif)' },
-    unit: { en: '1st Bac • Unit 12', ar: '1st Bac • Logic' },
+    unit: { en: '1st Bac • Python', ar: '1st Bac • Python' },
     summary: {
       en: 'Compute weighted Bac CS score & assign distinction tier.',
       ar: 'احسب التقدير حسب الدرجة بشروط if / elif في Python.',
@@ -346,62 +364,79 @@ export const SANDBOX_PRESETS: Record<
       '0.02s • All 4 test cases passed (+50 XP)',
     ],
   },
-  binary: {
-    title: { en: 'Algorithms: Binary Search', ar: 'Algorithms: البحث بـ Binary Search' },
-    unit: { en: '1st Bac • Algorithms', ar: '1st Bac • Algorithms' },
+  web: {
+    title: { en: 'HTML & CSS: Student Card', ar: 'HTML & CSS: تصميم كارت طالب' },
+    unit: { en: '1st Bac • HTML & CSS', ar: '1st Bac • HTML & CSS' },
     summary: {
-      en: 'Find target student ID in O(log n) sorted list steps.',
-      ar: 'دوّر على رقم الطالب جوه List مترتبة بسرعة O(log n).',
+      en: 'Build a simple card with a heading and button styled with HTML & CSS.',
+      ar: 'اعمل كارت بسيط فيه عنوان وزرار ونسّق ألوانه بـ HTML و CSS.',
     },
     unitTone: 'ice',
-    file: 'binary_search.py',
+    file: 'student_card.html',
+    isHtml: true,
     hints: {
       en: [
-        '💡 Hint 1/2: On each step, compute mid = (low + high) // 2 and compare arr[mid] with target.',
-        '✨ Hint 2/2: If arr[mid] < target, move low = mid + 1; otherwise move high = mid - 1 until low > high.',
+        '💡 Hint 1/2: Try editing the heading text inside <h2> or changing the button background color from #0d9488 to #2563eb.',
+        '✨ Hint 2/2: Adjust border-radius or padding inside .card and click Run Code to see your live preview update.',
       ],
       ar: [
-        '💡 Hint 1/2: في كل خطوة احسب النص mid = (low + high) // 2 وقارن arr[mid] بالرقم اللي بتدور عليه.',
-        '✨ Hint 2/2: لو arr[mid] < target حرّك low = mid + 1، غير كده حرّك high = mid - 1 لحد ما low > high.',
+        '💡 Hint 1/2: جرّب تغيّر العنوان جوه <h2> أو تغيّر لون الزرار من #0d9488 لـ #2563eb وشوف التغيير.',
+        '✨ Hint 2/2: عدّل border-radius أو padding جوه .card ودوس "شغّل الكود" عشان تشوف المعاينة.',
       ],
     },
-    code: `def binary_search(arr, target):\n    low, high = 0, len(arr) - 1\n    while low <= high:\n        mid = (low + high) // 2\n        if arr[mid] == target:\n            return mid\n        elif arr[mid] < target:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return -1\n\nprint("Index:", binary_search([10, 24, 35, 48, 62], 48))`,
-    lines: [
-      '> Running binary_search.py...',
-      'Index: 3',
-      '✓ Test 1 (target=48) -> index 3 (2 steps)',
-      '✓ Test 2 (target=10) -> index 0 (2 steps)',
-      '✓ Test 3 (target=99) -> -1 (not found)',
-      '✓ Test 4 (O(log n))  -> Verified',
-      '0.01s • All 4 test cases passed (+50 XP)',
-    ],
+    code: `<div class="card">\n  <span class="tag">1st Bac</span>\n  <h2>Welcome to CodeBac</h2>\n  <p>My first styled web card using HTML &amp; CSS.</p>\n  <button class="btn">Start Learning</button>\n</div>\n\n<style>\n  .card { padding: 16px; border-radius: 14px; background: #f0fdfa; border: 1px solid #99f6e4; }\n  .tag  { font-size: 11px; font-weight: 700; color: #0f766e; background: #ccfbf1; padding: 3px 10px; border-radius: 99px; }\n  h2    { margin: 8px 0 4px; font-size: 17px; color: #134e4a; }\n  p     { margin: 0 0 12px; font-size: 13px; color: #475569; }\n  .btn  { background: #0d9488; color: #fff; border: none; padding: 8px 16px; border-radius: 99px; font-weight: 700; }\n</style>`,
+    lines: ['> Rendering student_card.html...', '✓ Preview updated (+50 XP)'],
   },
-  recursion: {
-    title: { en: 'Logic: Recursion & Base Case', ar: 'Logic: تتبع الـ Recursion والـ Base Case' },
-    unit: { en: '1st Bac • Functions', ar: '1st Bac • Functions' },
+  webList: {
+    title: { en: 'HTML & CSS: Lessons List', ar: 'HTML & CSS: قائمة دروس ملونة' },
+    unit: { en: '1st Bac • HTML & CSS', ar: '1st Bac • HTML & CSS' },
     summary: {
-      en: 'Trace factorial call stack & verify base-case termination.',
-      ar: 'تتبع الـ Call Stack بتاع دالة Factorial واتأكد من الـ Base Case.',
+      en: 'Organize curriculum units in a clean styled list using HTML & CSS.',
+      ar: 'رتّب دروس المنهج في قائمة منظمة وألوان واضحة باستخدام HTML و CSS.',
+    },
+    unitTone: 'butter',
+    file: 'lessons_list.html',
+    isHtml: true,
+    hints: {
+      en: [
+        '💡 Hint 1/2: Add a new <li> item inside <ul class="list"> to add another Baccalaureate unit to the list.',
+        '✨ Hint 2/2: Change display: flex spacing or badge background color (#ccfbf1) in <style> to customize the look.',
+      ],
+      ar: [
+        '💡 Hint 1/2: ضيف سطر <li> جديد جوه <ul class="list"> عشان تزوّد وحدة جديدة في القائمة.',
+        '✨ Hint 2/2: جرّب تغيّر لون البادج (#ccfbf1) أو المسافات في <style> وشوف الشكل الجديد في المعاينة.',
+      ],
+    },
+    code: `<ul class="list">\n  <li><span>🐍 Python Basics</span><b>Unit 12</b></li>\n  <li><span>🌐 HTML &amp; CSS</span><b>Unit 13</b></li>\n  <li><span>🔒 Online Safety</span><b>Unit 03</b></li>\n</ul>\n\n<style>\n  .list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }\n  .list li { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-radius: 10px; background: #f8fafc; border: 1px solid #e2e8f0; font-size: 13px; font-weight: 600; }\n  .list b { font-size: 11px; color: #0f766e; background: #ccfbf1; padding: 2px 8px; border-radius: 99px; }\n</style>`,
+    lines: ['> Rendering lessons_list.html...', '✓ Preview updated (+50 XP)'],
+  },
+  js: {
+    title: { en: 'JavaScript: Interactive Quiz Button', ar: 'JavaScript: زرار تفاعلي للاختبار' },
+    unit: { en: '1st Bac • JavaScript', ar: '1st Bac • JavaScript' },
+    summary: {
+      en: 'Make a button respond to clicks and update the score using JavaScript.',
+      ar: 'خلّي الزرار يرد على الطالب ويحسب درجته باستخدام JavaScript.',
     },
     unitTone: 'lavender',
-    file: 'recursion_trace.py',
+    file: 'quiz_button.js',
     hints: {
       en: [
-        '💡 Hint 1/2: Every recursive function needs a base case that stops the call stack from growing infinitely.',
-        '✨ Hint 2/2: Return 1 when n <= 1, and multiply n * factorial(n - 1) for the recursive step.',
+        '💡 Hint 1/2: Start with let score = 0 so you can increase it every time the student picks the right answer.',
+        '✨ Hint 2/2: Compare answer === "Python" inside an if statement, then add 10 to score and return the message.',
       ],
       ar: [
-        '💡 Hint 1/2: أي Function بتعمل Recursion لازم يكون عندها Base Case يوقفها قبل ما تلف إلى ما لا نهاية.',
-        '✨ Hint 2/2: رجّع 1 لما n <= 1، واضرب n * factorial(n - 1) في خطوة الـ Recursion.',
+        '💡 Hint 1/2: ابدأ بمتغير let score = 0 عشان تزوّده كل مرة الطالب يختار الإجابة الصح.',
+        '✨ Hint 2/2: قارن answer === "Python" جوه if، ولو صح زوّد 10 على score ورجّع رسالة التشجيع.',
       ],
     },
-    code: `def factorial(n):\n    if n <= 1:\n        return 1\n    return n * factorial(n - 1)\n\nfor k in range(1, 6):\n    print(f"{k}! = {factorial(k)}")`,
+    code: `let score = 0;\n\nfunction checkAnswer(answer) {\n  if (answer === "Python") {\n    score += 10;\n    return "Correct! Score: " + score;\n  }\n  return "Try again!";\n}\n\nconsole.log(checkAnswer("Python"));`,
     lines: [
-      '> Running recursion_trace.py...',
-      '1! = 1  |  2! = 2  |  3! = 6  |  4! = 24  |  5! = 120',
-      '✓ Base case n <= 1 verified',
-      '✓ Stack depth optimal (5 frames)',
-      '0.02s • All test cases passed (+50 XP)',
+      '> Running quiz_button.js...',
+      'Correct! Score: 10',
+      '✓ Test 1 ("Python") -> "Correct! Score: 10"',
+      '✓ Test 2 ("HTML")   -> "Try again!"',
+      '✓ Score variable updated cleanly',
+      '0.01s • All 3 test cases passed (+50 XP)',
     ],
   },
 };
@@ -493,7 +528,7 @@ export const LANDING_TESTIMONIALS: {
     name: { en: 'Mariam Hassan', ar: 'مريم حسن' },
     city: { en: 'Minya • Bac CS', ar: 'المنيا • CS' },
     avatar: 'mariam',
-    badge: { en: 'Top 3 Cohort', ar: 'ضمن أول 3' },
+    badge: { en: 'Top 3 Cohort', ar: 'توب 3' },
     quote: {
       en: 'I practice 3D bilingual flashcards on my phone on the bus. Everything matches our Egyptian Baccalaureate CS syllabus.',
       ar: 'براجع بالـ Flashcards من موبايلي في أي وقت، وكل حاجة ماشية بالظبط مع منهج البكالوريا المصرية.',

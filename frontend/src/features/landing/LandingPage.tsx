@@ -20,7 +20,8 @@ export function LandingPage() {
     title: string;
     badge: string;
     desc: string;
-  }>({ open: false, title: '', badge: '', desc: '' });
+    snippet: string;
+  }>({ open: false, title: '', badge: '', desc: '', snippet: '' });
   const [modalPlaying, setModalPlaying] = useState(true);
   const [scrubPct, setScrubPct] = useState(35);
 
@@ -76,10 +77,18 @@ export function LandingPage() {
     return () => window.clearInterval(id);
   }, [modalState.open, modalPlaying]);
 
-  const openModal = (title: string, badge: string, desc: string) => {
+  const openModal = (title: string, badge: string, desc: string, snippet?: string) => {
     setModalPlaying(true);
-    setScrubPct(35);
-    setModalState({ open: true, title, badge, desc });
+    setScrubPct(0);
+    setModalState({
+      open: true,
+      title,
+      badge,
+      desc,
+      snippet:
+        snippet ??
+        `for step in range(1, 5):\n    print("Step", step)\n\n# Output: Step 1, Step 2, Step 3, Step 4`,
+    });
   };
 
   return (
@@ -248,10 +257,24 @@ export function LandingPage() {
             </button>
           </div>
           <pre className="overflow-x-auto font-mono text-xs leading-relaxed text-[var(--ice-halo)]">
-            {`for i in range(1, 5):
-    for j in range(i):
-        print("*", end="")
-    print()`}
+            {modalState.snippet.split('\n').map((line, index, lines) => {
+              const activeLine = Math.min(
+                lines.length - 1,
+                Math.floor((scrubPct / 100) * lines.length),
+              );
+              const isHighlighted = index === activeLine && line.trim().length > 0;
+              return (
+                <span
+                  key={`${index}-${line}`}
+                  className={cn(
+                    'block rounded px-2 py-0.5 transition-colors duration-200',
+                    isHighlighted ? 'bg-white/10 text-white' : 'text-[var(--ice-halo)]',
+                  )}
+                >
+                  {line || ' '}
+                </span>
+              );
+            })}
           </pre>
           <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-white/15">
             <div

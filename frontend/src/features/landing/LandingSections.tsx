@@ -54,7 +54,7 @@ function triggerConfettiFromTokens(originEl: HTMLElement | null) {
 export function LandingSections({
   onOpenModal,
 }: {
-  onOpenModal: (title: string, badge: string, desc: string) => void;
+  onOpenModal: (title: string, badge: string, desc: string, snippet?: string) => void;
 }) {
   const { t, i18n } = useTranslation('landing');
   const lang = i18n.language;
@@ -92,9 +92,17 @@ export function LandingSections({
     });
   };
 
+  const activePreset = SANDBOX_PRESETS[presetKey];
+  const isHtmlPreset = Boolean(activePreset.isHtml);
+
   const handleRunCode = (btn: HTMLButtonElement) => {
     clearRunTimers();
-    const lines = SANDBOX_PRESETS[presetKey].lines;
+    if (isHtmlPreset) {
+      setShowXp(true);
+      triggerConfettiFromTokens(btn);
+      return;
+    }
+    const lines = activePreset.lines;
     setConsoleLines([]);
     setShowXp(false);
 
@@ -223,7 +231,7 @@ export function LandingSections({
               </div>
 
               <div className="space-y-3">
-                {(['grade', 'binary', 'recursion'] as const).map((key) => {
+                {(['grade', 'web', 'webList', 'js'] as const).map((key) => {
                   const p = SANDBOX_PRESETS[key];
                   const active = presetKey === key;
                   return (
@@ -245,9 +253,11 @@ export function LandingSections({
                             'rounded-full px-2.5 py-0.5 text-[11px] font-bold',
                             active
                               ? 'bg-white/15 text-[var(--text-on-bezel)]'
-                              : key === 'binary'
+                              : p.unitTone === 'ice'
                                 ? 'bg-[var(--ice-halo-surface)] text-[var(--ice-halo-ink)]'
-                                : 'bg-[var(--lavender-surface)] text-[var(--text)]',
+                                : p.unitTone === 'butter'
+                                  ? 'bg-[var(--butter-surface)] text-[var(--butter-ink)]'
+                                  : 'bg-[var(--lavender-surface)] text-[var(--text)]',
                           )}
                         >
                           {pickText(p.unit, lang)}
@@ -324,7 +334,7 @@ export function LandingSections({
                 <div className="mt-3 rounded-2xl border border-[var(--bezel-border)] bg-[var(--bezel-console)] p-3.5 sm:p-4">
                   <div className="mb-2 flex items-center justify-between">
                     <span className="font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted-on-bezel)]">
-                      {t('consoleOutput')}
+                      {isHtmlPreset ? t('livePreview') : t('consoleOutput')}
                     </span>
                     {showXp && (
                       <span className="inline-flex items-center gap-1 rounded-full bg-[var(--butter-pill)] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[var(--vantablack)] animate-pop">
@@ -332,9 +342,18 @@ export function LandingSections({
                       </span>
                     )}
                   </div>
-                  <pre className="min-h-[82px] whitespace-pre-wrap font-mono text-xs leading-relaxed text-[var(--ice-halo)]">
-                    {(consoleLines ?? [t('consoleReady')]).join('\n')}
-                  </pre>
+                  {isHtmlPreset ? (
+                    <iframe
+                      sandbox=""
+                      title={t('livePreview')}
+                      srcDoc={`<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;padding:16px;font-family:system-ui,-apple-system,sans-serif;background:#ffffff;color:#0f172a;}</style></head><body>${codeValue}</body></html>`}
+                      className="h-[280px] w-full rounded-xl border border-white/15 bg-white sm:h-[320px]"
+                    />
+                  ) : (
+                    <pre className="min-h-[82px] whitespace-pre-wrap font-mono text-xs leading-relaxed text-[var(--ice-halo)]">
+                      {(consoleLines ?? [t('consoleReady')]).join('\n')}
+                    </pre>
+                  )}
                 </div>
               </div>
             </div>

@@ -35,6 +35,7 @@
   "aiHintBtn": "✨ AI Hint",
   "runCodeBtn": "Run Code",
   "consoleOutput": "Console Output",
+  "livePreview": "Live Preview",
   "xpEarned": "+50 XP Earned!",
   "consoleReady": "Click \"Run Code ▶\" to execute and verify Baccalaureate test cases...",
   "sandboxAria": "Interactive Python sandbox",

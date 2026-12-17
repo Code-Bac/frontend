@@ -63,6 +63,7 @@ describe('LearningRoadmap', () => {
       'Machine Learning & LLMs',
       'Part 2 • Ch. 7 • Part 2 • AI Frontiers',
       'Supervised vs Unsupervised ML, Neural Networks backpropagation, next-token prediction & RLHF.',
+      expect.stringContaining('Prompt'),
     );
   });
 
