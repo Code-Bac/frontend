@@ -34,6 +34,7 @@ export const studentKeys = {
   badges: () => [...studentKeys.all, 'badges'] as const,
   pointsHistory: (page: number) => [...studentKeys.all, 'pointsHistory', page] as const,
   leaderboard: (board: 'allTime' | 'weekly') => [...studentKeys.all, 'leaderboard', board] as const,
+  communityPostsAll: () => [...studentKeys.all, 'communityPosts'] as const,
   communityPosts: (filters: Record<string, string | number | undefined>) =>
     [...studentKeys.all, 'communityPosts', filters] as const,
   communityPost: (postId: string) => [...studentKeys.all, 'communityPost', postId] as const,

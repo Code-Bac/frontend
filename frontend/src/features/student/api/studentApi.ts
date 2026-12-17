@@ -206,6 +206,8 @@ export const studentApi = {
   getCommunityPosts: (params: {
     lessonId?: string;
     search?: string;
+    status?: 'all' | 'unanswered' | 'solved';
+    sort?: 'latest' | 'popular';
     page?: number;
     pageSize?: number;
   }) => apiRequest<PagedCommunityPosts>(`/community/posts${qs(params)}`),
@@ -228,6 +230,18 @@ export const studentApi = {
       {
         method: 'POST',
       },
+    ),
+
+  togglePostLike: (postId: string) =>
+    apiRequest<{ postId: string; likedByMe: boolean; likesCount: number }>(
+      `/community/posts/${postId}/like`,
+      { method: 'POST' },
+    ),
+
+  toggleAnswerLike: (postId: string, answerId: string) =>
+    apiRequest<{ answerId: string; likedByMe: boolean; likesCount: number }>(
+      `/community/posts/${postId}/answers/${answerId}/like`,
+      { method: 'POST' },
     ),
 
   getGlossary: (params?: {

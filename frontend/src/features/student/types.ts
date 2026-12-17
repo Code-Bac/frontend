@@ -443,6 +443,32 @@ export interface CommunityAnswer {
   content: string;
   isBestAnswer: boolean;
   createdAt: string;
+  likesCount?: number;
+  likedByMe?: boolean;
+}
+
+export interface CommunityCodeSnippet {
+  language: string;
+  code: string;
+}
+
+export interface CommunityBestAnswerPreview {
+  authorName: string;
+  authorAvatarKey: string;
+  content: string;
+}
+
+export interface CommunityTopHelper {
+  authorId: string;
+  authorName: string;
+  authorAvatarKey: string;
+  solvedCount: number;
+}
+
+export interface CommunityFeedSummary {
+  totalQuestions: number;
+  solvedQuestions: number;
+  topHelpers: CommunityTopHelper[];
 }
 
 export interface CommunityPostSummary {
@@ -450,12 +476,18 @@ export interface CommunityPostSummary {
   title: string;
   lessonId: string | null;
   lessonTitle: string | null;
+  lessonTitleAr?: string | null;
   authorId: string;
   authorName: string;
   authorAvatarKey: string;
   createdAt: string;
   answerCount: number;
   hasBestAnswer: boolean;
+  contentExcerpt?: string;
+  codeSnippet?: CommunityCodeSnippet | null;
+  likesCount?: number;
+  likedByMe?: boolean;
+  bestAnswerPreview?: CommunityBestAnswerPreview | null;
 }
 
 export interface CommunityPostDetail extends CommunityPostSummary {
@@ -485,7 +517,9 @@ export interface GlobalSearchResponse {
 }
 
 export type PagedPointsHistory = PaginatedResponse<PointsTransactionItem>;
-export type PagedCommunityPosts = PaginatedResponse<CommunityPostSummary>;
+export type PagedCommunityPosts = PaginatedResponse<CommunityPostSummary> & {
+  summary?: CommunityFeedSummary;
+};
 export type PagedQuestions = PaginatedResponse<QuestionBankItem>;
 export type PagedGlossaryTerms = PaginatedResponse<GlossaryTermDto>;
 export type ProfileUpdatePayload = Partial<

@@ -871,6 +871,10 @@ export interface StudentProgressStore {
   weakTopicAccuracy: Record<string, number>;
 }
 
+export interface StoredCommunityAnswer extends CommunityAnswer {
+  likedByUserIds?: string[];
+}
+
 export interface StoredCommunityPost {
   id: string;
   title: string;
@@ -882,7 +886,8 @@ export interface StoredCommunityPost {
   authorAvatarKey: string;
   createdAt: string;
   bestAnswerId: string | null;
-  answers: CommunityAnswer[];
+  likedByUserIds?: string[];
+  answers: StoredCommunityAnswer[];
 }
 
 const RETURNING_STUDENT_ID = '11111111-1111-4111-8111-111111111111';
@@ -1210,78 +1215,129 @@ function createInitialBlankStore(code: string): StudentProgressStore {
 }
 
 function createInitialCommunityPosts(): StoredCommunityPost[] {
+  const now = Date.now();
+  const hoursAgo = (h: number) => new Date(now - h * 60 * 60 * 1000).toISOString();
+
   return [
     {
       id: 'post-1',
-      title: 'Why did my factorial loop output 24 instead of 120 for n = 5?',
+      title: 'ليه اللوب بتاعة المضروب (factorial) بتطلع 24 بدل 120 لما n = 5؟',
       content:
-        'I wrote `for i in range(1, n): result *= i` in the Unit 2 exercise and test case 2 failed. Is `range()` exclusive of the stop value?',
+        'كتبت اللوب دي في تمرين Python واختبار رقم 2 طلع غلط.. هو `range()` مش بتحسب الرقم الأخير معاها؟\n\n```python\ndef factorial(n):\n    result = 1\n    for i in range(1, n):\n        result *= i\n    return result\n```',
       lessonId: 'l-loops-nested',
       lessonTitle: 'Tracing Loops & Factorial Iteration',
       authorId: RETURNING_STUDENT_ID,
-      authorName: 'Youssef Adel',
+      authorName: 'يوسف عادل',
       authorAvatarKey: 'youssef',
-      createdAt: '2026-12-08T17:15:00Z',
+      createdAt: hoursAgo(2),
       bestAnswerId: 'ans-1',
+      likedByUserIds: [
+        '22222222-2222-4222-8222-222222222222',
+        '44444444-4444-4444-8444-444444444444',
+        '66666666-6666-4666-8666-666666666666',
+      ],
       answers: [
         {
           id: 'ans-1',
           authorId: '22222222-2222-4222-8222-222222222222',
-          authorName: 'Salma Tarek',
+          authorName: 'سلمى طارق',
           authorAvatarKey: 'salma',
           content:
-            'Yes! `range(1, n)` ends at `n - 1`. Changing it to `range(1, n + 1)` includes `5` so you get `120`.',
+            'أيوه بالظبط! `range(1, n)` بتقف عند `n - 1`. لو غيرتها لـ `range(1, n + 1)` هتحسب الـ 5 معاها والناتج هيطلع `120`:\n\n```python\nfor i in range(1, n + 1):\n    result *= i\n```',
           isBestAnswer: true,
-          createdAt: '2026-12-08T17:24:00Z',
+          createdAt: hoursAgo(1.5),
+          likedByUserIds: [RETURNING_STUDENT_ID, '44444444-4444-4444-8444-444444444444'],
         },
         {
           id: 'ans-2',
           authorId: '44444444-4444-4444-8444-444444444444',
-          authorName: 'Omar Khaled',
+          authorName: 'عمر خالد',
           authorAvatarKey: 'omar',
           content:
-            'Also verify `factorial(0)` still returns `1` because `range(1, 1)` runs zero times and leaves `result = 1`.',
+            'وخد بالك كمان تتأكد إن `factorial(0)` بترجع `1`، لأن `range(1, 1)` مش بتلف ولا مرة فبتسيب `result = 1` زي ما هي.',
           isBestAnswer: false,
-          createdAt: '2026-12-08T17:40:00Z',
+          createdAt: hoursAgo(1),
+          likedByUserIds: [RETURNING_STUDENT_ID],
         },
       ],
     },
     {
       id: 'post-2',
-      title: 'When do I use HAVING instead of WHERE in SQL Baccalaureate questions?',
-      content: 'I keep mixing them up when a question asks to count students per track.',
+      title: 'إمتى أستخدم HAVING بدل WHERE في أسئلة SQL بتاعة المنهج؟',
+      content:
+        'بتلخبط بينهم دايماً لما السؤال يطلب أعد الطلبة في كل مسار وأعرض المسارات اللي فيها أكتر من 5 طلبة بس.\n\n```sql\nSELECT track, COUNT(*) AS total\nFROM students\nGROUP BY track\nHAVING COUNT(*) > 5;\n```',
       lessonId: 'l-sql-joins',
       lessonTitle: 'SQL Queries, INNER JOIN & HAVING',
       authorId: '22222222-2222-4222-8222-222222222222',
-      authorName: 'Salma Tarek',
+      authorName: 'سلمى طارق',
       authorAvatarKey: 'salma',
-      createdAt: '2026-12-07T15:00:00Z',
+      createdAt: hoursAgo(6),
       bestAnswerId: 'ans-3',
+      likedByUserIds: [
+        RETURNING_STUDENT_ID,
+        '44444444-4444-4444-8444-444444444444',
+        '66666666-6666-4666-8666-666666666666',
+        '77777777-7777-4777-8777-777777777777',
+      ],
       answers: [
         {
           id: 'ans-3',
           authorId: '66666666-6666-4666-8666-666666666666',
-          authorName: 'Mariam Hassan',
+          authorName: 'مريم حسن',
           authorAvatarKey: 'mariam',
           content:
-            'Rule of thumb: filter individual rows BEFORE grouping (`WHERE track = "Python"`), filter aggregate totals AFTER grouping (`HAVING COUNT(*) > 5`).',
+            'خدها قاعدة بسيطة: لو بتفلتر صفوف عادية قبل التجميع استخدم `WHERE track = "Python"`، ولو بتفلتر على نتيجة التجميع زي `COUNT` أو `SUM` بعد `GROUP BY` استخدم `HAVING`.',
           isBestAnswer: true,
-          createdAt: '2026-12-07T15:35:00Z',
+          createdAt: hoursAgo(5),
+          likedByUserIds: [RETURNING_STUDENT_ID, '22222222-2222-4222-8222-222222222222'],
         },
       ],
     },
     {
       id: 'post-3',
-      title: 'How to prove Binary Search runs in O(log n)?',
-      content: 'Does anyone have a clean step-by-step explanation for exam essay questions?',
-      lessonId: 'l-bin-search',
-      lessonTitle: 'Binary Search & Logarithmic Complexity',
+      title: 'إزاي أخلي الزرار في نص الكارت بالظبط باستخدام CSS Flexbox؟',
+      content:
+        'عملت كارت الطالب بتاع الوحدة 13 بـ HTML و CSS بس الزرار لازق في الجنب مش في النص، هل `align-items: center` لوحدها كفاية؟\n\n```css\n.card {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n}\n```',
+      lessonId: null,
+      lessonTitle: null,
       authorId: '44444444-4444-4444-8444-444444444444',
-      authorName: 'Omar Khaled',
+      authorName: 'عمر خالد',
       authorAvatarKey: 'omar',
-      createdAt: '2026-12-06T12:10:00Z',
+      createdAt: hoursAgo(14),
       bestAnswerId: null,
+      likedByUserIds: ['22222222-2222-4222-8222-222222222222'],
       answers: [],
+    },
+    {
+      id: 'post-4',
+      title: 'ليه دالة print بتطبع النتيجة لكن return مش بتطبع حاجة؟',
+      content:
+        'وأنا بجرّب أكتب Function في Python لاحظت إن `return` مش بتظهر حاجة في الـ Output غير لما أحط جواها أو براها `print()`، إيه الفرق العملي بينهم؟\n\n```python\ndef add(a, b):\n    return a + b\n\nprint(add(3, 4))\n```',
+      lessonId: 'l-func-scope',
+      lessonTitle: 'Functions, Parameters & Scope',
+      authorId: '66666666-6666-4666-8666-666666666666',
+      authorName: 'مريم حسن',
+      authorAvatarKey: 'mariam',
+      createdAt: hoursAgo(26),
+      bestAnswerId: 'ans-4',
+      likedByUserIds: [
+        RETURNING_STUDENT_ID,
+        '22222222-2222-4222-8222-222222222222',
+        '44444444-4444-4444-8444-444444444444',
+      ],
+      answers: [
+        {
+          id: 'ans-4',
+          authorId: '22222222-2222-4222-8222-222222222222',
+          authorName: 'سلمى طارق',
+          authorAvatarKey: 'salma',
+          content:
+            '`print()` بس بتعرض الكلام على الشاشة للمستخدم، لكن `return` بترجّع القيمة للبرنامج عشان تقدر تخزّنها في متغير وتكمل عليها حسابات بعدين.',
+          isBestAnswer: true,
+          createdAt: hoursAgo(24),
+          likedByUserIds: [RETURNING_STUDENT_ID, '66666666-6666-4666-8666-666666666666'],
+        },
+      ],
     },
   ];
 }

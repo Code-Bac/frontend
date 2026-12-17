@@ -1,4 +1,8 @@
 import { delay, http, HttpResponse } from 'msw';
+import {
+  extractFirstCodeSnippet,
+  extractPlainExcerpt,
+} from '../../features/student/community/communityUtils';
 import { isStrongPassword } from '../../lib/validation/password';
 import type {
   AiCodeReviewResponse,
@@ -1574,40 +1578,117 @@ export const studentHandlers = [
 
   // Community
   http.get('*/api/v1/community/posts', ({ request }) => {
-    const { error } = requireStudent(request);
+    const { account, error } = requireStudent(request);
     if (error) return error;
     const url = new URL(request.url);
     const lessonId = url.searchParams.get('lessonId');
     const search = (url.searchParams.get('search') || '').trim().toLowerCase();
+    const status = url.searchParams.get('status') || 'all';
+    const sort = url.searchParams.get('sort') || 'latest';
     const page = Math.max(1, Number(url.searchParams.get('page') || 1));
     const pageSize = Math.max(1, Number(url.searchParams.get('pageSize') || 10));
 
-    let posts = [...getCommunityPostsStore()];
+    const allPosts = getCommunityPostsStore();
+    const helperMap = new Map<
+      string,
+      { authorId: string; authorName: string; authorAvatarKey: string; solvedCount: number }
+    >();
+    let solvedQuestions = 0;
+    for (const p of allPosts) {
+      if (p.bestAnswerId) {
+        solvedQuestions += 1;
+        const best = p.answers.find((a) => a.id === p.bestAnswerId);
+        if (best) {
+          const existing = helperMap.get(best.authorId);
+          if (existing) {
+            existing.solvedCount += 1;
+          } else {
+            helperMap.set(best.authorId, {
+              authorId: best.authorId,
+              authorName: best.authorName,
+              authorAvatarKey: best.authorAvatarKey,
+              solvedCount: 1,
+            });
+          }
+        }
+      }
+    }
+    const topHelpers = Array.from(helperMap.values())
+      .sort((a, b) => b.solvedCount - a.solvedCount)
+      .slice(0, 3);
+
+    let posts = [...allPosts];
     if (lessonId) {
       posts = posts.filter((p) => p.lessonId === lessonId);
     }
+    if (status === 'unanswered') {
+      posts = posts.filter((p) => !p.bestAnswerId);
+    } else if (status === 'solved') {
+      posts = posts.filter((p) => Boolean(p.bestAnswerId));
+    }
     if (search) {
       posts = posts.filter(
-        (p) => p.title.toLowerCase().includes(search) || p.content.toLowerCase().includes(search),
+        (p) =>
+          p.title.toLowerCase().includes(search) ||
+          p.content.toLowerCase().includes(search) ||
+          p.authorName.toLowerCase().includes(search),
       );
     }
 
+    if (sort === 'popular') {
+      posts.sort((a, b) => {
+        const scoreB = (b.likedByUserIds?.length ?? 0) * 2 + b.answers.length * 3;
+        const scoreA = (a.likedByUserIds?.length ?? 0) * 2 + a.answers.length * 3;
+        if (scoreB !== scoreA) return scoreB - scoreA;
+        return Date.parse(b.createdAt) - Date.parse(a.createdAt);
+      });
+    } else {
+      posts.sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
+    }
+
     const start = (page - 1) * pageSize;
-    const paged = posts.slice(start, start + pageSize).map((p) => ({
-      id: p.id,
-      title: p.title,
-      lessonId: p.lessonId,
-      lessonTitle: p.lessonTitle,
-      authorId: p.authorId,
-      authorName: p.authorName,
-      authorAvatarKey: p.authorAvatarKey,
-      createdAt: p.createdAt,
-      answerCount: p.answers.length,
-      hasBestAnswer: Boolean(p.bestAnswerId),
-    }));
+    const paged = posts.slice(start, start + pageSize).map((p) => {
+      const lesson = p.lessonId ? SEED_LESSONS.find((l) => l.id === p.lessonId) : null;
+      const likes = p.likedByUserIds ?? [];
+      const bestAns = p.bestAnswerId ? p.answers.find((a) => a.id === p.bestAnswerId) : null;
+      return {
+        id: p.id,
+        title: p.title,
+        lessonId: p.lessonId,
+        lessonTitle: p.lessonTitle,
+        lessonTitleAr: lesson?.titleAr ?? null,
+        authorId: p.authorId,
+        authorName: p.authorName,
+        authorAvatarKey: p.authorAvatarKey,
+        createdAt: p.createdAt,
+        answerCount: p.answers.length,
+        hasBestAnswer: Boolean(p.bestAnswerId),
+        contentExcerpt: extractPlainExcerpt(p.content, 200),
+        codeSnippet: extractFirstCodeSnippet(p.content),
+        likesCount: likes.length,
+        likedByMe: likes.includes(account.id),
+        bestAnswerPreview: bestAns
+          ? {
+              authorName: bestAns.authorName,
+              authorAvatarKey: bestAns.authorAvatarKey,
+              content: extractPlainExcerpt(bestAns.content, 130),
+            }
+          : null,
+      };
+    });
 
     return HttpResponse.json(
-      { items: paged, page, pageSize, totalCount: posts.length },
+      {
+        items: paged,
+        page,
+        pageSize,
+        totalCount: posts.length,
+        summary: {
+          totalQuestions: allPosts.length,
+          solvedQuestions,
+          topHelpers,
+        },
+      },
       { status: 200 },
     );
   }),
@@ -1637,24 +1718,44 @@ export const studentHandlers = [
       authorAvatarKey: account.avatarKey || 'youssef',
       createdAt: new Date().toISOString(),
       bestAnswerId: null,
+      likedByUserIds: [],
       answers: [],
     };
     getCommunityPostsStore().unshift(newPost);
     return HttpResponse.json(
       {
-        ...newPost,
+        id: newPost.id,
+        title: newPost.title,
+        content: newPost.content,
+        lessonId: newPost.lessonId,
+        lessonTitle: newPost.lessonTitle,
+        lessonTitleAr: lesson?.titleAr ?? null,
+        authorId: newPost.authorId,
+        authorName: newPost.authorName,
+        authorAvatarKey: newPost.authorAvatarKey,
+        createdAt: newPost.createdAt,
+        bestAnswerId: null,
+        answers: [],
         answerCount: 0,
         hasBestAnswer: false,
+        contentExcerpt: extractPlainExcerpt(content, 200),
+        codeSnippet: extractFirstCodeSnippet(content),
+        likesCount: 0,
+        likedByMe: false,
+        bestAnswerPreview: null,
       },
       { status: 201 },
     );
   }),
 
   http.get('*/api/v1/community/posts/:postId', ({ request, params }) => {
-    const { error } = requireStudent(request);
+    const { account, error } = requireStudent(request);
     if (error) return error;
     const post = getCommunityPostsStore().find((p) => p.id === String(params.postId));
     if (!post) return problem(404, 'CONTENT_NOT_PUBLISHED', 'Post not found.');
+
+    const lesson = post.lessonId ? SEED_LESSONS.find((l) => l.id === post.lessonId) : null;
+    const postLikes = post.likedByUserIds ?? [];
 
     const detail: CommunityPostDetail = {
       id: post.id,
@@ -1662,6 +1763,7 @@ export const studentHandlers = [
       content: post.content,
       lessonId: post.lessonId,
       lessonTitle: post.lessonTitle,
+      lessonTitleAr: lesson?.titleAr ?? null,
       authorId: post.authorId,
       authorName: post.authorName,
       authorAvatarKey: post.authorAvatarKey,
@@ -1669,9 +1771,44 @@ export const studentHandlers = [
       answerCount: post.answers.length,
       hasBestAnswer: Boolean(post.bestAnswerId),
       bestAnswerId: post.bestAnswerId,
-      answers: post.answers,
+      likesCount: postLikes.length,
+      likedByMe: postLikes.includes(account.id),
+      answers: post.answers.map((ans) => {
+        const ansLikes = ans.likedByUserIds ?? [];
+        return {
+          id: ans.id,
+          authorId: ans.authorId,
+          authorName: ans.authorName,
+          authorAvatarKey: ans.authorAvatarKey,
+          content: ans.content,
+          isBestAnswer: ans.isBestAnswer,
+          createdAt: ans.createdAt,
+          likesCount: ansLikes.length,
+          likedByMe: ansLikes.includes(account.id),
+        };
+      }),
     };
     return HttpResponse.json(detail, { status: 200 });
+  }),
+
+  http.post('*/api/v1/community/posts/:postId/like', ({ request, params }) => {
+    const { account, error } = requireStudent(request);
+    if (error) return error;
+    const post = getCommunityPostsStore().find((p) => p.id === String(params.postId));
+    if (!post) return problem(404, 'CONTENT_NOT_PUBLISHED', 'Post not found.');
+
+    const likes = post.likedByUserIds ?? [];
+    const exists = likes.includes(account.id);
+    post.likedByUserIds = exists ? likes.filter((id) => id !== account.id) : [...likes, account.id];
+
+    return HttpResponse.json(
+      {
+        postId: post.id,
+        likedByMe: !exists,
+        likesCount: post.likedByUserIds.length,
+      },
+      { status: 200 },
+    );
   }),
 
   http.post('*/api/v1/community/posts/:postId/answers', async ({ request, params }) => {
@@ -1694,9 +1831,47 @@ export const studentHandlers = [
       content,
       isBestAnswer: false,
       createdAt: new Date().toISOString(),
+      likedByUserIds: [],
     };
     post.answers.push(answer);
-    return HttpResponse.json(answer, { status: 201 });
+    return HttpResponse.json(
+      {
+        id: answer.id,
+        authorId: answer.authorId,
+        authorName: answer.authorName,
+        authorAvatarKey: answer.authorAvatarKey,
+        content: answer.content,
+        isBestAnswer: answer.isBestAnswer,
+        createdAt: answer.createdAt,
+        likesCount: 0,
+        likedByMe: false,
+      },
+      { status: 201 },
+    );
+  }),
+
+  http.post('*/api/v1/community/posts/:postId/answers/:answerId/like', ({ request, params }) => {
+    const { account, error } = requireStudent(request);
+    if (error) return error;
+    const post = getCommunityPostsStore().find((p) => p.id === String(params.postId));
+    if (!post) return problem(404, 'CONTENT_NOT_PUBLISHED', 'Post not found.');
+    const answer = post.answers.find((a) => a.id === String(params.answerId));
+    if (!answer) return problem(404, 'CONTENT_NOT_PUBLISHED', 'Answer not found.');
+
+    const likes = answer.likedByUserIds ?? [];
+    const exists = likes.includes(account.id);
+    answer.likedByUserIds = exists
+      ? likes.filter((id) => id !== account.id)
+      : [...likes, account.id];
+
+    return HttpResponse.json(
+      {
+        answerId: answer.id,
+        likedByMe: !exists,
+        likesCount: answer.likedByUserIds.length,
+      },
+      { status: 200 },
+    );
   }),
 ];
 
