@@ -310,7 +310,7 @@ describe('Phase 2 Student Pages & Business Rules (S1-S16)', () => {
 
     // Post authored by another student hides mark-best button
     renderStudentRoute('/app/community/post-2', 'student');
-    await screen.findByText(/when do i use having/i);
+    await screen.findByText(/HAVING بدل WHERE/i);
     expect(screen.queryByRole('button', { name: /mark as best answer/i })).not.toBeInTheDocument();
   });
 

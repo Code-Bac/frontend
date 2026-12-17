@@ -427,7 +427,11 @@
     "pinnedLabel": "Your current position",
     "optedOutTitle": "You are not participating in the Leaderboard yet",
     "optedOutDesc": "By default, student profiles stay private. If you opt in, other opted-in students will see your rank, full name, badge level, and total points (never your grades or private chats).",
-    "optInToggle": "Participate in Leaderboard"
+    "optInToggle": "Participate in Leaderboard",
+    "viewModeLabel": "Display mode",
+    "viewPodium": "Podium",
+    "viewTable": "Table",
+    "empty": "No opted-in students appear on this leaderboard yet."
   },
   "community": {
     "title": "Student Community",
