@@ -1,0 +1,1466 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>&lt;CodeBac/&gt; — عرض مناقشة مشروع التخرج (UI/UX)</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="deck-shell">
+      <header class="deck-topbar">
+        <div class="topbar-brand">
+          <img src="../assets/favicon.svg" alt="CodeBac Logo" />
+          <span class="mono" style="font-weight: 700; color: #dff3f7">&lt;CodeBac/&gt;</span>
+          <span class="badge-edition">نسخة مناقشة التخرج</span>
+        </div>
+
+        <div class="topbar-center">
+          <span id="slideCounter" class="slide-counter mono">01 / 25</span>
+          <span id="slideTitleHint">الغلاف</span>
+        </div>
+
+        <div class="topbar-actions">
+          <button type="button" class="tool-btn" id="overviewBtn">الفهرس <kbd>G</kbd></button>
+          <button type="button" class="tool-btn" id="notesBtn">الملاحظات <kbd>N</kbd></button>
+          <button type="button" class="tool-btn" id="themeBtn">الوضع الداكن</button>
+          <button type="button" class="tool-btn" id="fullscreenBtn">ملء الشاشة <kbd>F</kbd></button>
+          <a href="../portfolio/index.html" class="tool-btn">نسخة البورتفوليو ↗</a>
+          <button type="button" class="tool-btn is-primary" id="printBtn">تصدير PDF</button>
+        </div>
+      </header>
+
+      <div class="deck-progress"><div id="progressFill" class="deck-progress-fill"></div></div>
+
+      <main class="deck-viewport">
+        <div class="deck-stage" id="deckStage">
+          <!-- Slide 01: Title -->
+          <section
+            class="slide slide--bezel is-active"
+            data-title="الغلاف — مشروع CodeBac"
+            data-notes="نرحّب بلجنة المناقشة. ده عرض شامل لتجربة المستخدم (UI/UX) ونظام التصميم لمنصة CodeBac المخصصة لمنهج الحاسب الآلي والبرمجة للبكالوريا المصرية، مع دعم كامل للعربي (RTL) والإنجليزي (LTR) والوضعين الفاتح والداكن."
+          >
+            <div class="slide-orb" style="width: 440px; height: 440px; background: #dff3f7; top: -150px; left: -120px; opacity: 0.22"></div>
+            <div class="slide-orb" style="width: 380px; height: 380px; background: #f3d4fe; bottom: -140px; right: 120px; opacity: 0.18"></div>
+
+            <div class="split-7-5" style="align-items: center; padding-block: 10px">
+              <div style="display: flex; flex-direction: column; gap: 18px; align-items: flex-start">
+                <div class="eyebrow-row">
+                  <span class="pill pill--ice">عرض UI/UX الكامل</span>
+                  <span class="pill pill--butter pill--tilt">البكالوريا المصرية</span>
+                  <span class="pill"><span class="mono">Graduation Defense</span></span>
+                </div>
+
+                <div style="font-size: 52px; font-weight: 800; line-height: 1.08; color: #eff4f8">
+                  <span class="mono" style="color: #dff3f7; font-size: 56px">&lt;CodeBac/&gt;</span>
+                  <br />
+                  تعلّم البرمجة بشكل تفاعلي<br />وبلغة الطالب اليومية
+                </div>
+
+                <p style="margin: 0; font-size: 16.5px; line-height: 1.65; color: #c4cfce; max-width: 560px">
+                  منصة تعليمية متعددة الأدوار بتجمع <strong style="color: #eff4f8">الطالب</strong>، <strong style="color: #eff4f8">ولي الأمر</strong>،
+                  <strong style="color: #eff4f8">المراجع</strong>، و<strong style="color: #eff4f8">الـ Admin</strong> في تجربة واحدة مبنية بنظام تصميم متكامل،
+                  مع محرر <span class="mono">Python</span>، امتحانات <span class="mono">Mock Exams</span>، مجتمع طلابي، واستوديو تركيز.
+                </p>
+
+                <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: 6px">
+                  <div class="bento" style="padding: 10px 16px; border-radius: 16px; flex-direction: row; align-items: center; gap: 10px">
+                    <span class="mono" style="font-size: 20px; font-weight: 700; color: #dff3f7">40+</span>
+                    <span style="font-size: 12px; color: #c4cfce">شاشة ومسار فعّال</span>
+                  </div>
+                  <div class="bento" style="padding: 10px 16px; border-radius: 16px; flex-direction: row; align-items: center; gap: 10px">
+                    <span class="mono" style="font-size: 20px; font-weight: 700; color: #fff0a8">4</span>
+                    <span style="font-size: 12px; color: #c4cfce">بوابات وأدوار</span>
+                  </div>
+                  <div class="bento" style="padding: 10px 16px; border-radius: 16px; flex-direction: row; align-items: center; gap: 10px">
+                    <span class="mono" style="font-size: 20px; font-weight: 700; color: #f3d4fe">AR / EN</span>
+                    <span style="font-size: 12px; color: #c4cfce">RTL + Light / Dark</span>
+                  </div>
+                </div>
+              </div>
+
+              <div style="display: flex; flex-direction: column; gap: 12px; height: 100%; justify-content: center">
+                <div
+                  class="shot-frame"
+                  style="transform: rotate(-1.5deg); max-height: 360px"
+                  data-lightbox="../assets/screenshots/01-landing/landing-hero-ar-light.png"
+                  data-caption="الصفحة الرئيسية — عربي (الوضع الفاتح)"
+                >
+                  <div class="shot-bar">
+                    <span class="shot-dots"><i></i><i></i><i></i></span>
+                    <span class="shot-url">codebac.eg/</span>
+                  </div>
+                  <div class="shot-img-wrap">
+                    <img src="../assets/screenshots/01-landing/landing-hero-ar-light.png" alt="واجهة CodeBac الرئيسية" />
+                  </div>
+                </div>
+                <div
+                  class="shot-frame"
+                  style="transform: rotate(1.5deg) translateY(-28px); width: 84%; align-self: flex-start; max-height: 220px"
+                  data-lightbox="../assets/screenshots/03-student/student-dashboard-ar-dark.png"
+                  data-caption="لوحة الطالب — عربي (الوضع الداكن)"
+                >
+                  <div class="shot-bar">
+                    <span class="shot-dots"><i></i><i></i><i></i></span>
+                    <span class="shot-url">codebac.eg/app/dashboard</span>
+                  </div>
+                  <div class="shot-img-wrap">
+                    <img src="../assets/screenshots/03-student/student-dashboard-ar-dark.png" alt="لوحة الطالب بالوضع الداكن" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="slide-foot">
+              <span>مشروع تخرج — قسم علوم الحاسب (<span class="mono">EELU</span>)</span>
+              <span class="mono">UI/UX Defense Deck · 2026</span>
+            </div>
+          </section>
+
+          <!-- Slide 02: Problem & Context -->
+          <section
+            class="slide slide--hero-light"
+            data-title="المشكلة والسياق التعليمي"
+            data-notes="بدأنا من واقع طلبة البكالوريا المصرية: المذاكرة متفرقة بين PDFs وفيديوهات ومحررات كود خارجية، والمصطلحات التقنية صعبة لما بتتقدم بعربي جامد، وكمان ولي الأمر مش لاقي متابعة واضحة وبسيطة."
+          >
+            <div class="slide-head">
+              <div>
+                <div class="eyebrow-row">
+                  <span class="pill pill--butter">الفصل 01 · السياق</span>
+                  <span class="pill pill--ice">ليه بنبني <span class="mono">CodeBac</span>؟</span>
+                </div>
+                <h2 class="slide-title">المشكلة الحقيقية قدام طالب البكالوريا</h2>
+                <p class="slide-sub">تعلّم البرمجة مش ناقصه محتوى… ناقصه تجربة واحدة منظمة ومريحة للعين والعقل.</p>
+              </div>
+              <span class="slide-num">02 / 25</span>
+            </div>
+
+            <div class="slide-body">
+              <div class="grid-3">
+                <div class="bento">
+                  <span class="pill pill--rose" style="background: #fde2e4; color: #b42318; align-self: flex-start">تشتّت الأدوات</span>
+                  <h3>محتوى متفرّق في 5 منصات</h3>
+                  <p>الطالب بيذاكر من <span class="mono">PDF</span>، يفتح فيديو، وبعدين يدور على محرر <span class="mono">Python</span> خارجي أو <span class="mono">Quizzes</span> عشوائية — ده بيكسر التركيز ويضيّع الوقت.</p>
+                  <div class="bento bento--ice" style="margin-top: auto; padding: 12px; border-radius: 14px">
+                    <strong style="font-size: 12.5px">النتيجة:</strong>
+                    <span style="font-size: 12px">معدل تسرب أعلى وضعف في التطبيق العملي بالكود.</span>
+                  </div>
+                </div>
+
+                <div class="bento">
+                  <span class="pill pill--butter" style="align-self: flex-start">فجوة اللغة</span>
+                  <h3>عربي جامد أو إنجليزي كامل</h3>
+                  <p>الترجمة الحرفية زي «الاستدعاء الذاتي» بتشتّت الطالب عن الامتحان الفعلي، بينما المنصات الإنجليزية فقط بتعمل حاجز نفسي في أول خطوة.</p>
+                  <div class="bento bento--butter" style="margin-top: auto; padding: 12px; border-radius: 14px">
+                    <strong style="font-size: 12.5px">النتيجة:</strong>
+                    <span style="font-size: 12px">الحل في مصري طبيعي + مصطلحات تقنية بالإنجليزي (<span class="mono">dir="ltr"</span>).</span>
+                  </div>
+                </div>
+
+                <div class="bento">
+                  <span class="pill pill--lavender" style="align-self: flex-start">غياب المتابعة والجودة</span>
+                  <h3>ولي الأمر والمراجع برّه الصورة</h3>
+                  <p>أغلب المنصات بتبني شاشة للطالب وبس، من غير متابعة واضحة لولي الأمر ولا سير عمل مراجعة يضمن دقة المحتوى وأسئلة الـ <span class="mono">AI</span>.</p>
+                  <div class="bento bento--lavender" style="margin-top: auto; padding: 12px; border-radius: 14px">
+                    <strong style="font-size: 12.5px">النتيجة:</strong>
+                    <span style="font-size: 12px">بنينا دورة كاملة من 4 أدوار متصلة ببعض.</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="bento bento--dark" style="flex-direction: row; align-items: center; justify-content: space-between; padding: 16px 24px">
+                <div>
+                  <strong style="font-size: 16px; color: #dff3f7">هدف تصميم الـ UX:</strong>
+                  <p style="margin-top: 2px; font-size: 13.5px">تقليل الاحتكاك من لحظة الدخول لحد ما الطالب يكتب أول كود، يمتحن نفسه، ويتحفّز يرجع بكرة.</p>
+                </div>
+                <span class="pill pill--butter pill--tilt">Zero Friction · Bilingual First</span>
+              </div>
+            </div>
+
+            <div class="slide-foot">
+              <span><span class="mono">&lt;CodeBac/&gt;</span> — تحليل المشكلة وتحديد المستخدمين</span>
+              <span>UX Strategy</span>
+            </div>
+          </section>
+
+          <!-- Slide 03: Solution Overview -->
+          <section
+            class="slide"
+            data-title="الحل والرؤية — منظومة من 4 أدوار"
+            data-notes="كل دور في المنصة ليه Shell مخصص وأهداف واضحة. مفيش شاشات زحمة بتعرض أدوات مش تبع المستخدم."
+          >
+            <div class="slide-head">
+              <div>
+                <div class="eyebrow-row">
+                  <span class="pill pill--ice">الفصل 01 · الحل</span>
+                  <span class="pill">Multi-Role Platform</span>
+                </div>
+                <h2 class="slide-title">منصة واحدة… و4 تجارب مفصّلة لكل دور</h2>
+                <p class="slide-sub">كل مستخدم بيدخل يلاقي أدواته بس جوه <span class="mono">Shell</span> مصمم حوالين مهامه اليومية.</p>
+              </div>
+              <span class="slide-num">03 / 25</span>
+            </div>
+
+            <div class="slide-body">
+              <div class="grid-4" style="flex: 1">
+                <div class="bento bento--ice">
+                  <span class="pill" style="align-self: flex-start"><span class="mono">01 · Student</span></span>
+                  <h3>بوابة الطالب</h3>
+                  <ul class="clean-list">
+                    <li>خريطة المنهج والدروس التفاعلية</li>
+                    <li>محرر <span class="mono">Python</span> و<span class="mono">Test Cases</span></li>
+                    <li><span class="mono">Quizzes</span> و<span class="mono">Mock Exams</span></li>
+                    <li>بنك أسئلة، إنجازات و<span class="mono">Leaderboard</span></li>
+                    <li>مجتمع طلابي + <span class="mono">Focus Studio</span></li>
+                  </ul>
+                  <div style="margin-top: auto; font-size: 11.5px; font-weight: 800; color: var(--teal)">21 شاشة ومسار فعّال</div>
+                </div>
+
+                <div class="bento bento--butter">
+                  <span class="pill" style="align-self: flex-start"><span class="mono">02 · Parent</span></span>
+                  <h3>بوابة ولي الأمر</h3>
+                  <ul class="clean-list">
+                    <li>ربط الحساب بكود <span class="mono">CB-XXXX-EG</span></li>
+                    <li>متابعة ساعات المذاكرة والأداء</li>
+                    <li>رسوم بيانية أسبوعية واضحة</li>
+                    <li>ملخص <span class="mono">Streak</span> والامتحانات الأخيرة</li>
+                    <li>بدون إغراق في تفاصيل برمجية معقدة</li>
+                  </ul>
+                  <div style="margin-top: auto; font-size: 11.5px; font-weight: 800; color: var(--butter-ink)">تجربة بسيطة ومطمئنة</div>
+                </div>
+
+                <div class="bento bento--lavender">
+                  <span class="pill" style="align-self: flex-start"><span class="mono">03 · Reviewer</span></span>
+                  <h3>بوابة المراجع</h3>
+                  <ul class="clean-list">
+                    <li>قائمة انتظار التعديلات (<span class="mono">Queue</span>)</li>
+                    <li>مقارنة بصرية <span class="mono">Before / After Diff</span></li>
+                    <li>اعتماد أو طلب تعديل مع تعليق</li>
+                    <li>ضمان جودة المحتوى العلمي واللغة</li>
+                  </ul>
+                  <div style="margin-top: auto; font-size: 11.5px; font-weight: 800; color: var(--teal)">جودة موثّقة قبل النشر</div>
+                </div>
+
+                <div class="bento bento--dark">
+                  <span class="pill pill--ice" style="align-self: flex-start"><span class="mono">04 · Admin</span></span>
+                  <h3>لوحة الإدارة</h3>
+                  <ul class="clean-list">
+                    <li>إحصائيات المنصة والمستخدمين</li>
+                    <li>إدارة المواد والدروس والـ <span class="mono">Markdown</span></li>
+                    <li>مراجعة أسئلة الـ <span class="mono">AI</span> ومصادر <span class="mono">RAG</span></li>
+                    <li>إشراف المجتمع + <span class="mono">Audit Log</span></li>
+                  </ul>
+                  <div style="margin-top: auto; font-size: 11.5px; font-weight: 800; color: #dff3f7">10 شاشات تشغيل كاملة</div>
+                </div>
+              </div>
+
+              <div class="bento" style="flex-direction: row; align-items: center; justify-content: space-between; padding: 14px 22px">
+                <span style="font-size: 13.5px; font-weight: 700">ميزة إضافية: <span class="mono">ExamShell</span> معزول بالكامل أثناء الامتحانات لمنع التشتّت.</span>
+                <div style="display: flex; gap: 8px">
+                  <span class="pill pill--mint">React 19 + TypeScript</span>
+                  <span class="pill pill--ice">Tailwind v4 Tokens</span>
+                  <span class="pill pill--lavender">MSW Full Mocks</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="slide-foot">
+              <span><span class="mono">&lt;CodeBac/&gt;</span> — هيكلية المنتج وتوزيع الأدوار</span>
+              <span>Product Architecture</span>
+            </div>
+          </section>
+
+          <!-- Slide 04: KPIs & Coverage -->
+          <section
+            class="slide slide--bezel"
+            data-title="نظرة رقمية على المنصة"
+            data-notes="الأرقام دي كلها متحققة فعليًا من الـ repo بتاعنا ومن لقطات الشاشة اللي اتصدّرت تلقائيًا من التطبيق شغّال."
+          >
+            <div class="slide-orb" style="width: 360px; height: 360px; background: #fff0a8; bottom: -120px; left: 80px; opacity: 0.14"></div>
+            <div class="slide-head">
+              <div>
+                <div class="eyebrow-row">
+                  <span class="pill pill--butter">أرقام فعلية</span>
+                  <span class="pill">Platform Footprint</span>
+                </div>
+                <h2 class="slide-title">حجم التجربة المبنية والمختبَرة</h2>
+                <p class="slide-sub">مش مجرد نماذج <span class="mono">Figma</span> ثابتة — كل شاشة شغّالة حيّة ببيانات <span class="mono">MSW</span> تفاعلية.</p>
+              </div>
+              <span class="slide-num">04 / 25</span>
+            </div>
+
+            <div class="slide-body" style="justify-content: center">
+              <div class="grid-3" style="flex: none">
+                <div class="bento" style="padding: 24px">
+                  <span class="kpi-num" style="color: #dff3f7">40+</span>
+                  <span class="kpi-label">شاشة ومسار (<span class="mono">Routes</span>) شغّالين</span>
+                  <p>من الـ <span class="mono">Landing</span> و<span class="mono">Auth</span> لحد كل تفاصيل الطالب والإدارة والموبايل.</p>
+                </div>
+                <div class="bento" style="padding: 24px">
+                  <span class="kpi-num" style="color: #fff0a8">90</span>
+                  <span class="kpi-label">لقطة شاشة عالية الدقة في المعرض</span>
+                  <p>متقسمة في 8 مجلدات، بتغطي العربي والإنجليزي والفاتح والداكن والموبايل.</p>
+                </div>
+                <div class="bento" style="padding: 24px">
+                  <span class="kpi-num" style="color: #f3d4fe">21</span>
+                  <span class="kpi-label">شخصية <span class="mono">3D Clay Avatar</span> مخصصة</span>
+                  <p>أفاتارات <span class="mono">SVG</span> متدرجة بالظلال والإضاءة لتمثيل الطلبة بدون صور خارجية تقيلة.</p>
+                </div>
+                <div class="bento" style="padding: 24px">
+                  <span class="kpi-num" style="color: #6ee7b7">5</span>
+                  <span class="kpi-label">أطر تخطيط (<span class="mono">Layout Shells</span>)</span>
+                  <p><span class="mono">Student</span>، <span class="mono">ExamShell</span>، <span class="mono">Parent</span>، <span class="mono">Reviewer</span>، <span class="mono">Admin</span>.</p>
+                </div>
+                <div class="bento" style="padding: 24px">
+                  <span class="kpi-num" style="color: #dff3f7">2×2</span>
+                  <span class="kpi-label">مصفوفة اللغة والثيم</span>
+                  <p>تبديل فوري بين <span class="mono">AR (RTL) / EN (LTR)</span> و<span class="mono">Light / Dark</span> بدون إعادة تحميل.</p>
+                </div>
+                <div class="bento" style="padding: 24px">
+                  <span class="kpi-num" style="color: #fff0a8">8</span>
+                  <span class="kpi-label">ملفات ترجمة متطابقة (<span class="mono">i18n</span>)</span>
+                  <p>مختبَرة آليًا عبر <span class="mono">localeParity.test.ts</span> لضمان عدم نسيان أي مفتاح ترجمة.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="slide-foot">
+              <span><span class="mono">&lt;CodeBac/&gt;</span> — مؤشرات التنفيذ الفعلية</span>
+              <span>Verified via Live Capture</span>
+            </div>
+          </section>
+
+          <!-- Slide 05: Color System & Tokens -->
+          <section
+            class="slide"
+            data-title="نظام التصميم — الألوان والـ Tokens"
+            data-notes="الألوان مبنية على Semantic CSS Custom Properties في tokens.css، وده بيخلّي الوضع الداكن يتحول تلقائيًا من غير تكرار كلاسات ألوان في كل مكون."
+          >
+            <div class="slide-head">
+              <div>
+                <div class="eyebrow-row">
+                  <span class="pill pill--lavender">الفصل 02 · نظام التصميم</span>
+                  <span class="pill"><span class="mono">tokens.css</span></span>
+                </div>
+                <h2 class="slide-title">هوية بصرية دافية بين الـ Dark Bezel والباستيل</h2>
+                <p class="slide-sub">توازن بصري مريح للمذاكرة الطويلة: خلفيات هادية، حواف سوداء قوية للتركيز، ولمسات باستيل للتحفيز.</p>
+              </div>
+              <span class="slide-num">05 / 25</span>
+            </div>
+
+            <div class="slide-body">
+              <div class="swatch-grid">
+                <div class="swatch">
+                  <div class="swatch-chip" style="background: #eff4f8"></div>
+                  <div class="swatch-name">Child of Light</div>
+                  <div class="swatch-hex">#EFF4F8 · --bg</div>
+                </div>
+                <div class="swatch">
+                  <div class="swatch-chip" style="background: #020101"></div>
+                  <div class="swatch-name">Vantablack</div>
+                  <div class="swatch-hex">#020101 · --bezel</div>
+                </div>
+                <div class="swatch">
+                  <div class="swatch-chip" style="background: #273e41"></div>
+                  <div class="swatch-name">Cascades Teal</div>
+                  <div class="swatch-hex">#273E41 · --brand-teal</div>
+                </div>
+                <div class="swatch">
+                  <div class="swatch-chip" style="background: #706155"></div>
+                  <div class="swatch-name">Smokehouse</div>
+                  <div class="swatch-hex">#706155 · --text-secondary</div>
+                </div>
+                <div class="swatch">
+                  <div class="swatch-chip" style="background: #dff3f7"></div>
+                  <div class="swatch-name">Ice Halo</div>
+                  <div class="swatch-hex">#DFF3F7 · --ice-halo</div>
+                </div>
+                <div class="swatch">
+                  <div class="swatch-chip" style="background: #fff0a8"></div>
+                  <div class="swatch-name">Butter Pill</div>
+                  <div class="swatch-hex">#FFF0A8 · --butter-pill</div>
+                </div>
+                <div class="swatch">
+                  <div class="swatch-chip" style="background: #f3d4fe"></div>
+                  <div class="swatch-name">Lavender Card</div>
+                  <div class="swatch-hex">#F3D4FE · --lavender-card</div>
+                </div>
+                <div class="swatch">
+                  <div class="swatch-chip" style="background: linear-gradient(135deg, #d6f5e3 0%, #fde2e4 100%)"></div>
+                  <div class="swatch-name">Status Semantics</div>
+                  <div class="swatch-hex">Mint / Rose / Amber</div>
+                </div>
+              </div>
+
+              <div class="grid-2" style="flex: 1">
+                <div class="bento">
+                  <h3>الوضع الفاتح (<span class="mono">Light</span>)</h3>
+                  <p>خلفية <span class="mono">#EFF4F8</span> مع بطاقات بيضاء صافية بظل ناعم (<span class="mono">shadow-bento</span>) وتباين عالي للعناوين باللون <span class="mono">#020101</span>.</p>
+                </div>
+                <div class="bento bento--dark">
+                  <h3>الوضع الداكن (<span class="mono">Dark</span>)</h3>
+                  <p>خلفية <span class="mono">#0B1113</span> وأسطح <span class="mono">#131F21</span> بحدود شفافة خفيفة وتباين مريح للمذاكرة الليلية بدون إجهاد العين.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="slide-foot">
+              <span><span class="mono">&lt;CodeBac/&gt;</span> — ألوان النظام والدلالات الدلالية</span>
+              <span>Semantic Color Tokens</span>
+            </div>
+          </section>
+
+          <!-- Slide 06: Typography & RTL Engineering -->
+          <section
+            class="slide slide--ice"
+            data-title="الخطوط وهندسة الـ RTL"
+            data-notes="من أكبر التحديات في المنصات العربية البرمجية هو دمج الكود الإنجليزي مع الشرح العربي من غير ما الحروف المتصلة تتقطع أو اتجاه الأقواس يتعكس. هنا طبّقنا قواعد صارمة موثقة في arabic-style-guide.md."
+          >
+            <div class="slide-head">
+              <div>
+                <div class="eyebrow-row">
+                  <span class="pill">الفصل 02 · الخطوط</span>
+                  <span class="pill pill--butter">ثنائي اللغة بجد</span>
+                </div>
+                <h2 class="slide-title">نظام خطوط متوازن وهندسة <span class="mono">RTL</span> دقيقة</h2>
+                <p class="slide-sub">خطوط محلية مدمجة لضمان سرعة التحميل ووضوح الحروف العربية حتى من غير إنترنت.</p>
+              </div>
+              <span class="slide-num">06 / 25</span>
+            </div>
+
+            <div class="slide-body">
+              <div class="grid-3">
+                <div class="bento">
+                  <span class="pill pill--ice" style="align-self: flex-start">العربي الأساسي</span>
+                  <div class="type-display" style="font-family: var(--font-ar)">أبجد</div>
+                  <h3>خط <span class="mono">Thmanyah Sans</span></h3>
+                  <p>أوزان من <span class="mono">300</span> لـ <span class="mono">900</span> مدمجة كملفات <span class="mono">woff2</span> محلية. مقروئية ممتازة على الشاشات الصغيرة والكبيرة.</p>
+                </div>
+
+                <div class="bento">
+                  <span class="pill pill--lavender" style="align-self: flex-start">الإنجليزي</span>
+                  <div class="type-display" style="font-family: 'Plus Jakarta Sans', sans-serif; direction: ltr; text-align: end">Aa</div>
+                  <h3>خط <span class="mono">Plus Jakarta Sans</span></h3>
+                  <p>هندسي وحديث، متناسق بصريًا مع ارتفاع الحروف العربية عند عرض الواجهة الإنجليزية (<span class="mono">LTR</span>).</p>
+                </div>
+
+                <div class="bento bento--dark">
+                  <span class="pill pill--butter" style="align-self: flex-start">الكود والأرقام</span>
+                  <div class="type-display mono" style="color: #dff3f7; font-size: 54px">&lt;/&gt;</div>
+                  <h3>خط <span class="mono">JetBrains Mono</span></h3>
+                  <p>للأكواد البرمجية، الأرقام، النسب (<span class="mono">18 / 20</span>)، والأكواد المرجعية زي <span class="mono">CB-2222-EG</span>.</p>
+                </div>
+              </div>
+
+              <div class="grid-2" style="flex: none">
+                <div class="bento" style="flex-direction: row; align-items: center; gap: 14px">
+                  <span class="pill pill--mint">صح ✓</span>
+                  <span style="font-size: 13px">ممنوع <span class="mono">letter-spacing</span> موجب أو <span class="mono">font-mono</span> على العربي عشان الحروف المتصلة متتكسرش.</span>
+                </div>
+                <div class="bento" style="flex-direction: row; align-items: center; gap: 14px">
+                  <span class="pill pill--ice">Bidi</span>
+                  <span style="font-size: 13px">استخدام <span class="mono">dir="auto"</span> في تعليقات المجتمع و<span class="mono">dir="ltr"</span> مع <span class="mono">unicode-bidi: isolate</span> للمقتطفات.</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="slide-foot">
+              <span><span class="mono">&lt;CodeBac/&gt;</span> — قواعد الخط العربي واتجاه القراءة</span>
+              <span>docs/arabic-style-guide.md</span>
+            </div>
+          </section>
+
+          <!-- Slide 07: Components & Clay Avatars -->
+          <section
+            class="slide"
+            data-title="المكوّنات المميزة والـ Clay Avatars"
+            data-notes="صفحة /dev/components بتوثّق كل المكونات المشتركة: الأزرار، البطاقات المائلة، الإشعارات، الجداول، محرر الكود، والـ 21 أفاتار 3D."
+          >
+            <div class="slide-head">
+              <div>
+                <div class="eyebrow-row">
+                  <span class="pill pill--ice">الفصل 02 · المكتبة</span>
+                  <span class="pill"><span class="mono">/dev/components</span></span>
+                </div>
+                <h2 class="slide-title">مكتبة مكوّنات موحّدة وشخصيات <span class="mono">3D Clay</span></h2>
+                <p class="slide-sub">توثيق حيّ لكل عنصر واجهة يضمن اتساق التصميم بين كل بوابات المنصة.</p>
+              </div>
+              <span class="slide-num">07 / 25</span>
+            </div>
+
+            <div class="split-7-5">
+              <div
+                class="shot-frame"
+                data-lightbox="../assets/screenshots/07-design-system/ds-components-ar-light.png"
+                data-caption="مكتبة المكونات — الوضع الفاتح (AR)"
+              >
+                <div class="shot-bar">
+                  <span class="shot-dots"><i></i><i></i><i></i></span>
+                  <span class="shot-url">/dev/components</span>
+                  <span class="shot-tag">AR · Light</span>
+                </div>
+                <div class="shot-img-wrap">
+                  <img src="../assets/screenshots/07-design-system/ds-components-ar-light.png" alt="صفحة استعراض مكونات نظام التصميم" />
+                </div>
+              </div>
+
+              <div style="display: flex; flex-direction: column; gap: 14px; min-height: 0">
+                <div
+                  class="shot-frame"
+                  style="flex: 1"
+                  data-lightbox="../assets/screenshots/07-design-system/ds-components-ar-dark.png"
+                  data-caption="مكتبة المكونات — الوضع الداكن (AR)"
+                >
+                  <div class="shot-bar">
+                    <span class="shot-dots"><i></i><i></i><i></i></span>
+                    <span class="shot-url">/dev/components</span>
+                    <span class="shot-tag">AR · Dark</span>
+                  </div>
+                  <div class="shot-img-wrap">
+                    <img src="../assets/screenshots/07-design-system/ds-components-ar-dark.png" alt="صفحة المكونات بالوضع الداكن" />
+                  </div>
+                </div>
+                <div class="bento bento--butter" style="flex: none; padding: 14px 16px">
+                  <h3 style="font-size: 14.5px">بصمة <span class="mono">CodeBac</span> الحركية</h3>
+                  <p style="font-size: 12.5px">منحنى حركة مرن (<span class="mono">cubic-bezier(0.34,1.56,0.64,1)</span>)، بطاقات مائلة خفيفًا عند التفعيل، وحركة <span class="mono">3D Flip</span> للبطاقات التعليمية.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="slide-foot">
+              <span><span class="mono">&lt;CodeBac/&gt;</span> — مكتبة الواجهة المشتركة</span>
+              <span>Design System Showcase</span>
+            </div>
+          </section>
+
+          <!-- Slide 08: Information Architecture -->
+          <section
+            class="slide slide--bezel"
+            data-title="خريطة المعلومات وتدفق الأدوار"
+            data-notes="التوجيه كله محمي بـ GuestOnly و RoleGuard عشان كل مستخدم يتوجه تلقائيًا للمكان الصح بدون صفحات خطأ أو وصول غير مصرح بيه."
+          >
+            <div class="slide-head">
+              <div>
+                <div class="eyebrow-row">
+                  <span class="pill pill--ice">الفصل 03 · الهيكلة</span>
+                  <span class="pill"><span class="mono">React Router + RoleGuard</span></span>
+                </div>
+                <h2 class="slide-title">خريطة التنقّل وتوزيع المسارات المحمية</h2>
+                <p class="slide-sub">مسار واحد نظيف من الزائر لحد كل بوابة بدعم <span class="mono">Lazy Loading</span> لكل شاشة.</p>
+              </div>
+              <span class="slide-num">08 / 25</span>
+            </div>
+
+            <div class="slide-body" style="justify-content: center; gap: 20px">
+              <div style="display: grid; grid-template-columns: 1fr 48px 1fr 48px 1.8fr; align-items: center; gap: 8px">
+                <div class="bento" style="text-align: center; align-items: center">
+                  <span class="pill pill--ice">بداية الرحلة</span>
+                  <h3 style="margin-top: 6px">الزائر (<span class="mono">Guest</span>)</h3>
+                  <p><span class="mono">/</span> الصفحة الرئيسية</p>
+                  <p><span class="mono">/login · /register</span></p>
+                  <p><span class="mono">/forgot · /verify · /reset</span></p>
+                </div>
+                <div style="text-align: center; font-size: 28px; color: #dff3f7">←</div>
+                <div class="bento bento--butter" style="color: #020101; text-align: center; align-items: center">
+                  <span class="pill">حماية وتوجيه</span>
+                  <h3 style="margin-top: 6px; color: #020101"><span class="mono">AuthProvider</span></h3>
+                  <p style="color: #5c4b1e"><span class="mono">GuestOnly</span></p>
+                  <p style="color: #5c4b1e"><span class="mono">RoleGuard</span></p>
+                  <p style="color: #5c4b1e">حالات <span class="mono">403 · 404 · 503</span></p>
+                </div>
+                <div style="text-align: center; font-size: 28px; color: #fff0a8">←</div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px">
+                  <div class="bento bento--ice" style="color: #020101">
+                    <strong class="mono" style="font-size: 13px">/app/*</strong>
+                    <span style="font-size: 13px; font-weight: 800">الطالب (Student)</span>
+                    <span style="font-size: 11px; color: #273e41">21 مسار + <span class="mono">ExamShell</span></span>
+                  </div>
+                  <div class="bento bento--butter" style="color: #020101">
+                    <strong class="mono" style="font-size: 13px">/parent/*</strong>
+                    <span style="font-size: 13px; font-weight: 800">ولي الأمر (Parent)</span>
+                    <span style="font-size: 11px; color: #78450a">لوحة متابعة + حساب</span>
+                  </div>
+                  <div class="bento bento--lavender" style="color: #020101">
+                    <strong class="mono" style="font-size: 13px">/reviewer/*</strong>
+                    <span style="font-size: 13px; font-weight: 800">المراجع (Reviewer)</span>
+                    <span style="font-size: 11px; color: #273e41">قائمة انتظار + <span class="mono">Diff</span></span>
+                  </div>
+                  <div class="bento" style="background: rgba(255, 255, 255, 0.12)">
+                    <strong class="mono" style="font-size: 13px; color: #dff3f7">/admin/*</strong>
+                    <span style="font-size: 13px; font-weight: 800">الإدارة (Admin)</span>
+                    <span style="font-size: 11px; color: #c4cfce">10 مسارات تشغيل و<span class="mono">AI</span></span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid-3" style="flex: none">
+                <div class="bento" style="padding: 14px 18px">
+                  <strong style="color: #dff3f7">أداء سريع</strong>
+                  <p>تقسيم الحزم تلقائيًا عبر <span class="mono">codeSplitting</span> في <span class="mono">Vite</span> لفصل <span class="mono">CodeMirror</span> و<span class="mono">Markdown</span>.</p>
+                </div>
+                <div class="bento" style="padding: 14px 18px">
+                  <strong style="color: #fff0a8">استمرارية الجلسة</strong>
+                  <p>نافذة ذكية لانتهاء الجلسة (<span class="mono">SessionExpiredModal</span>) وبانرات لحالة الاتصال بالإنترنت.</p>
+                </div>
+                <div class="bento" style="padding: 14px 18px">
+                  <strong style="color: #f3d4fe">أول دخول ذكي</strong>
+                  <p>توجيه تلقائي للطالب الجديد لرحلة <span class="mono">/app/welcome</span> قبل ما يشوف لوحة التحكم.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="slide-foot">
+              <span><span class="mono">&lt;CodeBac/&gt;</span> — هندسة المسارات والصلاحيات</span>
+              <span>Information Architecture</span>
+            </div>
+          </section>
+
+          <!-- Slide 09: Landing Experience -->
+          <section
+            class="slide slide--hero-light"
+            data-title="الصفحة الرئيسية (Landing Page)"
+            data-notes="الصفحة الرئيسية مش دعاية بس — الطالب بيقدر يجرب فيها كود Python حقيقي، يقلب بطاقات مراجعة 3D، ويشوف خريطة المنهج قبل ما يسجل."
+          >
+            <div class="slide-head">
+              <div>
+                <div class="eyebrow-row">
+                  <span class="pill pill--ice">الفصل 04 · الواجهة العامة</span>
+                  <span class="pill pill--butter pill--tilt">اسحب للمقارنة</span>
+                </div>
+                <h2 class="slide-title">الانطباع الأول: تجربة تفاعلية قبل التسجيل</h2>
+                <p class="slide-sub">اسحب المؤشر جوه الإطار لمقارنة النسخة العربية (<span class="mono">RTL</span>) والإنجليزية (<span class="mono">LTR</span>) أو افتح الصفحة كاملة.</p>
+              </div>
+              <span class="slide-num">09 / 25</span>
+            </div>
+
+            <div class="split-7-5">
+              <div class="shot-frame" style="cursor: default">
+                <div class="shot-bar">
+                  <span class="shot-dots"><i></i><i></i><i></i></span>
+                  <span class="shot-url">codebac.eg/ · AR ↔ EN</span>
+                </div>
+                <div class="compare-box">
+                  <img src="../assets/screenshots/01-landing/landing-hero-en-light.png" alt="Landing English" />
+                  <div class="compare-top">
+                    <img src="../assets/screenshots/01-landing/landing-hero-ar-light.png" alt="Landing Arabic" />
+                  </div>
+                  <div class="compare-line"></div>
+                  <div class="compare-knob">⇄</div>
+                  <span class="compare-label compare-label--left">عربي · RTL</span>
+                  <span class="compare-label compare-label--right">English · LTR</span>
+                  <input type="range" class="compare-range" min="0" max="100" value="52" aria-label="مقارنة العربي والإنجليزي في الصفحة الرئيسية" />
+                </div>
+                <div class="print-pair">
+                  <figure><img src="../assets/screenshots/01-landing/landing-hero-ar-light.png" alt="Landing Arabic" /><figcaption>عربي · RTL</figcaption></figure>
+                  <figure><img src="../assets/screenshots/01-landing/landing-hero-en-light.png" alt="Landing English" /><figcaption>English · LTR</figcaption></figure>
+                </div>
+              </div>
+
+              <div style="display: flex; flex-direction: column; gap: 12px; min-height: 0">
+                <div
+                  class="shot-frame"
+                  style="flex: 1"
+                  data-lightbox="../assets/screenshots/01-landing/landing-full-ar-light.png"
+                  data-caption="الصفحة الرئيسية كاملة — عربي (فاتح)"
+                >
+                  <div class="shot-bar">
+                    <span class="shot-dots"><i></i><i></i><i></i></span>
+                    <span class="shot-url">Full Scroll Preview</span>
+                    <span class="shot-tag">اضغط للتكبير</span>
+                  </div>
+                  <div class="shot-img-wrap">
+                    <img src="../assets/screenshots/01-landing/landing-full-ar-light.png" alt="لقطة كاملة للصفحة الرئيسية" />
+                  </div>
+                </div>
+                <div class="bento" style="flex: none; padding: 14px 16px">
+                  <ul class="clean-list" style="font-size: 12.5px">
+                    <li><strong>معاينة حيّة للمنصة:</strong> بطاقات دروس + لوحة شرف تفاعلية</li>
+                    <li><strong>مسار تعلّم مصوّر:</strong> خريطة المنهج الكاملة بالأقسام</li>
+                    <li><strong>محرر تجريبي:</strong> جرّب كودك فورًا من غير تسجيل حساب</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <div class="slide-foot">
+              <span><span class="mono">&lt;CodeBac/&gt;</span> — الصفحة الرئيسية التفاعلية</span>
+              <span>Landing Experience</span>
+            </div>
+          </section>
+
+          <!-- Slide 10: Auth & System States -->
+          <section
+            class="slide"
+            data-title="الدخول وحالات النظام"
+            data-notes="اهتمينا بالحالات الحدية زي ما اهتمينا بالشاشات الرئيسية: تأكيد الإيميل، إعادة التعيين، وأخطاء 403/404/503 بنفس الهوية البصرية الودودة."
+          >
+            <div class="slide-head">
+              <div>
+                <div class="eyebrow-row">
+                  <span class="pill pill--lavender">الفصل 04 · الوصول والأمان</span>
+                  <span class="pill"><span class="mono">Auth & Error States</span></span>
+                </div>
+                <h2 class="slide-title">مسارات دخول واضحة وحالات خطأ إنسانية</h2>
+                <p class="slide-sub">كل خطوة من إنشاء الحساب لحد صفحات الخطأ بتشرح للطالب يعمل إيه بالظبط.</p>
+              </div>
+              <span class="slide-num">10 / 25</span>
+            </div>
+
+            <div class="slide-body">
+              <div class="grid-3" style="flex: 1.2">
+                <div class="shot-frame" data-lightbox="../assets/screenshots/02-auth/auth-login-ar-light.png" data-caption="تسجيل الدخول — عربي (فاتح)">
+                  <div class="shot-bar"><span class="shot-dots"><i></i><i></i><i></i></span><span class="shot-url">/login</span></div>
+                  <div class="shot-img-wrap"><img src="../assets/screenshots/02-auth/auth-login-ar-light.png" alt="تسجيل الدخول" /></div>
+                </div>
+                <div class="shot-frame" data-lightbox="../assets/screenshots/02-auth/auth-register-ar-dark.png" data-caption="إنشاء حساب — عربي (داكن)">
+                  <div class="shot-bar"><span class="shot-dots"><i></i><i></i><i></i></span><span class="shot-url">/register</span><span class="shot-tag">Dark</span></div>
+                  <div class="shot-img-wrap"><img src="../assets/screenshots/02-auth/auth-register-ar-dark.png" alt="إنشاء حساب" /></div>
+                </div>
+                <div class="shot-frame" data-lightbox="../assets/screenshots/02-auth/auth-verify-ar-light.png" data-caption="تأكيد البريد الإلكتروني">
+                  <div class="shot-bar"><span class="shot-dots"><i></i><i></i><i></i></span><span class="shot-url">/verify-email</span></div>
+                  <div class="shot-img-wrap"><img src="../assets/screenshots/02-auth/auth-verify-ar-light.png" alt="تأكيد البريد" /></div>
+                </div>
+              </div>
+
+              <div class="grid-3" style="flex: 0.9">
+                <div class="shot-frame" data-lightbox="../assets/screenshots/02-auth/sys-403-ar-light.png" data-caption="صفحة 403 — صلاحيات غير كافية">
+                  <div class="shot-bar"><span class="shot-dots"><i></i><i></i><i></i></span><span class="shot-url">/403</span></div>
+                  <div class="shot-img-wrap"><img src="../assets/screenshots/02-auth/sys-403-ar-light.png" alt="صفحة 403" /></div>
+                </div>
+                <div class="shot-frame" data-lightbox="../assets/screenshots/02-auth/sys-404-ar-light.png" data-caption="صفحة 404 — الصفحة مش موجودة">
+                  <div class="shot-bar"><span class="shot-dots"><i></i><i></i><i></i></span><span class="shot-url">/404</span></div>
+                  <div class="shot-img-wrap"><img src="../assets/screenshots/02-auth/sys-404-ar-light.png" alt="صفحة 404" /></div>
+                </div>
+                <div class="shot-frame" data-lightbox="../assets/screenshots/02-auth/sys-503-ar-light.png" data-caption="صفحة 503 — صيانة مؤقتة">
+                  <div class="shot-bar"><span class="shot-dots"><i></i><i></i><i></i></span><span class="shot-url">/503</span></div>
+                  <div class="shot-img-wrap"><img src="../assets/screenshots/02-auth/sys-503-ar-light.png" alt="صفحة 503" /></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="slide-foot">
+              <span><span class="mono">&lt;CodeBac/&gt;</span> — الأمان والحالات الحدية</span>
+              <span>React Hook Form + Zod</span>
+            </div>
+          </section>
+
+          <!-- Slide 11: Student Onboarding & Dashboard -->
+          <section
+            class="slide slide--ice"
+            data-title="الطالب — الترحيب والـ Dashboard"
+            data-notes="لوحة الطالب بتعرض الإجراء الجاي فورًا (كمّل من حيث وقفت) مع مسار المنهج وملخص التقدّم. اسحب المؤشر لمقارنة الوضعين الفاتح والداكن."
+          >
+            <div class="slide-head">
+              <div>
+                <div class="eyebrow-row">
+                  <span class="pill pill--ice">الفصل 05 · بوابة الطالب</span>
+                  <span class="pill pill--butter">مقارنة تفاعلية</span>
+                </div>
+                <h2 class="slide-title">من لحظة الترحيب لمركز قيادة الطالب (<span class="mono">Dashboard</span>)</h2>
+                <p class="slide-sub">اسحب الستارة لمقارنة الوضع الفاتح والداكن في الـ <span class="mono">Dashboard</span>.</p>
+              </div>
+              <span class="slide-num">11 / 25</span>
+            </div>
+
+            <div class="split-4-8">
+              <div style="display: flex; flex-direction: column; gap: 12px; min-height: 0">
+                <div
+                  class="shot-frame"
+                  style="flex: 1"
+                  data-lightbox="../assets/screenshots/03-student/student-welcome-ar-light.png"
+                  data-caption="رحلة الترحيب — أول دخول للطالب"
+                >
+                  <div class="shot-bar"><span class="shot-dots"><i></i><i></i><i></i></span><span class="shot-url">/app/welcome</span></div>
+                  <div class="shot-img-wrap"><img src="../assets/screenshots/03-student/student-welcome-ar-light.png" alt="شاشة الترحيب" /></div>
+                </div>
+                <div class="bento" style="flex: none; padding: 14px 16px">
+                  <h3 style="font-size: 14px">ليه <span class="mono">Welcome Flow</span>؟</h3>
+                  <p style="font-size: 12px">بيجهّز الطالب الجديد نفسيًا ويختار هدفه وأفاتاره قبل ما يشوف تفاصيل المنهج.</p>
+                </div>
+              </div>
+
+              <div class="shot-frame" style="cursor: default">
+                <div class="shot-bar">
+                  <span class="shot-dots"><i></i><i></i><i></i></span>
+                  <span class="shot-url">/app/dashboard · Light ↔ Dark</span>
+                </div>
+                <div class="compare-box">
+                  <img src="../assets/screenshots/03-student/student-dashboard-ar-dark.png" alt="Dashboard Dark" />
+                  <div class="compare-top">
+                    <img src="../assets/screenshots/03-student/student-dashboard-ar-light.png" alt="Dashboard Light" />
+                  </div>
+                  <div class="compare-line"></div>
+                  <div class="compare-knob">⇄</div>
+                  <span class="compare-label compare-label--left">فاتح · Light</span>
+                  <span class="compare-label compare-label--right">داكن · Dark</span>
+                  <input type="range" class="compare-range" min="0" max="100" value="50" aria-label="مقارنة الوضع الفاتح والداكن في لوحة الطالب" />
+                </div>
+                <div class="print-pair">
+                  <figure><img src="../assets/screenshots/03-student/student-dashboard-ar-light.png" alt="Dashboard Light" /><figcaption>فاتح · Light</figcaption></figure>
+                  <figure><img src="../assets/screenshots/03-student/student-dashboard-ar-dark.png" alt="Dashboard Dark" /><figcaption>داكن · Dark</figcaption></figure>
+                </div>
+              </div>
+            </div>
+
+            <div class="slide-foot">
+              <span><span class="mono">&lt;CodeBac/&gt;</span> — الترحيب ولوحة تحكم الطالب</span>
+              <span>Student Onboarding & Dashboard</span>
+            </div>
+          </section>
+
+          <!-- Slide 12: Curriculum & Lessons -->
+          <section
+            class="slide"
+            data-title="الطالب — المنهج والدروس"
+            data-notes="خريطة المنهج بتحوّل الفهرس التقليدي لرحلة بصرية واضحة فيها نسبة الإنجاز، وكل درس بيدمج Markdown مع أمثلة كود وفيديو ورسومات."
+          >
+            <div class="slide-head">
+              <div>
+                <div class="eyebrow-row">
+                  <span class="pill pill--ice">الفصل 05 · التعلّم</span>
+                  <span class="pill">Curriculum & Lesson</span>
+                </div>
+                <h2 class="slide-title">حلقة التعلّم: من خريطة المنهج للدرس التفاعلي</h2>
+                <p class="slide-sub">تدرّج واضح يخلّي الطالب عارف فين هو وفاضل له إيه بالظبط.</p>
+              </div>
+              <span class="slide-num">12 / 25</span>
+            </div>
+
+            <div class="grid-2">
+              <div class="shot-frame" data-lightbox="../assets/screenshots/03-student/student-curriculum-ar-light.png" data-caption="خريطة المنهج — عربي (فاتح)">
+                <div class="shot-bar"><span class="shot-dots"><i></i><i></i><i></i></span><span class="shot-url">/app/curriculum</span><span class="shot-tag">AR · Light</span></div>
+                <div class="shot-img-wrap"><img src="../assets/screenshots/03-student/student-curriculum-ar-light.png" alt="خريطة المنهج" /></div>
+                <div class="shot-caption"><span>تنظيم المواد والوحدات وحالة كل درس</span><span class="shot-tag">Progress Bars</span></div>
+              </div>
+
+              <div class="shot-frame" data-lightbox="../assets/screenshots/03-student/student-lesson-ar-light.png" data-caption="شاشة الدرس التفاعلي — عربي (فاتح)">
+                <div class="shot-bar"><span class="shot-dots"><i></i><i></i><i></i></span><span class="shot-url">/app/lessons/l-py-vars</span><span class="shot-tag">Markdown + Code</span></div>
+                <div class="shot-img-wrap"><img src="../assets/screenshots/03-student/student-lesson-ar-light.png" alt="شاشة الدرس" /></div>
+                <div class="shot-caption"><span>شرح عربي مع أكواد <span class="mono">LTR</span> وموارد الدرس</span><span class="shot-tag">Bidi Safe</span></div>
+              </div>
+            </div>
+
+            <div class="slide-foot">
+              <span><span class="mono">&lt;CodeBac/&gt;</span> — المنهج وعارض الدروس</span>
+              <span>Learning Loop</span>
+            </div>
+          </section>
+
+          <!-- Slide 13: Interactive Python Exercise -->
+          <section
+            class="slide slide--bezel"
+            data-title="البرمجة التفاعلية — Python Sandbox"
+            data-notes="الطالب مش محتاج يسطّب أي حاجة. محرر CodeMirror 6 مدمج مع تلوين Syntax، عرض حالات الاختبار، ونتيجة فورية."
+          >
+            <div class="slide-head">
+              <div>
+                <div class="eyebrow-row">
+                  <span class="pill pill--butter">الفصل 05 · التطبيق العملي</span>
+                  <span class="pill"><span class="mono">CodeMirror 6</span></span>
+                </div>
+                <h2 class="slide-title">محرر <span class="mono">Python</span> مدمج بدون أي إعدادات</h2>
+                <p class="slide-sub">كتابة الكود، تشغيل الـ <span class="mono">Test Cases</span>، ورؤية النتيجة في شاشة واحدة مقسّمة بذكاء.</p>
+              </div>
+              <span class="slide-num">13 / 25</span>
+            </div>
+
+            <div class="grid-2">
+              <div class="shot-frame" data-lightbox="../assets/screenshots/03-student/student-exercise-ar-light.png" data-caption="تمرين Python التفاعلي — الوضع الفاتح">
+                <div class="shot-bar"><span class="shot-dots"><i></i><i></i><i></i></span><span class="shot-url">/app/exercises/ex-grade</span><span class="shot-tag">AR · Light</span></div>
+                <div class="shot-img-wrap"><img src="../assets/screenshots/03-student/student-exercise-ar-light.png" alt="تمرين البرمجة بالفاتح" /></div>
+              </div>
+              <div class="shot-frame" data-lightbox="../assets/screenshots/03-student/student-exercise-ar-dark.png" data-caption="تمرين Python التفاعلي — الوضع الداكن">
+                <div class="shot-bar"><span class="shot-dots"><i></i><i></i><i></i></span><span class="shot-url">/app/exercises/ex-grade</span><span class="shot-tag">AR · Dark</span></div>
+                <div class="shot-img-wrap"><img src="../assets/screenshots/03-student/student-exercise-ar-dark.png" alt="تمرين البرمجة بالداكن" /></div>
+              </div>
+            </div>
+
+            <div class="slide-foot">
+              <span><span class="mono">&lt;CodeBac/&gt;</span> — بيئة التمارين العملية</span>
+              <span>Interactive Coding Workspace</span>
+            </div>
+          </section>
+
+          <!-- Slide 14: Quizzes & Question Bank -->
+          <section
+            class="slide"
+            data-title="منظومة التقييم — Quizzes وبنك الأسئلة"
+            data-notes="التقييم متقسم لـ Quizzes سريعة، نتائج تفصيلية بالشرح، وبنك أسئلة شامل للتصفية والتدريب الحر."
+          >
+            <div class="slide-head">
+              <div>
+                <div class="eyebrow-row">
+                  <span class="pill pill--mint">الفصل 05 · التقييم</span>
+                  <span class="pill">Quizzes & Question Bank</span>
+                </div>
+                <h2 class="slide-title">دورة تقييم كاملة من السؤال لتفسير الإجابة</h2>
+                <p class="slide-sub">تجربة مريحة بدون توتّر، مع مراجعة واضحة لكل غلطة وسببها.</p>
+              </div>
+              <span class="slide-num">14 / 25</span>
+            </div>
+
+            <div class="grid-2" style="gap: 14px">
+              <div class="shot-frame" data-lightbox="../assets/screenshots/03-student/student-quizzes-ar-light.png" data-caption="قائمة الـ Quizzes">
+                <div class="shot-bar"><span class="shot-dots"><i></i><i></i><i></i></span><span class="shot-url">/app/quizzes</span></div>
+                <div class="shot-img-wrap"><img src="../assets/screenshots/03-student/student-quizzes-ar-light.png" alt="قائمة الكويزات" /></div>
+              </div>
+              <div class="shot-frame" data-lightbox="../assets/screenshots/03-student/student-quiz-taking-ar-light.png" data-caption="واجهة حل الـ Quiz">
+                <div class="shot-bar"><span class="shot-dots"><i></i><i></i><i></i></span><span class="shot-url">/app/quizzes/quiz-1</span></div>
+                <div class="shot-img-wrap"><img src="../assets/screenshots/03-student/student-quiz-taking-ar-light.png" alt="حل الكويز" /></div>
+              </div>
+              <div class="shot-frame" data-lightbox="../assets/screenshots/03-student/student-quiz-result-ar-light.png" data-caption="نتيجة الـ Quiz ومراجعة الأخطاء">
+                <div class="shot-bar"><span class="shot-dots"><i></i><i></i><i></i></span><span class="shot-url">/app/quizzes/.../attempts</span></div>
+                <div class="shot-img-wrap"><img src="../assets/screenshots/03-student/student-quiz-result-ar-light.png" alt="نتيجة الكويز" /></div>
+              </div>
+              <div class="shot-frame" data-lightbox="../assets/screenshots/03-student/student-question-bank-ar-light.png" data-caption="بنك الأسئلة القابل للتصفية">
+                <div class="shot-bar"><span class="shot-dots"><i></i><i></i><i></i></span><span class="shot-url">/app/question-bank</span></div>
+                <div class="shot-img-wrap"><img src="../assets/screenshots/03-student/student-question-bank-ar-light.png" alt="بنك الأسئلة" /></div>
+              </div>
+            </div>
+
+            <div class="slide-foot">
+              <span><span class="mono">&lt;CodeBac/&gt;</span> — الكويزات وبنك الأسئلة</span>
+              <span>Assessment Engine</span>
+            </div>
+          </section>
+
+          <!-- Slide 15: Mock Exams & ExamShell -->
+          <section
+            class="slide slide--lavender"
+            data-title="وضع الامتحانات — Mock Exams & ExamShell"
+            data-notes="وقت الامتحان التجريبي بنخفي القائمة الجانبية وكل مشتّتات المنصة وبندخل الطالب في ExamShell هادي فيه عدّاد واضح وتنقّل سريع بين الأسئلة."
+          >
+            <div class="slide-head">
+              <div>
+                <div class="eyebrow-row">
+                  <span class="pill pill--lavender">الفصل 05 · الامتحانات</span>
+                  <span class="pill"><span class="mono">ExamShell</span></span>
+                </div>
+                <h2 class="slide-title">محاكاة حقيقية للامتحان بدون أي تشتيت</h2>
+                <p class="slide-sub">إطار مخصص معزول يخفّف التوتر ويساعد الطالب يدير وقته بثقة.</p>
+              </div>
+              <span class="slide-num">15 / 25</span>
+            </div>
+
+            <div class="slide-body">
+              <div class="grid-3">
+                <div class="shot-frame" data-lightbox="../assets/screenshots/03-student/student-mock-exams-ar-light.png" data-caption="قائمة الـ Mock Exams">
+                  <div class="shot-bar"><span class="shot-dots"><i></i><i></i><i></i></span><span class="shot-url">/app/mock-exams</span></div>
+                  <div class="shot-img-wrap"><img src="../assets/screenshots/03-student/student-mock-exams-ar-light.png" alt="قائمة الامتحانات" /></div>
+                  <div class="shot-caption"><span>اختيار الامتحان ومستواه</span></div>
+                </div>
+                <div class="shot-frame" data-lightbox="../assets/screenshots/03-student/student-mock-live-ar-dark.png" data-caption="وضع الامتحان الحيّ (ExamShell — داكن)">
+                  <div class="shot-bar"><span class="shot-dots"><i></i><i></i><i></i></span><span class="shot-url">/mock-exams/mock-1/live</span><span class="shot-tag">Focus Mode</span></div>
+                  <div class="shot-img-wrap"><img src="../assets/screenshots/03-student/student-mock-live-ar-dark.png" alt="وضع الامتحان" /></div>
+                  <div class="shot-caption"><span>واجهة معزولة + عدّاد وقت</span></div>
+                </div>
+                <div class="shot-frame" data-lightbox="../assets/screenshots/03-student/student-mock-result-ar-light.png" data-caption="تحليل نتيجة الـ Mock Exam">
+                  <div class="shot-bar"><span class="shot-dots"><i></i><i></i><i></i></span><span class="shot-url">/mock-exams/.../attempts</span></div>
+                  <div class="shot-img-wrap"><img src="../assets/screenshots/03-student/student-mock-result-ar-light.png" alt="نتيجة الامتحان" /></div>
+                  <div class="shot-caption"><span>تقرير الدرجة والتفسير</span></div>
+                </div>
+              </div>
+              <div class="bento" style="flex: none; padding: 14px 20px; flex-direction: row; align-items: center; justify-content: space-between">
+                <span style="font-size: 13px; font-weight: 700">شاشة البداية بتأكّد التعليمات قبل بدء العدّاد — لتفادي أي بداية بالغلط.</span>
+                <span class="pill pill--ice">UX Safety Pattern</span>
+              </div>
+            </div>
+
+            <div class="slide-foot">
+              <span><span class="mono">&lt;CodeBac/&gt;</span> — محاكاة الامتحانات النهائية</span>
+              <span>Distraction-Free ExamShell</span>
+            </div>
+          </section>
+
+          <!-- Slide 16: Gamification -->
+          <section
+            class="slide slide--butter"
+            data-title="التحفيز — Progress, Achievements & Leaderboard"
+            data-notes="التحفيز مبني بمسؤولية: الطالب يقدر يوقف ظهوره في Leaderboard (opt-in privacy) عشان المنافسة تفضل إيجابية مش ضغط نفسي."
+          >
+            <div class="slide-head">
+              <div>
+                <div class="eyebrow-row">
+                  <span class="pill pill--butter">الفصل 05 · التحفيز</span>
+                  <span class="pill">Gamification</span>
+                </div>
+                <h2 class="slide-title">حافز يومي صحّي يحافظ على الاستمرارية</h2>
+                <p class="slide-sub">إنجازات و<span class="mono">XP</span> وتقدّم بصري مع احترام خصوصية الطالب (<span class="mono">Opt-in Leaderboard</span>).</p>
+              </div>
+              <span class="slide-num">16 / 25</span>
+            </div>
+
+            <div class="grid-3">
+              <div class="shot-frame" data-lightbox="../assets/screenshots/03-student/student-progress-ar-light.png" data-caption="تحليل التقدّم">
+                <div class="shot-bar"><span class="shot-dots"><i></i><i></i><i></i></span><span class="shot-url">/app/progress</span></div>
+                <div class="shot-img-wrap"><img src="../assets/screenshots/03-student/student-progress-ar-light.png" alt="تحليل التقدم" /></div>
+                <div class="shot-caption"><span>إحصائيات المذاكرة الأسبوعية</span></div>
+              </div>
+              <div class="shot-frame" data-lightbox="../assets/screenshots/03-student/student-achievements-ar-light.png" data-caption="الإنجازات والشارات">
+                <div class="shot-bar"><span class="shot-dots"><i></i><i></i><i></i></span><span class="shot-url">/app/achievements</span></div>
+                <div class="shot-img-wrap"><img src="../assets/screenshots/03-student/student-achievements-ar-light.png" alt="الإنجازات" /></div>
+                <div class="shot-caption"><span>شارات الإنجاز والـ <span class="mono">XP</span></span></div>
+              </div>
+              <div class="shot-frame" data-lightbox="../assets/screenshots/03-student/student-leaderboard-ar-light.png" data-caption="لوحة الشرف">
+                <div class="shot-bar"><span class="shot-dots"><i></i><i></i><i></i></span><span class="shot-url">/app/leaderboard</span></div>
+                <div class="shot-img-wrap"><img src="../assets/screenshots/03-student/student-leaderboard-ar-light.png" alt="لوحة الشرف" /></div>
+                <div class="shot-caption"><span>ترتيب الطلبة بأفاتارات <span class="mono">3D</span> وتاج ذهبي</span></div>
+              </div>
+            </div>
+
+            <div class="slide-foot">
+              <span><span class="mono">&lt;CodeBac/&gt;</span> — التحفيز والخصوصية</span>
+              <span>Ethical Gamification</span>
+            </div>
+          </section>
+
+          <!-- Slide 17: Community -->
+          <section
+            class="slide"
+            data-title="التعلّم الاجتماعي — المجتمع الطلابي"
+            data-notes="المجتمع مصمم مخصوص للبرمجة: فيه حفظ للمنشورات (Bookmarks)، إدراج أكواد ملونة، ومناقشات مترابطة بين الطلبة."
+          >
+            <div class="slide-head">
+              <div>
+                <div class="eyebrow-row">
+                  <span class="pill pill--ice">الفصل 05 · المجتمع</span>
+                  <span class="pill">Social Learning</span>
+                </div>
+                <h2 class="slide-title">مجتمع طلابي بيفهم الأكواد مش بس الكلام</h2>
+                <p class="slide-sub">مشاركة الأسئلة مع مقتطفات <span class="mono">Code</span>، إشارات مرجعية، وردود مرتّبة.</p>
+              </div>
+              <span class="slide-num">17 / 25</span>
+            </div>
+
+            <div class="grid-3">
+              <div class="shot-frame" data-lightbox="../assets/screenshots/03-student/student-community-ar-light.png" data-caption="آخر منشورات المجتمع">
+                <div class="shot-bar"><span class="shot-dots"><i></i><i></i><i></i></span><span class="shot-url">/app/community</span></div>
+                <div class="shot-img-wrap"><img src="../assets/screenshots/03-student/student-community-ar-light.png" alt="المجتمع" /></div>
+                <div class="shot-caption"><span>تصفية حسب الموضوع + حفظ</span></div>
+              </div>
+              <div class="shot-frame" data-lightbox="../assets/screenshots/03-student/student-community-new-ar-light.png" data-caption="إنشاء منشور جديد مع أدوات الكود">
+                <div class="shot-bar"><span class="shot-dots"><i></i><i></i><i></i></span><span class="shot-url">/app/community/new</span></div>
+                <div class="shot-img-wrap"><img src="../assets/screenshots/03-student/student-community-new-ar-light.png" alt="بوست جديد" /></div>
+                <div class="shot-caption"><span>محرر منشور بيدعم الكود</span></div>
+              </div>
+              <div class="shot-frame" data-lightbox="../assets/screenshots/03-student/student-community-post-ar-light.png" data-caption="تفاصيل المنشور والردود">
+                <div class="shot-bar"><span class="shot-dots"><i></i><i></i><i></i></span><span class="shot-url">/app/community/post-1</span></div>
+                <div class="shot-img-wrap"><img src="../assets/screenshots/03-student/student-community-post-ar-light.png" alt="تفاصيل المنشور" /></div>
+                <div class="shot-caption"><span>مناقشة متسلسلة بوضوح</span></div>
+              </div>
+            </div>
+
+            <div class="slide-foot">
+              <span><span class="mono">&lt;CodeBac/&gt;</span> — التعلّم التعاوني بين الطلبة</span>
+              <span>Community Experience</span>
+            </div>
+          </section>
+
+          <!-- Slide 18: Focus Studio -->
+          <section
+            class="slide slide--bezel"
+            data-title="التركيز والرفاهية — Focus Studio"
+            data-notes="Focus Studio ميزة إبداعية حقيقية: محرك صوت Web Audio مدمج بيخلّي الطالب يشغّل أصوات تركيز (مطر، لو فاي، وغيرها) مع مؤقت بومودورو ومشغّل مصغر يفضل معاه وهو بيتنقل بين الدروس."
+          >
+            <div class="slide-head">
+              <div>
+                <div class="eyebrow-row">
+                  <span class="pill pill--lavender">الفصل 05 · ميزة إبداعية</span>
+                  <span class="pill"><span class="mono">Web Audio Engine</span></span>
+                </div>
+                <h2 class="slide-title">استوديو التركيز (<span class="mono">Focus Studio</span>)</h2>
+                <p class="slide-sub">مؤقّت مذاكرة + أصوات محيطة مدمجة + <span class="mono">MiniFocusPill</span> يكمّل معاك في كل شاشات المنصة.</p>
+              </div>
+              <span class="slide-num">18 / 25</span>
+            </div>
+
+            <div class="grid-2">
+              <div class="shot-frame" data-lightbox="../assets/screenshots/03-student/student-focus-ar-dark.png" data-caption="استوديو التركيز — الوضع الداكن">
+                <div class="shot-bar"><span class="shot-dots"><i></i><i></i><i></i></span><span class="shot-url">/app/focus</span><span class="shot-tag">AR · Dark</span></div>
+                <div class="shot-img-wrap"><img src="../assets/screenshots/03-student/student-focus-ar-dark.png" alt="استوديو التركيز داكن" /></div>
+              </div>
+              <div class="shot-frame" data-lightbox="../assets/screenshots/03-student/student-focus-ar-light.png" data-caption="استوديو التركيز — الوضع الفاتح">
+                <div class="shot-bar"><span class="shot-dots"><i></i><i></i><i></i></span><span class="shot-url">/app/focus</span><span class="shot-tag">AR · Light</span></div>
+                <div class="shot-img-wrap"><img src="../assets/screenshots/03-student/student-focus-ar-light.png" alt="استوديو التركيز فاتح" /></div>
+              </div>
+            </div>
+
+            <div class="slide-foot">
+              <span><span class="mono">&lt;CodeBac/&gt;</span> — بيئة مذاكرة متكاملة للتركيز</span>
+              <span>Student Wellbeing UX</span>
+            </div>
+          </section>
+
+          <!-- Slide 19: Parent Portal -->
+          <section
+            class="slide slide--butter"
+            data-title="بوابة ولي الأمر (Parent Portal)"
+            data-notes="ولي الأمر بيشوف ملخص صادق وبسيط لأداء ابنه بعد ما يربط حسابه بكود لمرة واحدة. التصميم هادي ومطمئن."
+          >
+            <div class="slide-head">
+              <div>
+                <div class="eyebrow-row">
+                  <span class="pill pill--butter">الفصل 06 · ولي الأمر</span>
+                  <span class="pill"><span class="mono">/parent</span></span>
+                </div>
+                <h2 class="slide-title">متابعة مطمئنة لولي الأمر بدون تعقيد</h2>
+                <p class="slide-sub">رسوم أداء واضحة، ملخص النشاط الأسبوعي، وربط آمن بحساب الطالب.</p>
+              </div>
+              <span class="slide-num">19 / 25</span>
+            </div>
+
+            <div class="split-7-5">
+              <div class="shot-frame" data-lightbox="../assets/screenshots/04-parent/parent-dashboard-ar-light.png" data-caption="لوحة ولي الأمر — عربي (فاتح)">
+                <div class="shot-bar"><span class="shot-dots"><i></i><i></i><i></i></span><span class="shot-url">/parent</span><span class="shot-tag">AR · Light</span></div>
+                <div class="shot-img-wrap"><img src="../assets/screenshots/04-parent/parent-dashboard-ar-light.png" alt="لوحة ولي الأمر" /></div>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 12px; min-height: 0">
+                <div class="shot-frame" style="flex: 1" data-lightbox="../assets/screenshots/04-parent/parent-dashboard-ar-dark.png" data-caption="لوحة ولي الأمر — داكن">
+                  <div class="shot-bar"><span class="shot-dots"><i></i><i></i><i></i></span><span class="shot-url">/parent</span><span class="shot-tag">Dark</span></div>
+                  <div class="shot-img-wrap"><img src="../assets/screenshots/04-parent/parent-dashboard-ar-dark.png" alt="لوحة ولي الأمر داكن" /></div>
+                </div>
+                <div class="bento" style="flex: none; padding: 14px 16px">
+                  <h3 style="font-size: 14px">خصوصية وأمان الربط</h3>
+                  <p style="font-size: 12px">كود ربط مؤقت بيتستخدم مرة واحدة (<span class="mono">CB-XXXX-EG</span>) يولّده الطالب بنفسه من حسابه.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="slide-foot">
+              <span><span class="mono">&lt;CodeBac/&gt;</span> — تجربة ولي الأمر</span>
+              <span>Parent Portal</span>
+            </div>
+          </section>
+
+          <!-- Slide 20: Reviewer Portal -->
+          <section
+            class="slide slide--lavender"
+            data-title="ضمان الجودة — بوابة المراجع (Reviewer)"
+            data-notes="كل تعديل على درس أو سؤال أو محتوى AI بيعدّي على المراجع اللي بيشوف مقارنة دقيقة قبل وبعد عبر مكوّن RevisionDiffValue."
+          >
+            <div class="slide-head">
+              <div>
+                <div class="eyebrow-row">
+                  <span class="pill pill--lavender">الفصل 07 · الجودة</span>
+                  <span class="pill"><span class="mono">/reviewer</span></span>
+                </div>
+                <h2 class="slide-title">سير عمل مراجعة يضمن دقة كل درس وسؤال</h2>
+                <p class="slide-sub">مقارنة <span class="mono">Diff</span> بصرية سريعة قبل اعتماد أي محتوى للنشر.</p>
+              </div>
+              <span class="slide-num">20 / 25</span>
+            </div>
+
+            <div class="grid-2">
+              <div class="shot-frame" data-lightbox="../assets/screenshots/05-reviewer/reviewer-queue-ar-light.png" data-caption="قائمة المراجعة">
+                <div class="shot-bar"><span class="shot-dots"><i></i><i></i><i></i></span><span class="shot-url">/reviewer</span><span class="shot-tag">Queue</span></div>
+                <div class="shot-img-wrap"><img src="../assets/screenshots/05-reviewer/reviewer-queue-ar-light.png" alt="قائمة المراجعة" /></div>
+                <div class="shot-caption"><span>ترتيب الأولويات وحالة كل طلب مراجعة</span></div>
+              </div>
+              <div class="shot-frame" data-lightbox="../assets/screenshots/05-reviewer/reviewer-diff-ar-light.png" data-caption="مقارنة التعديلات (Diff)">
+                <div class="shot-bar"><span class="shot-dots"><i></i><i></i><i></i></span><span class="shot-url">/reviewer/revisions/rev-q-pending-1</span><span class="shot-tag">Diff Viewer</span></div>
+                <div class="shot-img-wrap"><img src="../assets/screenshots/05-reviewer/reviewer-diff-ar-light.png" alt="مقارنة التعديلات" /></div>
+                <div class="shot-caption"><span>اعتماد أو طلب تعديل بملاحظات واضحة</span></div>
+              </div>
+            </div>
+
+            <div class="slide-foot">
+              <span><span class="mono">&lt;CodeBac/&gt;</span> — بوابة المراجعة التحريرية</span>
+              <span>Reviewer Workflow</span>
+            </div>
+          </section>
+
+          <!-- Slide 21: Admin Overview & Users -->
+          <section
+            class="slide"
+            data-title="لوحة الإدارة — النظرة العامة والمستخدمين"
+            data-notes="لوحة الإدارة بتدي فريق التشغيل رؤية شاملة للمستخدمين والنشاط وسجل Audit Log موثّق لكل عملية."
+          >
+            <div class="slide-head">
+              <div>
+                <div class="eyebrow-row">
+                  <span class="pill">الفصل 08 · الإدارة</span>
+                  <span class="pill pill--ice"><span class="mono">/admin</span></span>
+                </div>
+                <h2 class="slide-title">مركز تشغيل المنصة والمستخدمين</h2>
+                <p class="slide-sub">مؤشرات الأداء، إدارة الحسابات، وسجل تتبّع (<span class="mono">Audit Log</span>) لكل إجراء.</p>
+              </div>
+              <span class="slide-num">21 / 25</span>
+            </div>
+
+            <div class="grid-3">
+              <div class="shot-frame" data-lightbox="../assets/screenshots/06-admin/admin-dashboard-ar-light.png" data-caption="لوحة الإدارة الرئيسية">
+                <div class="shot-bar"><span class="shot-dots"><i></i><i></i><i></i></span><span class="shot-url">/admin</span></div>
+                <div class="shot-img-wrap"><img src="../assets/screenshots/06-admin/admin-dashboard-ar-light.png" alt="لوحة الإدارة" /></div>
+                <div class="shot-caption"><span>ملخص المنصة والتنبيهات</span></div>
+              </div>
+              <div class="shot-frame" data-lightbox="../assets/screenshots/06-admin/admin-users-ar-light.png" data-caption="إدارة المستخدمين">
+                <div class="shot-bar"><span class="shot-dots"><i></i><i></i><i></i></span><span class="shot-url">/admin/users</span></div>
+                <div class="shot-img-wrap"><img src="../assets/screenshots/06-admin/admin-users-ar-light.png" alt="إدارة المستخدمين" /></div>
+                <div class="shot-caption"><span>الأدوار، التفعيل، والبحث</span></div>
+              </div>
+              <div class="shot-frame" data-lightbox="../assets/screenshots/06-admin/admin-audit-log-ar-light.png" data-caption="سجل النشاط (Audit Log)">
+                <div class="shot-bar"><span class="shot-dots"><i></i><i></i><i></i></span><span class="shot-url">/admin/audit-log</span></div>
+                <div class="shot-img-wrap"><img src="../assets/screenshots/06-admin/admin-audit-log-ar-light.png" alt="سجل النشاط" /></div>
+                <div class="shot-caption"><span>تتبّع كامل للتغييرات</span></div>
+              </div>
+            </div>
+
+            <div class="slide-foot">
+              <span><span class="mono">&lt;CodeBac/&gt;</span> — التشغيل والحوكمة</span>
+              <span>Admin Operations</span>
+            </div>
+          </section>
+
+          <!-- Slide 22: Admin Content & AI Governance -->
+          <section
+            class="slide"
+            data-title="الإدارة — المحتوى وحوكمة الـ AI"
+            data-notes="مش بنسيب الذكاء الاصطناعي ينشر أسئلة مباشرة للطالب. فيه شاشة لإدارة مصادر RAG وشاشة تانية لمراجعة الأسئلة المولّدة قبل الاعتماد."
+          >
+            <div class="slide-head">
+              <div>
+                <div class="eyebrow-row">
+                  <span class="pill">الفصل 08 · المحتوى والـ AI</span>
+                  <span class="pill pill--mint">Human-in-the-Loop</span>
+                </div>
+                <h2 class="slide-title">إدارة المناهج وحوكمة الذكاء الاصطناعي</h2>
+                <p class="slide-sub">تحرير <span class="mono">Markdown</span> حيّ، مراجعة أسئلة <span class="mono">AI</span>، إدارة مصادر <span class="mono">RAG</span>، وإشراف المجتمع.</p>
+              </div>
+              <span class="slide-num">22 / 25</span>
+            </div>
+
+            <div class="grid-2" style="gap: 14px">
+              <div class="shot-frame" data-lightbox="../assets/screenshots/06-admin/admin-editor-ar-light.png" data-caption="محرر الدروس (Markdown)">
+                <div class="shot-bar"><span class="shot-dots"><i></i><i></i><i></i></span><span class="shot-url">/admin/content/lessons/...</span></div>
+                <div class="shot-img-wrap"><img src="../assets/screenshots/06-admin/admin-editor-ar-light.png" alt="محرر الدروس" /></div>
+              </div>
+              <div class="shot-frame" data-lightbox="../assets/screenshots/06-admin/admin-ai-questions-ar-light.png" data-caption="مراجعة أسئلة الذكاء الاصطناعي">
+                <div class="shot-bar"><span class="shot-dots"><i></i><i></i><i></i></span><span class="shot-url">/admin/ai-questions</span></div>
+                <div class="shot-img-wrap"><img src="../assets/screenshots/06-admin/admin-ai-questions-ar-light.png" alt="أسئلة AI" /></div>
+              </div>
+              <div class="shot-frame" data-lightbox="../assets/screenshots/06-admin/admin-ai-sources-ar-light.png" data-caption="مصادر الـ RAG للذكاء الاصطناعي">
+                <div class="shot-bar"><span class="shot-dots"><i></i><i></i><i></i></span><span class="shot-url">/admin/ai-sources</span></div>
+                <div class="shot-img-wrap"><img src="../assets/screenshots/06-admin/admin-ai-sources-ar-light.png" alt="مصادر RAG" /></div>
+              </div>
+              <div class="shot-frame" data-lightbox="../assets/screenshots/06-admin/admin-community-ar-light.png" data-caption="إشراف المجتمع">
+                <div class="shot-bar"><span class="shot-dots"><i></i><i></i><i></i></span><span class="shot-url">/admin/community</span></div>
+                <div class="shot-img-wrap"><img src="../assets/screenshots/06-admin/admin-community-ar-light.png" alt="إشراف المجتمع" /></div>
+              </div>
+            </div>
+
+            <div class="slide-foot">
+              <span><span class="mono">&lt;CodeBac/&gt;</span> — التحرير وحوكمة الذكاء الاصطناعي</span>
+              <span>Content & AI Governance</span>
+            </div>
+          </section>
+
+          <!-- Slide 23: Responsive Mobile -->
+          <section
+            class="slide slide--bezel"
+            data-title="تجربة الموبايل (Responsive 390×844)"
+            data-notes="لأن أغلب الطلبة في مصر بيذاكروا من الموبايل، صممنا كل الشاشات Mobile-first بشريط تنقّل سفلي سهل وأهداف لمس واضحة."
+          >
+            <div class="slide-head">
+              <div>
+                <div class="eyebrow-row">
+                  <span class="pill pill--ice">الفصل 09 · التجاوب</span>
+                  <span class="pill"><span class="mono" dir="ltr">390×844 · 2x Retina</span></span>
+                </div>
+                <h2 class="slide-title">تجربة موبايل كاملة في جيب الطالب</h2>
+                <p class="slide-sub">شاشات متجاوبة بالكامل مع <span class="mono">Bottom Nav</span> ومقاسات لمس مريحة لليد الواحدة.</p>
+              </div>
+              <span class="slide-num">23 / 25</span>
+            </div>
+
+            <div class="slide-body" style="justify-content: center">
+              <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; align-items: center; height: 470px">
+                <div class="phone-frame" data-lightbox="../assets/screenshots/08-mobile/mobile-landing-ar-light.png" data-caption="الرئيسية — موبايل">
+                  <span class="phone-notch"></span>
+                  <img src="../assets/screenshots/08-mobile/mobile-landing-ar-light.png" alt="الرئيسية موبايل" />
+                </div>
+                <div class="phone-frame" style="transform: translateY(-16px)" data-lightbox="../assets/screenshots/08-mobile/mobile-dashboard-ar-dark.png" data-caption="لوحة الطالب — موبايل داكن">
+                  <span class="phone-notch"></span>
+                  <img src="../assets/screenshots/08-mobile/mobile-dashboard-ar-dark.png" alt="لوحة الطالب موبايل داكن" />
+                </div>
+                <div class="phone-frame" style="transform: translateY(10px)" data-lightbox="../assets/screenshots/08-mobile/mobile-lesson-ar-light.png" data-caption="الدرس — موبايل">
+                  <span class="phone-notch"></span>
+                  <img src="../assets/screenshots/08-mobile/mobile-lesson-ar-light.png" alt="الدرس موبايل" />
+                </div>
+                <div class="phone-frame" style="transform: translateY(-12px)" data-lightbox="../assets/screenshots/08-mobile/mobile-exercise-ar-light.png" data-caption="محرر الأكواد — موبايل">
+                  <span class="phone-notch"></span>
+                  <img src="../assets/screenshots/08-mobile/mobile-exercise-ar-light.png" alt="محرر الأكواد موبايل" />
+                </div>
+                <div class="phone-frame" data-lightbox="../assets/screenshots/08-mobile/mobile-focus-ar-light.png" data-caption="استوديو التركيز — موبايل">
+                  <span class="phone-notch"></span>
+                  <img src="../assets/screenshots/08-mobile/mobile-focus-ar-light.png" alt="استوديو التركيز موبايل" />
+                </div>
+              </div>
+            </div>
+
+            <div class="slide-foot">
+              <span><span class="mono">&lt;CodeBac/&gt;</span> — تجربة الهاتف المحمول</span>
+              <span>Mobile-First Design</span>
+            </div>
+          </section>
+
+          <!-- Slide 24: Accessibility & Engineering Quality -->
+          <section
+            class="slide slide--ice"
+            data-title="إمكانية الوصول وجودة الهندسة"
+            data-notes="التصميم الحلو لازم يتسند بهندسة نضيفة: تباين WCAG، نوافذ dialog أصلية، احترام prefers-reduced-motion، واختبارات Vitest آلية."
+          >
+            <div class="slide-head">
+              <div>
+                <div class="eyebrow-row">
+                  <span class="pill pill--mint">الفصل 10 · الجودة</span>
+                  <span class="pill"><span class="mono">A11y & Engineering</span></span>
+                </div>
+                <h2 class="slide-title">جودة مش بس شكلية: وصولية واختبارات حقيقية</h2>
+                <p class="slide-sub">قرارات هندسية وتصميمية تحمي تجربة كل طالب على كل جهاز.</p>
+              </div>
+              <span class="slide-num">24 / 25</span>
+            </div>
+
+            <div class="slide-body">
+              <div class="grid-3">
+                <div class="bento">
+                  <span class="pill pill--mint" style="align-self: flex-start">Accessibility</span>
+                  <h3>إمكانية الوصول (<span class="mono">A11y</span>)</h3>
+                  <ul class="clean-list">
+                    <li>تباين ألوان واضح في الوضعين الفاتح والداكن</li>
+                    <li>نوافذ <span class="mono">&lt;dialog&gt;</span> أصلية بحبس تركيز الكيبورد</li>
+                    <li>احترام <span class="mono">prefers-reduced-motion</span></li>
+                    <li>حلقات <span class="mono">:focus-visible</span> واضحة للتنقل بلوحة المفاتيح</li>
+                  </ul>
+                </div>
+
+                <div class="bento">
+                  <span class="pill pill--ice" style="align-self: flex-start">Testing</span>
+                  <h3>اختبارات آلية (<span class="mono">Vitest</span>)</h3>
+                  <ul class="clean-list">
+                    <li>اختبار تطابق مفاتيح الترجمة (<span class="mono">localeParity</span>)</li>
+                    <li>اختبار حراس التوجيه (<span class="mono">guards.test.tsx</span>)</li>
+                    <li>اختبارات واجهات كل الأدوار بـ <span class="mono">RTL</span></li>
+                    <li>اختبار محرك الصوت ووظائف المجتمع</li>
+                  </ul>
+                </div>
+
+                <div class="bento">
+                  <span class="pill pill--butter" style="align-self: flex-start">Resilience</span>
+                  <h3>مرونة واجهة الاستخدام</h3>
+                  <ul class="clean-list">
+                    <li>حالات <span class="mono">Loading Skeletons</span> و<span class="mono">Empty States</span></li>
+                    <li>دعم حالات انقطاع الإنترنت والـ <span class="mono">Rate Limit</span></li>
+                    <li>تنفيذ كامل مع <span class="mono">MSW</span> لعرض تجريبي مستقل</li>
+                    <li><span class="mono">TypeScript Strict</span> بدون تهاون</li>
+                  </ul>
+                </div>
+              </div>
+
+              <div class="bento bento--dark" style="flex: none; padding: 16px 22px; flex-direction: row; align-items: center; justify-content: space-between">
+                <span style="font-size: 13.5px; font-weight: 700">كل خطوة مدعومة بدليل: لقطات حيّة + <span class="mono">manifest.json</span> + نسختين عرض منفصلتين.</span>
+                <span class="pill pill--butter">Defense Ready</span>
+              </div>
+            </div>
+
+            <div class="slide-foot">
+              <span><span class="mono">&lt;CodeBac/&gt;</span> — معايير الجودة والوصول</span>
+              <span>WCAG · Strict TS · Vitest</span>
+            </div>
+          </section>
+
+          <!-- Slide 25: Contact Sheet & Thank You -->
+          <section
+            class="slide slide--bezel"
+            data-title="معرض الشاشات والختام"
+            data-notes="بنختم بملخص بصري سريع لكل الشاشات مع رابط مباشر لنسخة البورتفوليو (Behance Case Study) ومعرض الـ PNG الكامل. جاهزين لأسئلة اللجنة!"
+          >
+            <div class="slide-head">
+              <div>
+                <div class="eyebrow-row">
+                  <span class="pill pill--butter">الختام</span>
+                  <span class="pill pill--ice">جاهزين للنقاش</span>
+                </div>
+                <h2 class="slide-title">شكرًا للجنة المناقشة — <span class="mono">&lt;CodeBac/&gt;</span></h2>
+                <p class="slide-sub">اضغط على أي شاشة للتكبير، أو افتح <a href="../portfolio/index.html" style="color: #dff3f7; font-weight: 800">نسخة البورتفوليو الكاملة ↗</a> لمعرض الـ 90 لقطة.</p>
+              </div>
+              <span class="slide-num">25 / 25</span>
+            </div>
+
+            <div class="contact-grid">
+              <div class="contact-item" data-lightbox="../assets/screenshots/01-landing/landing-hero-ar-light.png" data-caption="الرئيسية"><img src="../assets/screenshots/01-landing/landing-hero-ar-light.png" alt="الرئيسية" /><span>الرئيسية</span></div>
+              <div class="contact-item" data-lightbox="../assets/screenshots/01-landing/landing-hero-ar-dark.png" data-caption="الرئيسية (داكن)"><img src="../assets/screenshots/01-landing/landing-hero-ar-dark.png" alt="الرئيسية داكن" /><span>الرئيسية (داكن)</span></div>
+              <div class="contact-item" data-lightbox="../assets/screenshots/02-auth/auth-login-ar-light.png" data-caption="الدخول"><img src="../assets/screenshots/02-auth/auth-login-ar-light.png" alt="الدخول" /><span>تسجيل الدخول</span></div>
+              <div class="contact-item" data-lightbox="../assets/screenshots/03-student/student-dashboard-ar-light.png" data-caption="لوحة الطالب"><img src="../assets/screenshots/03-student/student-dashboard-ar-light.png" alt="لوحة الطالب" /><span>لوحة الطالب</span></div>
+              <div class="contact-item" data-lightbox="../assets/screenshots/03-student/student-curriculum-ar-light.png" data-caption="المنهج"><img src="../assets/screenshots/03-student/student-curriculum-ar-light.png" alt="المنهج" /><span>المنهج</span></div>
+              <div class="contact-item" data-lightbox="../assets/screenshots/03-student/student-lesson-ar-light.png" data-caption="الدرس"><img src="../assets/screenshots/03-student/student-lesson-ar-light.png" alt="الدرس" /><span>الدرس</span></div>
+              <div class="contact-item" data-lightbox="../assets/screenshots/03-student/student-exercise-ar-dark.png" data-caption="محرر Python"><img src="../assets/screenshots/03-student/student-exercise-ar-dark.png" alt="محرر بايثون" /><span>محرر Python</span></div>
+              <div class="contact-item" data-lightbox="../assets/screenshots/03-student/student-quizzes-ar-light.png" data-caption="الـ Quizzes"><img src="../assets/screenshots/03-student/student-quizzes-ar-light.png" alt="كويزات" /><span>الـ Quizzes</span></div>
+              <div class="contact-item" data-lightbox="../assets/screenshots/03-student/student-mock-live-ar-dark.png" data-caption="ExamShell"><img src="../assets/screenshots/03-student/student-mock-live-ar-dark.png" alt="وضع الامتحان" /><span>ExamShell</span></div>
+              <div class="contact-item" data-lightbox="../assets/screenshots/03-student/student-progress-ar-light.png" data-caption="التقدّم"><img src="../assets/screenshots/03-student/student-progress-ar-light.png" alt="التقدم" /><span>تحليل التقدّم</span></div>
+              <div class="contact-item" data-lightbox="../assets/screenshots/03-student/student-leaderboard-ar-light.png" data-caption="لوحة الشرف"><img src="../assets/screenshots/03-student/student-leaderboard-ar-light.png" alt="لوحة الشرف" /><span>لوحة الشرف</span></div>
+              <div class="contact-item" data-lightbox="../assets/screenshots/03-student/student-community-ar-light.png" data-caption="المجتمع"><img src="../assets/screenshots/03-student/student-community-ar-light.png" alt="المجتمع" /><span>المجتمع</span></div>
+              <div class="contact-item" data-lightbox="../assets/screenshots/03-student/student-focus-ar-dark.png" data-caption="Focus Studio"><img src="../assets/screenshots/03-student/student-focus-ar-dark.png" alt="استوديو التركيز" /><span>Focus Studio</span></div>
+              <div class="contact-item" data-lightbox="../assets/screenshots/04-parent/parent-dashboard-ar-light.png" data-caption="ولي الأمر"><img src="../assets/screenshots/04-parent/parent-dashboard-ar-light.png" alt="ولي الأمر" /><span>ولي الأمر</span></div>
+              <div class="contact-item" data-lightbox="../assets/screenshots/05-reviewer/reviewer-diff-ar-light.png" data-caption="المراجع Diff"><img src="../assets/screenshots/05-reviewer/reviewer-diff-ar-light.png" alt="المراجع" /><span>المراجع (Diff)</span></div>
+              <div class="contact-item" data-lightbox="../assets/screenshots/06-admin/admin-dashboard-ar-light.png" data-caption="الإدارة"><img src="../assets/screenshots/06-admin/admin-dashboard-ar-light.png" alt="الإدارة" /><span>لوحة الإدارة</span></div>
+              <div class="contact-item" data-lightbox="../assets/screenshots/06-admin/admin-ai-questions-ar-light.png" data-caption="أسئلة AI"><img src="../assets/screenshots/06-admin/admin-ai-questions-ar-light.png" alt="أسئلة الذكاء" /><span>أسئلة AI</span></div>
+              <div class="contact-item" data-lightbox="../assets/screenshots/07-design-system/ds-components-ar-light.png" data-caption="نظام التصميم"><img src="../assets/screenshots/07-design-system/ds-components-ar-light.png" alt="نظام التصميم" /><span>نظام التصميم</span></div>
+            </div>
+
+            <div class="slide-foot">
+              <span>تقدر تسألني عن أي قرار تصميم أو كود في المنصة</span>
+              <span class="mono">Thank you · Q&amp;A</span>
+            </div>
+          </section>
+        </div>
+      </main>
+
+      <footer class="deck-bottombar">
+        <button type="button" class="nav-arrow" id="prevBtn">→ السابق</button>
+        <div class="dots-track" id="dotsTrack"></div>
+        <button type="button" class="nav-arrow" id="nextBtn">التالي ←</button>
+      </footer>
+    </div>
+
+    <!-- Speaker Notes Drawer -->
+    <aside class="notes-drawer" id="notesDrawer" aria-label="ملاحظات المتحدث">
+      <div class="notes-drawer-head">
+        <span>ملاحظات المتحدث (Presenter Notes)</span>
+        <button type="button" class="tool-btn" id="closeNotesBtn" style="padding: 3px 10px">إغلاق</button>
+      </div>
+      <p id="notesText"></p>
+    </aside>
+
+    <!-- Slide Overview Dialog -->
+    <dialog id="overviewDialog" class="overview-dialog" closedby="any" aria-labelledby="overviewTitle">
+      <div class="dialog-head">
+        <h2 id="overviewTitle">فهرس شرائح العرض (25 شريحة)</h2>
+        <form method="dialog"><button type="submit" class="tool-btn">إغلاق</button></form>
+      </div>
+      <div class="overview-grid" id="overviewGrid"></div>
+    </dialog>
+
+    <!-- Image Lightbox Dialog -->
+    <dialog id="lightboxDialog" class="lightbox-dialog" closedby="any" aria-labelledby="lightboxTitle">
+      <div class="dialog-head">
+        <h2 id="lightboxTitle">معاينة الشاشة</h2>
+        <form method="dialog"><button type="submit" class="tool-btn">إغلاق</button></form>
+      </div>
+      <div class="lightbox-body">
+        <img id="lightboxImg" src="" alt="" />
+      </div>
+    </dialog>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
+

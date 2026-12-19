@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>&lt;CodeBac/&gt; — دراسة حالة UI/UX (Portfolio Case Study)</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <nav class="cs-nav" aria-label="التنقل الرئيسي">
+      <a class="cs-brand" href="#top">
+        <img src="../assets/favicon.svg" alt="CodeBac" />
+        <span class="mono" style="color: #dff3f7">&lt;CodeBac/&gt;</span>
+      </a>
+      <div class="cs-links">
+        <a href="#story">القصة</a>
+        <a href="#identity">الهوية</a>
+        <a href="#compare">المقارنات</a>
+        <a href="#student">الطالب</a>
+        <a href="#portals">البوابات</a>
+        <a href="#mobile">الموبايل</a>
+        <a href="#full-gallery-section">المعرض</a>
+      </div>
+      <div class="cs-nav-actions">
+        <a class="btn" href="../defense/index.html">عرض المناقشة ↗</a>
+        <button type="button" class="btn btn--light" id="printBtn">تصدير PDF</button>
+      </div>
+    </nav>
+
+    <!-- ARTBOARD 1: POSTER HERO -->
+    <section id="top" class="band band--hero">
+      <div class="wrap">
+        <div class="hero-center reveal">
+          <div class="hero-kicker">
+            <span class="pill pill--butter pill--tilt">دراسة حالة UI/UX</span>
+            <span class="pill pill--ice">البكالوريا المصرية</span>
+            <span class="pill"><span class="mono">Behance Edition · 2026</span></span>
+          </div>
+          <h1 class="hero-masthead">
+            <span class="brand-code">&lt;CodeBac/&gt;</span>
+            منصة تعلّم البرمجة<br />المصمّمة لجيل جديد
+          </h1>
+          <p class="hero-lead">
+            إعادة تخيّل تجربة مذاكرة الحاسب الآلي والبرمجة للبكالوريا المصرية: واجهة دافية ومرحة تجمع
+            <strong>الطالب</strong> و<strong>ولي الأمر</strong> و<strong>المراجع</strong> و<strong>الـ Admin</strong>
+            بدعم كامل للعربي (<span class="mono">RTL</span>) والإنجليزي (<span class="mono">LTR</span>) والوضعين الفاتح والداكن.
+          </p>
+          <div class="hero-stats">
+            <span class="stat-chip"><span class="mono">40+</span> شاشة فعّالة</span>
+            <span class="stat-chip"><span class="mono">4</span> بوابات متكاملة</span>
+            <span class="stat-chip"><span class="mono">90</span> لقطة <span class="mono">Retina</span></span>
+            <span class="stat-chip"><span class="mono">21</span> شخصية <span class="mono">3D Clay</span></span>
+          </div>
+        </div>
+
+        <div class="hero-stage reveal">
+          <div class="hero-laptop" data-lightbox="../assets/screenshots/01-landing/landing-hero-ar-light.png" data-caption="الصفحة الرئيسية — عربي (فاتح)">
+            <div class="hero-laptop-bar">
+              <span class="dots"><i></i><i></i><i></i></span>
+              <span class="browser-url">codebac.eg</span>
+              <span class="mono" style="font-size: 11px">AR · RTL · Light</span>
+            </div>
+            <img src="../assets/screenshots/01-landing/landing-hero-ar-light.png" alt="واجهة CodeBac الرئيسية" />
+          </div>
+
+          <div class="hero-float-left" data-lightbox="../assets/screenshots/03-student/student-dashboard-ar-dark.png" data-caption="لوحة الطالب — داكن">
+            <img src="../assets/screenshots/03-student/student-dashboard-ar-dark.png" alt="لوحة الطالب بالوضع الداكن" />
+          </div>
+
+          <div class="hero-float-right" data-lightbox="../assets/screenshots/08-mobile/mobile-dashboard-ar-light.png" data-caption="لوحة الطالب — موبايل">
+            <img src="../assets/screenshots/08-mobile/mobile-dashboard-ar-light.png" alt="لوحة الطالب على الموبايل" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ARTBOARD 2: STORY & PRINCIPLES -->
+    <section id="story" class="band band--white">
+      <div class="wrap">
+        <div class="section-intro reveal">
+          <span class="pill pill--butter">01 · قصة التصميم</span>
+          <h2>تحويل «مذاكرة البرمجة التقيلة» لتجربة يومية تفتح النفس</h2>
+          <p>
+            هدفنا مكانش بناء موقع كورسات تقليدي. صممنا بيئة بتوازن بين <strong>الجدّية الأكاديمية</strong>
+            و<strong>خفّة البصرية</strong>، عشان الطالب يحس إنه جوه مساحة مذاكرة خاصة بيه مش جوه لوحة تحكم مملة.
+          </p>
+        </div>
+
+        <div class="bento-grid-3 reveal">
+          <div class="card card--ice">
+            <span class="pill" style="align-self: flex-start">المبدأ 01</span>
+            <h3>وضوح فوري قبل الكثافة</h3>
+            <p>كل شاشة بتجاوب على سؤال واحد أساسي: «إيه الخطوة الجاية؟» سواء في الدرس، التمرين، أو مراجعة الـ <span class="mono">Diff</span>.</p>
+          </div>
+          <div class="card card--butter">
+            <span class="pill" style="align-self: flex-start">المبدأ 02</span>
+            <h3>عربي طبيعي × كود <span class="mono">LTR</span></h3>
+            <p>واجهة بمصري بسيط ومحترم بتسيب مصطلحات البرمجة بالإنجليزي (<span class="mono">Python</span>، <span class="mono">SQL</span>، <span class="mono">Quiz</span>) في مكانها الطبيعي.</p>
+          </div>
+          <div class="card card--lavender">
+            <span class="pill" style="align-self: flex-start">المبدأ 03</span>
+            <h3>تفاعل ملموس بدون إزعاج</h3>
+            <p>حواف سوداء (<span class="mono">Dark Bezels</span>)، بطاقات باستيل دافية، و21 أفاتار <span class="mono">3D Clay</span> بيخلّوا كل تفاعل حيّ وودود.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ARTBOARD 3: VISUAL IDENTITY & TOKENS -->
+    <section id="identity" class="band band--light">
+      <div class="wrap">
+        <div class="section-intro reveal">
+          <span class="pill pill--lavender">02 · الهوية البصرية</span>
+          <h2>ألوان دلالية بتتنفس في الفاتح والداكن</h2>
+          <p>اضغط على أي لون لنسخ كود الـ <span class="mono">Hex</span> فورًا، أو بدّل اللوحة لمعاينة تباين الوضع الداكن.</p>
+        </div>
+
+        <div class="palette-board reveal" id="paletteBoard">
+          <div class="palette-head">
+            <strong style="font-size: 18px">لوحة ألوان <span class="mono">&lt;CodeBac/&gt;</span></strong>
+            <button type="button" class="btn" id="paletteToggle" style="background: #020101; color: #eff4f8">اعرض الوضع الداكن</button>
+          </div>
+          <div class="swatches">
+            <button type="button" class="swatch-btn" data-copy="#EFF4F8"><div class="swatch-color" style="background: #eff4f8"></div><strong>Child of Light</strong><span>#EFF4F8 · --bg</span></button>
+            <button type="button" class="swatch-btn" data-copy="#020101"><div class="swatch-color" style="background: #020101"></div><strong>Vantablack</strong><span>#020101 · --bezel</span></button>
+            <button type="button" class="swatch-btn" data-copy="#273E41"><div class="swatch-color" style="background: #273e41"></div><strong>Cascades Teal</strong><span>#273E41 · --brand-teal</span></button>
+            <button type="button" class="swatch-btn" data-copy="#706155"><div class="swatch-color" style="background: #706155"></div><strong>Smokehouse</strong><span>#706155 · --text-secondary</span></button>
+            <button type="button" class="swatch-btn" data-copy="#DFF3F7"><div class="swatch-color" style="background: #dff3f7"></div><strong>Ice Halo</strong><span>#DFF3F7 · --ice-halo</span></button>
+            <button type="button" class="swatch-btn" data-copy="#FFF0A8"><div class="swatch-color" style="background: #fff0a8"></div><strong>Butter Pill</strong><span>#FFF0A8 · --butter-pill</span></button>
+            <button type="button" class="swatch-btn" data-copy="#F3D4FE"><div class="swatch-color" style="background: #f3d4fe"></div><strong>Lavender Card</strong><span>#F3D4FE · --lavender-card</span></button>
+            <button type="button" class="swatch-btn" data-copy="#D6F5E3"><div class="swatch-color" style="background: #d6f5e3"></div><strong>Success Mint</strong><span>#D6F5E3 · --success-surface</span></button>
+          </div>
+        </div>
+
+        <div class="type-grid reveal" style="margin-top: 24px">
+          <div class="card">
+            <span class="pill pill--ice" style="align-self: flex-start">الخط العربي</span>
+            <div class="type-glyph">أبجد</div>
+            <h3><span class="mono">Thmanyah Sans</span></h3>
+            <p>خط عربي معاصر بـ 6 أوزان محلية (<span class="mono">woff2</span>) يضمن سلامة الحروف المتصلة ووضوح القراءة.</p>
+          </div>
+          <div class="card">
+            <span class="pill pill--lavender" style="align-self: flex-start">الخط الإنجليزي</span>
+            <div class="type-glyph" style="font-family: 'Plus Jakarta Sans', sans-serif; direction: ltr; text-align: end">Aa</div>
+            <h3><span class="mono">Plus Jakarta Sans</span></h3>
+            <p>هندسي ودافئ بيتطابق بصريًا مع الخط العربي عند التبديل للإنجليزية.</p>
+          </div>
+          <div class="card card--dark">
+            <span class="pill pill--butter" style="align-self: flex-start">الكود والأرقام</span>
+            <div class="type-glyph mono" style="color: #dff3f7">&lt;/&gt;</div>
+            <h3><span class="mono">JetBrains Mono</span></h3>
+            <p>أرقام واضحة، كتل كود <span class="mono">Python</span> و<span class="mono">SQL</span>، وعزل اتجاه <span class="mono">LTR</span> دقيق.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ARTBOARD 4: INTERACTIVE BEFORE / AFTER CURTAIN SLIDERS -->
+    <section id="compare" class="band band--dark">
+      <div class="wrap">
+        <div class="section-intro reveal">
+          <span class="pill pill--butter">03 · مقارنات حيّة</span>
+          <h2>ثيمين × لغتين — بدون أي تنازل في التفاصيل</h2>
+          <p>اسحب أي مؤشر يمين وشمال عشان تشوف دقة التحوّل بين <span class="mono">Light / Dark</span> و<span class="mono">RTL / LTR</span>.</p>
+        </div>
+
+        <div class="sliders-grid reveal">
+          <div class="slider-card">
+            <div class="slider-card-head"><span>الصفحة الرئيسية — عربي ↔ إنجليزي</span><span class="mono" style="color: #dff3f7">RTL / LTR</span></div>
+            <div class="curtain">
+              <img src="../assets/screenshots/01-landing/landing-hero-en-light.png" alt="Landing EN" />
+              <div class="curtain-top"><img src="../assets/screenshots/01-landing/landing-hero-ar-light.png" alt="Landing AR" /></div>
+              <div class="curtain-line"></div><div class="curtain-knob">⇄</div>
+              <span class="curtain-badge curtain-badge--l">عربي · RTL</span>
+              <span class="curtain-badge curtain-badge--r">English · LTR</span>
+              <input type="range" min="0" max="100" value="50" aria-label="مقارنة العربي والإنجليزي للرئيسية" />
+            </div>
+            <div class="print-pair">
+              <figure><img src="../assets/screenshots/01-landing/landing-hero-ar-light.png" alt="AR" /><figcaption>عربي (RTL)</figcaption></figure>
+              <figure><img src="../assets/screenshots/01-landing/landing-hero-en-light.png" alt="EN" /><figcaption>English (LTR)</figcaption></figure>
+            </div>
+          </div>
+
+          <div class="slider-card">
+            <div class="slider-card-head"><span>الصفحة الرئيسية — فاتح ↔ داكن</span><span class="mono" style="color: #fff0a8">Light / Dark</span></div>
+            <div class="curtain">
+              <img src="../assets/screenshots/01-landing/landing-hero-ar-dark.png" alt="Landing Dark" />
+              <div class="curtain-top"><img src="../assets/screenshots/01-landing/landing-hero-ar-light.png" alt="Landing Light" /></div>
+              <div class="curtain-line"></div><div class="curtain-knob">⇄</div>
+              <span class="curtain-badge curtain-badge--l">فاتح · Light</span>
+              <span class="curtain-badge curtain-badge--r">داكن · Dark</span>
+              <input type="range" min="0" max="100" value="50" aria-label="مقارنة الفاتح والداكن للرئيسية" />
+            </div>
+            <div class="print-pair">
+              <figure><img src="../assets/screenshots/01-landing/landing-hero-ar-light.png" alt="Light" /><figcaption>الوضع الفاتح</figcaption></figure>
+              <figure><img src="../assets/screenshots/01-landing/landing-hero-ar-dark.png" alt="Dark" /><figcaption>الوضع الداكن</figcaption></figure>
+            </div>
+          </div>
+
+          <div class="slider-card">
+            <div class="slider-card-head"><span>لوحة الطالب — فاتح ↔ داكن</span><span class="mono" style="color: #f3d4fe">/app/dashboard</span></div>
+            <div class="curtain">
+              <img src="../assets/screenshots/03-student/student-dashboard-ar-dark.png" alt="Dashboard Dark" />
+              <div class="curtain-top"><img src="../assets/screenshots/03-student/student-dashboard-ar-light.png" alt="Dashboard Light" /></div>
+              <div class="curtain-line"></div><div class="curtain-knob">⇄</div>
+              <span class="curtain-badge curtain-badge--l">فاتح · Light</span>
+              <span class="curtain-badge curtain-badge--r">داكن · Dark</span>
+              <input type="range" min="0" max="100" value="50" aria-label="مقارنة الفاتح والداكن للوحة الطالب" />
+            </div>
+            <div class="print-pair">
+              <figure><img src="../assets/screenshots/03-student/student-dashboard-ar-light.png" alt="Light" /><figcaption>الوضع الفاتح</figcaption></figure>
+              <figure><img src="../assets/screenshots/03-student/student-dashboard-ar-dark.png" alt="Dark" /><figcaption>الوضع الداكن</figcaption></figure>
+            </div>
+          </div>
+
+          <div class="slider-card">
+            <div class="slider-card-head"><span>محرر الأكواد — فاتح ↔ داكن</span><span class="mono" style="color: #6ee7b7">Python IDE</span></div>
+            <div class="curtain">
+              <img src="../assets/screenshots/03-student/student-exercise-ar-dark.png" alt="IDE Dark" />
+              <div class="curtain-top"><img src="../assets/screenshots/03-student/student-exercise-ar-light.png" alt="IDE Light" /></div>
+              <div class="curtain-line"></div><div class="curtain-knob">⇄</div>
+              <span class="curtain-badge curtain-badge--l">فاتح · Light</span>
+              <span class="curtain-badge curtain-badge--r">داكن · Dark</span>
+              <input type="range" min="0" max="100" value="50" aria-label="مقارنة الفاتح والداكن لمحرر الأكواد" />
+            </div>
+            <div class="print-pair">
+              <figure><img src="../assets/screenshots/03-student/student-exercise-ar-light.png" alt="Light" /><figcaption>الوضع الفاتح</figcaption></figure>
+              <figure><img src="../assets/screenshots/03-student/student-exercise-ar-dark.png" alt="Dark" /><figcaption>الوضع الداكن</figcaption></figure>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ARTBOARD 5: LANDING FULL SCROLL & DESIGN SYSTEM -->
+    <section class="band band--ice">
+      <div class="wrap">
+        <div class="section-intro reveal">
+          <span class="pill pill--ice">04 · الواجهة العامة ونظام المكونات</span>
+          <h2>صفحة رئيسية بتخليك تجرّب المنصة قبل ما تسجّل</h2>
+          <p>تمرّر جوه الإطار لاستكشاف الصفحة الكاملة، أو اضغط لفتحها بدقة كاملة.</p>
+        </div>
+
+        <div class="stagger-2 reveal">
+          <div class="browser" style="cursor: default">
+            <div class="browser-top">
+              <span class="dots"><i></i><i></i><i></i></span>
+              <span class="browser-url">codebac.eg/ (Full Scroll)</span>
+            </div>
+            <div class="full-scroll-window" data-lightbox="../assets/screenshots/01-landing/landing-full-ar-light.png" data-caption="الصفحة الرئيسية كاملة — عربي (فاتح)">
+              <img src="../assets/screenshots/01-landing/landing-full-ar-light.png" alt="لقطة كاملة للصفحة الرئيسية" />
+            </div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 20px">
+            <div class="browser" data-lightbox="../assets/screenshots/07-design-system/ds-components-ar-light.png" data-caption="نظام التصميم — /dev/components">
+              <div class="browser-top"><span class="dots"><i></i><i></i><i></i></span><span class="browser-url">/dev/components</span></div>
+              <img src="../assets/screenshots/07-design-system/ds-components-ar-light.png" alt="مكتبة المكونات" />
+              <div class="browser-cap"><span>مكتبة المكوّنات الحيّة</span><span class="pill pill--ice" style="padding: 2px 8px; font-size: 10px">Light</span></div>
+            </div>
+            <div class="browser" data-lightbox="../assets/screenshots/02-auth/auth-login-ar-light.png" data-caption="تسجيل الدخول — /login">
+              <div class="browser-top"><span class="dots"><i></i><i></i><i></i></span><span class="browser-url">/login</span></div>
+              <img src="../assets/screenshots/02-auth/auth-login-ar-light.png" alt="شاشة الدخول" />
+              <div class="browser-cap"><span>تدفق الدخول والأمان</span><span class="pill pill--butter" style="padding: 2px 8px; font-size: 10px">Auth</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ARTBOARD 6: STUDENT JOURNEY -->
+    <section id="student" class="band band--white">
+      <div class="wrap">
+        <div class="section-intro reveal">
+          <span class="pill pill--mint">05 · بوابة الطالب</span>
+          <h2>رحلة كاملة من أول درس لحد يوم الامتحان</h2>
+          <p>21 مسار مصممين حوالين دورة المذاكرة الفعلية: افهم، طبّق بالكود، اختبر نفسك، وشارك زمايلك.</p>
+        </div>
+
+        <div class="bento-grid-2 reveal" style="margin-bottom: 22px">
+          <div class="browser" data-lightbox="../assets/screenshots/03-student/student-curriculum-ar-light.png" data-caption="خريطة المنهج">
+            <div class="browser-top"><span class="dots"><i></i><i></i><i></i></span><span class="browser-url">/app/curriculum</span></div>
+            <img src="../assets/screenshots/03-student/student-curriculum-ar-light.png" alt="خريطة المنهج" />
+            <div class="browser-cap"><span>خريطة المنهج والتقدّم</span></div>
+          </div>
+          <div class="browser" data-lightbox="../assets/screenshots/03-student/student-lesson-ar-light.png" data-caption="الدرس التفاعلي">
+            <div class="browser-top"><span class="dots"><i></i><i></i><i></i></span><span class="browser-url">/app/lessons/l-py-vars</span></div>
+            <img src="../assets/screenshots/03-student/student-lesson-ar-light.png" alt="الدرس التفاعلي" />
+            <div class="browser-cap"><span>شاشة الدرس (<span class="mono">Markdown + Code</span>)</span></div>
+          </div>
+          <div class="browser" data-lightbox="../assets/screenshots/03-student/student-mock-live-ar-dark.png" data-caption="ExamShell — وضع الامتحان المعزول">
+            <div class="browser-top"><span class="dots"><i></i><i></i><i></i></span><span class="browser-url">/app/mock-exams/mock-1/live</span></div>
+            <img src="../assets/screenshots/03-student/student-mock-live-ar-dark.png" alt="وضع الامتحان" />
+            <div class="browser-cap"><span>وضع الامتحان الحيّ (<span class="mono">ExamShell</span>)</span></div>
+          </div>
+          <div class="browser" data-lightbox="../assets/screenshots/03-student/student-focus-ar-dark.png" data-caption="Focus Studio — استوديو التركيز">
+            <div class="browser-top"><span class="dots"><i></i><i></i><i></i></span><span class="browser-url">/app/focus</span></div>
+            <img src="../assets/screenshots/03-student/student-focus-ar-dark.png" alt="استوديو التركيز" />
+            <div class="browser-cap"><span>استوديو التركيز (<span class="mono">Web Audio Mixer</span>)</span></div>
+          </div>
+        </div>
+
+        <div class="bento-grid-3 reveal">
+          <div class="browser" data-lightbox="../assets/screenshots/03-student/student-leaderboard-ar-light.png" data-caption="لوحة الشرف">
+            <div class="browser-top"><span class="dots"><i></i><i></i><i></i></span><span class="browser-url">/app/leaderboard</span></div>
+            <img src="../assets/screenshots/03-student/student-leaderboard-ar-light.png" alt="لوحة الشرف" />
+            <div class="browser-cap"><span>لوحة الشرف</span></div>
+          </div>
+          <div class="browser" data-lightbox="../assets/screenshots/03-student/student-achievements-ar-light.png" data-caption="الإنجازات والشارات">
+            <div class="browser-top"><span class="dots"><i></i><i></i><i></i></span><span class="browser-url">/app/achievements</span></div>
+            <img src="../assets/screenshots/03-student/student-achievements-ar-light.png" alt="الإنجازات" />
+            <div class="browser-cap"><span>الإنجازات والشارات</span></div>
+          </div>
+          <div class="browser" data-lightbox="../assets/screenshots/03-student/student-community-ar-light.png" data-caption="المجتمع الطلابي">
+            <div class="browser-top"><span class="dots"><i></i><i></i><i></i></span><span class="browser-url">/app/community</span></div>
+            <img src="../assets/screenshots/03-student/student-community-ar-light.png" alt="المجتمع" />
+            <div class="browser-cap"><span>المجتمع الطلابي</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ARTBOARD 7: PARENT, REVIEWER & ADMIN -->
+    <section id="portals" class="band band--lavender">
+      <div class="wrap">
+        <div class="section-intro reveal">
+          <span class="pill pill--lavender">06 · باقي المنظومة</span>
+          <h2>مش للطالب وبس: ولي الأمر، المراجع، والإدارة</h2>
+          <p>نفس نظام التصميم ونفس العناية بالتفاصيل داخل كل بوابة تشغيل وجودة.</p>
+        </div>
+
+        <div class="bento-grid-2 reveal">
+          <div class="browser" data-lightbox="../assets/screenshots/04-parent/parent-dashboard-ar-light.png" data-caption="لوحة ولي الأمر">
+            <div class="browser-top"><span class="dots"><i></i><i></i><i></i></span><span class="browser-url">/parent</span></div>
+            <img src="../assets/screenshots/04-parent/parent-dashboard-ar-light.png" alt="بوابة ولي الأمر" />
+            <div class="browser-cap"><span>بوابة ولي الأمر</span><span class="pill pill--butter" style="padding: 2px 8px; font-size: 10px">Parent</span></div>
+          </div>
+          <div class="browser" data-lightbox="../assets/screenshots/05-reviewer/reviewer-diff-ar-light.png" data-caption="بوابة المراجع — Diff Viewer">
+            <div class="browser-top"><span class="dots"><i></i><i></i><i></i></span><span class="browser-url">/reviewer/revisions/rev-q-pending-1</span></div>
+            <img src="../assets/screenshots/05-reviewer/reviewer-diff-ar-light.png" alt="مقارنة التعديلات" />
+            <div class="browser-cap"><span>مقارنة التعديلات (<span class="mono">Diff</span>)</span><span class="pill pill--lavender" style="padding: 2px 8px; font-size: 10px">Reviewer</span></div>
+          </div>
+          <div class="browser" data-lightbox="../assets/screenshots/06-admin/admin-dashboard-ar-light.png" data-caption="لوحة الإدارة">
+            <div class="browser-top"><span class="dots"><i></i><i></i><i></i></span><span class="browser-url">/admin</span></div>
+            <img src="../assets/screenshots/06-admin/admin-dashboard-ar-light.png" alt="لوحة الإدارة" />
+            <div class="browser-cap"><span>لوحة الإدارة والتشغيل</span><span class="pill pill--ice" style="padding: 2px 8px; font-size: 10px">Admin</span></div>
+          </div>
+          <div class="browser" data-lightbox="../assets/screenshots/06-admin/admin-ai-questions-ar-light.png" data-caption="حوكمة أسئلة AI">
+            <div class="browser-top"><span class="dots"><i></i><i></i><i></i></span><span class="browser-url">/admin/ai-questions</span></div>
+            <img src="../assets/screenshots/06-admin/admin-ai-questions-ar-light.png" alt="أسئلة AI" />
+            <div class="browser-cap"><span>مراجعة أسئلة <span class="mono">AI</span> ومصادر <span class="mono">RAG</span></span><span class="pill pill--mint" style="padding: 2px 8px; font-size: 10px">AI Governance</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ARTBOARD 8: MOBILE FAN SPREAD -->
+    <section id="mobile" class="band band--dark">
+      <div class="wrap">
+        <div class="section-intro reveal" style="text-align: center; margin-inline: auto">
+          <span class="pill pill--ice">07 · الموبايل أولًا</span>
+          <h2>تجربة متجاوبة <span class="mono" dir="ltr">390×844</span> بنفس الفخامة</h2>
+          <p>تحوّل سلس من لوحة المكتب لهاتف الطالب بدون تضحية بأي وظيفة أو جمال بصري.</p>
+        </div>
+
+        <div class="phone-fan reveal">
+          <div class="fan-phone" data-lightbox="../assets/screenshots/08-mobile/mobile-landing-ar-light.png" data-caption="الرئيسية — موبايل">
+            <img src="../assets/screenshots/08-mobile/mobile-landing-ar-light.png" alt="الرئيسية موبايل" />
+          </div>
+          <div class="fan-phone" data-lightbox="../assets/screenshots/08-mobile/mobile-lesson-ar-light.png" data-caption="الدرس — موبايل">
+            <img src="../assets/screenshots/08-mobile/mobile-lesson-ar-light.png" alt="الدرس موبايل" />
+          </div>
+          <div class="fan-phone" data-lightbox="../assets/screenshots/08-mobile/mobile-dashboard-ar-dark.png" data-caption="لوحة الطالب — موبايل داكن">
+            <img src="../assets/screenshots/08-mobile/mobile-dashboard-ar-dark.png" alt="لوحة الطالب موبايل داكن" />
+          </div>
+          <div class="fan-phone" data-lightbox="../assets/screenshots/08-mobile/mobile-exercise-ar-light.png" data-caption="محرر الأكواد — موبايل">
+            <img src="../assets/screenshots/08-mobile/mobile-exercise-ar-light.png" alt="محرر الأكواد موبايل" />
+          </div>
+          <div class="fan-phone" data-lightbox="../assets/screenshots/08-mobile/mobile-focus-ar-light.png" data-caption="استوديو التركيز — موبايل">
+            <img src="../assets/screenshots/08-mobile/mobile-focus-ar-light.png" alt="استوديو التركيز موبايل" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ARTBOARD 9: COMPLETE FILTERABLE GALLERY -->
+    <section id="full-gallery-section" class="band band--light">
+      <div class="wrap">
+        <div class="section-intro reveal">
+          <span class="pill pill--butter">08 · الأرشيف الكامل</span>
+          <h2>كل لقطات المنصة قابلة للبحث والتكبير</h2>
+          <p id="galleryCount">جارٍ تحميل المعرض…</p>
+        </div>
+
+        <div class="gallery-toolbar">
+          <div class="filter-group" aria-label="تصفية حسب البوابة">
+            <button type="button" class="chip-btn is-active" data-filter-cat="all"></button>
+            <button type="button" class="chip-btn" data-filter-cat="01-landing"></button>
+            <button type="button" class="chip-btn" data-filter-cat="02-auth"></button>
+            <button type="button" class="chip-btn" data-filter-cat="03-student"></button>
+            <button type="button" class="chip-btn" data-filter-cat="04-parent"></button>
+            <button type="button" class="chip-btn" data-filter-cat="05-reviewer"></button>
+            <button type="button" class="chip-btn" data-filter-cat="06-admin"></button>
+            <button type="button" class="chip-btn" data-filter-cat="07-design-system"></button>
+            <button type="button" class="chip-btn" data-filter-cat="08-mobile"></button>
+          </div>
+          <div class="filter-group" aria-label="تصفية حسب الثيم واللغة">
+            <button type="button" class="chip-btn is-active" data-filter-theme="all">كل الثيمات</button>
+            <button type="button" class="chip-btn" data-filter-theme="light">فاتح</button>
+            <button type="button" class="chip-btn" data-filter-theme="dark">داكن</button>
+            <button type="button" class="chip-btn is-active" data-filter-lang="all">كل اللغات</button>
+            <button type="button" class="chip-btn" data-filter-lang="ar">عربي</button>
+            <button type="button" class="chip-btn" data-filter-lang="en">EN</button>
+          </div>
+        </div>
+
+        <div class="gallery-grid" id="galleryGrid"></div>
+      </div>
+    </section>
+
+    <!-- COLOPHON -->
+    <section class="band band--white" style="padding-top: 24px; padding-bottom: 68px">
+      <div class="wrap">
+        <div class="colophon">
+          <div>
+            <span class="mono" style="color: #dff3f7; font-size: 26px; font-weight: 700">&lt;CodeBac/&gt;</span>
+            <p style="margin: 8px 0 0; color: #c4cfce; font-size: 14.5px">
+              دراسة حالة مصممة ومصدّرة مباشرة من التطبيق الحيّ — كل لقطة شاشة مولّدة تلقائيًا عبر <span class="mono">Headless Chrome</span>.
+            </p>
+          </div>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap">
+            <a href="../defense/index.html" class="btn btn--light">افتح عرض مناقشة التخرج ↗</a>
+            <a href="../assets/screenshots/manifest.json" class="btn">ملف البيانات <span class="mono">manifest.json</span></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <dialog id="lightboxDialog" closedby="any" aria-labelledby="lightboxTitle">
+      <div class="lightbox-head">
+        <h2 id="lightboxTitle">معاينة الشاشة</h2>
+        <form method="dialog"><button type="submit" class="btn">إغلاق</button></form>
+      </div>
+      <div class="lightbox-body">
+        <img id="lightboxImg" src="" alt="" />
+      </div>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="./manifest-data.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
+

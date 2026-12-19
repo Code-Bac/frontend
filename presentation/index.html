@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>&lt;CodeBac/&gt; — عروض تجربة المستخدم (UI/UX Presentations)</title>
+    <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      @font-face {
+        font-family: 'Thmanyah Sans';
+        src: url('./assets/fonts/thmanyahsans-Regular.woff2') format('woff2');
+        font-weight: 400;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: 'Thmanyah Sans';
+        src: url('./assets/fonts/thmanyahsans-Bold.woff2') format('woff2');
+        font-weight: 700;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: 'Thmanyah Sans';
+        src: url('./assets/fonts/thmanyahsans-Black.woff2') format('woff2');
+        font-weight: 800;
+        font-display: swap;
+      }
+      :root {
+        --font-ar: 'Thmanyah Sans', 'IBM Plex Sans Arabic', 'Plus Jakarta Sans', system-ui, sans-serif;
+        --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+      *, *::before, *::after { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: var(--font-ar);
+        color: #eff4f8;
+        background:
+          radial-gradient(circle at 18% 16%, rgba(223, 243, 247, 0.16), transparent 38%),
+          radial-gradient(circle at 82% 84%, rgba(243, 212, 254, 0.14), transparent 36%),
+          linear-gradient(145deg, #020101 0%, #0d1618 55%, #1d3236 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 36px 20px;
+      }
+      .mono {
+        font-family: var(--font-mono);
+        direction: ltr;
+        unicode-bidi: isolate;
+        display: inline-block;
+      }
+      .hub {
+        width: min(100%, 1040px);
+        display: flex;
+        flex-direction: column;
+        gap: 28px;
+      }
+      .hub-head {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        align-items: flex-start;
+      }
+      .brand-row {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 9999px;
+        padding: 6px 14px;
+        font-size: 13px;
+        font-weight: 700;
+        color: #dff3f7;
+      }
+      .brand-row img { width: 22px; height: 22px; border-radius: 6px; }
+      h1 {
+        margin: 0;
+        font-size: clamp(32px, 5vw, 52px);
+        font-weight: 800;
+        line-height: 1.15;
+      }
+      .lead {
+        margin: 0;
+        color: #c4cfce;
+        font-size: 17px;
+        line-height: 1.65;
+        max-width: 680px;
+      }
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+      }
+      .card {
+        border-radius: 28px;
+        padding: 26px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        color: #020101;
+        box-shadow: 0 28px 65px -20px rgba(0, 0, 0, 0.55);
+      }
+      .card--ice { background: linear-gradient(155deg, #dff3f7, #eff4f8); }
+      .card--lavender { background: linear-gradient(155deg, #f3d4fe, #eff4f8); }
+      .pill {
+        align-self: flex-start;
+        background: #020101;
+        color: #eff4f8;
+        font-size: 11.5px;
+        font-weight: 700;
+        padding: 4px 12px;
+        border-radius: 9999px;
+      }
+      .card h2 { margin: 0; font-size: 24px; font-weight: 800; }
+      .card p { margin: 0; font-size: 14.5px; line-height: 1.6; color: #364143; }
+      .preview {
+        border-radius: 16px;
+        overflow: hidden;
+        background: #020101;
+        padding: 5px;
+        border: 1px solid rgba(2, 1, 1, 0.14);
+      }
+      .preview img {
+        width: 100%;
+        aspect-ratio: 16 / 10;
+        object-fit: cover;
+        object-position: top center;
+        border-radius: 11px;
+        display: block;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: auto;
+      }
+      .btn {
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 700;
+        padding: 10px 18px;
+        border-radius: 9999px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: transform 0.2s ease, opacity 0.2s ease;
+      }
+      .btn:hover { transform: translateY(-2px); opacity: 0.94; }
+      .btn--primary { background: #020101; color: #eff4f8; }
+      .btn--secondary { background: rgba(2, 1, 1, 0.1); color: #020101; border: 1px solid rgba(2, 1, 1, 0.18); }
+      .hub-foot {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+        justify-content: space-between;
+        color: #9ba8a7;
+        font-size: 13px;
+        border-top: 1px solid rgba(255, 255, 255, 0.12);
+        padding-top: 18px;
+      }
+      .hub-foot a { color: #dff3f7; text-decoration: none; font-weight: 700; }
+      @media (max-width: 780px) {
+        .cards { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="hub">
+      <header class="hub-head">
+        <div class="brand-row">
+          <img src="./assets/favicon.svg" alt="CodeBac" />
+          <span class="mono">&lt;CodeBac/&gt;</span>
+          <span>· UI/UX Presentation Hub</span>
+        </div>
+        <h1>اختار نسخة عرض <span class="mono">&lt;CodeBac/&gt;</span></h1>
+        <p class="lead">
+          عرض شامل لتجربة المستخدم ونظام التصميم لكل بوابات المنصة (<span class="mono">Landing</span>، <span class="mono">Auth</span>،
+          <span class="mono">Student</span>، <span class="mono">Parent</span>، <span class="mono">Reviewer</span>، <span class="mono">Admin</span>،
+          و<span class="mono">Mobile</span>) مع دعم <span class="mono">RTL / LTR</span> و<span class="mono">Light / Dark</span>.
+        </p>
+      </header>
+
+      <section class="cards">
+        <article class="card card--ice">
+          <span class="pill">النسخة 01 · 25 شريحة</span>
+          <h2>عرض مناقشة مشروع التخرج</h2>
+          <div class="preview">
+            <img src="./assets/screenshots/01-landing/landing-hero-ar-light.png" alt="معاينة عرض مناقشة التخرج" />
+          </div>
+          <p>عرض تفاعلي <span class="mono">16:9</span> بأسهم الكيبورد، فهرس شرائح، ملاحظات متحدث، ومقارنات حيّة لكل بوابات النظام.</p>
+          <div class="actions">
+            <a class="btn btn--primary" href="./defense/index.html">افتح العرض التفاعلي ←</a>
+            <a class="btn btn--secondary" href="./defense/CodeBac-Defense-Deck-AR.pdf">تحميل PDF (25 صفحة)</a>
+          </div>
+        </article>
+
+        <article class="card card--lavender">
+          <span class="pill">النسخة 02 · دراسة حالة</span>
+          <h2>بورتفوليو Behance التفاعلي</h2>
+          <div class="preview">
+            <img src="./assets/screenshots/03-student/student-dashboard-ar-dark.png" alt="معاينة دراسة حالة البورتفوليو" />
+          </div>
+          <p>صفحة عرض تحريرية طويلة بألوان متتابعة، لوحة ألوان قابلة للنسخ، 4 مقارنات بالسحب، ومعرض الـ 90 شاشة كامل.</p>
+          <div class="actions">
+            <a class="btn btn--primary" href="./portfolio/index.html">افتح دراسة الحالة ←</a>
+            <a class="btn btn--secondary" href="./portfolio/CodeBac-Case-Study-AR.pdf">تحميل PDF (9 صفحات)</a>
+          </div>
+        </article>
+      </section>
+
+      <footer class="hub-foot">
+        <span>90 لقطة شاشة عالية الدقة · مصدّرة من التطبيق الحيّ</span>
+        <a href="./assets/screenshots/manifest.json">فهرس اللقطات (<span class="mono">manifest.json</span>)</a>
+      </footer>
+    </main>
+  </body>
+</html>

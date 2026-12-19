@@ -1,0 +1,17 @@
+{
+  "name": "codebac-presentation-tools",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "description": "Headless screenshot capture and PDF export pipeline for CodeBac UI/UX presentation editions.",
+  "scripts": {
+    "capture": "node capture.mjs",
+    "export-pdf": "node build-exports.mjs",
+    "verify": "node build-exports.mjs --verify-only",
+    "all": "node capture.mjs && node build-exports.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "^1.59.0"
+  }
+}
+
