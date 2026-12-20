@@ -146,6 +146,7 @@
     '06-admin': 'Admin',
     '07-design-system': 'Design System',
     '08-mobile': 'Mobile',
+    '09-tablet': 'School Tablet',
   };
 
   let activeCategory = 'all';
@@ -176,7 +177,9 @@
       enhanceLightboxTrigger(card);
 
       const thumb = document.createElement('div');
-      thumb.className = shot.viewport === 'mobile' ? 'gal-thumb gal-thumb--mobile' : 'gal-thumb';
+      const isPortraitDevice =
+        shot.viewport === 'mobile' || shot.viewport === 'tabletPortrait';
+      thumb.className = isPortraitDevice ? 'gal-thumb gal-thumb--mobile' : 'gal-thumb';
       const img = document.createElement('img');
       img.src = rel;
       img.alt = shot.titleAr || '';

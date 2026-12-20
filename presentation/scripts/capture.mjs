@@ -135,11 +135,21 @@ const SHOTS = [
   { id: 'mobile-exercise-ar-light', category: '08-mobile', route: '/app/exercises/ex-grade', role: 'student', lang: 'ar', theme: 'light', viewport: 'mobile', fullPage: false, titleAr: 'محرر الأكواد — موبايل' },
   { id: 'mobile-community-ar-light', category: '08-mobile', route: '/app/community', role: 'student', lang: 'ar', theme: 'light', viewport: 'mobile', fullPage: false, titleAr: 'المجتمع — موبايل' },
   { id: 'mobile-focus-ar-light', category: '08-mobile', route: '/app/focus', role: 'student', lang: 'ar', theme: 'light', viewport: 'mobile', fullPage: false, titleAr: 'التركيز — موبايل' },
+
+  // 09 - School Tablet (768×1024 portrait & 1024×768 landscape @ 1.5x)
+  { id: 'tablet-landing-ar-light', category: '09-tablet', route: '/', role: 'guest', lang: 'ar', theme: 'light', viewport: 'tabletPortrait', fullPage: false, titleAr: 'الرئيسية — تابلت طولي' },
+  { id: 'tablet-dashboard-ar-light', category: '09-tablet', route: '/app/dashboard', role: 'student', lang: 'ar', theme: 'light', viewport: 'tabletLandscape', fullPage: false, titleAr: 'لوحة الطالب — تابلت أفقي' },
+  { id: 'tablet-dashboard-ar-dark', category: '09-tablet', route: '/app/dashboard', role: 'student', lang: 'ar', theme: 'dark', viewport: 'tabletLandscape', fullPage: false, titleAr: 'لوحة الطالب — تابلت داكن' },
+  { id: 'tablet-lesson-ar-light', category: '09-tablet', route: '/app/lessons/l-py-vars', role: 'student', lang: 'ar', theme: 'light', viewport: 'tabletPortrait', fullPage: false, titleAr: 'الدرس — تابلت طولي' },
+  { id: 'tablet-exercise-ar-light', category: '09-tablet', route: '/app/exercises/ex-grade', role: 'student', lang: 'ar', theme: 'light', viewport: 'tabletLandscape', fullPage: false, titleAr: 'محرر الأكواد — تابلت أفقي' },
+  { id: 'tablet-mock-live-ar-dark', category: '09-tablet', route: '/app/mock-exams/mock-1/live', role: 'student', lang: 'ar', theme: 'dark', viewport: 'tabletLandscape', fullPage: false, titleAr: 'وضع الامتحان — تابلت مدرسي' },
 ];
 
 const VIEWPORTS = {
   desktop: { width: 1440, height: 900, deviceScaleFactor: 1.5, isMobile: false, hasTouch: false },
   mobile: { width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
+  tabletPortrait: { width: 768, height: 1024, deviceScaleFactor: 1.5, isMobile: true, hasTouch: true },
+  tabletLandscape: { width: 1024, height: 768, deviceScaleFactor: 1.5, isMobile: true, hasTouch: true },
 };
 
 function findBrowserExecutable() {

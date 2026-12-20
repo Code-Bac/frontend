@@ -25,7 +25,7 @@
         <a href="#compare">المقارنات</a>
         <a href="#student">الطالب</a>
         <a href="#portals">البوابات</a>
-        <a href="#mobile">الموبايل</a>
+        <a href="#mobile">التابلت والموبايل</a>
         <a href="#full-gallery-section">المعرض</a>
       </div>
       <div class="cs-nav-actions">
@@ -55,7 +55,8 @@
           <div class="hero-stats">
             <span class="stat-chip"><span class="mono">40+</span> شاشة فعّالة</span>
             <span class="stat-chip"><span class="mono">4</span> بوابات متكاملة</span>
-            <span class="stat-chip"><span class="mono">90</span> لقطة <span class="mono">Retina</span></span>
+            <span class="stat-chip"><span class="mono">96</span> لقطة <span class="mono">Retina</span></span>
+            <span class="stat-chip">مصمّم للتابلت المدرسي</span>
             <span class="stat-chip"><span class="mono">21</span> شخصية <span class="mono">3D Clay</span></span>
           </div>
         </div>
@@ -361,14 +362,72 @@
       </div>
     </section>
 
-    <!-- ARTBOARD 8: MOBILE FAN SPREAD -->
+    <!-- ARTBOARD 8: SCHOOL TABLET FIRST + MOBILE SPREAD -->
     <section id="mobile" class="band band--dark">
       <div class="wrap">
-        <div class="section-intro reveal" style="text-align: center; margin-inline: auto">
-          <span class="pill pill--ice">07 · الموبايل أولًا</span>
-          <h2>تجربة متجاوبة <span class="mono" dir="ltr">390×844</span> بنفس الفخامة</h2>
-          <p>تحوّل سلس من لوحة المكتب لهاتف الطالب بدون تضحية بأي وظيفة أو جمال بصري.</p>
+        <div class="section-intro reveal" style="text-align: center; margin-inline: auto; max-width: 860px">
+          <div style="display: flex; justify-content: center; gap: 8px; flex-wrap: wrap">
+            <span class="pill pill--butter pill--tilt">التابلت المدرسي أولًا</span>
+            <span class="pill pill--ice">07 · <span class="mono">Tablet &amp; Mobile</span></span>
+          </div>
+          <h2>مصمّم خصيصًا للتابلت المدرسي… مش الموبايل وبس</h2>
+          <p>
+            لأن طالب البكالوريا المصرية بيذاكر ويمتحن فعليًا على <strong>التابلت المدرسي</strong>، راعينا مقاسات
+            <span class="mono">1024×768</span> (أفقي) و<span class="mono">768×1024</span> (طولي) بجانب الموبايل <span class="mono">390×844</span>
+            — بحيث القراءة، كتابة الكود، وحل الامتحان يكونوا مريحين باللمس من غير أي زوم أو تكدّس.
+          </p>
         </div>
+
+        <div class="tablet-mini-note reveal">
+          <div class="tablet-note-card">
+            <strong>الوضع الأفقي للبرمجة والامتحان</strong>
+            <p>شاشة مقسّمة بتعرض السؤال ومحرر <span class="mono">Python</span> جنب بعض مع قائمة جانبية واضحة.</p>
+          </div>
+          <div class="tablet-note-card">
+            <strong>الوضع الطولي للمذاكرة</strong>
+            <p>تلقائيًا بيتحوّل لقائمة تنقّل سفلية عائمة (<span class="mono">Bottom Nav</span>) عشان الدرس ياخد عرض الشاشة بالكامل.</p>
+          </div>
+          <div class="tablet-note-card">
+            <strong>لمس مريح على شاشة الصف</strong>
+            <p>أزرار عريضة، خط <span class="mono">Thmanyah Sans</span> واضح، ووضع داكن يقلل إجهاد العين في المذاكرة الطويلة.</p>
+          </div>
+        </div>
+
+        <div class="tablet-showcase reveal">
+          <div class="tablet-frame" data-lightbox="../assets/screenshots/09-tablet/tablet-dashboard-ar-light.png" data-caption="لوحة الطالب — التابلت المدرسي (1024×768 أفقي)">
+            <img src="../assets/screenshots/09-tablet/tablet-dashboard-ar-light.png" alt="لوحة الطالب على التابلت المدرسي أفقي" />
+            <div class="tablet-caption">
+              <span>لوحة الطالب — وضع أفقي</span>
+              <span class="pill pill--ice" style="padding: 2px 9px; font-size: 10.5px"><span class="mono">1024×768</span></span>
+            </div>
+          </div>
+          <div class="tablet-frame" data-lightbox="../assets/screenshots/09-tablet/tablet-lesson-ar-light.png" data-caption="الدرس التفاعلي — التابلت المدرسي (768×1024 طولي)">
+            <img src="../assets/screenshots/09-tablet/tablet-lesson-ar-light.png" alt="الدرس التفاعلي على التابلت المدرسي طولي" />
+            <div class="tablet-caption">
+              <span>شاشة الدرس — وضع طولي</span>
+              <span class="pill pill--butter" style="padding: 2px 9px; font-size: 10.5px"><span class="mono">768×1024</span></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="tablet-pair-grid reveal">
+          <div class="tablet-frame" style="padding: 9px" data-lightbox="../assets/screenshots/09-tablet/tablet-exercise-ar-light.png" data-caption="محرر Python — التابلت المدرسي (1024×768)">
+            <img src="../assets/screenshots/09-tablet/tablet-exercise-ar-light.png" alt="محرر الأكواد على التابلت المدرسي" />
+            <div class="tablet-caption"><span>محرر <span class="mono">Python</span> على التابلت</span></div>
+          </div>
+          <div class="tablet-frame" style="padding: 9px" data-lightbox="../assets/screenshots/09-tablet/tablet-mock-live-ar-dark.png" data-caption="وضع الامتحان ExamShell — التابلت المدرسي (داكن)">
+            <img src="../assets/screenshots/09-tablet/tablet-mock-live-ar-dark.png" alt="وضع الامتحان على التابلت المدرسي" />
+            <div class="tablet-caption"><span>امتحان <span class="mono">ExamShell</span> على التابلت</span></div>
+          </div>
+          <div class="tablet-frame" style="padding: 9px" data-lightbox="../assets/screenshots/09-tablet/tablet-dashboard-ar-dark.png" data-caption="لوحة الطالب — تابلت مدرسي داكن">
+            <img src="../assets/screenshots/09-tablet/tablet-dashboard-ar-dark.png" alt="لوحة الطالب داكن على التابلت" />
+            <div class="tablet-caption"><span>الوضع الداكن للمذاكرة الليلية</span></div>
+          </div>
+        </div>
+
+        <p class="reveal" style="text-align: center; color: #c4cfce; font-size: 15px; font-weight: 700; margin: 12px 0 8px">
+          ومعاه نفس التجربة الكاملة على الموبايل (<span class="mono">390×844</span>) للمراجعة السريعة في أي وقت:
+        </p>
 
         <div class="phone-fan reveal">
           <div class="fan-phone" data-lightbox="../assets/screenshots/08-mobile/mobile-landing-ar-light.png" data-caption="الرئيسية — موبايل">
@@ -410,6 +469,7 @@
             <button type="button" class="chip-btn" data-filter-cat="06-admin"></button>
             <button type="button" class="chip-btn" data-filter-cat="07-design-system"></button>
             <button type="button" class="chip-btn" data-filter-cat="08-mobile"></button>
+            <button type="button" class="chip-btn" data-filter-cat="09-tablet"></button>
           </div>
           <div class="filter-group" aria-label="تصفية حسب الثيم واللغة">
             <button type="button" class="chip-btn is-active" data-filter-theme="all">كل الثيمات</button>
