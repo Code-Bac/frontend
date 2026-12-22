@@ -6,6 +6,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useToast } from '../../../app/providers/ToastProvider';
 import { Button, Card, Chip, EmptyState, ErrorState, Skeleton } from '../../../components/ui';
 import { getApiErrorMessage } from '../../../lib/api/errorMessages';
+import { formatDateTime } from '../../../lib/utils/format';
 import { studentApi } from '../api/studentApi';
 import { AssessmentAttemptRunner } from '../components/AssessmentAttemptRunner';
 import { studentKeys } from '../hooks/useStudentQueries';
@@ -13,7 +14,7 @@ import type { StartedAssessmentAttempt } from '../types';
 
 export function QuizTakingPage() {
   const { quizId = '' } = useParams();
-  const { t } = useTranslation('student');
+  const { t, i18n } = useTranslation('student');
   const navigate = useNavigate();
   const { pushToast } = useToast();
 
@@ -89,6 +90,40 @@ export function QuizTakingPage() {
             <li key={idx}>• {r}</li>
           ))}
         </ul>
+
+        {detail.attemptsHistory && detail.attemptsHistory.length > 0 && (
+          <div className="space-y-2 border-t border-[var(--border-subtle)] pt-4">
+            <h2 className="text-sm font-extrabold text-[var(--text)]">
+              {t('quizzes.previousAttemptsTitle')}
+            </h2>
+            <div className="space-y-2">
+              {detail.attemptsHistory.map((item) => (
+                <div
+                  key={item.attemptId}
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3.5 py-2.5 text-xs"
+                >
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Chip variant="ice" size="sm">
+                      {t('quizzes.attemptLabel', { num: item.attemptNo })}
+                    </Chip>
+                    <span dir="ltr" className="font-mono font-extrabold text-[var(--text)]">
+                      {item.score} / {item.maxScore}
+                    </span>
+                    <span className="tabular-nums text-[var(--text-muted)]">
+                      {formatDateTime(item.submittedAt, i18n.language)}
+                    </span>
+                  </div>
+                  <Link
+                    to={`/app/quizzes/${quizId}/attempts/${item.attemptId}`}
+                    className="font-extrabold text-[var(--brand-teal)] hover:underline"
+                  >
+                    {t('quizzes.viewResult')}
+                  </Link>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
         {detail.locked ? (
           <EmptyState

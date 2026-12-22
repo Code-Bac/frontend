@@ -743,4 +743,45 @@ describe('Phase 2 Student Pages & Business Rules (S1-S16)', () => {
     expect(showBtn).toHaveAttribute('aria-expanded', 'false');
     expect(screen.queryByText(/gamification pulse/i)).not.toBeInTheDocument();
   });
+
+  it('Phase 2 upgrades: Lesson bookmark/notes + Socratic tutor mode, Profile school/avatar editing, and Quiz previous attempts', async () => {
+    const user = userEvent.setup();
+
+    // 1. Lesson bookmark, personal notes, and Socratic tutor mode
+    const { unmount: unmountLesson } = renderStudentRoute('/app/lessons/l-py-vars', 'student');
+    const bookmarkBtn = await screen.findByRole('button', { name: /bookmark lesson/i });
+    await user.click(bookmarkBtn);
+    expect(screen.getByRole('button', { name: /bookmarked/i })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+
+    const notesInput = screen.getByLabelText(/personal study notes/i);
+    await user.type(notesInput, 'Remember f-strings syntax!');
+    expect(
+      window.localStorage.getItem(
+        'codebac.lessonNotes.11111111-1111-4111-8111-111111111111.l-py-vars',
+      ),
+    ).toBe('Remember f-strings syntax!');
+
+    await user.click(screen.getByRole('button', { name: /ask the ai tutor/i }));
+    await user.click(await screen.findByRole('button', { name: /guide me step-by-step/i }));
+    expect(await screen.findByText(/let's solve this step by step/i)).toBeInTheDocument();
+    unmountLesson();
+
+    // 2. Quiz detail displays Previous Attempts list
+    const { unmount: unmountQuiz } = renderStudentRoute('/app/quizzes/quiz-1', 'student');
+    expect(await screen.findByText(/previous attempts/i)).toBeInTheDocument();
+    expect(screen.getByText(/attempt #1/i)).toBeInTheDocument();
+    unmountQuiz();
+
+    // 3. Profile updates school and academic grade
+    renderStudentRoute('/app/profile', 'student');
+    const schoolInput = await screen.findByLabelText(/school name/i);
+    await user.clear(schoolInput);
+    await user.type(schoolInput, 'Cairo STEM School');
+    await user.selectOptions(screen.getByLabelText(/grade level/i), 'Second Baccalaureate');
+    await user.click(screen.getByRole('button', { name: /save changes/i }));
+    expect(await screen.findByText(/profile settings saved/i)).toBeInTheDocument();
+  });
 });

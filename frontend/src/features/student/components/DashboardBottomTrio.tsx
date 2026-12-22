@@ -385,32 +385,40 @@ export function DashboardBottomTrio({
               </h2>
             </div>
 
-            {terms.length > 0 && (
-              <div className="flex items-center gap-1">
-                <span className="font-mono text-[10px] font-bold text-[var(--text-muted)] me-1">
-                  {t('dashboard.termCounter', {
-                    current: (termIndex % terms.length) + 1,
-                    total: terms.length,
-                  })}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => stepTerm(-1)}
-                  aria-label={t('quizTake.previous')}
-                  className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text)] hover:border-[var(--brand-teal)]"
-                >
-                  <ChevronLeft className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => stepTerm(1)}
-                  aria-label={t('quizTake.next')}
-                  className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text)] hover:border-[var(--brand-teal)]"
-                >
-                  <ChevronRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
-                </button>
-              </div>
-            )}
+            <div className="flex items-center gap-2">
+              <Link
+                to="/app/glossary"
+                className="text-[11px] font-bold text-[var(--brand-teal)] hover:underline"
+              >
+                {t('dashboard.openFullGlossary')}
+              </Link>
+              {terms.length > 0 && (
+                <div className="flex items-center gap-1">
+                  <span className="font-mono text-[10px] font-bold text-[var(--text-muted)] me-1">
+                    {t('dashboard.termCounter', {
+                      current: (termIndex % terms.length) + 1,
+                      total: terms.length,
+                    })}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => stepTerm(-1)}
+                    aria-label={t('quizTake.previous')}
+                    className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text)] hover:border-[var(--brand-teal)]"
+                  >
+                    <ChevronLeft className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => stepTerm(1)}
+                    aria-label={t('quizTake.next')}
+                    className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text)] hover:border-[var(--brand-teal)]"
+                  >
+                    <ChevronRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
 
           {glossaryQuery.isLoading ? (

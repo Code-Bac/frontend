@@ -2,6 +2,7 @@
   "nav": {
     "dashboard": "Dashboard",
     "curriculum": "Curriculum",
+    "glossary": "Glossary",
     "practice": "Practice",
     "questionBank": "Question Bank",
     "quizzes": "Quizzes",
@@ -199,6 +200,7 @@
     "tapToFlip": "Tap card to flip",
     "termExampleLabel": "Example",
     "termCounter": "{{current}} / {{total}}",
+    "openFullGlossary": "Full glossary",
     "assessmentsHub": "Practice & Exams",
     "daysShort": ["S", "S", "M", "T", "W", "T", "F"]
   },
@@ -247,7 +249,24 @@
     "tutorSources": "Sources:",
     "tutorChips": {
       "explainSimply": "Explain simply",
-      "giveExample": "Give an example"
+      "giveExample": "Give an example",
+      "socratic": "Guide me step-by-step"
+    },
+    "socraticModeOn": "Socratic mode ON",
+    "socraticModeOff": "Enable Socratic mode",
+    "bookmarkAdd": "Bookmark lesson",
+    "bookmarkSaved": "Bookmarked",
+    "notesTitle": "Personal Study Notes",
+    "notesPlaceholder": "Jot down key takeaways or questions to review later...",
+    "notesSavedHint": "Saved automatically on this device.",
+    "glossaryTitle": "Lesson Glossary Terms",
+    "openFullGlossary": "View full glossary",
+    "svg": {
+      "step": "Step",
+      "traceNote": "Trace note",
+      "init": "init",
+      "insideLoop": "inside loop",
+      "stopsBefore": "stops before 4"
     },
     "videoTitle": "Video Walkthrough",
     "videoUnavailable": "Video embed unavailable for this resource URL.",
@@ -319,6 +338,9 @@
     "notAttempted": "Not attempted yet",
     "start": "Start quiz",
     "reviewLast": "Last result",
+    "previousAttemptsTitle": "Previous Attempts",
+    "attemptLabel": "Attempt #{{num}}",
+    "viewResult": "View result",
     "empty": "No quizzes match this unit filter."
   },
   "quizTake": {
@@ -522,10 +544,45 @@
       "noAnswersBody": "Be the first to help your classmate with a clear explanation below.",
       "answerPostedToast": "Your answer has been posted!"
     },
+    "moderation": {
+      "editPost": "Edit",
+      "deletePost": "Delete post",
+      "deleteAnswer": "Delete answer",
+      "report": "Report",
+      "reportedBadge": "Reported",
+      "editModalTitle": "Edit your question",
+      "saveChanges": "Save changes",
+      "confirmDeletePostTitle": "Delete your question?",
+      "confirmDeletePostDesc": "This removes your question and all its answers permanently.",
+      "confirmDeleteAnswerTitle": "Delete your answer?",
+      "confirmDeleteAnswerDesc": "This removes your answer from the discussion permanently.",
+      "reportTitle": "Report violation",
+      "reportDesc": "Briefly explain why moderators should review this content.",
+      "reportPlaceholder": "e.g. off-topic or inappropriate content...",
+      "reportSubmit": "Submit report",
+      "postUpdatedToast": "Your question has been updated.",
+      "postDeletedToast": "Your question was deleted.",
+      "answerDeletedToast": "Your answer was deleted.",
+      "reportedToast": "Thanks — your report was submitted for review."
+    },
     "validation": {
       "titleRequired": "Enter a question title (at least 4 characters).",
       "contentRequired": "Describe your question in at least 8 characters."
     }
+  },
+  "glossary": {
+    "title": "Bilingual Glossary",
+    "subtitle": "Browse and review CS terms in English & Arabic across all Baccalaureate lessons.",
+    "searchPlaceholder": "Search terms or definitions...",
+    "allLessons": "All lessons",
+    "viewModeLabel": "Glossary display mode",
+    "viewCards": "Flip Cards",
+    "viewList": "List",
+    "termsCount": "{{count}} terms",
+    "tapToFlip": "Tap card to flip",
+    "openLesson": "Open lesson",
+    "emptyTitle": "No matching terms",
+    "emptyDesc": "Try a different search or choose All lessons."
   },
   "search": {
     "title": "Search CodeBac",
@@ -552,6 +609,22 @@
       "Male": "Male",
       "Female": "Female"
     },
+    "avatarTitle": "Choose Avatar",
+    "avatarDesc": "Your avatar appears in the community and leaderboard.",
+    "academicTitle": "School & Study Details",
+    "academicDesc": "Keep your governorate, school, and grade up to date.",
+    "governorateLabel": "Governorate",
+    "cityLabel": "City / District",
+    "schoolLabel": "School name",
+    "gradeLabel": "Grade level",
+    "studyTypeLabel": "Study system",
+    "selectGovernorate": "Select governorate",
+    "selectCity": "Select city",
+    "selectGrade": "Select grade",
+    "studyGeneral": "General",
+    "studyAzhar": "Azhar",
+    "linkedParentUsed": "Linked to parent",
+    "linkedParentPending": "Not linked yet",
     "preferencesTitle": "Display & Privacy",
     "languageLabel": "Language",
     "themeLabel": "Theme",

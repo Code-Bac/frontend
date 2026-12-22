@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Check, Copy, KeyRound, Lock, ShieldAlert, User } from 'lucide-react';
+import { Check, Copy, GraduationCap, KeyRound, Lock, ShieldAlert, User } from 'lucide-react';
 import { useMutation } from '@tanstack/react-query';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -14,6 +14,7 @@ import {
   Button,
   Card,
   Chip,
+  ClayAvatar,
   ConfirmModal,
   ErrorState,
   Input,
@@ -21,15 +22,29 @@ import {
   Skeleton,
   Switch,
 } from '../../../components/ui';
+import {
+  isSoftClayAvatarKey,
+  SOFT_CLAY_FEMALE_KEYS,
+  SOFT_CLAY_MALE_KEYS,
+  type SoftClayAvatarKey,
+} from '../../../components/ui/softClayAvatars';
 import { getApiErrorMessage } from '../../../lib/api/errorMessages';
+import { cn } from '../../../lib/utils/cn';
 import { copyTextToClipboard } from '../../../lib/utils/format';
 import { isStrongPassword } from '../../../lib/validation/password';
 import { PasswordChecklist } from '../../auth/components/PasswordChecklist';
 import { studentApi } from '../api/studentApi';
+import egyptLocations from '../data/egyptLocations.json';
 import { useLinkingCodeQuery, useUpdateProfileMutation } from '../hooks/useStudentQueries';
 
+type LocationOption = { id: string; ar: string; en: string };
+const GRADES = ['First Baccalaureate', 'Second Baccalaureate'] as const;
+const DEFAULT_MALE_AVATAR: SoftClayAvatarKey = 'male-1';
+const DEFAULT_FEMALE_AVATAR: SoftClayAvatarKey = 'female-2';
+
 export function ProfilePage() {
-  const { t } = useTranslation('student');
+  const { t, i18n } = useTranslation('student');
+  const isAr = i18n.language.startsWith('ar');
   const { user, logout } = useAuth();
   const { pushToast } = useToast();
   const navigate = useNavigate();
@@ -40,9 +55,31 @@ export function ProfilePage() {
   const [fullName, setFullName] = useState(user?.fullName || '');
   const [fullNameError, setFullNameError] = useState<string | undefined>(undefined);
   const [gender, setGender] = useState<string>(user?.gender || '');
+  const [avatarKey, setAvatarKey] = useState<SoftClayAvatarKey>(() => {
+    if (isSoftClayAvatarKey(user?.avatarKey)) return user.avatarKey;
+    return user?.gender === 'Female' ? DEFAULT_FEMALE_AVATAR : DEFAULT_MALE_AVATAR;
+  });
+  const [governorateId, setGovernorateId] = useState(user?.governorateId || '');
+  const [cityId, setCityId] = useState(user?.cityId || '');
+  const [schoolName, setSchoolName] = useState(user?.schoolName || '');
+  const [grade, setGrade] = useState(user?.grade || '');
+  const [studyType, setStudyType] = useState<'' | 'General' | 'Azhar'>(user?.studyType || '');
   const [copied, setCopied] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const copyTimerRef = useRef<number | null>(null);
+
+  const governorates = egyptLocations.governorates as LocationOption[];
+  const cities = (egyptLocations.cities as (LocationOption & { governorateId: string })[]).filter(
+    (city) => city.governorateId === governorateId,
+  );
+  const avatarOptions: readonly SoftClayAvatarKey[] =
+    gender === 'Female' ? SOFT_CLAY_FEMALE_KEYS : SOFT_CLAY_MALE_KEYS;
+  const selectedAvatar: SoftClayAvatarKey = avatarOptions.includes(avatarKey)
+    ? avatarKey
+    : gender === 'Female'
+      ? DEFAULT_FEMALE_AVATAR
+      : DEFAULT_MALE_AVATAR;
+  const displayLoc = (option: LocationOption) => (isAr ? option.ar : option.en);
 
   useEffect(() => {
     return () => {
@@ -111,6 +148,12 @@ export function ProfilePage() {
       await updateProfile.mutateAsync({
         fullName: cleanName,
         gender: gender === 'Male' || gender === 'Female' ? gender : null,
+        avatarKey: selectedAvatar,
+        governorateId,
+        cityId,
+        schoolName: schoolName.trim(),
+        grade,
+        studyType: studyType === 'General' || studyType === 'Azhar' ? studyType : null,
       });
       pushToast({ tone: 'success', title: t('profile.savedToast') });
     } catch (err) {
@@ -174,13 +217,134 @@ export function ProfilePage() {
         <Select
           label={t('profile.genderLabel')}
           value={gender}
-          onChange={(e) => setGender(e.target.value)}
+          onChange={(e) => {
+            const next = e.target.value;
+            setGender(next);
+            if (
+              next === 'Female' &&
+              !(SOFT_CLAY_FEMALE_KEYS as readonly SoftClayAvatarKey[]).includes(avatarKey)
+            ) {
+              setAvatarKey(DEFAULT_FEMALE_AVATAR);
+            } else if (
+              next !== 'Female' &&
+              !(SOFT_CLAY_MALE_KEYS as readonly SoftClayAvatarKey[]).includes(avatarKey)
+            ) {
+              setAvatarKey(DEFAULT_MALE_AVATAR);
+            }
+          }}
           options={[
             { value: '', label: t('profile.genderOptions.none') },
             { value: 'Male', label: t('profile.genderOptions.Male') },
             { value: 'Female', label: t('profile.genderOptions.Female') },
           ]}
         />
+
+        {/* Avatar Picker */}
+        <div className="space-y-2 border-t border-[var(--border-subtle)] pt-4">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h3 className="text-sm font-extrabold text-[var(--text)]">
+                {t('profile.avatarTitle')}
+              </h3>
+              <p className="text-xs text-[var(--text-muted)]">{t('profile.avatarDesc')}</p>
+            </div>
+            <span className="h-10 w-10 shrink-0 overflow-hidden rounded-full border border-[var(--border)] bg-[var(--ice-halo-surface)] p-0.5">
+              <ClayAvatar avatarKey={selectedAvatar} className="h-full w-full" />
+            </span>
+          </div>
+          <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-5">
+            {avatarOptions.map((option, index) => (
+              <button
+                key={option}
+                type="button"
+                aria-label={t('welcome.avatarOption', { index: index + 1 })}
+                aria-pressed={selectedAvatar === option}
+                onClick={() => setAvatarKey(option)}
+                className={cn(
+                  'relative flex flex-col items-center justify-center rounded-2xl border-2 p-2 transition cursor-pointer',
+                  selectedAvatar === option
+                    ? 'border-[var(--brand-teal)] bg-[var(--ice-halo-surface)] shadow-sm'
+                    : 'border-transparent bg-[var(--surface-subtle)] hover:border-[var(--border)]',
+                )}
+              >
+                {selectedAvatar === option && (
+                  <Check className="absolute end-1.5 top-1.5 h-3.5 w-3.5 text-[var(--brand-teal)]" />
+                )}
+                <ClayAvatar avatarKey={option} className="h-12 w-12" />
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Academic & School Details */}
+        <div className="space-y-3 border-t border-[var(--border-subtle)] pt-4">
+          <div className="flex items-center gap-2">
+            <GraduationCap className="h-4 w-4 text-[var(--brand-teal)]" aria-hidden="true" />
+            <div>
+              <h3 className="text-sm font-extrabold text-[var(--text)]">
+                {t('profile.academicTitle')}
+              </h3>
+              <p className="text-xs text-[var(--text-muted)]">{t('profile.academicDesc')}</p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Select
+              label={t('profile.governorateLabel')}
+              value={governorateId}
+              onChange={(e) => {
+                setGovernorateId(e.target.value);
+                setCityId('');
+              }}
+              options={[
+                { value: '', label: t('profile.selectGovernorate') },
+                ...governorates.map((g) => ({ value: g.id, label: displayLoc(g) })),
+              ]}
+            />
+            <Select
+              label={t('profile.cityLabel')}
+              value={cityId}
+              disabled={!governorateId}
+              onChange={(e) => setCityId(e.target.value)}
+              options={[
+                { value: '', label: t('profile.selectCity') },
+                ...cities.map((c) => ({ value: c.id, label: displayLoc(c) })),
+              ]}
+            />
+          </div>
+
+          <Input
+            label={t('profile.schoolLabel')}
+            value={schoolName}
+            onChange={(e) => setSchoolName(e.target.value)}
+          />
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Select
+              label={t('profile.gradeLabel')}
+              value={grade}
+              onChange={(e) => setGrade(e.target.value)}
+              options={[
+                { value: '', label: t('profile.selectGrade') },
+                ...GRADES.map((g) => ({ value: g, label: g })),
+              ]}
+            />
+            <Select
+              label={t('profile.studyTypeLabel')}
+              value={studyType}
+              onChange={(e) =>
+                setStudyType(
+                  e.target.value === 'General' || e.target.value === 'Azhar' ? e.target.value : '',
+                )
+              }
+              options={[
+                { value: '', label: t('profile.genderOptions.none') },
+                { value: 'General', label: t('profile.studyGeneral') },
+                { value: 'Azhar', label: t('profile.studyAzhar') },
+              ]}
+            />
+          </div>
+        </div>
 
         <div className="flex justify-end">
           <Button loading={updateProfile.isPending} onClick={handleSaveProfile}>
@@ -232,7 +396,9 @@ export function ProfilePage() {
             </h2>
           </div>
           <Chip variant={linkingQuery.data?.used ? 'success' : 'neutral'} size="sm">
-            {linkingQuery.data?.used ? t('welcome.codeUsed') : t('welcome.codeNotUsed')}
+            {linkingQuery.data?.used
+              ? t('profile.linkedParentUsed')
+              : t('profile.linkedParentPending')}
           </Chip>
         </div>
 

@@ -875,6 +875,14 @@ export interface StoredCommunityAnswer extends CommunityAnswer {
   likedByUserIds?: string[];
 }
 
+export interface StoredCommunityReport {
+  id: string;
+  reporterId: string;
+  reason: string;
+  answerId?: string;
+  createdAt: string;
+}
+
 export interface StoredCommunityPost {
   id: string;
   title: string;
@@ -887,6 +895,7 @@ export interface StoredCommunityPost {
   createdAt: string;
   bestAnswerId: string | null;
   likedByUserIds?: string[];
+  reports?: StoredCommunityReport[];
   answers: StoredCommunityAnswer[];
 }
 
@@ -1488,6 +1497,13 @@ export function buildAssessmentDetail(
     scorePolicy: assessment.scorePolicy,
     locked: summary.locked,
     latestAttemptId: attempts[attempts.length - 1]?.attemptId ?? null,
+    attemptsHistory: attempts.map((a) => ({
+      attemptId: a.attemptId,
+      attemptNo: a.attemptNo,
+      score: a.score,
+      maxScore: a.maxScore,
+      submittedAt: a.submittedAt,
+    })),
     rules: assessment.rules,
   };
 }

@@ -776,10 +776,15 @@ export const adminHandlers = [
     return HttpResponse.json({ restored: true }, { status: 200 });
   }),
 
-  // A7: Delete Community Post & Answer (shared community store)
+  // A7 & S14: Delete Community Post (Admin deletes any post + audit log; Student deletes own post only)
   http.delete('*/api/v1/community/posts/:postId', ({ request, params }) => {
-    const { account: actor, error } = requireAdmin(request);
-    if (error) return error;
+    const actor = getMockAccountFromRequest(request);
+    if (!actor) {
+      return HttpResponse.json(
+        { status: 401, code: 'INVALID_CREDENTIALS', detail: 'Authentication required.' },
+        { status: 401 },
+      );
+    }
 
     const posts = getCommunityPostsStore();
     const postId = String(params.postId);
@@ -791,16 +796,26 @@ export const adminHandlers = [
       );
     }
 
+    const target = posts[idx]!;
+    if (actor.role !== 'Admin' && (actor.role !== 'Student' || target.authorId !== actor.id)) {
+      return HttpResponse.json(
+        { status: 403, code: 'FORBIDDEN', detail: 'Not allowed to delete this post.' },
+        { status: 403 },
+      );
+    }
+
     const [removed] = posts.splice(idx, 1);
-    appendAuditLog({
-      actorId: actor.id,
-      actorName: actor.fullName,
-      actorRole: actor.role,
-      action: 'DELETE_COMMUNITY_POST',
-      entityType: 'community',
-      entityId: postId,
-      entityTitle: removed?.title,
-    });
+    if (actor.role === 'Admin') {
+      appendAuditLog({
+        actorId: actor.id,
+        actorName: actor.fullName,
+        actorRole: actor.role,
+        action: 'DELETE_COMMUNITY_POST',
+        entityType: 'community',
+        entityId: postId,
+        entityTitle: removed?.title,
+      });
+    }
 
     return new HttpResponse(null, { status: 204 });
   }),

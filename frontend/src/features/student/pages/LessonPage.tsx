@@ -3,6 +3,7 @@ import {
   AlertTriangle,
   ArrowLeft,
   ArrowRight,
+  Bookmark,
   BookOpen,
   Bot,
   CheckCircle2,
@@ -20,8 +21,18 @@ import {
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
+import { useAuth } from '../../../app/providers/AuthProvider';
 import { useToast } from '../../../app/providers/ToastProvider';
-import { Button, Card, Chip, Drawer, ErrorState, Input, Skeleton } from '../../../components/ui';
+import {
+  Button,
+  Card,
+  Chip,
+  Drawer,
+  ErrorState,
+  Input,
+  Skeleton,
+  Textarea,
+} from '../../../components/ui';
 import { MarkdownContent } from '../../../components/ui/MarkdownContent';
 import { getApiErrorMessage } from '../../../lib/api/errorMessages';
 import { cn } from '../../../lib/utils/cn';
@@ -36,6 +47,8 @@ import {
 import type { AiTutorMessage, LessonDetail, LessonResource } from '../types';
 
 function LessonSvgDiagram({ diagram }: { diagram: LessonResource }) {
+  const { t, i18n } = useTranslation('student');
+  const isAr = i18n.language.startsWith('ar');
   if (diagram.url === 'memory-box') {
     const rows = [
       { varName: 'student_name', value: '"Youssef"', typeLabel: 'str', y: 22 },
@@ -127,10 +140,28 @@ function LessonSvgDiagram({ diagram }: { diagram: LessonResource }) {
 
   if (diagram.url === 'trace-table') {
     const traceRows = [
-      { step: 'init', i: '—', result: '1', note: 'accumulator = 1' },
-      { step: '#1', i: '1', result: '1 * 1 = 1', note: 'range(1, 4)' },
-      { step: '#2', i: '2', result: '1 * 2 = 2', note: 'inside loop' },
-      { step: '#3', i: '3', result: '2 * 3 = 6', note: 'stops before 4' },
+      {
+        step: t('lesson.svg.init'),
+        i: '—',
+        result: '1',
+        note: 'accumulator = 1',
+        isTextNote: false,
+      },
+      { step: '#1', i: '1', result: '1 * 1 = 1', note: 'range(1, 4)', isTextNote: false },
+      {
+        step: '#2',
+        i: '2',
+        result: '1 * 2 = 2',
+        note: t('lesson.svg.insideLoop'),
+        isTextNote: true,
+      },
+      {
+        step: '#3',
+        i: '3',
+        result: '2 * 3 = 6',
+        note: t('lesson.svg.stopsBefore'),
+        isTextNote: true,
+      },
     ];
     return (
       <div dir="ltr">
@@ -147,10 +178,10 @@ function LessonSvgDiagram({ diagram }: { diagram: LessonResource }) {
             textAnchor="middle"
             fontSize="11"
             fontWeight="800"
-            fontFamily="var(--font-mono)"
+            fontFamily={isAr ? undefined : 'var(--font-mono)'}
             fill="var(--butter-ink)"
           >
-            Step
+            {t('lesson.svg.step')}
           </text>
           <text
             x="136"
@@ -180,10 +211,10 @@ function LessonSvgDiagram({ diagram }: { diagram: LessonResource }) {
             textAnchor="middle"
             fontSize="11"
             fontWeight="800"
-            fontFamily="var(--font-mono)"
+            fontFamily={isAr ? undefined : 'var(--font-mono)'}
             fill="var(--butter-ink)"
           >
-            Trace note
+            {t('lesson.svg.traceNote')}
           </text>
 
           {traceRows.map((row, idx) => {
@@ -209,7 +240,7 @@ function LessonSvgDiagram({ diagram }: { diagram: LessonResource }) {
                   y={y + 19}
                   textAnchor="middle"
                   fontSize="11"
-                  fontFamily="var(--font-mono)"
+                  fontFamily={idx === 0 && isAr ? undefined : 'var(--font-mono)'}
                   fill="var(--text-muted)"
                 >
                   {row.step}
@@ -241,7 +272,7 @@ function LessonSvgDiagram({ diagram }: { diagram: LessonResource }) {
                   y={y + 19}
                   textAnchor="middle"
                   fontSize="11"
-                  fontFamily="var(--font-mono)"
+                  fontFamily={row.isTextNote && isAr ? undefined : 'var(--font-mono)'}
                   fill="var(--text-secondary)"
                 >
                   {row.note}
@@ -267,9 +298,30 @@ function LessonSvgDiagram({ diagram }: { diagram: LessonResource }) {
   );
 }
 
+function readLessonBookmarks(userId: string): string[] {
+  try {
+    const raw = window.localStorage.getItem(`codebac.lessonBookmarks.${userId}`);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+function readLessonNote(userId: string, lessonId: string): string {
+  try {
+    return window.localStorage.getItem(`codebac.lessonNotes.${userId}.${lessonId}`) ?? '';
+  } catch {
+    return '';
+  }
+}
+
 function LessonWorkspace({ lesson }: { lesson: LessonDetail }) {
   const { t, i18n } = useTranslation('student');
   const isAr = i18n.language.startsWith('ar');
+  const { user } = useAuth();
+  const userId = user?.id ?? 'guest';
   const qc = useQueryClient();
   const { pushToast } = useToast();
   const lessonId = lesson.id;
@@ -281,9 +333,35 @@ function LessonWorkspace({ lesson }: { lesson: LessonDetail }) {
   );
   const [summaryOpen, setSummaryOpen] = useState(false);
   const [tutorOpen, setTutorOpen] = useState(false);
+  const [socraticMode, setSocraticMode] = useState(false);
   const [tutorInput, setTutorInput] = useState('');
   const [tutorError, setTutorError] = useState<string | null>(null);
   const [optimisticUserMsg, setOptimisticUserMsg] = useState<AiTutorMessage | null>(null);
+  const [bookmarked, setBookmarked] = useState(() =>
+    readLessonBookmarks(userId).includes(lessonId),
+  );
+  const [noteText, setNoteText] = useState(() => readLessonNote(userId, lessonId));
+
+  const toggleBookmark = () => {
+    const current = readLessonBookmarks(userId);
+    const exists = current.includes(lessonId);
+    const next = exists ? current.filter((id) => id !== lessonId) : [...current, lessonId];
+    setBookmarked(!exists);
+    try {
+      window.localStorage.setItem(`codebac.lessonBookmarks.${userId}`, JSON.stringify(next));
+    } catch {
+      // ignore storage errors
+    }
+  };
+
+  const handleNoteChange = (nextVal: string) => {
+    setNoteText(nextVal);
+    try {
+      window.localStorage.setItem(`codebac.lessonNotes.${userId}.${lessonId}`, nextVal);
+    } catch {
+      // ignore storage errors
+    }
+  };
 
   const summaryQuery = useQuery({
     queryKey: studentKeys.lessonSummary(lessonId),
@@ -298,13 +376,14 @@ function LessonWorkspace({ lesson }: { lesson: LessonDetail }) {
   });
 
   const askTutorMutation = useMutation({
-    mutationFn: (message: string) => studentApi.askTutor({ message, lessonId }),
-    onMutate: (message) => {
+    mutationFn: (vars: { message: string; mode: 'default' | 'socratic' }) =>
+      studentApi.askTutor({ message: vars.message, lessonId, mode: vars.mode }),
+    onMutate: (vars) => {
       setTutorError(null);
       setOptimisticUserMsg({
         id: `temp-${Date.now()}`,
         role: 'student',
-        content: message,
+        content: vars.message,
         lessonId,
         createdAt: new Date().toISOString(),
       });
@@ -338,10 +417,13 @@ function LessonWorkspace({ lesson }: { lesson: LessonDetail }) {
     }
   };
 
-  const handleAskTutor = (text: string) => {
+  const handleAskTutor = (text: string, modeOverride?: 'default' | 'socratic') => {
     const clean = text.trim();
     if (!clean || askTutorMutation.isPending) return;
-    askTutorMutation.mutate(clean);
+    askTutorMutation.mutate({
+      message: clean,
+      mode: modeOverride ?? (socraticMode ? 'socratic' : 'default'),
+    });
   };
 
   const onTutorSubmit = (e: FormEvent) => {
@@ -421,6 +503,21 @@ function LessonWorkspace({ lesson }: { lesson: LessonDetail }) {
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-[var(--text)]">{displayTitle}</h1>
         </div>
+
+        <button
+          type="button"
+          aria-pressed={bookmarked}
+          onClick={toggleBookmark}
+          className={cn(
+            'inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-bold transition-colors',
+            bookmarked
+              ? 'border-[var(--butter-border)] bg-[var(--butter-surface)] text-[var(--butter-ink)]'
+              : 'border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text-secondary)] hover:text-[var(--text)]',
+          )}
+        >
+          <Bookmark className={cn('h-4 w-4', bookmarked && 'fill-current')} aria-hidden="true" />
+          <span>{bookmarked ? t('lesson.bookmarkSaved') : t('lesson.bookmarkAdd')}</span>
+        </button>
       </Card>
 
       {/* Main Content + Side Checklist */}
@@ -713,6 +810,56 @@ function LessonWorkspace({ lesson }: { lesson: LessonDetail }) {
               )}
             </Card>
           )}
+
+          {/* Lesson Glossary Strip */}
+          {lesson.glossaryTerms.length > 0 && (
+            <Card padding="md" className="space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-sm font-extrabold text-[var(--text)]">
+                  {t('lesson.glossaryTitle')}
+                </h2>
+                <Link
+                  to="/app/glossary"
+                  className="text-[11px] font-bold text-[var(--brand-teal)] hover:underline"
+                >
+                  {t('lesson.openFullGlossary')}
+                </Link>
+              </div>
+              <div className="space-y-2">
+                {lesson.glossaryTerms.map((term) => (
+                  <div
+                    key={term.id}
+                    className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-2.5 space-y-1"
+                  >
+                    <div className="flex flex-wrap items-baseline justify-between gap-1.5 text-xs font-extrabold">
+                      <span dir="ltr" className="text-[var(--text)]">
+                        {term.termEn}
+                      </span>
+                      <span dir="rtl" className="text-[var(--brand-teal)]">
+                        {term.termAr}
+                      </span>
+                    </div>
+                    <p className="text-[11px] leading-relaxed text-[var(--text-secondary)]">
+                      {isAr ? term.definitionAr : term.definitionEn}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </Card>
+          )}
+
+          {/* Personal Study Notes */}
+          <Card padding="md" className="space-y-2.5">
+            <h2 className="text-sm font-extrabold text-[var(--text)]">{t('lesson.notesTitle')}</h2>
+            <Textarea
+              aria-label={t('lesson.notesTitle')}
+              placeholder={t('lesson.notesPlaceholder')}
+              value={noteText}
+              onChange={(e) => handleNoteChange(e.target.value)}
+              rows={3}
+            />
+            <p className="text-[11px] text-[var(--text-muted)]">{t('lesson.notesSavedHint')}</p>
+          </Card>
         </aside>
       </div>
 
@@ -781,8 +928,21 @@ function LessonWorkspace({ lesson }: { lesson: LessonDetail }) {
         }
       >
         <div className="space-y-4">
-          {/* Suggestion Chips */}
+          {/* Socratic Mode Toggle + Suggestion Chips */}
           <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              aria-pressed={socraticMode}
+              onClick={() => setSocraticMode((prev) => !prev)}
+              className={cn(
+                'cursor-pointer rounded-full border px-3 py-1.5 text-xs font-extrabold transition-colors',
+                socraticMode
+                  ? 'border-[var(--brand-teal)] bg-[var(--ice-halo-surface)] text-[var(--ice-halo-ink)]'
+                  : 'border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text-secondary)] hover:text-[var(--text)]',
+              )}
+            >
+              {socraticMode ? t('lesson.socraticModeOn') : t('lesson.socraticModeOff')}
+            </button>
             <button
               type="button"
               onClick={() => handleAskTutor(t('lesson.tutorChips.explainSimply'))}
@@ -796,6 +956,13 @@ function LessonWorkspace({ lesson }: { lesson: LessonDetail }) {
               className="cursor-pointer rounded-full border border-[var(--border)] bg-[var(--surface-subtle)] px-3 py-1.5 text-xs font-bold text-[var(--text)] hover:border-[var(--brand-teal)] hover:bg-[var(--ice-halo-surface)]"
             >
               {t('lesson.tutorChips.giveExample')}
+            </button>
+            <button
+              type="button"
+              onClick={() => handleAskTutor(t('lesson.tutorChips.socratic'), 'socratic')}
+              className="cursor-pointer rounded-full border border-[var(--lavender-border)] bg-[var(--lavender-surface)] px-3 py-1.5 text-xs font-bold text-[var(--text)] hover:border-[var(--brand-teal)]"
+            >
+              {t('lesson.tutorChips.socratic')}
             </button>
           </div>
 

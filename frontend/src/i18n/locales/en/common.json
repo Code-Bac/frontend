@@ -90,7 +90,19 @@
     "filterAll": "All",
     "filterUnread": "Unread",
     "emptyAll": "You're all caught up — no notifications yet.",
-    "emptyUnread": "No unread notifications right now."
+    "emptyUnread": "No unread notifications right now.",
+    "viewAll": "View all notifications",
+    "pageTitle": "All Notifications",
+    "pageSubtitle": "Track curriculum, assessments, community, and review updates in one place.",
+    "allCategories": "All categories",
+    "categories": {
+      "curriculum": "Curriculum",
+      "assessment": "Assessments",
+      "community": "Community",
+      "review": "Review",
+      "parent": "Parent",
+      "system": "System"
+    }
   },
   "accountProfile": {
     "accountSection": "Account Details",

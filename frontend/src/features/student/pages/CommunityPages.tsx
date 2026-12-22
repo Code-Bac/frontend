@@ -3,6 +3,8 @@ import {
   ArrowLeft,
   Bookmark,
   CheckCircle2,
+  Edit3,
+  Flag,
   Flame,
   Heart,
   Lock,
@@ -11,21 +13,28 @@ import {
   Search,
   Share2,
   Sparkles,
+  Trash2,
   X,
 } from 'lucide-react';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useDebouncedUrlSearch } from '../../../hooks/useDebouncedUrlSearch';
 import { useAuth } from '../../../app/providers/AuthProvider';
 import { useToast } from '../../../app/providers/ToastProvider';
 import {
   Button,
   Chip,
   ClayAvatar,
+  ConfirmModal,
   EmptyState,
   ErrorState,
+  Input,
+  Modal,
   Pagination,
+  Select,
   Skeleton,
+  Textarea,
 } from '../../../components/ui';
 import { MarkdownContent } from '../../../components/ui/MarkdownContent';
 import { getApiErrorMessage } from '../../../lib/api/errorMessages';
@@ -49,13 +58,51 @@ export function CommunityListPage() {
   const { pushToast } = useToast();
   const qc = useQueryClient();
   const userId = user?.id ?? 'guest';
+  const {
+    searchParams,
+    setSearchParams,
+    value: search,
+    debouncedValue: debouncedSearch,
+    onChange: handleSearchChange,
+    clear: handleClearSearch,
+    resetLocal: resetSearchLocal,
+  } = useDebouncedUrlSearch(250);
 
-  const [feedFilter, setFeedFilter] = useState<FeedFilter>('all');
-  const [sort, setSort] = useState<FeedSort>('latest');
-  const [search, setSearch] = useState('');
-  const [lessonId, setLessonId] = useState('');
-  const [page, setPage] = useState(1);
+  const rawFilter = searchParams.get('filter') ?? 'all';
+  const feedFilter: FeedFilter =
+    rawFilter === 'unanswered' ||
+    rawFilter === 'solved' ||
+    rawFilter === 'saved' ||
+    rawFilter === 'challenges'
+      ? rawFilter
+      : 'all';
+  const sort: FeedSort = searchParams.get('sort') === 'popular' ? 'popular' : 'latest';
+  const lessonId = searchParams.get('lesson') ?? '';
+  const page = Math.max(1, Number(searchParams.get('page') || 1));
   const { savedIds, toggleSave } = useCommunityBookmarks(userId);
+
+  const updateParam = (patch: Record<string, string | null>) => {
+    const next = new URLSearchParams(searchParams);
+    Object.entries(patch).forEach(([k, v]) => {
+      if (
+        !v ||
+        (k === 'filter' && v === 'all') ||
+        (k === 'sort' && v === 'latest') ||
+        (k === 'page' && v === '1')
+      ) {
+        next.delete(k);
+      } else {
+        next.set(k, v);
+      }
+    });
+    setSearchParams(next, { replace: true });
+  };
+
+  const setFeedFilter = (nextFilter: FeedFilter) => updateParam({ filter: nextFilter, page: '1' });
+  const setSort = (nextSort: FeedSort) => updateParam({ sort: nextSort, page: '1' });
+  const setLessonId = (nextLessonId: string) =>
+    updateParam({ lesson: nextLessonId || null, page: '1' });
+  const setPage = (nextPage: number) => updateParam({ page: String(nextPage) });
 
   const { units } = useAllCurriculumUnitsQuery();
 
@@ -75,7 +122,7 @@ export function CommunityListPage() {
 
   const filters = {
     lessonId: lessonId || undefined,
-    search: search.trim() || undefined,
+    search: debouncedSearch || undefined,
     status: apiStatus,
     sort,
     page: feedFilter === 'saved' ? 1 : page,
@@ -168,10 +215,8 @@ export function CommunityListPage() {
           {/* 1. Inline Social Q&A Post Composer */}
           <SocialPostComposer
             onCreated={() => {
-              setFeedFilter('all');
-              setLessonId('');
-              setSearch('');
-              setPage(1);
+              resetSearchLocal();
+              setSearchParams({}, { replace: true });
             }}
           />
 
@@ -187,8 +232,7 @@ export function CommunityListPage() {
                   type="search"
                   value={search}
                   onChange={(e) => {
-                    setSearch(e.target.value);
-                    setPage(1);
+                    handleSearchChange(e.target.value);
                   }}
                   aria-label={t('community.filters.searchPlaceholder')}
                   placeholder={t('community.filters.searchPlaceholder')}
@@ -198,10 +242,7 @@ export function CommunityListPage() {
                   <button
                     type="button"
                     aria-label={t('community.filters.clearSearch')}
-                    onClick={() => {
-                      setSearch('');
-                      setPage(1);
-                    }}
+                    onClick={handleClearSearch}
                     className="absolute end-2.5 top-1/2 flex h-6 w-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-[var(--text-muted)] hover:bg-[var(--border-subtle)] hover:text-[var(--text)]"
                   >
                     <X className="h-3.5 w-3.5" aria-hidden="true" />
@@ -218,10 +259,7 @@ export function CommunityListPage() {
                   <button
                     type="button"
                     aria-pressed={sort === 'latest'}
-                    onClick={() => {
-                      setSort('latest');
-                      setPage(1);
-                    }}
+                    onClick={() => setSort('latest')}
                     className={cn(
                       'cursor-pointer rounded-full px-3 py-1.5 transition-colors',
                       sort === 'latest'
@@ -234,10 +272,7 @@ export function CommunityListPage() {
                   <button
                     type="button"
                     aria-pressed={sort === 'popular'}
-                    onClick={() => {
-                      setSort('popular');
-                      setPage(1);
-                    }}
+                    onClick={() => setSort('popular')}
                     className={cn(
                       'inline-flex cursor-pointer items-center gap-1 rounded-full px-3 py-1.5 transition-colors',
                       sort === 'popular'
@@ -265,10 +300,7 @@ export function CommunityListPage() {
                       key={pill.id}
                       type="button"
                       aria-pressed={active}
-                      onClick={() => {
-                        setFeedFilter(pill.id);
-                        setPage(1);
-                      }}
+                      onClick={() => setFeedFilter(pill.id)}
                       className={cn(
                         'inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition-colors',
                         active
@@ -298,10 +330,7 @@ export function CommunityListPage() {
                 <button
                   type="button"
                   aria-label={`${t('community.rail.clearTopic')}: ${activeLessonLabel}`}
-                  onClick={() => {
-                    setLessonId('');
-                    setPage(1);
-                  }}
+                  onClick={() => setLessonId('')}
                   className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-[var(--ice-halo-surface)] px-2.5 py-1 text-[11px] font-bold text-[var(--ice-halo-ink)] hover:opacity-90"
                 >
                   <span>{activeLessonLabel}</span>
@@ -375,11 +404,11 @@ export function CommunityListPage() {
             topics={topics}
             selectedLessonId={lessonId}
             onSelectLesson={(nextId) => {
-              setLessonId(nextId);
-              if (feedFilter === 'challenges') {
-                setFeedFilter('all');
-              }
-              setPage(1);
+              updateParam({
+                lesson: nextId || null,
+                ...(feedFilter === 'challenges' ? { filter: 'all' } : {}),
+                page: '1',
+              });
             }}
             topHelpers={railTopHelpers}
             totalPostsCount={railTotalQuestions}
@@ -418,11 +447,22 @@ export function CommunityPostDetailPage() {
   const { postId = '' } = useParams();
   const { t, i18n } = useTranslation('student');
   const { user } = useAuth();
+  const navigate = useNavigate();
   const qc = useQueryClient();
   const { pushToast } = useToast();
   const userId = user?.id ?? 'guest';
 
   const { savedIds, toggleSave } = useCommunityBookmarks(userId);
+  const { units } = useAllCurriculumUnitsQuery();
+
+  const [editOpen, setEditOpen] = useState(false);
+  const [editTitle, setEditTitle] = useState('');
+  const [editContent, setEditContent] = useState('');
+  const [editLessonId, setEditLessonId] = useState('');
+  const [deletePostOpen, setDeletePostOpen] = useState(false);
+  const [deleteAnswerId, setDeleteAnswerId] = useState<string | null>(null);
+  const [reportOpen, setReportOpen] = useState(false);
+  const [reportReason, setReportReason] = useState('');
 
   const postQuery = useQuery({
     queryKey: studentKeys.communityPost(postId),
@@ -473,6 +513,76 @@ export function CommunityPostDetailPage() {
       pushToast({ tone: 'danger', title: getApiErrorMessage(err) });
     },
   });
+
+  const editPostMutation = useMutation({
+    mutationFn: () =>
+      studentApi.updateCommunityPost(postId, {
+        title: editTitle.trim(),
+        content: editContent.trim(),
+        lessonId: editLessonId || null,
+      }),
+    onSuccess: () => {
+      setEditOpen(false);
+      void qc.invalidateQueries({ queryKey: studentKeys.communityPost(postId) });
+      void qc.invalidateQueries({ queryKey: studentKeys.communityPostsAll() });
+      pushToast({ tone: 'success', title: t('community.moderation.postUpdatedToast') });
+    },
+    onError: (err) => {
+      pushToast({ tone: 'danger', title: getApiErrorMessage(err) });
+    },
+  });
+
+  const deletePostMutation = useMutation({
+    mutationFn: () => studentApi.deleteCommunityPost(postId),
+    onSuccess: () => {
+      setDeletePostOpen(false);
+      void qc.invalidateQueries({ queryKey: studentKeys.communityPostsAll() });
+      pushToast({ tone: 'success', title: t('community.moderation.postDeletedToast') });
+      navigate('/app/community', { replace: true });
+    },
+    onError: (err) => {
+      pushToast({ tone: 'danger', title: getApiErrorMessage(err) });
+    },
+  });
+
+  const deleteAnswerMutation = useMutation({
+    mutationFn: (answerId: string) => studentApi.deleteCommunityAnswer(postId, answerId),
+    onSuccess: () => {
+      setDeleteAnswerId(null);
+      void qc.invalidateQueries({ queryKey: studentKeys.communityPost(postId) });
+      void qc.invalidateQueries({ queryKey: studentKeys.communityPostsAll() });
+      pushToast({ tone: 'success', title: t('community.moderation.answerDeletedToast') });
+    },
+    onError: (err) => {
+      pushToast({ tone: 'danger', title: getApiErrorMessage(err) });
+    },
+  });
+
+  const reportMutation = useMutation({
+    mutationFn: () => studentApi.reportCommunityContent(postId, { reason: reportReason.trim() }),
+    onSuccess: () => {
+      setReportOpen(false);
+      setReportReason('');
+      void qc.invalidateQueries({ queryKey: studentKeys.communityPost(postId) });
+      pushToast({ tone: 'success', title: t('community.moderation.reportedToast') });
+    },
+    onError: (err) => {
+      pushToast({ tone: 'danger', title: getApiErrorMessage(err) });
+    },
+  });
+
+  const lessonOptions = useMemo(
+    () => [
+      { value: '', label: t('community.noLessonTag') },
+      ...units.flatMap((u) =>
+        u.lessons.map((l) => ({
+          value: l.id,
+          label: pickLocalized(l.title, l.titleAr, i18n.language),
+        })),
+      ),
+    ],
+    [i18n.language, t, units],
+  );
 
   if (postQuery.isLoading) return <Skeleton variant="card" className="h-64" />;
   if (postQuery.isError || !postQuery.data) {
@@ -612,6 +722,46 @@ export function CommunityPostDetailPage() {
             >
               <Share2 className="h-4 w-4" aria-hidden="true" />
             </button>
+
+            {isAuthor ? (
+              <>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  leftIcon={<Edit3 className="h-3.5 w-3.5" aria-hidden="true" />}
+                  onClick={() => {
+                    setEditTitle(post.title);
+                    setEditContent(post.content);
+                    setEditLessonId(post.lessonId ?? '');
+                    setEditOpen(true);
+                  }}
+                >
+                  {t('community.moderation.editPost')}
+                </Button>
+                <Button
+                  size="sm"
+                  variant="danger"
+                  leftIcon={<Trash2 className="h-3.5 w-3.5" aria-hidden="true" />}
+                  onClick={() => setDeletePostOpen(true)}
+                >
+                  {t('community.moderation.deletePost')}
+                </Button>
+              </>
+            ) : post.reportedByMe ? (
+              <Chip variant="warning" size="sm">
+                {t('community.moderation.reportedBadge')}
+              </Chip>
+            ) : (
+              <button
+                type="button"
+                aria-label={t('community.moderation.report')}
+                onClick={() => setReportOpen(true)}
+                className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-[var(--surface-subtle)] px-3 py-1.5 text-xs font-bold text-[var(--text-secondary)] transition-colors hover:bg-[var(--warning-surface)] hover:text-[var(--warning-ink)]"
+              >
+                <Flag className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{t('community.moderation.report')}</span>
+              </button>
+            )}
           </div>
         </div>
       </article>
@@ -686,7 +836,24 @@ export function CommunityPostDetailPage() {
                 <MarkdownContent content={ans.content} />
               </div>
 
-              <div className="mt-3 flex items-center justify-end border-t border-[var(--border-subtle)] pt-2.5">
+              <div className="mt-3 flex items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-2.5">
+                <div>
+                  {user && user.id === ans.authorId && (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      leftIcon={
+                        <Trash2
+                          className="h-3.5 w-3.5 text-[var(--danger-ink)]"
+                          aria-hidden="true"
+                        />
+                      }
+                      onClick={() => setDeleteAnswerId(ans.id)}
+                    >
+                      {t('community.moderation.deleteAnswer')}
+                    </Button>
+                  )}
+                </div>
                 <button
                   type="button"
                   disabled={answerLikeMutation.isPending && answerLikeMutation.variables === ans.id}
@@ -721,6 +888,114 @@ export function CommunityPostDetailPage() {
           });
         }}
       />
+
+      {/* Edit Post Modal */}
+      <Modal
+        open={editOpen}
+        onClose={() => setEditOpen(false)}
+        title={t('community.moderation.editModalTitle')}
+        size="lg"
+      >
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (editTitle.trim().length < 3 || editContent.trim().length < 3) return;
+            editPostMutation.mutate();
+          }}
+          className="space-y-4"
+        >
+          <Input
+            label={t('community.postTitleLabel')}
+            value={editTitle}
+            onChange={(e) => setEditTitle(e.target.value)}
+            required
+          />
+          <Textarea
+            label={t('community.postDetailsLabel')}
+            value={editContent}
+            onChange={(e) => setEditContent(e.target.value)}
+            rows={5}
+            required
+          />
+          <Select
+            label={t('community.postLessonLabel')}
+            value={editLessonId}
+            onChange={(e) => setEditLessonId(e.target.value)}
+            options={lessonOptions}
+          />
+          <div className="flex items-center justify-end gap-2">
+            <Button type="button" variant="ghost" onClick={() => setEditOpen(false)}>
+              {t('common.cancel')}
+            </Button>
+            <Button type="submit" loading={editPostMutation.isPending}>
+              {t('community.moderation.saveChanges')}
+            </Button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Delete Post Confirm */}
+      <ConfirmModal
+        open={deletePostOpen}
+        onClose={() => setDeletePostOpen(false)}
+        onConfirm={() => deletePostMutation.mutate()}
+        loading={deletePostMutation.isPending}
+        tone="danger"
+        title={t('community.moderation.confirmDeletePostTitle')}
+        description={t('community.moderation.confirmDeletePostDesc')}
+        confirmLabel={t('community.moderation.deletePost')}
+      />
+
+      {/* Delete Answer Confirm */}
+      <ConfirmModal
+        open={Boolean(deleteAnswerId)}
+        onClose={() => setDeleteAnswerId(null)}
+        onConfirm={() => {
+          if (deleteAnswerId) deleteAnswerMutation.mutate(deleteAnswerId);
+        }}
+        loading={deleteAnswerMutation.isPending}
+        tone="danger"
+        title={t('community.moderation.confirmDeleteAnswerTitle')}
+        description={t('community.moderation.confirmDeleteAnswerDesc')}
+        confirmLabel={t('community.moderation.deleteAnswer')}
+      />
+
+      {/* Report Violation Modal */}
+      <Modal
+        open={reportOpen}
+        onClose={() => setReportOpen(false)}
+        title={t('community.moderation.reportTitle')}
+        size="sm"
+      >
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (reportReason.trim().length < 3) return;
+            reportMutation.mutate();
+          }}
+          className="space-y-4"
+        >
+          <p className="text-xs text-[var(--text-secondary)]">
+            {t('community.moderation.reportDesc')}
+          </p>
+          <Textarea
+            label={t('community.moderation.reportTitle')}
+            placeholder={t('community.moderation.reportPlaceholder')}
+            value={reportReason}
+            onChange={(e) => setReportReason(e.target.value)}
+            rows={3}
+            required
+          />
+          <div className="flex items-center justify-end gap-2">
+            <Button type="button" variant="ghost" onClick={() => setReportOpen(false)}>
+              {t('common.cancel')}
+            </Button>
+            <Button type="submit" variant="danger" loading={reportMutation.isPending}>
+              {t('community.moderation.reportSubmit')}
+            </Button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 }

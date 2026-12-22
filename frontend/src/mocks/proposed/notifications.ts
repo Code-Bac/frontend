@@ -173,12 +173,15 @@ export const notificationsProposedHandlers = [
 
     const url = new URL(request.url);
     const unreadOnly = url.searchParams.get('unreadOnly') === 'true';
+    const category = (url.searchParams.get('category') || '').trim();
     const page = Math.max(1, Number(url.searchParams.get('page')) || 1);
     const pageSize = Math.max(1, Number(url.searchParams.get('pageSize')) || 20);
 
     const all = getNotificationsForUser(account.id, account.role);
     const unreadCount = all.filter((n) => !n.isRead).length;
-    const filtered = unreadOnly ? all.filter((n) => !n.isRead) : all;
+    const filtered = all.filter(
+      (n) => (!unreadOnly || !n.isRead) && (!category || n.category === category),
+    );
     const start = (page - 1) * pageSize;
 
     return HttpResponse.json(

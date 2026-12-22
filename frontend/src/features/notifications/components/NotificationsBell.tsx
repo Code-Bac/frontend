@@ -10,7 +10,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { cn } from '../../../lib/utils/cn';
 import { formatDateTime, pickLocalized } from '../../../lib/utils/format';
 import { Button, Chip, Skeleton } from '../../../components/ui';
@@ -55,6 +55,14 @@ export interface NotificationsBellProps {
 export function NotificationsBell({ className }: NotificationsBellProps) {
   const { t, i18n } = useTranslation('common');
   const navigate = useNavigate();
+  const location = useLocation();
+  const portalPrefix = location.pathname.startsWith('/admin')
+    ? '/admin'
+    : location.pathname.startsWith('/reviewer')
+      ? '/reviewer'
+      : location.pathname.startsWith('/parent')
+        ? '/parent'
+        : '/app';
   const [open, setOpen] = useState(false);
   const [filter, setFilter] = useState<'all' | 'unread'>('all');
   const containerRef = useRef<HTMLDivElement>(null);
@@ -243,6 +251,19 @@ export function NotificationsBell({ className }: NotificationsBellProps) {
                 );
               })
             )}
+          </div>
+
+          <div className="border-t border-[var(--border-subtle)] pt-2 text-center">
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(false);
+                navigate(`${portalPrefix}/notifications`);
+              }}
+              className="cursor-pointer text-xs font-extrabold text-[var(--brand-teal)] hover:underline"
+            >
+              {t('notifications.viewAll')}
+            </button>
           </div>
         </div>
       )}

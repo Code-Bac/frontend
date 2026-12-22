@@ -84,7 +84,11 @@ export const studentApi = {
   getTutorHistory: (lessonId?: string) =>
     apiRequest<AiTutorMessage[]>(`/ai/tutor/history${qs({ lessonId })}`),
 
-  askTutor: (payload: { message: string; lessonId?: string | null }) =>
+  askTutor: (payload: {
+    message: string;
+    lessonId?: string | null;
+    mode?: 'default' | 'socratic';
+  }) =>
     apiRequest<{ answer: string; outOfScope: boolean; sources: AiTutorSource[] }>('/ai/tutor', {
       method: 'POST',
       body: payload,
@@ -217,6 +221,27 @@ export const studentApi = {
 
   getCommunityPostDetail: (postId: string) =>
     apiRequest<CommunityPostDetail>(`/community/posts/${postId}`),
+
+  updateCommunityPost: (
+    postId: string,
+    payload: { title: string; content: string; lessonId?: string | null },
+  ) =>
+    apiRequest<CommunityPostDetail>(`/community/posts/${postId}`, {
+      method: 'PUT',
+      body: payload,
+    }),
+
+  deleteCommunityPost: (postId: string) =>
+    apiRequest<void>(`/community/posts/${postId}`, { method: 'DELETE' }),
+
+  deleteCommunityAnswer: (postId: string, answerId: string) =>
+    apiRequest<void>(`/community/posts/${postId}/answers/${answerId}`, { method: 'DELETE' }),
+
+  reportCommunityContent: (postId: string, payload: { reason: string; answerId?: string }) =>
+    apiRequest<{ reported: boolean }>(`/community/posts/${postId}/report`, {
+      method: 'POST',
+      body: payload,
+    }),
 
   createCommunityAnswer: (postId: string, content: string) =>
     apiRequest<CommunityAnswer>(`/community/posts/${postId}/answers`, {

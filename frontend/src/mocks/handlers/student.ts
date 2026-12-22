@@ -442,7 +442,7 @@ export const studentHandlers = [
       cityId?: string;
       schoolName?: string;
       grade?: string;
-      studyType?: 'General' | 'Azhar';
+      studyType?: 'General' | 'Azhar' | null;
     };
     const updated = updateMockAccount(auth.id, (acc) => {
       if (typeof body.fullName === 'string' && body.fullName.trim().length >= 2) {
@@ -459,7 +459,8 @@ export const studentHandlers = [
       if (typeof body.cityId === 'string') acc.cityId = body.cityId;
       if (typeof body.schoolName === 'string') acc.schoolName = body.schoolName.trim();
       if (typeof body.grade === 'string') acc.grade = body.grade;
-      if (body.studyType === 'General' || body.studyType === 'Azhar')
+      if (body.studyType === null) acc.studyType = undefined;
+      else if (body.studyType === 'General' || body.studyType === 'Azhar')
         acc.studyType = body.studyType;
       acc.isFirstLogin = false;
     });
@@ -748,9 +749,14 @@ export const studentHandlers = [
     const { account, error } = requireStudent(request);
     if (error) return error;
     const store = getOrCreateStudentStore(account.id);
-    const body = (await request.json()) as { message?: string; lessonId?: string | null };
+    const body = (await request.json()) as {
+      message?: string;
+      lessonId?: string | null;
+      mode?: 'default' | 'socratic';
+    };
     const text = (body.message || '').trim();
     const lower = text.toLowerCase();
+    const isSocratic = body.mode === 'socratic';
 
     if (getMockFailFlags().aiRateLimited || lower.includes('__rate_limit__')) {
       return problem(429, 'AI_RATE_LIMITED', 'AI rate limit reached.', {
@@ -781,6 +787,8 @@ export const studentHandlers = [
     if (outOfScope) {
       answer =
         'I can only answer questions related to the Egyptian Baccalaureate Computer Science curriculum (Python, Algorithms, Web, and SQL).';
+    } else if (isSocratic) {
+      answer = `Let's solve this step by step (**${lesson?.title ?? 'Baccalaureate CS'}**):\n\n1. Before looking at the answer, what input value do we start with?\n2. If you trace the first iteration or condition on paper, what output would you expect? Share your guess and I'll guide the next step!`;
     } else if (lower.includes('example') || lower.includes('مثال')) {
       answer = `Here is a short Python example matching **${lesson?.title ?? 'your lesson'}**:\n\n\`\`\`python\nfor step in range(1, 4):\n    print("Step", step)\n\`\`\`\n\nNotice \`range(1, 4)\` runs for \`1, 2, 3\` and stops right before \`4\`.`;
     } else if (lower.includes('simple') || lower.includes('simply') || lower.includes('ببساطة')) {
@@ -1773,6 +1781,7 @@ export const studentHandlers = [
       bestAnswerId: post.bestAnswerId,
       likesCount: postLikes.length,
       likedByMe: postLikes.includes(account.id),
+      reportedByMe: Boolean(post.reports?.some((r) => r.reporterId === account.id)),
       answers: post.answers.map((ans) => {
         const ansLikes = ans.likedByUserIds ?? [];
         return {
@@ -1872,6 +1881,112 @@ export const studentHandlers = [
       },
       { status: 200 },
     );
+  }),
+
+  http.put('*/api/v1/community/posts/:postId', async ({ request, params }) => {
+    const { account, error } = requireStudent(request);
+    if (error) return error;
+    const post = getCommunityPostsStore().find((p) => p.id === String(params.postId));
+    if (!post) return problem(404, 'CONTENT_NOT_PUBLISHED', 'Post not found.');
+    if (post.authorId !== account.id) {
+      return problem(403, 'FORBIDDEN', 'Only the post author can edit this post.');
+    }
+
+    const body = (await request.json()) as {
+      title?: string;
+      content?: string;
+      lessonId?: string | null;
+    };
+    const title = (body.title ?? '').trim();
+    const content = (body.content ?? '').trim();
+    if (title.length < 3 || content.length < 3) {
+      return problem(400, 'VALIDATION_FAILED', 'Title and content must be at least 3 characters.');
+    }
+
+    post.title = title;
+    post.content = content;
+    if (body.lessonId !== undefined) {
+      const lesson = body.lessonId ? SEED_LESSONS.find((l) => l.id === body.lessonId) : null;
+      post.lessonId = lesson?.id ?? null;
+      post.lessonTitle = lesson?.title ?? null;
+    }
+
+    const lesson = post.lessonId ? SEED_LESSONS.find((l) => l.id === post.lessonId) : null;
+    const postLikes = post.likedByUserIds ?? [];
+    const detail: CommunityPostDetail = {
+      id: post.id,
+      title: post.title,
+      content: post.content,
+      lessonId: post.lessonId,
+      lessonTitle: post.lessonTitle,
+      lessonTitleAr: lesson?.titleAr ?? null,
+      authorId: post.authorId,
+      authorName: post.authorName,
+      authorAvatarKey: post.authorAvatarKey,
+      createdAt: post.createdAt,
+      answerCount: post.answers.length,
+      hasBestAnswer: Boolean(post.bestAnswerId),
+      bestAnswerId: post.bestAnswerId,
+      likesCount: postLikes.length,
+      likedByMe: postLikes.includes(account.id),
+      reportedByMe: Boolean(post.reports?.some((r) => r.reporterId === account.id)),
+      answers: post.answers.map((ans) => {
+        const ansLikes = ans.likedByUserIds ?? [];
+        return {
+          id: ans.id,
+          authorId: ans.authorId,
+          authorName: ans.authorName,
+          authorAvatarKey: ans.authorAvatarKey,
+          content: ans.content,
+          isBestAnswer: ans.isBestAnswer,
+          createdAt: ans.createdAt,
+          likesCount: ansLikes.length,
+          likedByMe: ansLikes.includes(account.id),
+        };
+      }),
+    };
+    return HttpResponse.json(detail, { status: 200 });
+  }),
+
+  http.delete('*/api/v1/community/posts/:postId/answers/:answerId', ({ request, params }) => {
+    const { account, error } = requireStudent(request);
+    if (error) return error;
+    const post = getCommunityPostsStore().find((p) => p.id === String(params.postId));
+    if (!post) return problem(404, 'CONTENT_NOT_PUBLISHED', 'Post not found.');
+    const idx = post.answers.findIndex((a) => a.id === String(params.answerId));
+    if (idx === -1) return problem(404, 'CONTENT_NOT_PUBLISHED', 'Answer not found.');
+    if (post.answers[idx]!.authorId !== account.id) {
+      return problem(403, 'FORBIDDEN', 'Only the answer author can delete this answer.');
+    }
+    const [removed] = post.answers.splice(idx, 1);
+    if (removed && post.bestAnswerId === removed.id) {
+      post.bestAnswerId = null;
+    }
+    return new HttpResponse(null, { status: 204 });
+  }),
+
+  http.post('*/api/v1/community/posts/:postId/report', async ({ request, params }) => {
+    const { account, error } = requireStudent(request);
+    if (error) return error;
+    const post = getCommunityPostsStore().find((p) => p.id === String(params.postId));
+    if (!post) return problem(404, 'CONTENT_NOT_PUBLISHED', 'Post not found.');
+
+    const body = (await request.json()) as { reason?: string; answerId?: string };
+    const reason = (body.reason || '').trim();
+    if (reason.length < 3) {
+      return problem(400, 'VALIDATION_FAILED', 'Please provide a brief reason.');
+    }
+
+    const reports = post.reports ?? [];
+    reports.push({
+      id: nextMockId('rep'),
+      reporterId: account.id,
+      reason,
+      answerId: body.answerId,
+      createdAt: new Date().toISOString(),
+    });
+    post.reports = reports;
+    return HttpResponse.json({ reported: true }, { status: 201 });
   }),
 ];
 

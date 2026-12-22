@@ -2,6 +2,7 @@
   "nav": {
     "dashboard": "الرئيسية",
     "curriculum": "المنهج",
+    "glossary": "القاموس",
     "practice": "التدريب",
     "questionBank": "بنك الأسئلة",
     "quizzes": "الكويزات",
@@ -199,6 +200,7 @@
     "tapToFlip": "اضغط لقلب البطاقة",
     "termExampleLabel": "مثال",
     "termCounter": "{{current}} / {{total}}",
+    "openFullGlossary": "القاموس الكامل",
     "assessmentsHub": "بنك التدريب والامتحانات",
     "daysShort": ["س", "ح", "ن", "ث", "ر", "خ", "ج"]
   },
@@ -247,7 +249,24 @@
     "tutorSources": "المصادر:",
     "tutorChips": {
       "explainSimply": "اشرح ببساطة",
-      "giveExample": "ادّيني مثال"
+      "giveExample": "ادّيني مثال",
+      "socratic": "اسألني خطوة بخطوة"
+    },
+    "socraticModeOn": "وضع سقراطي مفعّل",
+    "socraticModeOff": "تفعيل الوضع السقراطي",
+    "bookmarkAdd": "احفظ الدرس",
+    "bookmarkSaved": "الدرس محفوظ",
+    "notesTitle": "ملاحظاتك الشخصية",
+    "notesPlaceholder": "اكتب ملاحظاتك أو نقاط مهمة للمراجعة في الدرس ده...",
+    "notesSavedHint": "بتتحفظ تلقائياً على جهازك.",
+    "glossaryTitle": "مصطلحات الدرس",
+    "openFullGlossary": "عرض القاموس الكامل",
+    "svg": {
+      "step": "الخطوة",
+      "traceNote": "ملاحظة التتبع",
+      "init": "البداية",
+      "insideLoop": "جوه الـ loop",
+      "stopsBefore": "بيقف قبل 4"
     },
     "videoTitle": "فيديو الشرح",
     "videoUnavailable": "رابط الفيديو ده مش متاح للعرض المباشر هنا.",
@@ -319,6 +338,9 @@
     "notAttempted": "لسه ما اتحلّش",
     "start": "ابدأ الكويز",
     "reviewLast": "آخر نتيجة",
+    "previousAttemptsTitle": "المحاولات السابقة",
+    "attemptLabel": "محاولة #{{num}}",
+    "viewResult": "عرض النتيجة",
     "empty": "مفيش كويزات في الوحدة دي."
   },
   "quizTake": {
@@ -522,10 +544,45 @@
       "noAnswersBody": "خليك أول واحد يساعد زميلك واكتب إجابة واضحة تحت.",
       "answerPostedToast": "تسلم! إجابتك اتبعتت بنجاح."
     },
+    "moderation": {
+      "editPost": "تعديل",
+      "deletePost": "حذف السؤال",
+      "deleteAnswer": "حذف الإجابة",
+      "report": "إبلاغ",
+      "reportedBadge": "تم الإبلاغ",
+      "editModalTitle": "تعديل سؤالك",
+      "saveChanges": "حفظ التعديلات",
+      "confirmDeletePostTitle": "متأكد تحذف سؤالك؟",
+      "confirmDeletePostDesc": "هيتشال السؤال بكل إجاباته ومينفعش ترجعه تاني.",
+      "confirmDeleteAnswerTitle": "متأكد تحذف إجابتك؟",
+      "confirmDeleteAnswerDesc": "هتتشال إجابتك من المناقشة نهائياً.",
+      "reportTitle": "الإبلاغ عن مخالفة",
+      "reportDesc": "وضّح سبب الإبلاغ عشان المشرفين يراجعوا المحتوى.",
+      "reportPlaceholder": "مثلاً: محتوى خارج المنهج أو غير لائق...",
+      "reportSubmit": "إرسال البلاغ",
+      "postUpdatedToast": "تم تعديل سؤالك بنجاح.",
+      "postDeletedToast": "تم حذف سؤالك.",
+      "answerDeletedToast": "تم حذف إجابتك.",
+      "reportedToast": "تم استلام بلاغك وهيتراجع قريباً."
+    },
     "validation": {
       "titleRequired": "اكتب عنوان واضح للسؤال (4 حروف على الأقل).",
       "contentRequired": "اشرح تفاصيل سؤالك (8 حروف على الأقل)."
     }
+  },
+  "glossary": {
+    "title": "قاموس المصطلحات",
+    "subtitle": "اتعلّم وراجع مصطلحات علوم الحاسب بالعربي والإنجليزي لكل دروس المنهج.",
+    "searchPlaceholder": "دوّر في المصطلحات أو التعريفات...",
+    "allLessons": "كل الدروس",
+    "viewModeLabel": "طريقة عرض القاموس",
+    "viewCards": "كروت قابلة للقلب",
+    "viewList": "قائمة",
+    "termsCount": "{{count}} مصطلح",
+    "tapToFlip": "دوس لقلب الكارت",
+    "openLesson": "افتح الدرس المرتبط",
+    "emptyTitle": "مفيش مصطلحات مطابقة",
+    "emptyDesc": "جرّب كلمة بحث تانية أو اختار كل الدروس."
   },
   "search": {
     "title": "ابحث في CodeBac",
@@ -552,6 +609,22 @@
       "Male": "ذكر",
       "Female": "أنثى"
     },
+    "avatarTitle": "اختر الأفاتار",
+    "avatarDesc": "الأفاتار بتاعك هيظهر في المجتمع ولوحة المتصدرين.",
+    "academicTitle": "بيانات الدراسة والمدرسة",
+    "academicDesc": "حدّث محافظتك ومدرستك والصف الدراسي عشان نخصصلك التجربة.",
+    "governorateLabel": "المحافظة",
+    "cityLabel": "المدينة / المركز",
+    "schoolLabel": "اسم المدرسة",
+    "gradeLabel": "الصف الدراسي",
+    "studyTypeLabel": "نظام الدراسة",
+    "selectGovernorate": "اختار المحافظة",
+    "selectCity": "اختار المدينة",
+    "selectGrade": "اختار الصف الدراسي",
+    "studyGeneral": "عام",
+    "studyAzhar": "أزهري",
+    "linkedParentUsed": "مربوط بولي أمر",
+    "linkedParentPending": "لسه ما اتربطش",
     "preferencesTitle": "العرض والخصوصية",
     "languageLabel": "اللغة",
     "themeLabel": "المظهر",

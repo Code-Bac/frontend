@@ -106,7 +106,19 @@
     "filterAll": "الكل",
     "filterUnread": "غير مقروء",
     "emptyAll": "مفيش إشعارات دلوقتي — كله تمام.",
-    "emptyUnread": "مفيش إشعارات جديدة غير مقروءة."
+    "emptyUnread": "مفيش إشعارات جديدة غير مقروءة.",
+    "viewAll": "عرض كل الإشعارات",
+    "pageTitle": "كل الإشعارات",
+    "pageSubtitle": "تابع تحديثات المنهج، الكويزات، المجتمع، والمراجعات في مكان واحد.",
+    "allCategories": "كل التصنيفات",
+    "categories": {
+      "curriculum": "المنهج",
+      "assessment": "التقييمات",
+      "community": "المجتمع",
+      "review": "المراجعة",
+      "parent": "ولي الأمر",
+      "system": "النظام"
+    }
   },
   "accountProfile": {
     "accountSection": "بيانات الحساب",

@@ -264,6 +264,13 @@ export interface AssessmentDetail {
   scorePolicy: ScorePolicy;
   locked: boolean;
   latestAttemptId?: string | null;
+  attemptsHistory?: Array<{
+    attemptId: string;
+    attemptNo: number;
+    score: number;
+    maxScore: number;
+    submittedAt: string;
+  }>;
   rules: string[];
 }
 
@@ -493,6 +500,7 @@ export interface CommunityPostSummary {
 export interface CommunityPostDetail extends CommunityPostSummary {
   content: string;
   bestAnswerId: string | null;
+  reportedByMe?: boolean;
   answers: CommunityAnswer[];
 }
 
@@ -522,17 +530,21 @@ export type PagedCommunityPosts = PaginatedResponse<CommunityPostSummary> & {
 };
 export type PagedQuestions = PaginatedResponse<QuestionBankItem>;
 export type PagedGlossaryTerms = PaginatedResponse<GlossaryTermDto>;
-export type ProfileUpdatePayload = Partial<
-  Pick<
-    UserSummary,
-    | 'fullName'
-    | 'gender'
-    | 'leaderboardOptIn'
-    | 'avatarKey'
-    | 'governorateId'
-    | 'cityId'
-    | 'schoolName'
-    | 'grade'
-    | 'studyType'
-  >
->;
+export type ProfileUpdatePayload = Omit<
+  Partial<
+    Pick<
+      UserSummary,
+      | 'fullName'
+      | 'gender'
+      | 'leaderboardOptIn'
+      | 'avatarKey'
+      | 'governorateId'
+      | 'cityId'
+      | 'schoolName'
+      | 'grade'
+    >
+  >,
+  never
+> & {
+  studyType?: 'General' | 'Azhar' | null;
+};

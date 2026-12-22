@@ -130,10 +130,12 @@ describe('Social Q&A Community Pages', () => {
     await user.click(within(firstCard).getByRole('button', { name: 'Save' }));
     await user.click(screen.getByRole('button', { name: /Saved/i }));
 
-    expect(
-      screen.getByText(/ليه اللوب بتاعة المضروب \(factorial\) بتطلع 24 بدل 120/),
-    ).toBeInTheDocument();
-    expect(screen.queryByText(/إمتى أستخدم HAVING بدل WHERE/)).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(
+        screen.getByText(/ليه اللوب بتاعة المضروب \(factorial\) بتطلع 24 بدل 120/),
+      ).toBeInTheDocument();
+      expect(screen.queryByText(/إمتى أستخدم HAVING بدل WHERE/)).not.toBeInTheDocument();
+    });
 
     // Switch to "Needs answer" filter -> shows unanswered CSS Flexbox question
     await user.click(screen.getByRole('button', { name: 'Needs answer' }));
@@ -218,5 +220,52 @@ describe('Social Q&A Community Pages', () => {
     expect(
       await screen.findByRole('heading', { name: 'How does HTTPS protect my login password?' }),
     ).toBeInTheDocument();
+  });
+
+  it('allows post author to edit and delete their post, and non-author to report a post', async () => {
+    const user = userEvent.setup();
+    // Create a fresh post owned by Youssef so we don't delete seed post-1
+    const { unmount } = renderCommunityRoute('/app/community/new');
+    await user.type(await screen.findByLabelText('Question title'), 'Temporary question to edit');
+    await user.type(
+      screen.getByLabelText('Details & what you tried'),
+      'Testing edit and delete flow safely.',
+    );
+    await user.click(screen.getByRole('button', { name: 'Post question' }));
+
+    expect(
+      await screen.findByRole('heading', { name: 'Temporary question to edit' }),
+    ).toBeInTheDocument();
+
+    // Edit post
+    await user.click(screen.getByRole('button', { name: /^edit$/i }));
+    const editDialog = await screen.findByRole('dialog');
+    const editTitleInput = within(editDialog).getByLabelText(/Question title/i);
+    await user.clear(editTitleInput);
+    await user.type(editTitleInput, 'Updated question title');
+    await user.click(within(editDialog).getByRole('button', { name: 'Save changes' }));
+    expect(
+      await screen.findByRole('heading', { name: 'Updated question title' }),
+    ).toBeInTheDocument();
+
+    // Delete post
+    await user.click(screen.getByRole('button', { name: /delete post/i }));
+    const delDialog = await screen.findByRole('dialog');
+    await user.click(within(delDialog).getByRole('button', { name: /delete post/i }));
+    expect(await screen.findByRole('heading', { name: 'Student Community' })).toBeInTheDocument();
+    unmount();
+
+    // Non-author (post-2 is owned by Salma) sees Report instead of Edit/Delete
+    renderCommunityRoute('/app/community/post-2');
+    await screen.findByText(/HAVING بدل WHERE/i);
+    expect(screen.queryByRole('button', { name: /^edit$/i })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /^report$/i }));
+    const repDialog = await screen.findByRole('dialog');
+    await user.type(
+      within(repDialog).getByLabelText(/report violation/i),
+      'Duplicate question posted twice.',
+    );
+    await user.click(within(repDialog).getByRole('button', { name: /submit report/i }));
+    expect(await screen.findByText('Reported')).toBeInTheDocument();
   });
 });

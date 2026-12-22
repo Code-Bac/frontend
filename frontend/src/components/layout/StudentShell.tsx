@@ -3,6 +3,7 @@ import {
   ArrowRight,
   Award,
   BarChart3,
+  BookMarked,
   BookOpen,
   ChevronDown,
   Code2,
@@ -46,6 +47,7 @@ function deriveBadgeLevel(totalPoints: number): BadgeLevel {
 const NAV_BEFORE_PRACTICE = [
   { to: '/app/dashboard', labelKey: 'nav.dashboard', icon: Home },
   { to: '/app/curriculum', labelKey: 'nav.curriculum', icon: BookOpen },
+  { to: '/app/glossary', labelKey: 'nav.glossary', icon: BookMarked },
 ] as const;
 
 const NAV_AFTER_PRACTICE = [

@@ -212,6 +212,14 @@ const CommunityPostDetailPage = lazy(() =>
 const ProfilePage = lazy(() =>
   import('../../features/student/pages/ProfilePage').then((m) => ({ default: m.ProfilePage })),
 );
+const GlossaryPage = lazy(() =>
+  import('../../features/student/pages/GlossaryPage').then((m) => ({ default: m.GlossaryPage })),
+);
+const NotificationsPage = lazy(() =>
+  import('../../features/notifications/pages/NotificationsPage').then((m) => ({
+    default: m.NotificationsPage,
+  })),
+);
 const FocusStudioPage = lazy(() =>
   import('../../features/student/pages/FocusStudioPage').then((m) => ({
     default: m.FocusStudioPage,
@@ -281,6 +289,10 @@ const appRouter = createBrowserRouter([
                 element: withSuspense(<CurriculumPage />),
               },
               {
+                path: 'glossary',
+                element: withSuspense(<GlossaryPage />),
+              },
+              {
                 path: 'lessons/:lessonId',
                 element: withSuspense(<LessonPage />),
               },
@@ -348,6 +360,10 @@ const appRouter = createBrowserRouter([
                 path: 'profile',
                 element: withSuspense(<ProfilePage />),
               },
+              {
+                path: 'notifications',
+                element: withSuspense(<NotificationsPage />),
+              },
             ],
           },
         ],
@@ -402,6 +418,10 @@ const appRouter = createBrowserRouter([
                 path: 'profile',
                 element: withSuspense(<AdminProfilePage />),
               },
+              {
+                path: 'notifications',
+                element: withSuspense(<NotificationsPage />),
+              },
             ],
           },
         ],
@@ -416,6 +436,7 @@ const appRouter = createBrowserRouter([
             children: [
               { index: true, element: withSuspense(<ParentDashboardPage />) },
               { path: 'profile', element: withSuspense(<ParentProfilePage />) },
+              { path: 'notifications', element: withSuspense(<NotificationsPage />) },
             ],
           },
         ],
@@ -433,6 +454,7 @@ const appRouter = createBrowserRouter([
                 element: withSuspense(<ReviewerRevisionDetailPage />),
               },
               { path: 'profile', element: withSuspense(<ReviewerProfilePage />) },
+              { path: 'notifications', element: withSuspense(<NotificationsPage />) },
             ],
           },
         ],
