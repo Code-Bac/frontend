@@ -444,7 +444,7 @@ export function DashboardPage() {
         </div>
       </section>
 
-      {/* ZONE B: Interactive Curriculum Journey Strip + Inspector Dock */}
+      {/* ZONE B: Interactive Horizontal Expanding Curriculum Journey Accordion */}
       <DashboardCurriculumJourney highlightLessonId={overview.lastOpenedLesson?.lessonId} />
 
       {/* ZONE C: Weak Topics & Recommendations + Mini Leaderboard + 3D Flip Term Card */}

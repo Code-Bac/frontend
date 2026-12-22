@@ -769,16 +769,34 @@ html[dir='rtl'] {
   }
 }
 
-.journey-node {
-  transition:
-    transform 0.25s var(--ease-spring),
-    box-shadow 0.25s var(--ease-smooth),
-    border-color 0.2s ease,
-    background-color 0.2s ease;
+@keyframes journeyContentFadeIn {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
 }
 
-.journey-node:hover {
-  transform: translateY(-3px);
+.journey-accordion-item {
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .journey-accordion-item {
+    transition:
+      flex-grow 0.5s var(--ease-smooth),
+      background-color 0.28s ease,
+      border-color 0.28s ease,
+      box-shadow 0.28s ease;
+  }
+
+  .journey-panel-content {
+    animation: journeyContentFadeIn 0.34s var(--ease-smooth) both;
+  }
 }
 
 .perspective-900 {
