@@ -34,6 +34,22 @@ export function addParentStudentLink(parentId: string, studentId: string): void 
   }
 }
 
+export function removeParentStudentLink(parentId: string, studentId: string): boolean {
+  ensureInitialized();
+  const list = parentStudentLinks.get(parentId) ?? [];
+  if (!list.includes(studentId)) {
+    return false;
+  }
+  parentStudentLinks.set(
+    parentId,
+    list.filter((id) => id !== studentId),
+  );
+  const store = getOrCreateStudentStore(studentId);
+  store.linkingCode.used = false;
+  store.linkingCode.linkedParentName = null;
+  return true;
+}
+
 export function redeemStudentLinkingCode(params: {
   rawCode: string;
   parentId: string;

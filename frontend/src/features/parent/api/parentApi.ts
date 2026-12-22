@@ -12,4 +12,9 @@ export const parentApi = {
       method: 'POST',
       body: { linkingCode },
     }),
+
+  unlinkStudent: (studentId: string) =>
+    apiRequest<void>(`/parent/students/${encodeURIComponent(studentId)}`, {
+      method: 'DELETE',
+    }),
 };

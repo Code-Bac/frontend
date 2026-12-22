@@ -1,11 +1,28 @@
 import { http, HttpResponse } from 'msw';
 import type {
+  ReviewerDecisionHistoryItem,
   ReviewerRevisionDetail,
   ReviewerRevisionQueueItem,
   RevisionDiffEntry,
 } from '../../features/reviewer/types';
 import { appendAuditLog, getAdminStore, resolveParentTitle } from '../data/adminData';
 import { getMockAccountFromRequest } from './auth';
+
+function findNextPendingRevisionId(
+  s: ReturnType<typeof getAdminStore>,
+  excludeRevisionId?: string,
+): string | null {
+  return (
+    Array.from(s.revisions.values())
+      .filter((r) => {
+        if (r.status !== 'PendingReview') return false;
+        if (excludeRevisionId && r.revisionId === excludeRevisionId) return false;
+        const content = s.content.find((c) => c.id === r.contentId);
+        return !content?.isDeleted;
+      })
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0]?.revisionId ?? null
+  );
+}
 
 function requireReviewer(request: Request) {
   const account = getMockAccountFromRequest(request);
@@ -96,13 +113,26 @@ export const reviewerHandlers = [
       changesRequested: allRevisions.filter((r) => r.status === 'ChangesRequested').length,
       published: allRevisions.filter((r) => r.status === 'Published').length,
     };
-    const nextPendingRevisionId =
-      allRevisions
-        .filter((r) => r.status === 'PendingReview')
-        .sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0]?.revisionId ?? null;
+    const nextPendingRevisionId = findNextPendingRevisionId(s);
+
+    const nowMs = Date.now();
+    const dayMs = 86400000;
+    const reviewLogs = s.auditLogs.filter(
+      (l) => l.action === 'APPROVE_REVISION' || l.action === 'REQUEST_CHANGES',
+    );
+    const reviewedToday = reviewLogs.filter((l) => nowMs - Date.parse(l.loggedAt) <= dayMs).length;
+    const reviewedThisWeek = Math.max(
+      reviewLogs.filter((l) => nowMs - Date.parse(l.loggedAt) <= dayMs * 7).length,
+      allRevisions.filter((r) => r.status === 'ChangesRequested' && r.reviewedAt).length,
+    );
 
     let filtered = allRevisions.filter((r) => r.status !== 'Deleted');
-    if (statusFilter !== 'All') {
+    if (statusFilter === 'Reviewed') {
+      filtered = filtered.filter(
+        (r) =>
+          (r.status === 'Published' || r.status === 'ChangesRequested') && Boolean(r.reviewedAt),
+      );
+    } else if (statusFilter !== 'All') {
       filtered = filtered.filter((r) => r.status === statusFilter);
     }
     if (typeFilter && typeFilter !== 'All') {
@@ -114,11 +144,19 @@ export const reviewerHandlers = [
           r.title.toLowerCase().includes(search) ||
           (r.titleAr || '').toLowerCase().includes(search) ||
           r.parentTitle.toLowerCase().includes(search) ||
-          (r.parentTitleAr || '').toLowerCase().includes(search),
+          (r.parentTitleAr || '').toLowerCase().includes(search) ||
+          (r.reviewerFeedback || '').toLowerCase().includes(search) ||
+          (r.reviewerFeedbackAr || '').toLowerCase().includes(search),
       );
     }
 
-    filtered.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    if (statusFilter === 'Reviewed') {
+      filtered.sort((a, b) =>
+        (b.reviewedAt ?? b.createdAt).localeCompare(a.reviewedAt ?? a.createdAt),
+      );
+    } else {
+      filtered.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    }
 
     const start = (page - 1) * pageSize;
     return HttpResponse.json(
@@ -128,6 +166,7 @@ export const reviewerHandlers = [
         pageSize,
         totalCount: filtered.length,
         counts,
+        stats: { reviewedToday, reviewedThisWeek },
         nextPendingRevisionId,
       },
       { status: 200 },
@@ -179,6 +218,22 @@ export const reviewerHandlers = [
       };
     });
 
+    const relatedRevs = rev.contentId
+      ? Array.from(s.revisions.values()).filter((other) => other.contentId === rev.contentId)
+      : [rev];
+    const decisionHistory: ReviewerDecisionHistoryItem[] = relatedRevs
+      .sort((a, b) => b.revisionNumber - a.revisionNumber)
+      .map((other) => ({
+        revisionId: other.revisionId,
+        revisionNumber: other.revisionNumber,
+        status: other.status,
+        reviewerName: other.reviewedAt ? 'Tarek El-Masry' : null,
+        feedback: other.reviewerFeedback,
+        feedbackAr: other.reviewerFeedbackAr ?? null,
+        createdAt: other.createdAt,
+        reviewedAt: other.reviewedAt,
+      }));
+
     const detail: ReviewerRevisionDetail = {
       revisionId: rev.revisionId,
       contentType: rev.contentType,
@@ -198,6 +253,8 @@ export const reviewerHandlers = [
       contentData: rev.contentData,
       publishedData,
       diffFields,
+      nextPendingRevisionId: findNextPendingRevisionId(s, rev.revisionId),
+      decisionHistory,
     };
 
     return HttpResponse.json(detail, { status: 200 });
@@ -268,6 +325,7 @@ export const reviewerHandlers = [
         createdAt: rev.createdAt,
         reviewedAt: rev.reviewedAt,
         reviewerFeedback: rev.reviewerFeedback,
+        nextPendingRevisionId: findNextPendingRevisionId(s, rev.revisionId),
       },
       { status: 200 },
     );
@@ -348,6 +406,7 @@ export const reviewerHandlers = [
           createdAt: rev.createdAt,
           reviewedAt: rev.reviewedAt,
           reviewerFeedback: rev.reviewerFeedback,
+          nextPendingRevisionId: findNextPendingRevisionId(s, rev.revisionId),
         },
         { status: 200 },
       );

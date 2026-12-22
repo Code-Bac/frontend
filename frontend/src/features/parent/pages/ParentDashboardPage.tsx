@@ -4,21 +4,25 @@ import {
   Award,
   BookOpenCheck,
   CheckCircle2,
+  Code2,
+  FileBarChart2,
   Flame,
   KeyRound,
   Lock,
   Plus,
   TrendingUp,
   Trophy,
+  UserMinus,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useToast } from '../../../app/providers/ToastProvider';
 import {
   Button,
   Card,
   Chip,
   ClayAvatar,
+  ConfirmModal,
   EmptyState,
   ErrorState,
   Input,
@@ -29,9 +33,10 @@ import {
   type ChipVariant,
   type TableColumn,
 } from '../../../components/ui';
+import { buttonClasses } from '../../../components/ui/buttonStyles';
 import { getApiErrorMessage } from '../../../lib/api/errorMessages';
 import { cn } from '../../../lib/utils/cn';
-import { formatDate, pickLocalized } from '../../../lib/utils/format';
+import { formatDate, formatDateTime, pickLocalized } from '../../../lib/utils/format';
 import { BadgeChip } from '../../student/components/StudentStatusChips';
 import {
   MasteryRingSvg,
@@ -43,8 +48,9 @@ import {
   useLinkStudentMutation,
   useParentStudentDashboardQuery,
   useParentStudentsQuery,
+  useUnlinkStudentMutation,
 } from '../hooks/useParentQueries';
-import type { ParentAssessmentScoreItem } from '../types';
+import type { LinkedStudentSummary, ParentAssessmentScoreItem } from '../types';
 
 const HEALTH_META = {
   excellent: {
@@ -79,15 +85,36 @@ export function ParentDashboardPage() {
 
   const dashboardQuery = useParentStudentDashboardQuery(activeStudentId);
   const linkMutation = useLinkStudentMutation();
+  const unlinkMutation = useUnlinkStudentMutation();
 
   const [manualLinkModalOpen, setManualLinkModalOpen] = useState(false);
   const linkModalOpen = manualLinkModalOpen || urlOpenLink;
 
+  const [unlinkTarget, setUnlinkTarget] = useState<LinkedStudentSummary | null>(null);
   const [linkingCode, setLinkingCode] = useState('');
   const [linkError, setLinkError] = useState<string | null>(null);
   const [subjectFilter, setSubjectFilter] = useState<string>('ALL');
   const [assessmentFilter, setAssessmentFilter] = useState<'all' | 'quiz' | 'mockExam'>('all');
   const tabListRef = useRef<HTMLDivElement>(null);
+
+  const handleConfirmUnlink = async () => {
+    if (!unlinkTarget) return;
+    try {
+      await unlinkMutation.mutateAsync(unlinkTarget.studentId);
+      pushToast({
+        tone: 'success',
+        title: t('dashboard.unlinkedToast', { name: unlinkTarget.fullName }),
+      });
+      setUnlinkTarget(null);
+      const next = new URLSearchParams(searchParams);
+      if (next.get('student') === unlinkTarget.studentId) {
+        next.delete('student');
+        setSearchParams(next, { replace: true });
+      }
+    } catch (err) {
+      pushToast({ tone: 'danger', title: getApiErrorMessage(err) });
+    }
+  };
 
   const selectStudent = (studentId: string) => {
     setSubjectFilter('ALL');
@@ -341,16 +368,27 @@ export function ParentDashboardPage() {
           <p className="text-sm text-[var(--text-secondary)]">{t('dashboard.subtitle')}</p>
         </div>
 
-        <Button
-          variant="secondary"
-          leftIcon={<Plus className="h-4 w-4" aria-hidden="true" />}
-          onClick={() => {
-            setLinkError(null);
-            setManualLinkModalOpen(true);
-          }}
-        >
-          {t('dashboard.linkStudentBtn')}
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          {activeStudentId && (
+            <Link
+              to={`/parent/reports?student=${encodeURIComponent(activeStudentId)}`}
+              className={buttonClasses({ variant: 'outline', size: 'md' })}
+            >
+              <FileBarChart2 className="h-4 w-4" aria-hidden="true" />
+              <span>{t('dashboard.weeklyReportBtn')}</span>
+            </Link>
+          )}
+          <Button
+            variant="secondary"
+            leftIcon={<Plus className="h-4 w-4" aria-hidden="true" />}
+            onClick={() => {
+              setLinkError(null);
+              setManualLinkModalOpen(true);
+            }}
+          >
+            {t('dashboard.linkStudentBtn')}
+          </Button>
+        </div>
       </div>
 
       {/* Read-Only & Privacy Notice Banner (Section 16.3) */}
@@ -448,9 +486,26 @@ export function ParentDashboardPage() {
                     <p className="text-xs opacity-90">
                       {t(`dashboard.health.${derived.health}Desc`)}
                     </p>
+                    {d.lastActiveAt && (
+                      <p className="text-[11px] font-bold opacity-80 tabular-nums">
+                        {t('dashboard.lastActive', {
+                          date: formatDateTime(d.lastActiveAt, i18n.language),
+                        })}
+                      </p>
+                    )}
                   </div>
                 </div>
-                <BadgeChip level={d.badgeLevel} />
+                <div className="flex flex-wrap items-center gap-2">
+                  <BadgeChip level={d.badgeLevel} />
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    leftIcon={<UserMinus className="h-3.5 w-3.5" aria-hidden="true" />}
+                    onClick={() => setUnlinkTarget(d.student)}
+                  >
+                    {t('dashboard.unlinkBtn')}
+                  </Button>
+                </div>
               </div>
 
               {/* Zone 2: KPI Cards */}
@@ -768,9 +823,114 @@ export function ParentDashboardPage() {
                   )}
                 </Card>
               </div>
+
+              {/* Zone 5: Completed Lessons & Privacy-Safe Exercise Status (Section 5.12 & 16.3) */}
+              {(d.completedLessons || d.exerciseProgress) && (
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                  <Card padding="lg" className="space-y-4">
+                    <div className="flex items-center gap-2">
+                      <BookOpenCheck
+                        className="h-4 w-4 text-[var(--brand-teal)]"
+                        aria-hidden="true"
+                      />
+                      <h2 className="text-lg font-extrabold text-[var(--text)]">
+                        {t('dashboard.activity.completedLessonsTitle')}
+                      </h2>
+                    </div>
+
+                    {!d.completedLessons || d.completedLessons.length === 0 ? (
+                      <p className="text-sm text-[var(--text-muted)]">
+                        {t('dashboard.activity.completedLessonsEmpty')}
+                      </p>
+                    ) : (
+                      <div className="space-y-2.5">
+                        {d.completedLessons.map((lesson) => (
+                          <div
+                            key={lesson.lessonId}
+                            className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3.5 py-2.5"
+                          >
+                            <div className="min-w-0 space-y-0.5">
+                              <div className="text-sm font-bold text-[var(--text)] truncate">
+                                {pickLocalized(
+                                  lesson.lessonTitle,
+                                  lesson.lessonTitleAr,
+                                  i18n.language,
+                                )}
+                              </div>
+                              <div className="text-[11px] text-[var(--text-muted)] truncate">
+                                {pickLocalized(lesson.unitTitle, lesson.unitTitleAr, i18n.language)}
+                              </div>
+                            </div>
+                            <span className="shrink-0 text-[11px] tabular-nums text-[var(--text-muted)]">
+                              {formatDate(lesson.completedAt, i18n.language)}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </Card>
+
+                  <Card padding="lg" className="space-y-4">
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        <Code2 className="h-4 w-4 text-[var(--brand-teal)]" aria-hidden="true" />
+                        <h2 className="text-lg font-extrabold text-[var(--text)]">
+                          {t('dashboard.activity.exercisesTitle')}
+                        </h2>
+                      </div>
+                      <p className="text-xs text-[var(--text-muted)]">
+                        {t('dashboard.activity.exercisesPrivacyHint')}
+                      </p>
+                    </div>
+
+                    <div className="space-y-2.5">
+                      {(d.exerciseProgress ?? []).map((ex) => {
+                        const statusVariant: ChipVariant =
+                          ex.status === 'Solved'
+                            ? 'success'
+                            : ex.status === 'Attempted'
+                              ? 'butter'
+                              : 'neutral';
+                        return (
+                          <div
+                            key={ex.exerciseId}
+                            className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3.5 py-2.5"
+                          >
+                            <div className="min-w-0 space-y-0.5">
+                              <div className="text-sm font-bold text-[var(--text)] truncate">
+                                {pickLocalized(ex.title, ex.titleAr, i18n.language)}
+                              </div>
+                              <div className="text-[11px] text-[var(--text-muted)] truncate">
+                                {pickLocalized(ex.lessonTitle, ex.lessonTitleAr, i18n.language)}
+                              </div>
+                            </div>
+                            <Chip variant={statusVariant} size="sm">
+                              {t(`dashboard.activity.exerciseStatuses.${ex.status}`)}
+                            </Chip>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </Card>
+                </div>
+              )}
             </div>
           )}
         </>
+      )}
+
+      {/* Unlink Student Confirmation Modal */}
+      {unlinkTarget && (
+        <ConfirmModal
+          open={Boolean(unlinkTarget)}
+          onClose={() => setUnlinkTarget(null)}
+          loading={unlinkMutation.isPending}
+          tone="danger"
+          title={t('dashboard.unlinkConfirmTitle', { name: unlinkTarget.fullName })}
+          description={t('dashboard.unlinkConfirmDesc')}
+          confirmLabel={t('dashboard.unlinkBtn')}
+          onConfirm={() => void handleConfirmUnlink()}
+        />
       )}
 
       {/* Link Additional Student Modal */}

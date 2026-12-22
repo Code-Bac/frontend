@@ -32,3 +32,13 @@ export function useLinkStudentMutation() {
     },
   });
 }
+
+export function useUnlinkStudentMutation() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (studentId: string) => parentApi.unlinkStudent(studentId),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: parentKeys.all });
+    },
+  });
+}

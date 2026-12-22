@@ -1,9 +1,10 @@
-import { lazy, Suspense, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
+  ArrowRight,
   CheckCircle2,
   Code2,
-  Eye,
+  History,
   Info,
   MessageSquareWarning,
   Plus,
@@ -14,29 +15,28 @@ import { useToast } from '../../../app/providers/ToastProvider';
 import {
   Button,
   Card,
+  Checkbox,
   Chip,
   ConfirmModal,
   ErrorState,
   Skeleton,
   Textarea,
 } from '../../../components/ui';
+import { buttonClasses } from '../../../components/ui/buttonStyles';
 import { ApiError } from '../../../lib/api/types';
 import { getApiErrorMessage } from '../../../lib/api/errorMessages';
 import { useUnsavedChangesGuard } from '../../../hooks/useUnsavedChangesGuard';
 import { cn } from '../../../lib/utils/cn';
 import { formatDateTime, pickLocalized } from '../../../lib/utils/format';
 import { RevisionStatusChip } from '../../admin/components/AdminStatusChip';
-import { isRecord, RevisionDiffValue } from '../components/RevisionDiffValue';
+import { RevisionDiffValue } from '../components/RevisionDiffValue';
+import { StudentContentPreview } from '../components/StudentContentPreview';
 import {
   useApproveRevisionMutation,
   useRequestChangesMutation,
   useReviewerRevisionQuery,
 } from '../hooks/useReviewerQueries';
 import type { ReviewerRevisionDetail } from '../types';
-
-const LazyMarkdownContent = lazy(() =>
-  import('../../../components/ui/MarkdownContent').then((m) => ({ default: m.MarkdownContent })),
-);
 
 const QUICK_REASON_KEYS = ['syllabus', 'arabicTone', 'codeTests', 'explanation'] as const;
 
@@ -60,6 +60,8 @@ function RevisionDetailInner({
   const [approveOpen, setApproveOpen] = useState(false);
   const [showJson, setShowJson] = useState(false);
   const [changedOnly, setChangedOnly] = useState(false);
+  const [openNextAfterDecision, setOpenNextAfterDecision] = useState(false);
+  const commentRef = useRef<HTMLTextAreaElement>(null);
 
   const { changedCount, visibleDiffFields } = useMemo(() => {
     const changed = rev.diffFields.filter((entry) => entry.changed).length;
@@ -77,14 +79,51 @@ function RevisionDetailInner({
       !approveMutation.isPending &&
       !requestChangesMutation.isPending,
   );
-  const markdownValue = useMemo(() => {
-    if (!isRecord(rev.contentData)) return null;
-    const content = rev.contentData.content;
-    if (typeof content === 'string' && content.trim()) return content;
-    const description = rev.contentData.description;
-    if (typeof description === 'string' && description.trim()) return description;
-    return null;
-  }, [rev.contentData]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (
+        e.ctrlKey ||
+        e.metaKey ||
+        e.altKey ||
+        approveOpen ||
+        guard.isBlocked ||
+        Boolean(document.querySelector('[role="dialog"]'))
+      ) {
+        return;
+      }
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target?.isContentEditable) {
+        return;
+      }
+      const key = e.key.toLowerCase();
+      if (key === 'a' && isPending) {
+        e.preventDefault();
+        setApproveOpen(true);
+      } else if (key === 'r' && isPending) {
+        e.preventDefault();
+        commentRef.current?.focus();
+      } else if (key === 'j' && rev.nextPendingRevisionId) {
+        e.preventDefault();
+        navigate(`/reviewer/revisions/${rev.nextPendingRevisionId}`);
+      } else if (key === 'k') {
+        e.preventDefault();
+        navigate('/reviewer');
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [approveOpen, guard.isBlocked, isPending, navigate, rev.nextPendingRevisionId]);
+
+  const navigateAfterDecision = (serverNextId?: string | null) => {
+    const targetNext = serverNextId !== undefined ? serverNextId : rev.nextPendingRevisionId;
+    if (openNextAfterDecision && targetNext) {
+      navigate(`/reviewer/revisions/${targetNext}`);
+    } else {
+      navigate('/reviewer');
+    }
+  };
 
   const handleAppendQuickReason = (reasonKey: (typeof QUICK_REASON_KEYS)[number]) => {
     const template = t(`detail.quickReasonTemplates.${reasonKey}`);
@@ -98,11 +137,11 @@ function RevisionDetailInner({
 
   const handleApprove = async () => {
     try {
-      await approveMutation.mutateAsync();
+      const res = await approveMutation.mutateAsync();
       guard.allowNextNavigation();
       setApproveOpen(false);
       pushToast({ tone: 'success', title: t('detail.approvedToast') });
-      navigate('/reviewer');
+      navigateAfterDecision(res.nextPendingRevisionId);
     } catch (err) {
       setApproveOpen(false);
       if (err instanceof ApiError && err.code === 'REVISION_NOT_PENDING') {
@@ -120,10 +159,10 @@ function RevisionDetailInner({
     }
     setCommentError(undefined);
     try {
-      await requestChangesMutation.mutateAsync(comment.trim());
+      const res = await requestChangesMutation.mutateAsync(comment.trim());
       guard.allowNextNavigation();
       pushToast({ tone: 'success', title: t('detail.changesRequestedToast') });
-      navigate('/reviewer');
+      navigateAfterDecision(res.nextPendingRevisionId);
     } catch (err) {
       pushToast({ tone: 'danger', title: getApiErrorMessage(err) });
     }
@@ -167,6 +206,15 @@ function RevisionDetailInner({
             {rev.isNewContent ? t('detail.newContentBadge') : t('detail.updateContentBadge')}
           </Chip>
           <RevisionStatusChip status={rev.status} />
+          {rev.nextPendingRevisionId && (
+            <Link
+              to={`/reviewer/revisions/${rev.nextPendingRevisionId}`}
+              className={buttonClasses({ variant: 'outline', size: 'sm' })}
+            >
+              <span>{t('detail.nextPendingLink')}</span>
+              <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
+            </Link>
+          )}
         </div>
       </div>
 
@@ -291,17 +339,7 @@ function RevisionDetailInner({
           </div>
         )}
 
-        {markdownValue && (
-          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-4 space-y-2">
-            <div className="flex items-center gap-1.5 text-xs font-extrabold text-[var(--text-muted)]">
-              <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{t('detail.markdownPreview')}</span>
-            </div>
-            <Suspense fallback={<Skeleton className="h-24 w-full" />}>
-              <LazyMarkdownContent content={markdownValue} />
-            </Suspense>
-          </div>
-        )}
+        <StudentContentPreview contentType={rev.contentType} contentData={rev.contentData} />
 
         <div>
           <Button
@@ -361,6 +399,7 @@ function RevisionDetailInner({
             </div>
 
             <Textarea
+              ref={commentRef}
               label={t('detail.commentLabel')}
               placeholder={t('detail.commentPlaceholder')}
               rows={3}
@@ -372,29 +411,156 @@ function RevisionDetailInner({
               }}
             />
 
-            <div className="sticky bottom-3 z-20 flex flex-wrap items-center justify-end gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)]/95 p-3 shadow-bento backdrop-blur-sm">
-              <Button
-                type="submit"
-                variant="secondary"
-                disabled={approveMutation.isPending}
-                loading={requestChangesMutation.isPending}
-                leftIcon={<MessageSquareWarning className="h-4 w-4" aria-hidden="true" />}
-              >
-                {t('detail.requestChangesBtn')}
-              </Button>
-              <Button
-                type="button"
-                disabled={requestChangesMutation.isPending}
-                onClick={() => setApproveOpen(true)}
-                loading={approveMutation.isPending}
-                leftIcon={<CheckCircle2 className="h-4 w-4" aria-hidden="true" />}
-              >
-                {t('detail.approveBtn')}
-              </Button>
+            <div className="sticky bottom-3 z-20 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)]/95 p-3 shadow-bento backdrop-blur-sm">
+              <div>
+                {rev.nextPendingRevisionId && (
+                  <Checkbox
+                    checked={openNextAfterDecision}
+                    onChange={(e) => setOpenNextAfterDecision(e.target.checked)}
+                    label={t('detail.openNextCheckbox')}
+                  />
+                )}
+              </div>
+              <div className="flex flex-wrap items-center gap-3">
+                <Button
+                  type="submit"
+                  variant="secondary"
+                  disabled={approveMutation.isPending}
+                  loading={requestChangesMutation.isPending}
+                  leftIcon={<MessageSquareWarning className="h-4 w-4" aria-hidden="true" />}
+                >
+                  {t('detail.requestChangesBtn')}
+                </Button>
+                <Button
+                  type="button"
+                  disabled={requestChangesMutation.isPending}
+                  onClick={() => setApproveOpen(true)}
+                  loading={approveMutation.isPending}
+                  leftIcon={<CheckCircle2 className="h-4 w-4" aria-hidden="true" />}
+                >
+                  {t('detail.approveBtn')}
+                </Button>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 text-[11px] text-[var(--text-muted)]">
+              <span className="font-bold">{t('detail.shortcutsHint')}</span>
+              {isPending && (
+                <>
+                  <span className="inline-flex items-center gap-1">
+                    <kbd
+                      dir="ltr"
+                      className="rounded-md border border-[var(--border)] bg-[var(--surface-subtle)] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[var(--text)]"
+                    >
+                      A
+                    </kbd>
+                    <span>{t('detail.shortcutApprove')}</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <kbd
+                      dir="ltr"
+                      className="rounded-md border border-[var(--border)] bg-[var(--surface-subtle)] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[var(--text)]"
+                    >
+                      R
+                    </kbd>
+                    <span>{t('detail.shortcutRequest')}</span>
+                  </span>
+                </>
+              )}
+              {rev.nextPendingRevisionId && (
+                <span className="inline-flex items-center gap-1">
+                  <kbd
+                    dir="ltr"
+                    className="rounded-md border border-[var(--border)] bg-[var(--surface-subtle)] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[var(--text)]"
+                  >
+                    J
+                  </kbd>
+                  <span>{t('detail.shortcutNext')}</span>
+                </span>
+              )}
+              <span className="inline-flex items-center gap-1">
+                <kbd
+                  dir="ltr"
+                  className="rounded-md border border-[var(--border)] bg-[var(--surface-subtle)] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[var(--text)]"
+                >
+                  K
+                </kbd>
+                <span>{t('detail.shortcutQueue')}</span>
+              </span>
             </div>
           </form>
         )}
       </Card>
+
+      {/* Decision & Revision History */}
+      {rev.decisionHistory && rev.decisionHistory.length > 0 && (
+        <Card padding="lg" className="space-y-4">
+          <div className="flex items-center gap-2">
+            <History className="h-4 w-4 text-[var(--brand-teal)]" aria-hidden="true" />
+            <h2 className="text-lg font-extrabold text-[var(--text)]">
+              {t('detail.history.title')}
+            </h2>
+          </div>
+
+          <div className="space-y-2.5">
+            {rev.decisionHistory.map((item) => {
+              const itemFb = item.feedback
+                ? pickLocalized(item.feedback, item.feedbackAr ?? undefined, i18n.language)
+                : null;
+              const isCurrent = item.revisionId === rev.revisionId;
+              return (
+                <div
+                  key={item.revisionId}
+                  className={cn(
+                    'rounded-2xl border p-3.5 space-y-1.5',
+                    isCurrent
+                      ? 'border-[var(--brand-teal)] bg-[var(--ice-halo-surface)]/40'
+                      : 'border-[var(--border-subtle)] bg-[var(--surface-subtle)]',
+                  )}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Chip variant="ice" size="sm">
+                        <span className="font-mono" dir="ltr">
+                          #{item.revisionNumber}
+                        </span>
+                      </Chip>
+                      <RevisionStatusChip status={item.status} />
+                      {isCurrent && (
+                        <Chip variant="teal" size="sm">
+                          {t('detail.history.currentBadge')}
+                        </Chip>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-[11px] tabular-nums text-[var(--text-muted)]">
+                        {formatDateTime(item.reviewedAt ?? item.createdAt, i18n.language)}
+                      </span>
+                      {!isCurrent && (
+                        <Link
+                          to={`/reviewer/revisions/${item.revisionId}`}
+                          className="text-xs font-bold text-[var(--brand-teal)] hover:underline"
+                        >
+                          {t('detail.history.inspectRevision')}
+                        </Link>
+                      )}
+                    </div>
+                  </div>
+                  <p className="text-xs text-[var(--text-secondary)]">
+                    {itemFb
+                      ? itemFb
+                      : item.status === 'PendingReview'
+                        ? t('detail.history.pendingReviewNote')
+                        : item.reviewerName
+                          ? t('detail.history.reviewedBy', { name: item.reviewerName })
+                          : t('history.noFeedback')}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        </Card>
+      )}
 
       <ConfirmModal
         open={approveOpen}

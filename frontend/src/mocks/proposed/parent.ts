@@ -1,5 +1,5 @@
 import { http, HttpResponse } from 'msw';
-import { redeemStudentLinkingCode } from '../data/parentData';
+import { redeemStudentLinkingCode, removeParentStudentLink } from '../data/parentData';
 import { getMockAccounts } from '../handlers/auth';
 import { buildLinkedStudentSummary, requireParent } from '../handlers/parent';
 
@@ -40,5 +40,26 @@ export const parentProposedHandlers = [
     }
 
     return HttpResponse.json(buildLinkedStudentSummary(redeemed.student), { status: 200 });
+  }),
+
+  // Phase 4: Unlink student from Parent account
+  http.delete('*/api/v1/parent/students/:studentId', ({ request, params }) => {
+    const { account, error } = requireParent(request);
+    if (error) return error;
+
+    const studentId = String(params.studentId);
+    const removed = removeParentStudentLink(account.id, studentId);
+    if (!removed) {
+      return HttpResponse.json(
+        {
+          status: 404,
+          code: 'UNKNOWN_ERROR',
+          detail: 'Student is not linked to this Parent account.',
+        },
+        { status: 404 },
+      );
+    }
+
+    return new HttpResponse(null, { status: 204 });
   }),
 ];

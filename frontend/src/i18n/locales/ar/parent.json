@@ -8,6 +8,7 @@
   },
   "nav": {
     "dashboard": "تقدم الطالب",
+    "reports": "التقرير الأسبوعي",
     "profile": "حسابي",
     "logout": "تسجيل خروج"
   },
@@ -74,7 +75,44 @@
     "weakTopicsEmpty": "مفيش نقط ضعف متسجلة دلوقتي — أداء ممتاز!",
     "targetHint": "هدف الإتقان 75% — محتاج يرفع {{gap}}% في الدرس ده",
     "accuracy": "دقة {{percent}}%",
-    "pointsShort": "{{count}} نقطة"
+    "pointsShort": "{{count}} نقطة",
+    "weeklyReportBtn": "التقرير الأسبوعي",
+    "lastActive": "آخر نشاط: {{date}}",
+    "unlinkBtn": "فك الربط",
+    "unlinkConfirmTitle": "فك ربط {{name}}؟",
+    "unlinkConfirmDesc": "الحساب هيخرج من متابعتك ومش هتقدر تشوف تقدمه غير لو ربطته تاني بكود جديد.",
+    "unlinkedToast": "تم فك ربط حساب {{name}} من حسابك.",
+    "activity": {
+      "completedLessonsTitle": "الدروس اللي خلصها",
+      "completedLessonsEmpty": "لسه مفيش دروس مكتملة متسجلة.",
+      "exercisesTitle": "حالة تمارين البرمجة",
+      "exercisesPrivacyHint": "للحفاظ على الخصوصية، بتظهر حالة التمرين فقط من غير عرض الكود اللي كتبه الطالب.",
+      "exerciseStatuses": {
+        "Solved": "محلول",
+        "Attempted": "جاري المحاولة",
+        "NotStarted": "لسه ما بدأش"
+      }
+    }
+  },
+  "reports": {
+    "title": "التقرير الأسبوعي للطالب",
+    "subtitle": "ملخص منظم ومجهز للطباعة عشان تتابع تطور مستوى ابنك أو بنتك مقارنة بالأسبوع اللي فات.",
+    "printBtn": "طباعة / حفظ PDF",
+    "periodLabel": "الفترة: {{start}} — {{end}}",
+    "generatedOn": "تاريخ التقرير: {{date}}",
+    "comparisonTitle": "مقارنة بالأسبوع اللي فات",
+    "thisWeek": "الأسبوع ده",
+    "prevWeek": "الأسبوع اللي فات",
+    "lessonsCompleted": "دروس مكتملة",
+    "pointsEarned": "نقاط مكتسبة",
+    "assessmentsTaken": "التقييمات المسلمة",
+    "avgScore": "متوسط الدرجات",
+    "unitsSection": "التقدم في الوحدات",
+    "unitsEmpty": "مفيش وحدات متاحة للعرض حالياً.",
+    "assessmentsSection": "سجل التقييمات",
+    "weakTopicsSection": "موضوعات محتاجة متابعة",
+    "completedLessonsSection": "آخر الدروس المكتملة",
+    "privacyFooter": "التقرير ده للقراءة فقط من <CodeBac/> — محادثات الـ AI Tutor وأكواد التمارين خاصة بالطالب بالكامل."
   },
   "linkModal": {
     "title": "ربط حساب طالب تاني",

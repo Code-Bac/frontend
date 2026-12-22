@@ -1,4 +1,4 @@
-import { GraduationCap, User } from 'lucide-react';
+import { FileBarChart2, GraduationCap, User } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { PortalBezelShell } from './PortalBezelShell';
 
@@ -20,6 +20,7 @@ export function ParentShell() {
       railFooter={t('shell.readOnlyRule')}
       navItems={[
         { to: '/parent', end: true, label: t('nav.dashboard'), icon: GraduationCap },
+        { to: '/parent/reports', label: t('nav.reports'), icon: FileBarChart2 },
         { to: '/parent/profile', label: t('nav.profile'), icon: User },
       ]}
     />

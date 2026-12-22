@@ -152,14 +152,14 @@ export function PortalBezelShell({
   const footerTooltip = typeof railFooter === 'string' ? railFooter : workspaceLabel;
 
   return (
-    <div className="min-h-dvh flex bg-[var(--bg)] text-[var(--text)] p-2 sm:p-3 gap-3">
+    <div className="min-h-dvh flex bg-[var(--bg)] text-[var(--text)] p-2 sm:p-3 gap-3 print:block print:p-0">
       {/* Desktop Dark Bezel Side Rail */}
       <aside
         id="portal-sidebar"
         aria-label={navLabel}
         data-collapsed={effectiveCollapsed ? 'true' : 'false'}
         className={cn(
-          'hidden lg:flex shrink-0 flex-col justify-between rounded-[28px] bg-[var(--bezel)] text-[var(--text-on-bezel)] shadow-bezel border border-[var(--bezel-border)] sticky top-3 h-[calc(100dvh-1.5rem)] transition-[width] duration-200 ease-out motion-reduce:transition-none overflow-hidden',
+          'hidden lg:flex print:hidden shrink-0 flex-col justify-between rounded-[28px] bg-[var(--bezel)] text-[var(--text-on-bezel)] shadow-bezel border border-[var(--bezel-border)] sticky top-3 h-[calc(100dvh-1.5rem)] transition-[width] duration-200 ease-out motion-reduce:transition-none overflow-hidden',
           effectiveCollapsed ? 'w-[70px] items-center px-2.5 py-5' : 'w-64 p-5',
         )}
       >
@@ -222,7 +222,7 @@ export function PortalBezelShell({
 
       {/* Main Content Frame */}
       <div className="flex flex-1 flex-col min-w-0">
-        <header className="flex items-center justify-between gap-3 rounded-[24px] border border-[var(--border-subtle)] bg-[var(--surface)] px-4 py-3 shadow-bento mb-5">
+        <header className="flex print:hidden items-center justify-between gap-3 rounded-[24px] border border-[var(--border-subtle)] bg-[var(--surface)] px-4 py-3 shadow-bento mb-5">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"

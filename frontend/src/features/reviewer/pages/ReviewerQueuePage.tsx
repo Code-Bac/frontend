@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import {
   ArrowRight,
   CheckCircle2,
@@ -9,7 +8,7 @@ import {
   Search,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import {
   Button,
   Card,
@@ -21,6 +20,7 @@ import {
   type TableColumn,
 } from '../../../components/ui';
 import { buttonClasses } from '../../../components/ui/buttonStyles';
+import { useDebouncedUrlSearch } from '../../../hooks/useDebouncedUrlSearch';
 import { getApiErrorMessage } from '../../../lib/api/errorMessages';
 import { formatDateTime, pickLocalized } from '../../../lib/utils/format';
 import { RevisionStatusChip } from '../../admin/components/AdminStatusChip';
@@ -31,17 +31,23 @@ import type { ReviewerRevisionQueueItem } from '../types';
 export function ReviewerQueuePage() {
   const { t, i18n } = useTranslation('reviewer');
   const { t: tAdmin } = useTranslation('admin');
-  const [searchParams, setSearchParams] = useSearchParams();
+  const {
+    searchParams,
+    setSearchParams,
+    value: search,
+    debouncedValue: debouncedSearch,
+    onChange: handleSearchChange,
+    resetLocal: resetSearchLocal,
+  } = useDebouncedUrlSearch(250);
 
   const statusFilter = searchParams.get('status') || 'PendingReview';
   const typeFilter = searchParams.get('type') || 'All';
   const page = Math.max(1, Number(searchParams.get('page') || 1));
-  const [search, setSearch] = useState('');
 
   const queueQuery = useReviewerQueueQuery({
     status: statusFilter,
     type: typeFilter === 'All' ? undefined : typeFilter,
-    search: search.trim() || undefined,
+    search: debouncedSearch || undefined,
     page,
     pageSize: 10,
   });
@@ -68,7 +74,7 @@ export function ReviewerQueuePage() {
     Boolean(search.trim()) || typeFilter !== 'All' || statusFilter !== 'PendingReview';
 
   const handleClearFilters = () => {
-    setSearch('');
+    resetSearchLocal();
     setSearchParams({}, { replace: true });
   };
 
@@ -182,11 +188,27 @@ export function ReviewerQueuePage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="space-y-1">
+        <div className="space-y-1.5">
           <h1 className="text-2xl sm:text-3xl font-extrabold text-[var(--text)]">
             {t('queue.title')}
           </h1>
           <p className="text-sm text-[var(--text-secondary)]">{t('queue.subtitle')}</p>
+          {queueQuery.data?.stats && (
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <Chip variant="success" size="sm">
+                <span className="tabular-nums">
+                  {t('queue.stats.reviewedToday', { count: queueQuery.data.stats.reviewedToday })}
+                </span>
+              </Chip>
+              <Chip variant="ice" size="sm">
+                <span className="tabular-nums">
+                  {t('queue.stats.reviewedThisWeek', {
+                    count: queueQuery.data.stats.reviewedThisWeek,
+                  })}
+                </span>
+              </Chip>
+            </div>
+          )}
         </div>
 
         {counts.pending > 0 && nextPendingRevisionId && (
@@ -252,8 +274,7 @@ export function ReviewerQueuePage() {
               startIcon={<Search className="h-4 w-4" aria-hidden="true" />}
               value={search}
               onChange={(e) => {
-                setSearch(e.target.value);
-                setPage(1);
+                handleSearchChange(e.target.value);
               }}
             />
           </div>

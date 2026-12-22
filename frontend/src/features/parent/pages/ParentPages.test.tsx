@@ -2,13 +2,14 @@ import { useEffect } from 'react';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { AppProviders } from '../../../app/providers/AppProviders';
 import { useAuth } from '../../../app/providers/AuthProvider';
 import { ParentShell } from '../../../components/layout/ParentShell';
 import i18n from '../../../i18n';
 import { ParentDashboardPage } from './ParentDashboardPage';
 import { ParentProfilePage } from './ParentProfilePage';
+import { ParentReportsPage } from './ParentReportsPage';
 
 function ParentSessionGate({ children }: { children: React.ReactNode }) {
   const { user, switchDevRole, isAuthenticated, isBootstrapping } = useAuth();
@@ -37,6 +38,7 @@ function renderParentRoute(initialEntry: string) {
         ),
         children: [
           { index: true, element: <ParentDashboardPage /> },
+          { path: 'reports', element: <ParentReportsPage /> },
           { path: 'profile', element: <ParentProfilePage /> },
         ],
       },
@@ -133,6 +135,60 @@ describe('Parent Portal', () => {
     ).toBeInTheDocument();
     expect(screen.getByText('متوسط Quizzes')).toBeInTheDocument();
     expect(screen.getAllByText('برونزية').length).toBeGreaterThan(0);
+    await i18n.changeLanguage('en');
+  });
+
+  it('Phase 4: displays completed lessons, privacy-safe exercise statuses, and last active timestamp', async () => {
+    renderParentRoute('/parent');
+
+    expect(await screen.findByRole('heading', { name: 'Youssef Adel' })).toBeInTheDocument();
+    expect(screen.getByText(/Last active:/i)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Completed Lessons' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Coding Exercise Status' })).toBeInTheDocument();
+    expect(screen.getByText(/only completion status is shown/i)).toBeInTheDocument();
+  });
+
+  it('Phase 4: unlinks student from Dashboard and shows empty state', async () => {
+    const user = userEvent.setup();
+    renderParentRoute('/parent');
+
+    expect(await screen.findByRole('heading', { name: 'Youssef Adel' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Unlink Student' }));
+    const dialog = await screen.findByRole('dialog');
+    await user.click(within(dialog).getByRole('button', { name: 'Unlink Student' }));
+
+    expect(
+      await screen.findByText('Youssef Adel has been unlinked from your Parent account.'),
+    ).toBeInTheDocument();
+    expect(await screen.findByText('No linked students yet')).toBeInTheDocument();
+  });
+
+  it('Phase 4: renders printable Weekly Report page and triggers window.print()', async () => {
+    const user = userEvent.setup();
+    const printSpy = vi.spyOn(window, 'print').mockImplementation(() => {});
+    try {
+      renderParentRoute('/parent/reports');
+
+      expect(
+        await screen.findByRole('heading', { name: 'Weekly Student Progress Report' }),
+      ).toBeInTheDocument();
+      expect(await screen.findByText('Week-over-Week Summary')).toBeInTheDocument();
+      expect(screen.getByText('Lessons Completed')).toBeInTheDocument();
+
+      await user.click(screen.getByRole('button', { name: /Print \/ Save PDF/i }));
+      expect(printSpy).toHaveBeenCalledTimes(1);
+    } finally {
+      printSpy.mockRestore();
+    }
+  });
+
+  it('Phase 4: Parent profile displays localized Arabic badge chip and unlink action', async () => {
+    renderParentRoute('/parent/profile');
+    expect(await screen.findByRole('heading', { name: 'Parent Profile' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Unlink Student' })).toBeInTheDocument();
+
+    await i18n.changeLanguage('ar');
+    expect(await screen.findByText('برونزية')).toBeInTheDocument();
     await i18n.changeLanguage('en');
   });
 });

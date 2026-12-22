@@ -42,6 +42,35 @@ export interface ParentWeakTopicItem {
   accuracyPercent: number;
 }
 
+export interface ParentCompletedLessonItem {
+  lessonId: string;
+  lessonTitle: string;
+  lessonTitleAr?: string;
+  unitTitle: string;
+  unitTitleAr?: string;
+  completedAt: string;
+}
+
+export interface ParentExerciseStatusItem {
+  exerciseId: string;
+  title: string;
+  titleAr?: string;
+  lessonTitle: string;
+  lessonTitleAr?: string;
+  status: 'Solved' | 'Attempted' | 'NotStarted';
+}
+
+export interface ParentWeeklySummary {
+  thisWeekLessons: number;
+  prevWeekLessons: number;
+  thisWeekPoints: number;
+  prevWeekPoints: number;
+  thisWeekAssessments: number;
+  avgScorePercent: number | null;
+  periodStart: string;
+  periodEnd: string;
+}
+
 export interface ParentStudentDashboard {
   student: LinkedStudentSummary;
   overallCompletionPercent: number;
@@ -53,4 +82,8 @@ export interface ParentStudentDashboard {
   units: ParentUnitProgressItem[];
   assessmentsHistory: ParentAssessmentScoreItem[];
   weakTopics: ParentWeakTopicItem[];
+  lastActiveAt?: string | null;
+  completedLessons?: ParentCompletedLessonItem[];
+  exerciseProgress?: ParentExerciseStatusItem[];
+  weeklySummary?: ParentWeeklySummary;
 }

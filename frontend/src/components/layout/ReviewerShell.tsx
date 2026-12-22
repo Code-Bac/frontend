@@ -1,4 +1,4 @@
-import { ClipboardCheck, User } from 'lucide-react';
+import { ClipboardCheck, History, User } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { PortalBezelShell } from './PortalBezelShell';
 
@@ -26,6 +26,7 @@ export function ReviewerShell() {
           icon: ClipboardCheck,
           matchPrefix: '/reviewer/revisions',
         },
+        { to: '/reviewer/history', label: t('nav.history'), icon: History },
         { to: '/reviewer/profile', label: t('nav.profile'), icon: User },
       ]}
     />

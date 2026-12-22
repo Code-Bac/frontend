@@ -113,12 +113,22 @@ const ParentProfilePage = lazy(() =>
     default: m.ParentProfilePage,
   })),
 );
+const ParentReportsPage = lazy(() =>
+  import('../../features/parent/pages/ParentReportsPage').then((m) => ({
+    default: m.ParentReportsPage,
+  })),
+);
 const ReviewerShell = lazy(() =>
   import('../../components/layout/ReviewerShell').then((m) => ({ default: m.ReviewerShell })),
 );
 const ReviewerQueuePage = lazy(() =>
   import('../../features/reviewer/pages/ReviewerQueuePage').then((m) => ({
     default: m.ReviewerQueuePage,
+  })),
+);
+const ReviewerHistoryPage = lazy(() =>
+  import('../../features/reviewer/pages/ReviewerHistoryPage').then((m) => ({
+    default: m.ReviewerHistoryPage,
   })),
 );
 const ReviewerRevisionDetailPage = lazy(() =>
@@ -444,6 +454,7 @@ const appRouter = createBrowserRouter([
             element: withSuspense(<ParentShell />),
             children: [
               { index: true, element: withSuspense(<ParentDashboardPage />) },
+              { path: 'reports', element: withSuspense(<ParentReportsPage />) },
               { path: 'profile', element: withSuspense(<ParentProfilePage />) },
               { path: 'notifications', element: withSuspense(<NotificationsPage />) },
             ],
@@ -458,6 +469,7 @@ const appRouter = createBrowserRouter([
             element: withSuspense(<ReviewerShell />),
             children: [
               { index: true, element: withSuspense(<ReviewerQueuePage />) },
+              { path: 'history', element: withSuspense(<ReviewerHistoryPage />) },
               {
                 path: 'revisions/:revisionId',
                 element: withSuspense(<ReviewerRevisionDetailPage />),

@@ -8,6 +8,7 @@
   },
   "nav": {
     "queue": "Review Queue",
+    "history": "My History",
     "profile": "Profile",
     "logout": "Log out"
   },
@@ -26,6 +27,10 @@
       "changesRequested": "Changes Requested",
       "published": "Published"
     },
+    "stats": {
+      "reviewedToday": "Reviewed today: {{count}}",
+      "reviewedThisWeek": "This week: {{count}}"
+    },
     "statuses": {
       "All": "All Statuses",
       "PendingReview": "Pending Review",
@@ -43,6 +48,18 @@
     "inspectAction": "Inspect",
     "emptyTitle": "No revisions in this queue",
     "emptyDesc": "Everything matching your filters has already been processed."
+  },
+  "history": {
+    "title": "Review Decision History",
+    "subtitle": "Previously approved and change-requested revisions across the curriculum.",
+    "filterAll": "All Decisions",
+    "filterPublished": "Approved & Published",
+    "filterChanges": "Changes Requested",
+    "reviewedAtCol": "Reviewed",
+    "feedbackCol": "Feedback",
+    "noFeedback": "No comment",
+    "emptyTitle": "No past review decisions match",
+    "emptyDesc": "Try changing the decision filter or search query."
   },
   "detail": {
     "backToQueue": "Back to Review Queue",
@@ -135,7 +152,42 @@
     "confirmApproveTitle": "Approve and publish Revision #{{num}}?",
     "confirmApproveDesc": "This version will become immediately visible to students and queued for RAG indexing.",
     "approvedToast": "Revision approved and published.",
-    "changesRequestedToast": "Changes requested. Feedback sent to Admin."
+    "changesRequestedToast": "Changes requested. Feedback sent to Admin.",
+    "nextPendingLink": "Next Pending",
+    "openNextCheckbox": "Open next pending after decision",
+    "shortcutsHint": "Shortcuts:",
+    "shortcutApprove": "Approve",
+    "shortcutRequest": "Focus feedback",
+    "shortcutNext": "Next",
+    "shortcutQueue": "Queue",
+    "studentPreview": {
+      "title": "Student-Facing Preview",
+      "questionBadge": "Question",
+      "quizBadge": "Quiz",
+      "mockExamBadge": "Mock Exam",
+      "exerciseBadge": "Coding Exercise",
+      "lessonBadge": "Lesson",
+      "glossaryBadge": "Glossary Term",
+      "correctAnswerTag": "Correct Answer",
+      "explanationLabel": "Explanation",
+      "textbookRefLabel": "Textbook Reference",
+      "starterCodeLabel": "Starter Code (Python)",
+      "testCasesCount": "{{visible}} visible · {{hidden}} hidden",
+      "hintsCount": "{{count}} hints",
+      "questionsCount": "{{count}} questions",
+      "durationLabel": "{{count}} min",
+      "attemptsLabel": "Max attempts: {{count}}",
+      "unlimitedAttempts": "Unlimited attempts",
+      "scorePolicyLabel": "Score policy: {{policy}}",
+      "videoAttached": "YouTube video attached"
+    },
+    "history": {
+      "title": "Revision & Decision History",
+      "currentBadge": "Current",
+      "reviewedBy": "Reviewed by {{name}}",
+      "pendingReviewNote": "Awaiting review decision.",
+      "inspectRevision": "Inspect"
+    }
   },
   "profile": {
     "title": "Reviewer Profile",

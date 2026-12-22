@@ -1,15 +1,37 @@
-import { ArrowRight, Plus, Users } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowRight, Plus, UserMinus, Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { AccountProfileView } from '../../../components/layout/AccountProfileView';
-import { Card, Chip, ClayAvatar } from '../../../components/ui';
+import { useToast } from '../../../app/providers/ToastProvider';
+import { Button, Card, ClayAvatar, ConfirmModal } from '../../../components/ui';
 import { buttonClasses } from '../../../components/ui/buttonStyles';
-import { useParentStudentsQuery } from '../hooks/useParentQueries';
+import { getApiErrorMessage } from '../../../lib/api/errorMessages';
+import { BadgeChip } from '../../student/components/StudentStatusChips';
+import { useParentStudentsQuery, useUnlinkStudentMutation } from '../hooks/useParentQueries';
+import type { LinkedStudentSummary } from '../types';
 
 export function ParentProfilePage() {
   const { t } = useTranslation('parent');
+  const { pushToast } = useToast();
   const studentsQuery = useParentStudentsQuery();
+  const unlinkMutation = useUnlinkStudentMutation();
+  const [unlinkTarget, setUnlinkTarget] = useState<LinkedStudentSummary | null>(null);
   const students = studentsQuery.data ?? [];
+
+  const handleConfirmUnlink = async () => {
+    if (!unlinkTarget) return;
+    try {
+      await unlinkMutation.mutateAsync(unlinkTarget.studentId);
+      pushToast({
+        tone: 'success',
+        title: t('dashboard.unlinkedToast', { name: unlinkTarget.fullName }),
+      });
+      setUnlinkTarget(null);
+    } catch (err) {
+      pushToast({ tone: 'danger', title: getApiErrorMessage(err) });
+    }
+  };
 
   const linkedStudentsCard = (
     <Card padding="lg" className="space-y-4">
@@ -36,37 +58,63 @@ export function ParentProfilePage() {
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {students.map((st) => (
-            <Link
+            <div
               key={st.studentId}
-              to={`/parent?student=${encodeURIComponent(st.studentId)}`}
-              className="group flex items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3.5 py-3 transition-colors hover:border-[var(--brand-teal)] hover:bg-[var(--surface)]"
+              className="flex flex-col justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-3.5 transition-colors hover:border-[var(--brand-teal)] hover:bg-[var(--surface)]"
             >
-              <div className="flex items-center gap-2.5 min-w-0">
-                <span className="h-9 w-9 overflow-hidden rounded-full bg-[var(--ice-halo-surface)] shrink-0">
-                  <ClayAvatar avatarKey={st.avatarKey || 'youssef'} className="h-9 w-9" />
-                </span>
-                <div className="min-w-0">
-                  <div className="text-sm font-bold text-[var(--text)] truncate">{st.fullName}</div>
-                  <div className="text-xs tabular-nums text-[var(--text-muted)]">
-                    <span className="font-mono" dir="ltr">
-                      {st.overallCompletionPercent}%
-                    </span>{' '}
-                    · {t('dashboard.pointsShort', { count: st.totalPoints })}
+              <Link
+                to={`/parent?student=${encodeURIComponent(st.studentId)}`}
+                className="group flex items-center justify-between gap-3"
+              >
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span className="h-9 w-9 overflow-hidden rounded-full bg-[var(--ice-halo-surface)] shrink-0">
+                    <ClayAvatar avatarKey={st.avatarKey || 'youssef'} className="h-9 w-9" />
+                  </span>
+                  <div className="min-w-0">
+                    <div className="text-sm font-bold text-[var(--text)] truncate">
+                      {st.fullName}
+                    </div>
+                    <div className="text-xs tabular-nums text-[var(--text-muted)]">
+                      <span className="font-mono" dir="ltr">
+                        {st.overallCompletionPercent}%
+                      </span>{' '}
+                      · {t('dashboard.pointsShort', { count: st.totalPoints })}
+                    </div>
                   </div>
                 </div>
-              </div>
-              <div className="flex items-center gap-2 shrink-0">
-                <Chip variant="ice" size="sm">
-                  {st.badgeLevel}
-                </Chip>
                 <ArrowRight
-                  className="h-4 w-4 text-[var(--text-muted)] transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
+                  className="h-4 w-4 shrink-0 text-[var(--text-muted)] transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
                   aria-hidden="true"
                 />
+              </Link>
+
+              <div className="flex items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-2.5">
+                <BadgeChip level={st.badgeLevel} />
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  leftIcon={<UserMinus className="h-3.5 w-3.5" aria-hidden="true" />}
+                  onClick={() => setUnlinkTarget(st)}
+                >
+                  {t('dashboard.unlinkBtn')}
+                </Button>
               </div>
-            </Link>
+            </div>
           ))}
         </div>
+      )}
+
+      {unlinkTarget && (
+        <ConfirmModal
+          open={Boolean(unlinkTarget)}
+          onClose={() => setUnlinkTarget(null)}
+          loading={unlinkMutation.isPending}
+          tone="danger"
+          title={t('dashboard.unlinkConfirmTitle', { name: unlinkTarget.fullName })}
+          description={t('dashboard.unlinkConfirmDesc')}
+          confirmLabel={t('dashboard.unlinkBtn')}
+          onConfirm={() => void handleConfirmUnlink()}
+        />
       )}
     </Card>
   );

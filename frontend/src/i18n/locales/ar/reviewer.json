@@ -8,6 +8,7 @@
   },
   "nav": {
     "queue": "قائمة المراجعة",
+    "history": "سجل مراجعاتي",
     "profile": "حسابي",
     "logout": "تسجيل خروج"
   },
@@ -26,6 +27,10 @@
       "changesRequested": "مطلوب تعديلات",
       "published": "منشور"
     },
+    "stats": {
+      "reviewedToday": "مراجعات النهارده: {{count}}",
+      "reviewedThisWeek": "الأسبوع ده: {{count}}"
+    },
     "statuses": {
       "All": "كل الحالات",
       "PendingReview": "قيد المراجعة",
@@ -43,6 +48,18 @@
     "inspectAction": "فحص",
     "emptyTitle": "مفيش Revisions في القائمة دي",
     "emptyDesc": "كل المراجعات المطابقة للفلاتر خلصت بالفعل."
+  },
+  "history": {
+    "title": "سجل قرارات المراجعة",
+    "subtitle": "كل الـ Revisions اللي اعتمدتها أو طلبت فيها تعديلات قبل كده.",
+    "filterAll": "كل القرارات",
+    "filterPublished": "معتمد ومنشور",
+    "filterChanges": "مطلوب تعديلات",
+    "reviewedAtCol": "تاريخ القرار",
+    "feedbackCol": "آخر تعليق",
+    "noFeedback": "من غير تعليق",
+    "emptyTitle": "مفيش قرارات سابقة مطابقة",
+    "emptyDesc": "جرّب تغيّر الفلتر أو البحث."
   },
   "detail": {
     "backToQueue": "رجوع لقائمة المراجعة",
@@ -135,7 +152,42 @@
     "confirmApproveTitle": "اعتماد ونشر Revision #{{num}}؟",
     "confirmApproveDesc": "النسخة دي هتظهر للطلبة فوراً وهتدخل في فهرسة الـ AI (RAG).",
     "approvedToast": "الـ Revision اتعتمد والمحتوى اتنشر بنجاح.",
-    "changesRequestedToast": "طلب التعديلات وملاحظاتك اتبعتت للـ Admin."
+    "changesRequestedToast": "طلب التعديلات وملاحظاتك اتبعتت للـ Admin.",
+    "nextPendingLink": "التالي في الطابور",
+    "openNextCheckbox": "افتح الطلب اللي بعده تلقائي بعد القرار",
+    "shortcutsHint": "اختصارات الكيبورد:",
+    "shortcutApprove": "اعتماد",
+    "shortcutRequest": "تعليق / تعديلات",
+    "shortcutNext": "التالي",
+    "shortcutQueue": "الطابور",
+    "studentPreview": {
+      "title": "معاينة شكل المحتوى للطالب",
+      "questionBadge": "سؤال تدريبي",
+      "quizBadge": "Quiz",
+      "mockExamBadge": "Mock Exam",
+      "exerciseBadge": "تمرين برمجة",
+      "lessonBadge": "درس",
+      "glossaryBadge": "مصطلح في القاموس",
+      "correctAnswerTag": "الإجابة الصح",
+      "explanationLabel": "الشرح والتفسير",
+      "textbookRefLabel": "المرجع في الكتاب",
+      "starterCodeLabel": "كود البداية (Python)",
+      "testCasesCount": "{{visible}} ظاهر · {{hidden}} مخفي",
+      "hintsCount": "{{count}} تلميح",
+      "questionsCount": "{{count}} سؤال",
+      "durationLabel": "{{count}} دقيقة",
+      "attemptsLabel": "حد المحاولات: {{count}}",
+      "unlimitedAttempts": "محاولات مفتوحة",
+      "scorePolicyLabel": "سياسة الدرجة: {{policy}}",
+      "videoAttached": "مرفق فيديو YouTube"
+    },
+    "history": {
+      "title": "سجل المراجعات والقرارات السابقة للعنصر ده",
+      "currentBadge": "النسخة الحالية",
+      "reviewedBy": "راجعه: {{name}}",
+      "pendingReviewNote": "مستني قرار المراجعة حالياً.",
+      "inspectRevision": "افتح النسخة"
+    }
   },
   "profile": {
     "title": "حساب الـ Reviewer",

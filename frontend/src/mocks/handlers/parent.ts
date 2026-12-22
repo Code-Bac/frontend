@@ -6,6 +6,7 @@ import {
   computeLessonStatusForStore,
   getOrCreateStudentStore,
   SEED_ASSESSMENTS,
+  SEED_EXERCISES,
   SEED_LESSONS,
   SEED_SUBJECTS,
   SEED_UNITS,
@@ -162,6 +163,88 @@ export const parentHandlers = [
       };
     });
 
+    const completedLessons = SEED_LESSONS.filter(
+      (l) => computeLessonStatusForStore(l.id, store).status === 'Completed',
+    ).map((l, idx) => {
+      const u = SEED_UNITS.find((unit) => unit.id === l.unitId);
+      const matchingTx = store.pointsHistory.find((tx) =>
+        tx.reason.toLowerCase().includes(l.title.toLowerCase().slice(0, 14)),
+      );
+      const fallbackDate = new Date(
+        Date.parse('2026-12-08T16:40:00Z') - idx * 86400000,
+      ).toISOString();
+      return {
+        lessonId: l.id,
+        lessonTitle: l.title,
+        lessonTitleAr: l.titleAr,
+        unitTitle: u ? `Unit ${u.unitNumber}: ${u.title}` : 'Curriculum',
+        unitTitleAr: u ? `الوحدة ${u.unitNumber}: ${u.titleAr}` : 'المنهج',
+        completedAt: matchingTx?.createdAt ?? store.lastOpenedAt ?? fallbackDate,
+      };
+    });
+
+    // Strictly status only — never expose student code or submissions (Section 16.3)
+    const exerciseProgress = SEED_EXERCISES.map((ex) => {
+      const lesson = SEED_LESSONS.find((l) => l.id === ex.lessonId);
+      const st = store.exerciseState[ex.id]?.status ?? 'NotStarted';
+      return {
+        exerciseId: ex.id,
+        title: ex.title,
+        lessonTitle: lesson?.title ?? 'Lesson',
+        lessonTitleAr: lesson?.titleAr,
+        status: st,
+      };
+    });
+
+    const candidateTimestamps = [
+      store.lastOpenedAt,
+      assessmentsHistory[0]?.submittedAt,
+      store.pointsHistory[0]?.createdAt,
+      student.createdAt,
+    ].filter((val): val is string => Boolean(val));
+    candidateTimestamps.sort((a, b) => b.localeCompare(a));
+    const lastActiveAt = candidateTimestamps[0] ?? null;
+
+    const latestTs = lastActiveAt ? Date.parse(lastActiveAt) : Date.parse('2026-12-08T16:40:00Z');
+    const weekMs = 7 * 86400000;
+    const thisWeekPoints = store.pointsHistory
+      .filter((tx) => {
+        const ts = Date.parse(tx.createdAt);
+        return !Number.isNaN(ts) && ts >= latestTs - weekMs;
+      })
+      .reduce((sum, tx) => sum + tx.points, 0);
+    const prevWeekPoints = store.pointsHistory
+      .filter((tx) => {
+        const ts = Date.parse(tx.createdAt);
+        return !Number.isNaN(ts) && ts < latestTs - weekMs && ts >= latestTs - weekMs * 2;
+      })
+      .reduce((sum, tx) => sum + tx.points, 0);
+
+    const avgScorePercent =
+      assessmentsHistory.length > 0
+        ? Math.round(
+            assessmentsHistory.reduce(
+              (sum, a) => sum + (a.maxScore > 0 ? (a.countedScore / a.maxScore) * 100 : 0),
+              0,
+            ) / assessmentsHistory.length,
+          )
+        : null;
+
+    const weeklySummary = {
+      thisWeekLessons:
+        completedLessons.length > 0 ? Math.max(1, Math.ceil(completedLessons.length * 0.6)) : 0,
+      prevWeekLessons: Math.max(
+        0,
+        completedLessons.length - Math.ceil(completedLessons.length * 0.6),
+      ),
+      thisWeekPoints,
+      prevWeekPoints,
+      thisWeekAssessments: assessmentsHistory.length,
+      avgScorePercent,
+      periodStart: new Date(latestTs - weekMs).toISOString(),
+      periodEnd: new Date(latestTs).toISOString(),
+    };
+
     const dashboard: ParentStudentDashboard = {
       student: summary,
       overallCompletionPercent: summary.overallCompletionPercent,
@@ -173,6 +256,10 @@ export const parentHandlers = [
       units,
       assessmentsHistory,
       weakTopics,
+      lastActiveAt,
+      completedLessons,
+      exerciseProgress,
+      weeklySummary,
     };
 
     return HttpResponse.json(dashboard, { status: 200 });

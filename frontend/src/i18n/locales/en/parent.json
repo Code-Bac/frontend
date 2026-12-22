@@ -8,6 +8,7 @@
   },
   "nav": {
     "dashboard": "Student Progress",
+    "reports": "Weekly Report",
     "profile": "Profile",
     "logout": "Log out"
   },
@@ -74,7 +75,44 @@
     "weakTopicsEmpty": "No weak topics flagged right now — great momentum!",
     "targetHint": "75% mastery target — needs +{{gap}}% here",
     "accuracy": "{{percent}}% accuracy",
-    "pointsShort": "{{count}} pts"
+    "pointsShort": "{{count}} pts",
+    "weeklyReportBtn": "Weekly Report",
+    "lastActive": "Last active: {{date}}",
+    "unlinkBtn": "Unlink Student",
+    "unlinkConfirmTitle": "Unlink {{name}}?",
+    "unlinkConfirmDesc": "This student will be removed from your monitoring view until linked again with a valid linking code.",
+    "unlinkedToast": "{{name}} has been unlinked from your Parent account.",
+    "activity": {
+      "completedLessonsTitle": "Completed Lessons",
+      "completedLessonsEmpty": "No completed lessons recorded yet.",
+      "exercisesTitle": "Coding Exercise Status",
+      "exercisesPrivacyHint": "For student privacy, only completion status is shown — source code submissions are never shared.",
+      "exerciseStatuses": {
+        "Solved": "Solved",
+        "Attempted": "Attempted",
+        "NotStarted": "Not Started"
+      }
+    }
+  },
+  "reports": {
+    "title": "Weekly Student Progress Report",
+    "subtitle": "A structured, print-ready summary comparing this week's momentum against last week.",
+    "printBtn": "Print / Save PDF",
+    "periodLabel": "Period: {{start}} — {{end}}",
+    "generatedOn": "Generated: {{date}}",
+    "comparisonTitle": "Week-over-Week Summary",
+    "thisWeek": "This Week",
+    "prevWeek": "Last Week",
+    "lessonsCompleted": "Lessons Completed",
+    "pointsEarned": "Points Earned",
+    "assessmentsTaken": "Assessments Submitted",
+    "avgScore": "Average Score",
+    "unitsSection": "Unit Mastery",
+    "unitsEmpty": "No curriculum units available yet.",
+    "assessmentsSection": "Assessments Record",
+    "weakTopicsSection": "Topics Needing Practice",
+    "completedLessonsSection": "Recently Completed Lessons",
+    "privacyFooter": "Read-only summary from <CodeBac/> — student AI Tutor chats and code submissions remain private."
   },
   "linkModal": {
     "title": "Link Another Student",

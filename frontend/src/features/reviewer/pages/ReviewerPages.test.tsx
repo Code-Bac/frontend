@@ -9,6 +9,7 @@ import { useAuth } from '../../../app/providers/AuthProvider';
 import { ReviewerShell } from '../../../components/layout/ReviewerShell';
 import i18n from '../../../i18n';
 import { server } from '../../../mocks/server';
+import { ReviewerHistoryPage } from './ReviewerHistoryPage';
 import { ReviewerProfilePage } from './ReviewerProfilePage';
 import { ReviewerQueuePage } from './ReviewerQueuePage';
 import { ReviewerRevisionDetailPage } from './ReviewerRevisionDetailPage';
@@ -40,6 +41,7 @@ function renderReviewerRoute(initialEntry: string) {
         ),
         children: [
           { index: true, element: <ReviewerQueuePage /> },
+          { path: 'history', element: <ReviewerHistoryPage /> },
           { path: 'revisions/:revisionId', element: <ReviewerRevisionDetailPage /> },
           { path: 'profile', element: <ReviewerProfilePage /> },
         ],
@@ -191,5 +193,103 @@ describe('Reviewer Portal', () => {
 
     await user.click(within(dialog).getByRole('button', { name: 'Stay here' }));
     expect(commentBox).toHaveValue('Please double check edge case output.');
+  });
+
+  it('Phase 4: Queue displays productivity stats and clears URL search query', async () => {
+    const user = userEvent.setup();
+    renderReviewerRoute('/reviewer?q=Binary');
+
+    expect(
+      await screen.findByRole('heading', { name: 'Content Review Queue' }),
+    ).toBeInTheDocument();
+    expect(await screen.findByText(/Reviewed today:/i)).toBeInTheDocument();
+    expect(screen.getByText(/This week:/i)).toBeInTheDocument();
+
+    const clearBtn = await screen.findByRole('button', { name: 'Clear filters' });
+    await user.click(clearBtn);
+    expect(screen.getByLabelText('Search revision title or parent...')).toHaveValue('');
+  });
+
+  it('Phase 4: Reviewer History lists past decisions and filters by Changes Requested', async () => {
+    const user = userEvent.setup();
+    renderReviewerRoute('/reviewer/history');
+
+    expect(
+      await screen.findByRole('heading', { name: 'Review Decision History' }),
+    ).toBeInTheDocument();
+    const table = await screen.findByRole('table');
+    expect(within(table).getByText('Recursion Base Cases & Call Stack')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Changes Requested' }));
+    expect(
+      await within(await screen.findByRole('table')).findByText(
+        'Recursion Base Cases & Call Stack',
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it('Phase 4: Revision Detail renders student preview, decision history, shortcuts, and sequential open-next flow', async () => {
+    const user = userEvent.setup();
+    renderReviewerRoute('/reviewer/revisions/rev-q-pending-1');
+
+    expect(await screen.findByText('Student-Facing Preview')).toBeInTheDocument();
+    expect(screen.getByText('Correct Answer')).toBeInTheDocument();
+    expect(screen.getByText('Revision & Decision History')).toBeInTheDocument();
+
+    // Shortcut R focuses the feedback textarea
+    await user.keyboard('r');
+    expect(screen.getByLabelText(/Feedback comment/i)).toHaveFocus();
+
+    // Move focus off textarea and press A to open Approve modal
+    await user.tab();
+    (document.activeElement as HTMLElement | null)?.blur();
+    await user.keyboard('a');
+    const dialog = await screen.findByRole('dialog');
+    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+
+    // Sequential open-next flow
+    const openNext = screen.getByLabelText(/Open next pending after decision/i);
+    await user.click(openNext);
+    await user.click(screen.getByRole('button', { name: 'Approve & Publish' }));
+    const confirmDialog = await screen.findByRole('dialog');
+    await user.click(within(confirmDialog).getByRole('button', { name: 'Approve & Publish' }));
+
+    expect(await screen.findByText('Revision approved and published.')).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'Binary Search Trace Mastery Quiz' }),
+    ).toBeInTheDocument();
+  });
+
+  it('Phase 4 regression: returns to /reviewer when approve response explicitly has nextPendingRevisionId: null', async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.post('*/api/v1/review/revisions/rev-q-pending-1/approve', () =>
+        HttpResponse.json({
+          revisionId: 'rev-q-pending-1',
+          contentType: 'questions',
+          contentId: 'q-pending-1',
+          title: 'Pending Q',
+          parentTitle: 'Lesson',
+          revisionNumber: 1,
+          status: 'Published',
+          createdByName: 'Hisham Mansour',
+          createdAt: '2026-12-08T10:00:00Z',
+          reviewedAt: '2026-12-22T10:00:00Z',
+          reviewerFeedback: null,
+          nextPendingRevisionId: null,
+        }),
+      ),
+    );
+    renderReviewerRoute('/reviewer/revisions/rev-q-pending-1');
+
+    const openNext = await screen.findByLabelText(/Open next pending after decision/i);
+    await user.click(openNext);
+    await user.click(screen.getByRole('button', { name: 'Approve & Publish' }));
+    const confirmDialog = await screen.findByRole('dialog');
+    await user.click(within(confirmDialog).getByRole('button', { name: 'Approve & Publish' }));
+
+    expect(
+      await screen.findByRole('heading', { name: 'Content Review Queue' }),
+    ).toBeInTheDocument();
   });
 });
