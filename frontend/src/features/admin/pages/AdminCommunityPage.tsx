@@ -15,6 +15,7 @@ import {
   Select,
   Skeleton,
 } from '../../../components/ui';
+import { MarkdownContent } from '../../../components/ui/MarkdownContent';
 import { getApiErrorMessage } from '../../../lib/api/errorMessages';
 import { cn } from '../../../lib/utils/cn';
 import { formatDateTime, pickLocalized } from '../../../lib/utils/format';
@@ -174,12 +175,19 @@ export function AdminCommunityPage() {
                 <div className="space-y-1.5 min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="h-7 w-7 overflow-hidden rounded-full bg-[var(--ice-halo-surface)] shrink-0">
-                      <ClayAvatar avatarKey="youssef" className="h-7 w-7" />
+                      <ClayAvatar
+                        avatarKey={post.authorAvatarKey || 'youssef'}
+                        className="h-7 w-7"
+                      />
                     </span>
                     <span className="font-bold text-xs text-[var(--text)]">{post.authorName}</span>
                     {post.lessonTitle && (
                       <Chip variant="ice" size="sm">
-                        {post.lessonTitle}
+                        {pickLocalized(
+                          post.lessonTitle,
+                          post.lessonTitleAr ?? undefined,
+                          i18n.language,
+                        )}
                       </Chip>
                     )}
                     <Chip variant="neutral" size="sm">
@@ -191,9 +199,9 @@ export function AdminCommunityPage() {
                     </span>
                   </div>
                   <h2 className="text-lg font-extrabold text-[var(--text)]">{post.title}</h2>
-                  <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
-                    {post.content}
-                  </p>
+                  <div className="text-sm text-[var(--text-secondary)]">
+                    <MarkdownContent content={post.content} />
+                  </div>
                 </div>
 
                 <Button
@@ -218,6 +226,12 @@ export function AdminCommunityPage() {
                     >
                       <div className="space-y-1 min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
+                          <span className="h-6 w-6 overflow-hidden rounded-full bg-[var(--ice-halo-surface)] shrink-0">
+                            <ClayAvatar
+                              avatarKey={ans.authorAvatarKey || 'youssef'}
+                              className="h-6 w-6"
+                            />
+                          </span>
                           <span className="text-xs font-bold text-[var(--text)]">
                             {ans.authorName}
                           </span>
@@ -231,9 +245,9 @@ export function AdminCommunityPage() {
                             {formatDateTime(ans.createdAt, i18n.language)}
                           </span>
                         </div>
-                        <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
-                          {ans.content}
-                        </p>
+                        <div className="text-xs sm:text-sm text-[var(--text-secondary)]">
+                          <MarkdownContent content={ans.content} />
+                        </div>
                       </div>
 
                       <Button

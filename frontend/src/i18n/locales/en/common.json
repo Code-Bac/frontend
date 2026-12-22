@@ -119,6 +119,12 @@
     "dangerSection": "Danger Zone",
     "dangerDesc": "Permanently deactivate and anonymize your account.",
     "deleteAccount": "Delete My Account"
+  },
+  "unsavedGuard": {
+    "title": "Leave without saving?",
+    "description": "You have unsaved changes. If you leave now, they will be lost.",
+    "stay": "Stay here",
+    "leave": "Leave & discard"
   }
 }
 

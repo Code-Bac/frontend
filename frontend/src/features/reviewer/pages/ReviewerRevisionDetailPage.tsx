@@ -22,6 +22,7 @@ import {
 } from '../../../components/ui';
 import { ApiError } from '../../../lib/api/types';
 import { getApiErrorMessage } from '../../../lib/api/errorMessages';
+import { useUnsavedChangesGuard } from '../../../hooks/useUnsavedChangesGuard';
 import { cn } from '../../../lib/utils/cn';
 import { formatDateTime, pickLocalized } from '../../../lib/utils/format';
 import { RevisionStatusChip } from '../../admin/components/AdminStatusChip';
@@ -70,6 +71,12 @@ function RevisionDetailInner({
   }, [rev, changedOnly]);
 
   const isPending = rev.status === 'PendingReview';
+  const guard = useUnsavedChangesGuard(
+    isPending &&
+      Boolean(comment.trim()) &&
+      !approveMutation.isPending &&
+      !requestChangesMutation.isPending,
+  );
   const markdownValue = useMemo(() => {
     if (!isRecord(rev.contentData)) return null;
     const content = rev.contentData.content;
@@ -92,6 +99,7 @@ function RevisionDetailInner({
   const handleApprove = async () => {
     try {
       await approveMutation.mutateAsync();
+      guard.allowNextNavigation();
       setApproveOpen(false);
       pushToast({ tone: 'success', title: t('detail.approvedToast') });
       navigate('/reviewer');
@@ -113,6 +121,7 @@ function RevisionDetailInner({
     setCommentError(undefined);
     try {
       await requestChangesMutation.mutateAsync(comment.trim());
+      guard.allowNextNavigation();
       pushToast({ tone: 'success', title: t('detail.changesRequestedToast') });
       navigate('/reviewer');
     } catch (err) {
@@ -396,6 +405,16 @@ function RevisionDetailInner({
         description={t('detail.confirmApproveDesc')}
         confirmLabel={t('detail.approveBtn')}
         onConfirm={() => void handleApprove()}
+      />
+
+      <ConfirmModal
+        open={guard.isBlocked}
+        onClose={guard.cancelLeave}
+        onConfirm={guard.confirmLeave}
+        title={t('unsavedGuard.title', { ns: 'common' })}
+        description={t('unsavedGuard.description', { ns: 'common' })}
+        cancelLabel={t('unsavedGuard.stay', { ns: 'common' })}
+        confirmLabel={t('unsavedGuard.leave', { ns: 'common' })}
       />
     </div>
   );

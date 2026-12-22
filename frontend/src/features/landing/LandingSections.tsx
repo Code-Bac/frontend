@@ -218,7 +218,12 @@ export function LandingSections({
             <div className="reveal space-y-6 lg:col-span-5">
               <div>
                 {sandboxBadgeText && (
-                  <span className="mb-3 inline-block rounded-full bg-[var(--butter-surface)] px-3 py-1 font-mono text-xs font-bold uppercase tracking-wider text-[var(--butter-ink)]">
+                  <span
+                    className={cn(
+                      'mb-3 inline-block rounded-full bg-[var(--butter-surface)] px-3 py-1 text-xs font-bold tracking-wider text-[var(--butter-ink)]',
+                      locale !== 'ar' && 'font-mono uppercase',
+                    )}
+                  >
                     {sandboxBadgeText}
                   </span>
                 )}
@@ -332,12 +337,25 @@ export function LandingSections({
                 </div>
 
                 <div className="mt-3 rounded-2xl border border-[var(--bezel-border)] bg-[var(--bezel-console)] p-3.5 sm:p-4">
-                  <div className="mb-2 flex items-center justify-between">
-                    <span className="font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted-on-bezel)]">
+                  <div
+                    dir={locale === 'ar' ? 'rtl' : 'ltr'}
+                    className="mb-2 flex items-center justify-between"
+                  >
+                    <span
+                      className={cn(
+                        'text-[11px] font-bold tracking-wider text-[var(--text-muted-on-bezel)]',
+                        (!isHtmlPreset || locale !== 'ar') && 'font-mono uppercase',
+                      )}
+                    >
                       {isHtmlPreset ? t('livePreview') : t('consoleOutput')}
                     </span>
                     {showXp && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-[var(--butter-pill)] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[var(--vantablack)] animate-pop">
+                      <span
+                        className={cn(
+                          'inline-flex items-center gap-1 rounded-full bg-[var(--butter-pill)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--vantablack)] animate-pop',
+                          locale !== 'ar' && 'font-mono',
+                        )}
+                      >
                         {t('xpEarned')}
                       </span>
                     )}
@@ -349,9 +367,19 @@ export function LandingSections({
                       srcDoc={`<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;padding:16px;font-family:system-ui,-apple-system,sans-serif;background:#ffffff;color:#0f172a;}</style></head><body>${codeValue}</body></html>`}
                       className="h-[280px] w-full rounded-xl border border-white/15 bg-white sm:h-[320px]"
                     />
+                  ) : consoleLines === null ? (
+                    <p
+                      dir={locale === 'ar' ? 'rtl' : 'ltr'}
+                      className={cn(
+                        'min-h-[82px] text-xs leading-relaxed text-[var(--ice-halo)]',
+                        locale !== 'ar' && 'font-mono',
+                      )}
+                    >
+                      {t('consoleReady')}
+                    </p>
                   ) : (
                     <pre className="min-h-[82px] whitespace-pre-wrap font-mono text-xs leading-relaxed text-[var(--ice-halo)]">
-                      {(consoleLines ?? [t('consoleReady')]).join('\n')}
+                      {consoleLines.join('\n')}
                     </pre>
                   )}
                 </div>
@@ -606,7 +634,7 @@ export function LandingSections({
                     </div>
                   </div>
                 </div>
-                <span className="shrink-0 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 font-mono text-xs font-bold text-[var(--text)]">
+                <span className="shrink-0 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-bold tabular-nums text-[var(--text)]">
                   {t('inSixDays')}
                 </span>
               </div>

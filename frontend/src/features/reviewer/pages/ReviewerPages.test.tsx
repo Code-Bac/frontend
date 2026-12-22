@@ -177,4 +177,19 @@ describe('Reviewer Portal', () => {
     expect(screen.getByText('الاختيارات')).toBeInTheDocument();
     await i18n.changeLanguage('en');
   });
+
+  it('guards unsaved Reviewer feedback comment when navigating back to queue', async () => {
+    const user = userEvent.setup();
+    renderReviewerRoute('/reviewer/revisions/rev-q-pending-1');
+
+    const commentBox = await screen.findByLabelText(/Feedback comment/i);
+    await user.type(commentBox, 'Please double check edge case output.');
+
+    await user.click(screen.getByRole('link', { name: /Back to Review Queue|Back to queue/i }));
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByText('Leave without saving?')).toBeInTheDocument();
+
+    await user.click(within(dialog).getByRole('button', { name: 'Stay here' }));
+    expect(commentBox).toHaveValue('Please double check edge case output.');
+  });
 });

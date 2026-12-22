@@ -10,7 +10,8 @@ import { HeroSection } from './HeroSection';
 import { LandingSections } from './LandingSections';
 
 export function LandingPage() {
-  const { t } = useTranslation('landing');
+  const { t, i18n } = useTranslation('landing');
+  const isAr = i18n.language.startsWith('ar');
   const rootRef = useRef<HTMLDivElement>(null);
   const [scrollPct, setScrollPct] = useState(0);
   const [scrolled, setScrolled] = useState(false);
@@ -218,11 +219,7 @@ export function LandingPage() {
         open={modalState.open}
         onClose={() => setModalState((s) => ({ ...s, open: false }))}
         title={modalState.title}
-        badge={
-          <Chip variant="lavender" mono>
-            {modalState.badge}
-          </Chip>
-        }
+        badge={<Chip variant="lavender">{modalState.badge}</Chip>}
         footer={
           <>
             <Button
@@ -246,7 +243,13 @@ export function LandingPage() {
           className="mb-4 overflow-hidden rounded-2xl bg-[var(--bezel)] p-5 text-[var(--text-on-bezel)]"
           dir="ltr"
         >
-          <div className="mb-3 flex items-center justify-between font-mono text-[11px] text-[var(--text-muted-on-bezel)]">
+          <div
+            dir={isAr ? 'rtl' : 'ltr'}
+            className={cn(
+              'mb-3 flex items-center justify-between text-[11px] font-semibold text-[var(--text-muted-on-bezel)]',
+              !isAr && 'font-mono',
+            )}
+          >
             <span>{t('modalWalkthrough')}</span>
             <button
               type="button"

@@ -3,8 +3,9 @@ import { AlertCircle, ArrowLeft, Code2, Info, MessageSquareWarning, Send } from 
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useToast } from '../../../app/providers/ToastProvider';
-import { Button, Card, Chip, ErrorState, Skeleton } from '../../../components/ui';
+import { Button, Card, Chip, ConfirmModal, ErrorState, Skeleton } from '../../../components/ui';
 import { buttonClasses } from '../../../components/ui/buttonStyles';
+import { useUnsavedChangesGuard } from '../../../hooks/useUnsavedChangesGuard';
 import { getApiErrorMessage } from '../../../lib/api/errorMessages';
 import { formatDateTime, pickLocalized } from '../../../lib/utils/format';
 import { AdminContentFormFields } from '../components/AdminContentFormFields';
@@ -42,6 +43,7 @@ function RevisionFormInner({
 
   const resubmitMutation = useResubmitRevisionMutation(revision.revisionId);
   const canEdit = revision.status === 'ChangesRequested' || revision.status === 'PendingReview';
+  const guard = useUnsavedChangesGuard(canEdit && isDirty && !resubmitMutation.isPending);
   const errorCount = Object.keys(errors).length;
   const feedbackText = revision.reviewerFeedback
     ? pickLocalized(
@@ -61,6 +63,8 @@ function RevisionFormInner({
     try {
       const payload = sanitizeContentForSubmit(revision.contentType, formData);
       await resubmitMutation.mutateAsync(payload);
+      guard.allowNextNavigation();
+      setIsDirty(false);
       pushToast({ tone: 'success', title: t('revisions.resubmittedToast') });
       navigate(`/admin/content/${revision.contentType}`);
     } catch (err) {
@@ -180,6 +184,16 @@ function RevisionFormInner({
           </div>
         </div>
       </form>
+
+      <ConfirmModal
+        open={guard.isBlocked}
+        onClose={guard.cancelLeave}
+        onConfirm={guard.confirmLeave}
+        title={t('unsavedGuard.title', { ns: 'common' })}
+        description={t('unsavedGuard.description', { ns: 'common' })}
+        cancelLabel={t('unsavedGuard.stay', { ns: 'common' })}
+        confirmLabel={t('unsavedGuard.leave', { ns: 'common' })}
+      />
     </div>
   );
 }

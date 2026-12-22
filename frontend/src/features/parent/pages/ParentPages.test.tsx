@@ -132,6 +132,7 @@ describe('Parent Portal', () => {
       await screen.findByRole('heading', { name: 'لوحة متابعة ولي الأمر' }),
     ).toBeInTheDocument();
     expect(screen.getByText('متوسط Quizzes')).toBeInTheDocument();
+    expect(screen.getAllByText('برونزية').length).toBeGreaterThan(0);
     await i18n.changeLanguage('en');
   });
 });

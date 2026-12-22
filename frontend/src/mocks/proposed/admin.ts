@@ -19,7 +19,12 @@ import {
   toAdminListItem,
   toAdminRecord,
 } from '../data/adminData';
-import { getCommunityPostsStore, getMockFailFlags, SEED_GLOSSARY } from '../data/studentData';
+import {
+  getCommunityPostsStore,
+  getMockFailFlags,
+  SEED_GLOSSARY,
+  SEED_LESSONS,
+} from '../data/studentData';
 import { requireAdmin } from '../handlers/admin';
 import { getMockAccounts } from '../handlers/auth';
 
@@ -204,25 +209,31 @@ export const adminProposedHandlers = [
     const page = Math.max(1, Number(url.searchParams.get('page') || 1));
     const pageSize = Math.max(1, Number(url.searchParams.get('pageSize') || 10));
 
-    let items = getCommunityPostsStore().map((p) => ({
-      id: p.id,
-      title: p.title,
-      content: p.content,
-      lessonId: p.lessonId,
-      lessonTitle: p.lessonTitle,
-      authorId: p.authorId,
-      authorName: p.authorName,
-      createdAt: p.createdAt,
-      answerCount: p.answers.length,
-      hasBestAnswer: Boolean(p.bestAnswerId),
-      answers: p.answers.map((a) => ({
-        id: a.id,
-        authorName: a.authorName,
-        content: a.content,
-        isBestAnswer: a.isBestAnswer,
-        createdAt: a.createdAt,
-      })),
-    }));
+    let items = getCommunityPostsStore().map((p) => {
+      const lessonMeta = p.lessonId ? SEED_LESSONS.find((l) => l.id === p.lessonId) : undefined;
+      return {
+        id: p.id,
+        title: p.title,
+        content: p.content,
+        lessonId: p.lessonId,
+        lessonTitle: p.lessonTitle,
+        lessonTitleAr: lessonMeta?.titleAr ?? null,
+        authorId: p.authorId,
+        authorName: p.authorName,
+        authorAvatarKey: p.authorAvatarKey,
+        createdAt: p.createdAt,
+        answerCount: p.answers.length,
+        hasBestAnswer: Boolean(p.bestAnswerId),
+        answers: p.answers.map((a) => ({
+          id: a.id,
+          authorName: a.authorName,
+          authorAvatarKey: a.authorAvatarKey,
+          content: a.content,
+          isBestAnswer: a.isBestAnswer,
+          createdAt: a.createdAt,
+        })),
+      };
+    });
 
     if (lessonId && lessonId !== 'All') {
       items = items.filter((p) => p.lessonId === lessonId);

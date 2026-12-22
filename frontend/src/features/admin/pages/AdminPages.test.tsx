@@ -360,4 +360,35 @@ describe('Admin Portal Pages (A1-A10)', () => {
 
     expect(await screen.findByText('Profile updated.')).toBeInTheDocument();
   });
+
+  it('A4 guards unsaved content editor changes on in-app navigation', async () => {
+    const user = userEvent.setup();
+    renderAdminRoute('/admin/content/lessons/new');
+
+    const titleInput = await screen.findByLabelText(/^Title/i);
+    await user.type(titleInput, 'Unsaved Draft Lesson');
+
+    await user.click(screen.getByRole('link', { name: 'Cancel' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByText('Leave without saving?')).toBeInTheDocument();
+
+    await user.click(within(dialog).getByRole('button', { name: 'Stay here' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(titleInput).toHaveValue('Unsaved Draft Lesson');
+
+    await user.click(screen.getByRole('link', { name: 'Cancel' }));
+    const leaveDialog = await screen.findByRole('dialog');
+    await user.click(within(leaveDialog).getByRole('button', { name: /Leave & discard/i }));
+    expect(await screen.findByRole('heading', { name: 'Content Manager' })).toBeInTheDocument();
+  });
+
+  it('A7 renders fenced code blocks via Markdown in Admin Community moderation', async () => {
+    renderAdminRoute('/admin/community');
+    expect(
+      await screen.findByRole('heading', { name: 'Community Moderation' }),
+    ).toBeInTheDocument();
+    await waitFor(() => {
+      expect(document.querySelectorAll('pre code').length).toBeGreaterThan(0);
+    });
+  });
 });

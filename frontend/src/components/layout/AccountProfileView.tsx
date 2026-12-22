@@ -221,20 +221,23 @@ export function AccountProfileView({
         <form onSubmit={handleSubmit((v) => pwMutation.mutate(v))} className="space-y-4">
           <Input
             label={t('accountProfile.currentPassword')}
-            type="password"
+            showPasswordToggle
+            autoComplete="current-password"
             error={pwErrors.currentPassword?.message}
             {...register('currentPassword')}
           />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Input
               label={t('accountProfile.newPassword')}
-              type="password"
+              showPasswordToggle
+              autoComplete="new-password"
               error={pwErrors.newPassword?.message}
               {...register('newPassword')}
             />
             <Input
               label={t('accountProfile.confirmPassword')}
-              type="password"
+              showPasswordToggle
+              autoComplete="new-password"
               error={pwErrors.confirmPassword?.message}
               {...register('confirmPassword')}
             />

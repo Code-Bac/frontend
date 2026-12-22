@@ -458,7 +458,13 @@ export function DashboardBottomTrio({
                   className="flip-face flip-back flex flex-col justify-between rounded-2xl border border-[var(--bezel-border)] bg-[var(--bezel)] p-4 text-[var(--text-on-bezel)]"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[var(--butter-pill)]">
+                    <span
+                      className={cn(
+                        'text-[10px] font-bold tracking-wider text-[var(--butter-pill)]',
+                        !isAr && 'font-mono uppercase',
+                      )}
+                      dir={isAr ? 'rtl' : 'ltr'}
+                    >
                       {isAr ? activeTerm.termAr : activeTerm.termEn}
                     </span>
                     <RotateCw
@@ -470,8 +476,11 @@ export function DashboardBottomTrio({
                     {isAr ? activeTerm.definitionAr : activeTerm.definitionEn}
                   </p>
                   <p
-                    className="line-clamp-1 font-mono text-[10px] text-[var(--ice-halo)]"
-                    dir="ltr"
+                    className={cn(
+                      'line-clamp-1 text-[10px] text-[var(--ice-halo)]',
+                      isAr && 'font-mono',
+                    )}
+                    dir={isAr ? 'ltr' : 'rtl'}
                   >
                     {isAr ? activeTerm.termEn : activeTerm.termAr}
                   </p>

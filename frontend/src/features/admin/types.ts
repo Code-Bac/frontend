@@ -276,6 +276,7 @@ export interface GenerateAiDraftsPayload {
 export interface AdminCommunityAnswerItem {
   id: string;
   authorName: string;
+  authorAvatarKey?: string;
   content: string;
   isBestAnswer: boolean;
   createdAt: string;
@@ -287,8 +288,10 @@ export interface AdminCommunityPostItem {
   content: string;
   lessonId: string | null;
   lessonTitle: string | null;
+  lessonTitleAr?: string | null;
   authorId: string;
   authorName: string;
+  authorAvatarKey?: string;
   createdAt: string;
   answerCount: number;
   hasBestAnswer: boolean;

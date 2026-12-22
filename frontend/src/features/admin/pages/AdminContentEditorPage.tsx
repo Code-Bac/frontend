@@ -3,8 +3,9 @@ import { AlertCircle, ArrowLeft, Info, Send } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useToast } from '../../../app/providers/ToastProvider';
-import { Button, Card, Chip, ErrorState, Skeleton } from '../../../components/ui';
+import { Button, Card, Chip, ConfirmModal, ErrorState, Skeleton } from '../../../components/ui';
 import { buttonClasses } from '../../../components/ui/buttonStyles';
+import { useUnsavedChangesGuard } from '../../../hooks/useUnsavedChangesGuard';
 import { getApiErrorMessage } from '../../../lib/api/errorMessages';
 import { AdminContentFormFields } from '../components/AdminContentFormFields';
 import {
@@ -48,6 +49,7 @@ function EditorFormInner({
   const [isDirty, setIsDirty] = useState(false);
   const saveMutation = useSaveAndSubmitContentMutation(contentType, itemId);
   const errorCount = Object.keys(errors).length;
+  const guard = useUnsavedChangesGuard(isDirty && !saveMutation.isPending);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -58,6 +60,8 @@ function EditorFormInner({
     try {
       const payload = sanitizeContentForSubmit(contentType, formData);
       const res = await saveMutation.mutateAsync(payload);
+      guard.allowNextNavigation();
+      setIsDirty(false);
       pushToast({
         tone: 'success',
         title: t('editor.submittedToast', { num: res.revisionNumber }),
@@ -123,6 +127,16 @@ function EditorFormInner({
           </Button>
         </div>
       </div>
+
+      <ConfirmModal
+        open={guard.isBlocked}
+        onClose={guard.cancelLeave}
+        onConfirm={guard.confirmLeave}
+        title={t('unsavedGuard.title', { ns: 'common' })}
+        description={t('unsavedGuard.description', { ns: 'common' })}
+        cancelLabel={t('unsavedGuard.stay', { ns: 'common' })}
+        confirmLabel={t('unsavedGuard.leave', { ns: 'common' })}
+      />
     </form>
   );
 }

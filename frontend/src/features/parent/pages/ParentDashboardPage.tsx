@@ -32,6 +32,7 @@ import {
 import { getApiErrorMessage } from '../../../lib/api/errorMessages';
 import { cn } from '../../../lib/utils/cn';
 import { formatDate, pickLocalized } from '../../../lib/utils/format';
+import { BadgeChip } from '../../student/components/StudentStatusChips';
 import {
   MasteryRingSvg,
   pctChipVariant,
@@ -62,6 +63,7 @@ const HEALTH_META = {
 
 export function ParentDashboardPage() {
   const { t, i18n } = useTranslation('parent');
+  const { t: tStudent } = useTranslation('student');
   const { pushToast } = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -322,7 +324,7 @@ export function ParentDashboardPage() {
           label: t('dashboard.kpis.points'),
           value: d.totalPoints.toLocaleString('en-US'),
           numeric: true,
-          sub: d.badgeLevel,
+          sub: tStudent(`common.badges.${d.badgeLevel}`, d.badgeLevel),
           icon: Trophy,
           accent: 'bg-[var(--surface-teal)] text-[var(--text-on-bezel)]',
         },
@@ -448,9 +450,7 @@ export function ParentDashboardPage() {
                     </p>
                   </div>
                 </div>
-                <Chip variant="neutral" size="sm">
-                  {d.badgeLevel}
-                </Chip>
+                <BadgeChip level={d.badgeLevel} />
               </div>
 
               {/* Zone 2: KPI Cards */}
@@ -508,9 +508,7 @@ export function ParentDashboardPage() {
                         {d.student.fullName}
                       </h2>
                     </div>
-                    <Chip variant="ice" size="sm">
-                      {d.badgeLevel}
-                    </Chip>
+                    <BadgeChip level={d.badgeLevel} />
                   </div>
 
                   <div className="flex flex-col items-center gap-2">

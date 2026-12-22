@@ -194,11 +194,7 @@ export function LandingFooter() {
         open={infoModal.open}
         onClose={() => setInfoModal((prev) => ({ ...prev, open: false }))}
         title={infoModal.title}
-        badge={
-          <Chip variant="ice" mono>
-            {infoModal.badge}
-          </Chip>
-        }
+        badge={<Chip variant="ice">{infoModal.badge}</Chip>}
         footer={
           <Button
             variant="primary"
