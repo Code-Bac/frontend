@@ -61,12 +61,19 @@ describe('LandingFooter', () => {
     expect(within(privacyDialog).getByText('Platform Info')).toBeInTheDocument();
     expect(privacyDialog).not.toHaveTextContent(/for i in range/i);
     expect(privacyDialog).toHaveTextContent(/AI Tutor chats/i);
+    expect(within(privacyDialog).getByRole('link', { name: 'Read full policy' })).toHaveAttribute(
+      'href',
+      '/privacy',
+    );
     await user.click(within(privacyDialog).getAllByRole('button', { name: /close/i })[0]!);
 
     await user.click(screen.getByRole('button', { name: 'Terms of Use' }));
     expect(screen.getByRole('dialog')).toHaveTextContent(
       /Egyptian Baccalaureate Computer Science/i,
     );
+    expect(
+      within(screen.getByRole('dialog')).getByRole('link', { name: 'Read full terms' }),
+    ).toHaveAttribute('href', '/terms');
     await user.click(
       within(screen.getByRole('dialog')).getAllByRole('button', { name: /close/i })[0]!,
     );

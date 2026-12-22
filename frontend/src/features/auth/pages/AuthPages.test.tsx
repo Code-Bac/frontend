@@ -107,6 +107,7 @@ describe('Auth Pages (X1-X4)', () => {
       screen.getByLabelText(/confirm password/i, { selector: 'input' }),
       'StrongPass@2026',
     );
+    await user.click(screen.getByRole('checkbox'));
     await user.click(screen.getByRole('button', { name: /create account/i }));
 
     expect(await screen.findByText('Student Welcome Target')).toBeInTheDocument();
@@ -137,6 +138,7 @@ describe('Auth Pages (X1-X4)', () => {
         screen.getByLabelText(/confirm password/i, { selector: 'input' }),
         'StrongPass@2026',
       );
+      await user.click(screen.getByRole('checkbox'));
       await user.click(screen.getByRole('button', { name: /create account/i }));
 
       expect(await screen.findByText(/check your email/i)).toBeInTheDocument();
@@ -170,6 +172,7 @@ describe('Auth Pages (X1-X4)', () => {
       screen.getByLabelText(/confirm password/i, { selector: 'input' }),
       'StrongPass@2026',
     );
+    await user.click(screen.getByRole('checkbox'));
     await user.click(screen.getByRole('button', { name: /create account/i }));
 
     expect(await screen.findByText(/check your email/i)).toBeInTheDocument();
@@ -191,6 +194,7 @@ describe('Auth Pages (X1-X4)', () => {
       screen.getByLabelText(/confirm password/i, { selector: 'input' }),
       'StrongPass@2026',
     );
+    await user.click(screen.getByRole('checkbox'));
     await user.click(screen.getByRole('button', { name: /create account/i }));
 
     expect(await screen.findByRole('heading', { name: /welcome back/i })).toBeInTheDocument();
@@ -214,6 +218,7 @@ describe('Auth Pages (X1-X4)', () => {
       screen.getByLabelText(/confirm password/i, { selector: 'input' }),
       'StrongPass@2026',
     );
+    await user.click(screen.getByRole('checkbox'));
     await user.click(screen.getByRole('button', { name: /create account/i }));
 
     expect(await screen.findByRole('heading', { name: /welcome back/i })).toBeInTheDocument();
@@ -301,6 +306,7 @@ describe('Auth Pages (X1-X4)', () => {
       'BacParent@2026',
     );
     await user.type(codeInput, 'CB-4829-EG');
+    await user.click(screen.getByRole('checkbox'));
     await user.click(screen.getByRole('button', { name: /create account/i }));
 
     expect(await screen.findByText(/invalid or has already been used/i)).toBeInTheDocument();
@@ -326,6 +332,7 @@ describe('Auth Pages (X1-X4)', () => {
         screen.getByLabelText(/confirm password/i, { selector: 'input' }),
         'BacParent@2026',
       );
+      await user.click(screen.getByRole('checkbox'));
       await user.click(screen.getByRole('button', { name: /create account/i }));
 
       expect(
@@ -339,5 +346,29 @@ describe('Auth Pages (X1-X4)', () => {
     } finally {
       vi.unstubAllEnvs();
     }
+  });
+
+  it('Phase 5: prefills ?email= on /register and requires Terms & Privacy consent', async () => {
+    const user = userEvent.setup();
+    renderAt('/register?email=ali%40codebac.eg');
+
+    expect(screen.getByLabelText(/email/i)).toHaveValue('ali@codebac.eg');
+    expect(screen.getByRole('link', { name: 'Terms of Use' })).toHaveAttribute('href', '/terms');
+    expect(screen.getByRole('link', { name: 'Privacy Policy' })).toHaveAttribute(
+      'href',
+      '/privacy',
+    );
+
+    await user.type(screen.getByLabelText(/full name/i), 'Ali Hassan');
+    await user.type(screen.getByLabelText(/^password/i, { selector: 'input' }), 'StrongPass@2026');
+    await user.type(
+      screen.getByLabelText(/confirm password/i, { selector: 'input' }),
+      'StrongPass@2026',
+    );
+    await user.click(screen.getByRole('button', { name: /create account/i }));
+
+    expect(
+      await screen.findByText(/You must agree to the Terms of Use and Privacy Policy/i),
+    ).toBeInTheDocument();
   });
 });

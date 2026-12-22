@@ -9,6 +9,9 @@ import { RouteErrorElement } from './RouteErrorElement';
 const LandingPage = lazy(() =>
   import('../../features/landing/LandingPage').then((m) => ({ default: m.LandingPage })),
 );
+const LegalPage = lazy(() =>
+  import('../../features/landing/LegalPage').then((m) => ({ default: m.LegalPage })),
+);
 const LoginPage = lazy(() =>
   import('../../features/auth/pages/LoginPage').then((m) => ({ default: m.LoginPage })),
 );
@@ -251,6 +254,8 @@ const appRouter = createBrowserRouter([
     errorElement: <RouteErrorElement />,
     children: [
       { path: '/', element: withSuspense(<LandingPage />) },
+      { path: '/privacy', element: withSuspense(<LegalPage kind="privacy" />) },
+      { path: '/terms', element: withSuspense(<LegalPage kind="terms" />) },
       {
         element: <GuestOnly />,
         children: [

@@ -1,10 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
-import { BookOpen, Code2, FileText, HelpCircle, LogIn, Trophy } from 'lucide-react';
+import {
+  BookOpen,
+  Code2,
+  FileText,
+  HelpCircle,
+  LogIn,
+  Menu,
+  ShieldCheck,
+  Trophy,
+} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { LanguageToggle } from '../../components/layout/LanguageToggle';
 import { ThemeToggle } from '../../components/layout/ThemeToggle';
-import { BrandLogo, Button, Chip, Modal } from '../../components/ui';
+import { BrandLogo, Button, Chip, Drawer, Modal } from '../../components/ui';
 import { cn } from '../../lib/utils/cn';
 import { HeroSection } from './HeroSection';
 import { LandingSections } from './LandingSections';
@@ -15,6 +24,7 @@ export function LandingPage() {
   const rootRef = useRef<HTMLDivElement>(null);
   const [scrollPct, setScrollPct] = useState(0);
   const [scrolled, setScrolled] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   const [modalState, setModalState] = useState<{
     open: boolean;
@@ -142,12 +152,23 @@ export function LandingPage() {
               scrolled && 'nav-scrolled',
             )}
           >
-            <a
-              href="#heroSection"
-              className="shrink-0 text-[var(--text-on-bezel)] transition-colors hover:text-[var(--ice-halo)]"
-            >
-              <BrandLogo size="sm" className="sm:text-lg" />
-            </a>
+            <div className="flex shrink-0 items-center gap-2">
+              <button
+                type="button"
+                aria-label={t('mobileNav.openMenu')}
+                aria-expanded={mobileNavOpen}
+                onClick={() => setMobileNavOpen(true)}
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--bezel-border)] bg-white/5 text-[var(--text-on-bezel)] transition-colors hover:bg-white/15 lg:hidden cursor-pointer"
+              >
+                <Menu className="h-4 w-4" aria-hidden="true" />
+              </button>
+              <a
+                href="#heroSection"
+                className="shrink-0 text-[var(--text-on-bezel)] transition-colors hover:text-[var(--ice-halo)]"
+              >
+                <BrandLogo size="sm" className="sm:text-lg" />
+              </a>
+            </div>
 
             <div className="hidden items-center gap-5 text-xs font-medium text-[var(--text-muted-on-bezel)] lg:flex">
               <a
@@ -214,6 +235,88 @@ export function LandingPage() {
           <LandingSections onOpenModal={openModal} />
         </div>
       </div>
+
+      {/* Mobile Navigation Drawer */}
+      <Drawer
+        open={mobileNavOpen}
+        onClose={() => setMobileNavOpen(false)}
+        title={t('mobileNav.title')}
+        size="md"
+      >
+        <div className="space-y-6">
+          <div className="space-y-2">
+            <h3 className="text-xs font-extrabold text-[var(--text-muted)] px-1">
+              {t('mobileNav.sectionsTitle')}
+            </h3>
+            <div className="flex flex-col gap-1.5">
+              {[
+                { href: '#tracks', label: t('navTracks'), icon: BookOpen },
+                { href: '#sandbox', label: t('navSandbox'), icon: Code2 },
+                { href: '#workspace-preview', label: t('navLeaderboard'), icon: Trophy },
+                { href: '#flashcards', label: t('navFlashcards'), icon: FileText },
+                { href: '#faq', label: t('navFaq'), icon: HelpCircle },
+              ].map((item) => {
+                const Icon = item.icon;
+                return (
+                  <a
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setMobileNavOpen(false)}
+                    className="flex items-center gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-4 py-3 text-sm font-bold text-[var(--text)] transition-colors hover:border-[var(--brand-teal)]"
+                  >
+                    <Icon
+                      className="h-4 w-4 shrink-0 text-[var(--brand-teal)]"
+                      aria-hidden="true"
+                    />
+                    <span>{item.label}</span>
+                  </a>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="space-y-2 border-t border-[var(--border-subtle)] pt-4">
+            <h3 className="text-xs font-extrabold text-[var(--text-muted)] px-1">
+              {t('mobileNav.accountTitle')}
+            </h3>
+            <div className="flex flex-col gap-2">
+              <Link
+                to="/register"
+                onClick={() => setMobileNavOpen(false)}
+                className="inline-flex min-h-10 items-center justify-center rounded-full bg-[var(--primary)] px-5 py-2.5 text-sm font-bold text-[var(--primary-fg)] hover:bg-[var(--primary-hover)]"
+              >
+                {t('startFree')}
+              </Link>
+              <Link
+                to="/login"
+                onClick={() => setMobileNavOpen(false)}
+                className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface-subtle)] px-5 py-2.5 text-sm font-bold text-[var(--text)] hover:border-[var(--brand-teal)]"
+              >
+                <LogIn className="h-4 w-4" aria-hidden="true" />
+                <span>{t('logIn')}</span>
+              </Link>
+              <div className="flex items-center justify-center gap-4 pt-2 text-xs font-bold text-[var(--text-secondary)]">
+                <Link
+                  to="/privacy"
+                  onClick={() => setMobileNavOpen(false)}
+                  className="inline-flex items-center gap-1 hover:text-[var(--text)]"
+                >
+                  <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{t('footerLinks.privacyPolicy')}</span>
+                </Link>
+                <Link
+                  to="/terms"
+                  onClick={() => setMobileNavOpen(false)}
+                  className="inline-flex items-center gap-1 hover:text-[var(--text)]"
+                >
+                  <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{t('footerLinks.termsOfUse')}</span>
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </Drawer>
 
       <Modal
         open={modalState.open}

@@ -3,6 +3,7 @@ import { Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { BrandLogo, Button, Chip, Modal } from '../../components/ui';
+import { buttonClasses } from '../../components/ui/buttonStyles';
 import { cn } from '../../lib/utils/cn';
 
 interface InfoModalState {
@@ -10,6 +11,8 @@ interface InfoModalState {
   title: string;
   badge: string;
   desc: string;
+  fullRoute: '/privacy' | '/terms';
+  fullLabel: string;
 }
 
 const CLOSED_MODAL: InfoModalState = {
@@ -17,6 +20,8 @@ const CLOSED_MODAL: InfoModalState = {
   title: '',
   badge: '',
   desc: '',
+  fullRoute: '/privacy',
+  fullLabel: '',
 };
 
 function FooterHeading({ title }: { title: string }) {
@@ -39,8 +44,14 @@ export function LandingFooter() {
   const { t } = useTranslation('landing');
   const [infoModal, setInfoModal] = useState<InfoModalState>(CLOSED_MODAL);
 
-  const openInfoModal = (title: string, badge: string, desc: string) => {
-    setInfoModal({ open: true, title, badge, desc });
+  const openInfoModal = (
+    title: string,
+    badge: string,
+    desc: string,
+    fullRoute: '/privacy' | '/terms',
+    fullLabel: string,
+  ) => {
+    setInfoModal({ open: true, title, badge, desc, fullRoute, fullLabel });
   };
 
   return (
@@ -149,6 +160,8 @@ export function LandingFooter() {
                       t('footerLinks.privacyPolicy'),
                       t('footerLegal.badge'),
                       t('footerLegal.privacyDesc'),
+                      '/privacy',
+                      t('footerLegal.readFullPrivacy'),
                     )
                   }
                   className={cn(footerLinkClass, 'cursor-pointer text-start')}
@@ -164,6 +177,8 @@ export function LandingFooter() {
                       t('footerLinks.termsOfUse'),
                       t('footerLegal.badge'),
                       t('footerLegal.termsDesc'),
+                      '/terms',
+                      t('footerLegal.readFullTerms'),
                     )
                   }
                   className={cn(footerLinkClass, 'cursor-pointer text-start')}
@@ -196,13 +211,22 @@ export function LandingFooter() {
         title={infoModal.title}
         badge={<Chip variant="ice">{infoModal.badge}</Chip>}
         footer={
-          <Button
-            variant="primary"
-            size="sm"
-            onClick={() => setInfoModal((prev) => ({ ...prev, open: false }))}
-          >
-            {t('close', { ns: 'common' })}
-          </Button>
+          <>
+            <Link
+              to={infoModal.fullRoute}
+              onClick={() => setInfoModal((prev) => ({ ...prev, open: false }))}
+              className={buttonClasses({ variant: 'outline', size: 'sm' })}
+            >
+              {infoModal.fullLabel}
+            </Link>
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => setInfoModal((prev) => ({ ...prev, open: false }))}
+            >
+              {t('close', { ns: 'common' })}
+            </Button>
+          </>
         }
       >
         <p className="text-sm leading-relaxed text-[var(--text-secondary)]">{infoModal.desc}</p>

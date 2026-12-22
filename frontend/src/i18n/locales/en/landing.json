@@ -93,7 +93,65 @@
   "footerLegal": {
     "badge": "Platform Info",
     "privacyDesc": "Student solutions, AI Tutor chats, and learning data stay private. Parent linking only shares approved progress summaries and grades.",
-    "termsDesc": "CodeBac accounts are dedicated to Egyptian Baccalaureate Computer Science study, interactive exercises, and timed mock exam practice."
+    "termsDesc": "CodeBac accounts are dedicated to Egyptian Baccalaureate Computer Science study, interactive exercises, and timed mock exam practice.",
+    "readFullPrivacy": "Read full policy",
+    "readFullTerms": "Read full terms"
+  },
+  "mobileNav": {
+    "openMenu": "Open menu",
+    "title": "Navigate <CodeBac/>",
+    "sectionsTitle": "Page Sections",
+    "accountTitle": "Account & Legal"
+  },
+  "legal": {
+    "updatedAt": "Last updated: December 2026",
+    "backHome": "Back home",
+    "switchToPrivacy": "Privacy Policy",
+    "switchToTerms": "Terms of Use",
+    "privacy": {
+      "title": "Privacy Policy",
+      "subtitle": "Your personal data, source code, and AI Tutor chats stay private — only approved summaries are shared with a linked parent.",
+      "sections": [
+        {
+          "title": "1. Data We Collect",
+          "body": "We store only the essentials needed to run your account: full name, email address, role (Student / Parent / Admin / Reviewer), and optional school/grade setup details."
+        },
+        {
+          "title": "2. Source Code & AI Tutor Privacy",
+          "body": "Your exercise submissions, code drafts, and AI Tutor conversations stay strictly private to your account. They are never shown to parents or other students."
+        },
+        {
+          "title": "3. Read-Only Parent Linking",
+          "body": "When you share a single-use linking code, a linked parent sees only approved progress summaries, streaks, completed lessons, exercise status badges, and Quiz / Mock Exam scores."
+        },
+        {
+          "title": "4. Account Control & Deletion",
+          "body": "You can update your profile, toggle leaderboard visibility, or delete your account anytime from your Profile page."
+        }
+      ]
+    },
+    "terms": {
+      "title": "Terms of Use",
+      "subtitle": "Clear ground rules that keep <CodeBac/> safe, respectful, and focused on Egyptian Baccalaureate CS learning.",
+      "sections": [
+        {
+          "title": "1. Acceptable Educational Use",
+          "body": "CodeBac accounts are dedicated to studying Egyptian Baccalaureate Computer Science, solving coding exercises, and taking timed mock exams."
+        },
+        {
+          "title": "2. Community Conduct",
+          "body": "Student Q&A posts and replies must stay respectful and educational. Abusive, off-topic, or spam content may be reported and removed by moderators."
+        },
+        {
+          "title": "3. Academic Integrity & AI Tutor",
+          "body": "The AI Tutor is curriculum-bounded and designed to guide your understanding step by step so you build real coding skills instead of copying answers."
+        },
+        {
+          "title": "4. Reviewed Curriculum Content",
+          "body": "Lessons, exercises, quizzes, and mock exams go through human Reviewer approval before becoming live for students."
+        }
+      ]
+    }
   },
   "footerCopyright": "© 2026 <CodeBac/>. Built for Egyptian Baccalaureate CS Students.",
   "footerInteractive": "Interactive Learning",

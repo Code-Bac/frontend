@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import { Play, RotateCcw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { ClayAvatar } from '../../components/ui';
 import { cn } from '../../lib/utils/cn';
 import {
@@ -188,16 +188,21 @@ export function LandingSections({
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   // Join CTA state
+  const navigate = useNavigate();
   const [joinEmail, setJoinEmail] = useState('');
+  const [submittedEmail, setSubmittedEmail] = useState('');
   const [joinDone, setJoinDone] = useState(false);
   const joinBtnRef = useRef<HTMLButtonElement>(null);
 
   const handleJoinSubmit = (e: FormEvent) => {
     e.preventDefault();
-    if (!joinEmail.trim()) return;
+    const cleanEmail = joinEmail.trim();
+    if (!cleanEmail) return;
+    setSubmittedEmail(cleanEmail);
     setJoinDone(true);
     triggerConfettiFromTokens(joinBtnRef.current);
     setJoinEmail('');
+    navigate(`/register?email=${encodeURIComponent(cleanEmail)}`);
   };
 
   const sandboxBadgeText = t('sandboxBadge').trim();
@@ -800,7 +805,14 @@ export function LandingSections({
             {joinDone && (
               <div className="mt-4 inline-flex flex-wrap items-center justify-center gap-2 rounded-full bg-[var(--ice-halo)] px-4 py-2 text-xs font-bold text-[var(--vantablack)] animate-pop sm:text-sm">
                 <span>{t('joinConfirmed')}</span>
-                <Link to="/register" className="underline underline-offset-2">
+                <Link
+                  to={
+                    submittedEmail
+                      ? `/register?email=${encodeURIComponent(submittedEmail)}`
+                      : '/register'
+                  }
+                  className="underline underline-offset-2"
+                >
                   {t('startFree')}
                 </Link>
               </div>

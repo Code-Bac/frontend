@@ -9,7 +9,7 @@ import { useAuth } from '../../../app/providers/AuthProvider';
 import { useToast } from '../../../app/providers/ToastProvider';
 import { getDefaultRouteForUser } from '../../../app/router/defaultRoute';
 import { AuthLayout } from '../../../components/layout/AuthLayout';
-import { Button, Input, Tabs } from '../../../components/ui';
+import { Button, Checkbox, Input, Tabs } from '../../../components/ui';
 import { getApiErrorMessage } from '../../../lib/api/errorMessages';
 import { ApiError } from '../../../lib/api/types';
 import { env } from '../../../lib/env';
@@ -26,6 +26,7 @@ type RegisterValues = {
   password: string;
   confirmPassword: string;
   linkingCode?: string;
+  acceptTerms: boolean;
 };
 
 export function RegisterPage() {
@@ -34,6 +35,7 @@ export function RegisterPage() {
   const { pushToast } = useToast();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const prefilledEmail = searchParams.get('email')?.trim() ?? '';
   const [role, setRole] = useState<RegisterRole>(
     searchParams.get('role')?.toLowerCase() === 'parent' ? 'Parent' : 'Student',
   );
@@ -53,6 +55,7 @@ export function RegisterPage() {
       password: z.string().refine(isStrongPassword, t('validation.passwordWeak')),
       confirmPassword: z.string().min(1, t('validation.passwordsMismatch')),
       linkingCode: z.string().optional(),
+      acceptTerms: z.boolean().refine((val) => val === true, t('validation.termsRequired')),
     })
     .refine((data) => data.password === data.confirmPassword, {
       path: ['confirmPassword'],
@@ -74,10 +77,11 @@ export function RegisterPage() {
     resolver: zodResolver(schema),
     defaultValues: {
       fullName: '',
-      email: '',
+      email: prefilledEmail,
       password: '',
       confirmPassword: '',
       linkingCode: '',
+      acceptTerms: false,
     },
   });
 
@@ -314,6 +318,31 @@ export function RegisterPage() {
               {...register('linkingCode')}
             />
           )}
+
+          <Checkbox
+            {...register('acceptTerms')}
+            error={errors.acceptTerms?.message}
+            label={
+              <span>
+                {t('acceptTermsPrefix')}
+                <Link
+                  to="/terms"
+                  onClick={(e) => e.stopPropagation()}
+                  className="font-extrabold text-[var(--brand-teal)] underline underline-offset-2"
+                >
+                  {t('termsLink')}
+                </Link>
+                {t('acceptTermsAnd')}
+                <Link
+                  to="/privacy"
+                  onClick={(e) => e.stopPropagation()}
+                  className="font-extrabold text-[var(--brand-teal)] underline underline-offset-2"
+                >
+                  {t('privacyLink')}
+                </Link>
+              </span>
+            }
+          />
 
           <Button type="submit" fullWidth size="lg" loading={isSubmitting} shimmer>
             {isSubmitting ? t('registering') : t('registerButton')}
