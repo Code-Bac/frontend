@@ -722,6 +722,15 @@ function createSeedStore(): AdminMockStore {
       chunksCount: 42,
       updatedAt: '2026-12-09T07:45:00Z',
     },
+    {
+      id: 'src-failed-1',
+      title: 'Secondary 2 SQL Practice Booklet (2025 Draft)',
+      sourceType: 'ApprovedNotes',
+      urlOrReference: 'MOE-SQL-NOTES-2025.pdf',
+      indexingStatus: 'Failed',
+      chunksCount: 0,
+      updatedAt: '2026-12-08T10:15:00Z',
+    },
   ];
 
   return {

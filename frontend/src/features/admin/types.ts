@@ -43,6 +43,20 @@ export interface AdminDashboardSummary {
     pending: number;
     changesRequested: number;
   }[];
+  dailyActiveStudents?: {
+    date: string;
+    label: string;
+    labelAr: string;
+    activeStudents: number;
+    submissions: number;
+  }[];
+  weakestTopics?: {
+    lessonId: string;
+    title: string;
+    titleAr: string;
+    avgAccuracy: number;
+    attemptsCount: number;
+  }[];
   recentRevisions?: AdminContentListItem[];
 }
 
@@ -56,6 +70,36 @@ export interface AdminUserItem {
   accountStatus: AdminAccountStatus;
   avatarKey?: string;
   createdAt: string;
+}
+
+export interface AdminUserDetail extends AdminUserItem {
+  gender?: 'Male' | 'Female' | null;
+  governorateId?: string;
+  cityId?: string;
+  schoolName?: string;
+  grade?: string;
+  studyType?: 'General' | 'Azhar' | null;
+  lastActiveAt?: string;
+  studentStats?: {
+    totalPoints: number;
+    currentStreak: number;
+    longestStreak: number;
+    completedLessons: number;
+    linkedParentName: string | null;
+    communityPostsCount: number;
+  };
+  linkedStudents?: {
+    id: string;
+    fullName: string;
+    email: string;
+    totalPoints: number;
+  }[];
+  reviewerStats?: {
+    totalReviews: number;
+    approvedCount: number;
+    changesRequestedCount: number;
+  };
+  recentAuditLogs: AdminAuditLogItem[];
 }
 
 export type PagedAdminUsers = PaginatedResponse<AdminUserItem>;
@@ -83,6 +127,14 @@ export interface AdminContentListItem {
 }
 
 export type PagedAdminContent = PaginatedResponse<AdminContentListItem>;
+
+export interface PagedAdminRevisions extends PaginatedResponse<AdminContentListItem> {
+  counts: {
+    pending: number;
+    changesRequested: number;
+    published: number;
+  };
+}
 
 export interface SubjectContentData {
   title: string;
@@ -279,6 +331,15 @@ export interface AdminCommunityAnswerItem {
   authorAvatarKey?: string;
   content: string;
   isBestAnswer: boolean;
+  isModeratorReply?: boolean;
+  createdAt: string;
+}
+
+export interface AdminCommunityReportItem {
+  id: string;
+  reporterName: string;
+  reason: string;
+  answerId?: string;
   createdAt: string;
 }
 
@@ -292,13 +353,19 @@ export interface AdminCommunityPostItem {
   authorId: string;
   authorName: string;
   authorAvatarKey?: string;
+  authorStatus?: AdminAccountStatus;
+  authorRole?: UserRole;
   createdAt: string;
   answerCount: number;
   hasBestAnswer: boolean;
+  reportsCount: number;
+  reports: AdminCommunityReportItem[];
   answers: AdminCommunityAnswerItem[];
 }
 
-export type PagedAdminCommunityPosts = PaginatedResponse<AdminCommunityPostItem>;
+export interface PagedAdminCommunityPosts extends PaginatedResponse<AdminCommunityPostItem> {
+  reportedCount?: number;
+}
 
 export interface AdminAuditLogItem {
   logId: string;
@@ -328,7 +395,14 @@ export interface AiKnowledgeSourceItem {
   updatedAt: string;
 }
 
-export type PagedAiKnowledgeSources = PaginatedResponse<AiKnowledgeSourceItem>;
+export interface PagedAiKnowledgeSources extends PaginatedResponse<AiKnowledgeSourceItem> {
+  summary?: {
+    indexedCount: number;
+    pendingCount: number;
+    failedCount: number;
+    totalChunks: number;
+  };
+}
 
 export interface AdminProfileUpdatePayload {
   fullName: string;

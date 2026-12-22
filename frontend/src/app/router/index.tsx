@@ -70,6 +70,11 @@ const AdminRevisionPage = lazy(() =>
     default: m.AdminRevisionPage,
   })),
 );
+const AdminRevisionsQueuePage = lazy(() =>
+  import('../../features/admin/pages/AdminRevisionsQueuePage').then((m) => ({
+    default: m.AdminRevisionsQueuePage,
+  })),
+);
 const AdminAiQuestionsPage = lazy(() =>
   import('../../features/admin/pages/AdminAiQuestionsPage').then((m) => ({
     default: m.AdminAiQuestionsPage,
@@ -393,6 +398,10 @@ const appRouter = createBrowserRouter([
               {
                 path: 'content/:type/:id',
                 element: withSuspense(<AdminContentEditorPage />),
+              },
+              {
+                path: 'revisions',
+                element: withSuspense(<AdminRevisionsQueuePage />),
               },
               {
                 path: 'revisions/:revisionId',

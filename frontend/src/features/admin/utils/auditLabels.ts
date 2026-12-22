@@ -35,6 +35,13 @@ const AUDIT_ACTION_MAP: Record<string, AuditActionMeta> = {
     variant: 'lavender',
   },
   GENERATE_AI_DRAFTS: { labelKey: 'auditLog.actions.GENERATE_AI_QUESTIONS', variant: 'lavender' },
+  MODERATOR_REPLY: { labelKey: 'auditLog.actions.MODERATOR_REPLY', variant: 'teal' },
+  DISMISS_REPORTS: { labelKey: 'auditLog.actions.DISMISS_REPORTS', variant: 'ice' },
+  TRIGGER_PASSWORD_RESET: {
+    labelKey: 'auditLog.actions.TRIGGER_PASSWORD_RESET',
+    variant: 'butter',
+  },
+  REINDEX_AI_SOURCE: { labelKey: 'auditLog.actions.REINDEX_AI_SOURCE', variant: 'teal' },
 };
 
 export const AUDIT_FILTER_ACTIONS = [
@@ -48,7 +55,11 @@ export const AUDIT_FILTER_ACTIONS = [
   'REACTIVATE_USER',
   'PROMOTE_REVIEWER',
   'CREATE_REVIEWER',
+  'TRIGGER_PASSWORD_RESET',
+  'MODERATOR_REPLY',
+  'DISMISS_REPORTS',
   'ADD_AI_SOURCE',
+  'REINDEX_AI_SOURCE',
 ] as const;
 
 export function getAuditActionDisplay(

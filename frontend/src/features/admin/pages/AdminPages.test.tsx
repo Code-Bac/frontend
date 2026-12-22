@@ -3,7 +3,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { AppProviders } from '../../../app/providers/AppProviders';
 import { useAuth } from '../../../app/providers/AuthProvider';
 import { AdminShell } from '../../../components/layout/AdminShell';
@@ -18,6 +18,7 @@ import { AdminContentManagerPage } from './AdminContentManagerPage';
 import { AdminDashboardPage } from './AdminDashboardPage';
 import { AdminProfilePage } from './AdminProfilePage';
 import { AdminRevisionPage } from './AdminRevisionPage';
+import { AdminRevisionsQueuePage } from './AdminRevisionsQueuePage';
 import { AdminUsersPage } from './AdminUsersPage';
 
 function AdminSessionGate({ children }: { children: React.ReactNode }) {
@@ -51,6 +52,7 @@ function renderAdminRoute(initialEntry: string) {
           { path: 'content/:type', element: <AdminContentManagerPage /> },
           { path: 'content/:type/new', element: <AdminContentEditorPage /> },
           { path: 'content/:type/:id', element: <AdminContentEditorPage /> },
+          { path: 'revisions', element: <AdminRevisionsQueuePage /> },
           { path: 'revisions/:revisionId', element: <AdminRevisionPage /> },
           { path: 'ai-questions', element: <AdminAiQuestionsPage /> },
           { path: 'community', element: <AdminCommunityPage /> },
@@ -390,5 +392,185 @@ describe('Admin Portal Pages (A1-A10)', () => {
     await waitFor(() => {
       expect(document.querySelectorAll('pre code').length).toBeGreaterThan(0);
     });
+  });
+
+  it('Phase 3: Dashboard renders analytics and Pending Revisions KPI opens unified /admin/revisions queue', async () => {
+    const user = userEvent.setup();
+    renderAdminRoute('/admin');
+
+    expect(await screen.findByRole('heading', { name: 'Admin Dashboard' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Daily Student Activity' })).toBeInTheDocument();
+    expect(screen.getByText('Topics Needing Support')).toBeInTheDocument();
+
+    const pendingCardLink = screen.getByText('Pending Revisions').closest('a')!;
+    expect(pendingCardLink).toHaveAttribute('href', '/admin/revisions?status=PendingReview');
+
+    await user.click(pendingCardLink);
+    expect(await screen.findByRole('heading', { name: 'Revisions Queue' })).toBeInTheDocument();
+
+    await user.selectOptions(screen.getByLabelText('Content type'), 'lessons');
+    expect(screen.getByLabelText('Content type')).toHaveValue('lessons');
+  });
+
+  it('Phase 3: Users drawer shows student metrics, sends password reset, toggles reviewer password, and warns on Student promotion', async () => {
+    const user = userEvent.setup();
+    renderAdminRoute('/admin/users');
+
+    expect(await screen.findByRole('heading', { name: 'Users & Reviewers' })).toBeInTheDocument();
+    const table = await screen.findByRole('table');
+    const youssefRow = within(table).getByText('Youssef Adel').closest('tr')!;
+
+    // Open User Details drawer
+    await user.click(within(youssefRow).getByRole('button', { name: 'Details' }));
+    const drawer = await screen.findByRole('dialog');
+    expect(within(drawer).getByText('Role Activity Summary')).toBeInTheDocument();
+    expect(within(drawer).getByText('Total Points')).toBeInTheDocument();
+
+    await user.click(within(drawer).getByRole('button', { name: 'Send Password Reset' }));
+    expect(
+      await screen.findByText(/Password reset email queued for youssef@codebac.eg/i),
+    ).toBeInTheDocument();
+    await user.click(within(drawer).getByRole('button', { name: 'Close' }));
+
+    // Student promotion warning inside ConfirmModal
+    await user.click(within(youssefRow).getByRole('button', { name: 'Promote to Reviewer' }));
+    const confirmDialog = await screen.findByRole('dialog');
+    expect(within(confirmDialog).getByText(/currently belongs to a Student/i)).toBeInTheDocument();
+    await user.click(within(confirmDialog).getByRole('button', { name: 'Cancel' }));
+
+    // Password toggle in Create Reviewer modal
+    await user.click(screen.getByRole('button', { name: 'Create Reviewer' }));
+    const revDialog = await screen.findByRole('dialog');
+    const pwdInput = within(revDialog).getByLabelText(/Temporary strong password/i);
+    expect(pwdInput).toHaveAttribute('type', 'password');
+    await user.click(within(revDialog).getByRole('button', { name: /Show password/i }));
+    expect(pwdInput).toHaveAttribute('type', 'text');
+  });
+
+  it('Phase 3: Community supports Reported filter + dismiss, Moderator Reply badge, and quick Suspend Author', async () => {
+    const user = userEvent.setup();
+    renderAdminRoute('/admin/community');
+
+    expect(
+      await screen.findByRole('heading', { name: 'Community Moderation' }),
+    ).toBeInTheDocument();
+
+    // Switch to Reported filter
+    const reportedBtn = await screen.findByRole('button', { name: /Reported/i });
+    await user.click(reportedBtn);
+    expect(await screen.findByText('Reported by students')).toBeInTheDocument();
+
+    // Post Moderator reply
+    await user.click(screen.getByRole('button', { name: 'Moderator Reply' }));
+    const replyBox = screen.getByPlaceholderText(/official moderator reply/i);
+    await user.type(replyBox, 'Official clarification: add justify-content if needed.');
+    await user.click(screen.getByRole('button', { name: 'Post Reply' }));
+    expect(await screen.findByText('Moderator reply published.')).toBeInTheDocument();
+    expect(await screen.findByText('Moderator')).toBeInTheDocument();
+
+    // Suspend Author confirmation
+    await user.click(screen.getByRole('button', { name: 'Suspend Author' }));
+    const suspendDialog = await screen.findByRole('dialog');
+    await user.click(within(suspendDialog).getByRole('button', { name: 'Suspend Author' }));
+    expect(await screen.findByText('Author account suspended.')).toBeInTheDocument();
+
+    // Dismiss report
+    await user.click(screen.getByRole('button', { name: 'Dismiss Reports' }));
+    expect(await screen.findByText('Reports dismissed from queue.')).toBeInTheDocument();
+  });
+
+  it('Phase 3: AI Sources displays global Failed summary and re-indexes a Failed source', async () => {
+    const user = userEvent.setup();
+    renderAdminRoute('/admin/ai-sources');
+
+    expect(
+      await screen.findByRole('heading', { name: 'AI Knowledge Sources' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Failed')).toBeInTheDocument();
+
+    const table = await screen.findByRole('table');
+    const failedRow = within(table)
+      .getByText('Secondary 2 SQL Practice Booklet (2025 Draft)')
+      .closest('tr')!;
+    await user.click(within(failedRow).getByRole('button', { name: 'Re-index' }));
+
+    expect(
+      await screen.findByText(/Re-indexed "Secondary 2 SQL Practice Booklet/i),
+    ).toBeInTheDocument();
+    await waitFor(() => {
+      expect(within(failedRow).getByText('Indexed')).toBeInTheDocument();
+    });
+  });
+
+  it('Phase 3: Audit Log supports date-range filtering and CSV/JSON export', async () => {
+    const user = userEvent.setup();
+    const createObjectUrlSpy = vi.fn(() => 'blob:mock-url');
+    const revokeObjectUrlSpy = vi.fn();
+    Object.defineProperty(URL, 'createObjectURL', {
+      value: createObjectUrlSpy,
+      configurable: true,
+      writable: true,
+    });
+    Object.defineProperty(URL, 'revokeObjectURL', {
+      value: revokeObjectUrlSpy,
+      configurable: true,
+      writable: true,
+    });
+    const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+
+    try {
+      renderAdminRoute('/admin/audit-log');
+      expect(await screen.findByRole('heading', { name: 'Audit Log' })).toBeInTheDocument();
+      await screen.findByRole('table');
+
+      await user.click(screen.getByRole('button', { name: 'Export CSV' }));
+      expect(await screen.findByText(/Exported \d+ audit entries/i)).toBeInTheDocument();
+      expect(createObjectUrlSpy).toHaveBeenCalledTimes(1);
+
+      await user.click(screen.getByRole('button', { name: 'Export JSON' }));
+      await waitFor(() => {
+        expect(createObjectUrlSpy).toHaveBeenCalledTimes(2);
+      });
+
+      const fromInput = screen.getByLabelText('From date');
+      fireEvent.change(fromInput, { target: { value: '2099-01-01' } });
+      expect(await screen.findByText('No audit entries match')).toBeInTheDocument();
+    } finally {
+      clickSpy.mockRestore();
+    }
+  });
+
+  it('Phase 3 regression: handles empty analytics arrays without rendering 0 and shows User Drawer error/retry state', async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.get('*/api/v1/admin/dashboard', () =>
+        HttpResponse.json({
+          studentsCount: 1,
+          parentsCount: 0,
+          pendingRevisionsCount: 0,
+          communityPostsCount: 0,
+          pipelineByType: [],
+          dailyActiveStudents: [],
+          weakestTopics: [],
+          recentRevisions: [],
+        }),
+      ),
+    );
+    renderAdminRoute('/admin');
+    expect(await screen.findByRole('heading', { name: 'Admin Dashboard' })).toBeInTheDocument();
+    expect(screen.queryByRole('img', { name: 'Daily Student Activity' })).not.toBeInTheDocument();
+    expect(screen.queryByText('Topics Needing Support')).not.toBeInTheDocument();
+
+    server.use(
+      http.get('*/api/v1/admin/users/:userId', () =>
+        HttpResponse.json({ status: 500, code: 'UNKNOWN_ERROR', detail: 'Boom' }, { status: 500 }),
+      ),
+    );
+    await user.click(screen.getByRole('link', { name: 'Users' }));
+    const table = await screen.findByRole('table');
+    const youssefRow = within(table).getByText('Youssef Adel').closest('tr')!;
+    await user.click(within(youssefRow).getByRole('button', { name: 'Details' }));
+    const drawer = await screen.findByRole('dialog');
+    expect(await within(drawer).findByRole('button', { name: 'Try again' })).toBeInTheDocument();
   });
 });

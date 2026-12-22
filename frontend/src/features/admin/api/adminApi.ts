@@ -1,6 +1,7 @@
 import { apiRequest } from '../../../lib/api/client';
 import type { UserSummary } from '../../../lib/api/types';
 import type {
+  AdminCommunityAnswerItem,
   AdminContentDataMap,
   AdminContentRecord,
   AdminContentType,
@@ -9,6 +10,7 @@ import type {
   AdminReferenceOptions,
   AdminRevisionDetail,
   AdminRevisionMutationResult,
+  AdminUserDetail,
   AdminUserItem,
   AiDraftQuestionItem,
   AiKnowledgeSourceItem,
@@ -18,6 +20,7 @@ import type {
   PagedAdminAuditLogs,
   PagedAdminCommunityPosts,
   PagedAdminContent,
+  PagedAdminRevisions,
   PagedAdminUsers,
   PagedAiKnowledgeSources,
 } from '../types';
@@ -46,6 +49,13 @@ export const adminApi = {
     pageSize?: number;
   }) => apiRequest<PagedAdminUsers>(`/admin/users${qs(params)}`),
 
+  getUserDetail: (userId: string) => apiRequest<AdminUserDetail>(`/admin/users/${userId}`),
+
+  triggerUserPasswordReset: (userId: string) =>
+    apiRequest<{ sent: boolean; email: string }>(`/admin/users/${userId}/reset-password`, {
+      method: 'POST',
+    }),
+
   suspendUser: (userId: string) =>
     apiRequest<AdminUserItem>(`/admin/users/${userId}/suspend`, { method: 'POST' }),
 
@@ -63,6 +73,14 @@ export const adminApi = {
 
   // A3, A4, A5: Content & Revisions
   getReferenceOptions: () => apiRequest<AdminReferenceOptions>('/admin/references'),
+
+  getRevisionsQueue: (params: {
+    status?: string;
+    type?: string;
+    search?: string;
+    page?: number;
+    pageSize?: number;
+  }) => apiRequest<PagedAdminRevisions>(`/admin/revisions${qs(params)}`),
 
   getContentList: (
     type: AdminContentType,
@@ -133,11 +151,22 @@ export const adminApi = {
   // A7: Community Moderation
   getCommunityPosts: (params: {
     lessonId?: string;
-    resolution?: 'unanswered' | 'resolved';
+    resolution?: 'unanswered' | 'resolved' | 'reported';
     search?: string;
     page?: number;
     pageSize?: number;
   }) => apiRequest<PagedAdminCommunityPosts>(`/admin/community/posts${qs(params)}`),
+
+  replyToCommunityPost: (postId: string, content: string) =>
+    apiRequest<AdminCommunityAnswerItem>(`/admin/community/posts/${postId}/reply`, {
+      method: 'POST',
+      body: { content },
+    }),
+
+  dismissCommunityReports: (postId: string) =>
+    apiRequest<{ dismissed: boolean }>(`/admin/community/posts/${postId}/reports/dismiss`, {
+      method: 'POST',
+    }),
 
   deleteCommunityPost: (postId: string) =>
     apiRequest<void>(`/community/posts/${postId}`, { method: 'DELETE' }),
@@ -150,6 +179,8 @@ export const adminApi = {
     entityType?: string;
     action?: string;
     search?: string;
+    dateFrom?: string;
+    dateTo?: string;
     page?: number;
     pageSize?: number;
   }) => apiRequest<PagedAdminAuditLogs>(`/admin/audit-log${qs(params)}`),
@@ -160,6 +191,9 @@ export const adminApi = {
 
   createAiSource: (payload: { title: string; sourceType: AiSourceType; urlOrReference: string }) =>
     apiRequest<AiKnowledgeSourceItem>('/admin/ai-sources', { method: 'POST', body: payload }),
+
+  reindexAiSource: (sourceId: string) =>
+    apiRequest<AiKnowledgeSourceItem>(`/admin/ai-sources/${sourceId}/reindex`, { method: 'POST' }),
 
   deleteAiSource: (sourceId: string) =>
     apiRequest<void>(`/admin/ai-sources/${sourceId}`, { method: 'DELETE' }),

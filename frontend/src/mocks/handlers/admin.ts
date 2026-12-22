@@ -861,6 +861,8 @@ export const adminHandlers = [
     const entityType = (url.searchParams.get('entityType') || '').trim();
     const action = (url.searchParams.get('action') || '').trim();
     const search = (url.searchParams.get('search') || '').trim().toLowerCase();
+    const dateFrom = (url.searchParams.get('dateFrom') || '').trim();
+    const dateTo = (url.searchParams.get('dateTo') || '').trim();
     const page = Math.max(1, Number(url.searchParams.get('page') || 1));
     const pageSize = Math.max(1, Number(url.searchParams.get('pageSize') || 10));
 
@@ -870,6 +872,18 @@ export const adminHandlers = [
     }
     if (action && action !== 'All') {
       items = items.filter((l) => l.action === action);
+    }
+    if (dateFrom) {
+      const fromTs = Date.parse(`${dateFrom}T00:00:00.000Z`);
+      if (!Number.isNaN(fromTs)) {
+        items = items.filter((l) => new Date(l.loggedAt).getTime() >= fromTs);
+      }
+    }
+    if (dateTo) {
+      const toTs = Date.parse(`${dateTo}T23:59:59.999Z`);
+      if (!Number.isNaN(toTs)) {
+        items = items.filter((l) => new Date(l.loggedAt).getTime() <= toTs);
+      }
     }
     if (search) {
       items = items.filter(

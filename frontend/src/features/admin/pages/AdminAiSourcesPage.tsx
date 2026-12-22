@@ -1,5 +1,14 @@
 import { useMemo, useState } from 'react';
-import { CheckCircle2, Clock3, Database, Layers, Plus, Trash2 } from 'lucide-react';
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Clock3,
+  Database,
+  Layers,
+  Plus,
+  RefreshCw,
+  Trash2,
+} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../../../app/providers/ToastProvider';
 import {
@@ -20,6 +29,7 @@ import {
   useAdminAiSourcesQuery,
   useCreateAiSourceMutation,
   useDeleteAiSourceMutation,
+  useReindexAiSourceMutation,
 } from '../hooks/useAdminQueries';
 import type { AiKnowledgeSourceItem, AiSourceType } from '../types';
 
@@ -35,17 +45,36 @@ export function AdminAiSourcesPage() {
 
   const sourcesQuery = useAdminAiSourcesQuery(page);
   const createMutation = useCreateAiSourceMutation();
+  const reindexMutation = useReindexAiSourceMutation();
   const deleteMutation = useDeleteAiSourceMutation();
 
   const ragStats = useMemo(() => {
+    if (sourcesQuery.data?.summary) {
+      return {
+        indexed: sourcesQuery.data.summary.indexedCount,
+        pending: sourcesQuery.data.summary.pendingCount,
+        failed: sourcesQuery.data.summary.failedCount,
+        totalChunks: sourcesQuery.data.summary.totalChunks,
+      };
+    }
     const list = sourcesQuery.data?.items ?? [];
     const indexed = list.filter((s) => s.indexingStatus === 'Indexed').length;
     const pending = list.filter(
       (s) => s.indexingStatus === 'Pending' || s.indexingStatus === 'Indexing',
     ).length;
+    const failed = list.filter((s) => s.indexingStatus === 'Failed').length;
     const totalChunks = list.reduce((sum, s) => sum + s.chunksCount, 0);
-    return { indexed, pending, totalChunks };
-  }, [sourcesQuery.data?.items]);
+    return { indexed, pending, failed, totalChunks };
+  }, [sourcesQuery.data]);
+
+  const handleReindex = async (row: AiKnowledgeSourceItem) => {
+    try {
+      await reindexMutation.mutateAsync(row.id);
+      pushToast({ tone: 'success', title: t('aiSources.reindexedToast', { title: row.title }) });
+    } catch (err) {
+      pushToast({ tone: 'danger', title: getApiErrorMessage(err) });
+    }
+  };
 
   const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -127,14 +156,30 @@ export function AdminAiSourcesPage() {
       header: t('aiSources.columns.actions'),
       align: 'end',
       render: (row) => (
-        <Button
-          size="sm"
-          variant="danger"
-          leftIcon={<Trash2 className="h-3.5 w-3.5" aria-hidden="true" />}
-          onClick={() => setRemoveTarget(row)}
-        >
-          {t('aiSources.removeAction')}
-        </Button>
+        <div className="flex flex-wrap items-center justify-end gap-1.5">
+          <Button
+            size="sm"
+            variant={
+              row.indexingStatus === 'Failed' || row.indexingStatus === 'Pending'
+                ? 'secondary'
+                : 'ghost'
+            }
+            loading={reindexMutation.isPending && reindexMutation.variables === row.id}
+            disabled={reindexMutation.isPending}
+            leftIcon={<RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />}
+            onClick={() => void handleReindex(row)}
+          >
+            {t('aiSources.reindexAction')}
+          </Button>
+          <Button
+            size="sm"
+            variant="danger"
+            leftIcon={<Trash2 className="h-3.5 w-3.5" aria-hidden="true" />}
+            onClick={() => setRemoveTarget(row)}
+          >
+            {t('aiSources.removeAction')}
+          </Button>
+        </div>
       ),
     },
   ];
@@ -149,7 +194,7 @@ export function AdminAiSourcesPage() {
       </div>
 
       {/* RAG Health Summary Strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <Card padding="md">
           <div className="flex items-center justify-between gap-3">
             <div className="space-y-1">
@@ -192,6 +237,21 @@ export function AdminAiSourcesPage() {
             </div>
             <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[var(--butter-surface)] text-[var(--butter-ink)]">
               <Clock3 className="h-5 w-5" aria-hidden="true" />
+            </span>
+          </div>
+        </Card>
+        <Card padding="md">
+          <div className="flex items-center justify-between gap-3">
+            <div className="space-y-1">
+              <span className="text-xs font-extrabold text-[var(--text-muted)]">
+                {t('aiSources.summary.failed')}
+              </span>
+              <div className="text-2xl font-extrabold font-mono text-[var(--text)]" dir="ltr">
+                {ragStats.failed}
+              </div>
+            </div>
+            <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[var(--danger-surface)] text-[var(--danger-ink)]">
+              <AlertTriangle className="h-5 w-5" aria-hidden="true" />
             </span>
           </div>
         </Card>

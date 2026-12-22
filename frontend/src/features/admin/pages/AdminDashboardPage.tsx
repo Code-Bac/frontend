@@ -5,6 +5,7 @@ import {
   ClipboardList,
   Database,
   FileWarning,
+  GitPullRequest,
   GraduationCap,
   MessageSquareWarning,
   Sparkles,
@@ -168,6 +169,136 @@ function ContentPipelineSvgChart({
   );
 }
 
+function DailyActivitySvgChart({
+  data,
+}: {
+  data: {
+    date: string;
+    label: string;
+    labelAr: string;
+    activeStudents: number;
+    submissions: number;
+  }[];
+}) {
+  const { t, i18n } = useTranslation('admin');
+  if (data.length === 0) return null;
+
+  const maxStudents = Math.max(1, ...data.map((d) => d.activeStudents));
+  const maxSubs = Math.max(1, ...data.map((d) => d.submissions));
+  const width = 560;
+  const height = 196;
+  const padX = 28;
+  const chartHeight = 130;
+  const baseY = 152;
+  const stepX = (width - padX * 2) / data.length;
+  const barW = Math.min(34, Math.floor(stepX * 0.48));
+
+  const linePoints = data
+    .map((d, idx) => {
+      const cx = padX + idx * stepX + stepX / 2;
+      const cy = baseY - (d.submissions / maxSubs) * chartHeight;
+      return `${cx},${cy}`;
+    })
+    .join(' ');
+
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center gap-4 text-xs font-semibold text-[var(--text-secondary)]">
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-full bg-[var(--ice-halo-ink)]" aria-hidden="true" />
+          {t('dashboard.analytics.activeStudentsLegend')}
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-full bg-[var(--brand-teal)]" aria-hidden="true" />
+          {t('dashboard.analytics.submissionsLegend')}
+        </span>
+      </div>
+
+      <svg
+        viewBox={`0 0 ${width} ${height}`}
+        className="w-full h-auto overflow-visible"
+        role="img"
+        aria-label={t('dashboard.analytics.activityTitle')}
+      >
+        <title>{t('dashboard.analytics.activityTitle')}</title>
+        <line
+          x1={padX}
+          y1={baseY}
+          x2={width - padX}
+          y2={baseY}
+          stroke="var(--border)"
+          strokeWidth={1}
+        />
+        {data.map((d, idx) => {
+          const cx = padX + idx * stepX + stepX / 2;
+          const barH = Math.round((d.activeStudents / maxStudents) * (chartHeight * 0.85));
+          return (
+            <g key={d.date}>
+              <title>
+                {`${pickLocalized(d.label, d.labelAr, i18n.language)}: ${t('dashboard.analytics.activeStudentsLegend')} ${d.activeStudents} · ${t('dashboard.analytics.submissionsLegend')} ${d.submissions}`}
+              </title>
+              <rect
+                x={cx - barW / 2}
+                y={baseY - barH}
+                width={barW}
+                height={barH}
+                rx={8}
+                fill="var(--ice-halo-surface)"
+                stroke="var(--ice-halo-ink)"
+                strokeOpacity={0.35}
+              />
+              <text
+                x={cx}
+                y={baseY + 20}
+                textAnchor="middle"
+                fontSize={11}
+                fontWeight="700"
+                fill="var(--text-secondary)"
+              >
+                {pickLocalized(d.label, d.labelAr, i18n.language)}
+              </text>
+            </g>
+          );
+        })}
+        <polyline
+          fill="none"
+          stroke="var(--brand-teal)"
+          strokeWidth={2.5}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          points={linePoints}
+        />
+        {data.map((d, idx) => {
+          const cx = padX + idx * stepX + stepX / 2;
+          const cy = baseY - (d.submissions / maxSubs) * chartHeight;
+          return (
+            <g key={`${d.date}-pt`}>
+              <circle
+                cx={cx}
+                cy={cy}
+                r={4}
+                fill="var(--surface)"
+                stroke="var(--brand-teal)"
+                strokeWidth={2.5}
+              />
+              <text
+                x={cx}
+                y={cy - 10}
+                textAnchor="middle"
+                fontSize={10}
+                fontWeight="700"
+                fill="var(--text-muted)"
+              >
+                {d.submissions}
+              </text>
+            </g>
+          );
+        })}
+      </svg>
+    </div>
+  );
+}
+
 export function AdminDashboardPage() {
   const { t, i18n } = useTranslation('admin');
   const navigate = useNavigate();
@@ -218,7 +349,7 @@ export function AdminDashboardPage() {
     {
       label: t('dashboard.kpis.pendingRevisions'),
       value: d.pendingRevisionsCount,
-      to: '/admin/content/lessons?status=PendingReview',
+      to: '/admin/revisions?status=PendingReview',
       icon: FileWarning,
       accent: 'bg-[var(--lavender-surface)] text-[var(--lavender-ink)]',
     },
@@ -233,6 +364,7 @@ export function AdminDashboardPage() {
 
   const quickActions = [
     { label: t('dashboard.actions.newLesson'), to: '/admin/content/lessons/new', icon: BookCopy },
+    { label: t('dashboard.actions.revisionsQueue'), to: '/admin/revisions', icon: GitPullRequest },
     { label: t('dashboard.actions.manageUsers'), to: '/admin/users', icon: Users },
     { label: t('dashboard.actions.generateAi'), to: '/admin/ai-questions', icon: Sparkles },
     {
@@ -352,6 +484,82 @@ export function AdminDashboardPage() {
         </Card>
       </div>
 
+      {/* Analytics Row: Daily Activity SVG + Weakest Topics */}
+      {Boolean(d.dailyActiveStudents?.length || d.weakestTopics?.length) && (
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
+          {d.dailyActiveStudents && d.dailyActiveStudents.length > 0 && (
+            <Card padding="lg" className="xl:col-span-7 space-y-4">
+              <div>
+                <h2 className="text-lg font-extrabold text-[var(--text)]">
+                  {t('dashboard.analytics.activityTitle')}
+                </h2>
+                <p className="text-xs text-[var(--text-muted)]">
+                  {t('dashboard.analytics.activitySubtitle')}
+                </p>
+              </div>
+              <DailyActivitySvgChart data={d.dailyActiveStudents} />
+            </Card>
+          )}
+
+          {d.weakestTopics && d.weakestTopics.length > 0 && (
+            <Card padding="lg" className="xl:col-span-5 space-y-4">
+              <div>
+                <h2 className="text-lg font-extrabold text-[var(--text)]">
+                  {t('dashboard.analytics.weakTopicsTitle')}
+                </h2>
+                <p className="text-xs text-[var(--text-muted)]">
+                  {t('dashboard.analytics.weakTopicsSubtitle')}
+                </p>
+              </div>
+              <div className="space-y-3">
+                {d.weakestTopics.map((topic) => {
+                  const barTone =
+                    topic.avgAccuracy < 60
+                      ? 'bg-[var(--danger-ink)]'
+                      : topic.avgAccuracy < 70
+                        ? 'bg-[var(--progress-butter)]'
+                        : 'bg-[var(--brand-teal)]';
+                  return (
+                    <div
+                      key={topic.lessonId}
+                      className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-3 space-y-2"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="text-sm font-bold text-[var(--text)] truncate">
+                            {pickLocalized(topic.title, topic.titleAr, i18n.language)}
+                          </div>
+                          <div className="text-[11px] tabular-nums text-[var(--text-muted)]">
+                            {t('dashboard.analytics.attemptsLabel', { count: topic.attemptsCount })}
+                          </div>
+                        </div>
+                        <span className="shrink-0 text-xs font-extrabold tabular-nums text-[var(--text)]">
+                          {t('dashboard.analytics.accuracyLabel', { percent: topic.avgAccuracy })}
+                        </span>
+                      </div>
+                      <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--surface)]">
+                        <div
+                          className={`h-full rounded-full ${barTone}`}
+                          style={{ width: `${Math.min(100, Math.max(0, topic.avgAccuracy))}%` }}
+                        />
+                      </div>
+                      <div className="flex justify-end">
+                        <Link
+                          to={`/admin/content/lessons/${topic.lessonId}`}
+                          className="text-[11px] font-bold text-[var(--brand-teal)] hover:underline"
+                        >
+                          {t('dashboard.analytics.openLesson')}
+                        </Link>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </Card>
+          )}
+        </div>
+      )}
+
       {/* Bottom Split: Revisions Attention Queue + Audit Snapshot */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <Card padding="lg" className="space-y-4">
@@ -360,10 +568,10 @@ export function AdminDashboardPage() {
               {t('dashboard.revisionsQueueTitle')}
             </h2>
             <Link
-              to="/admin/content/lessons"
+              to="/admin/revisions"
               className="text-xs font-bold text-[var(--brand-teal)] hover:underline"
             >
-              {t('nav.content')}
+              {t('nav.revisions')}
             </Link>
           </div>
 

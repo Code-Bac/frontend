@@ -15,7 +15,10 @@ export const adminKeys = {
   dashboard: () => [...adminKeys.all, 'dashboard'] as const,
   users: (filters: Record<string, string | number | undefined>) =>
     [...adminKeys.all, 'users', filters] as const,
+  userDetail: (userId: string) => [...adminKeys.all, 'userDetail', userId] as const,
   references: () => [...adminKeys.all, 'references'] as const,
+  revisionsQueue: (filters: Record<string, string | number | undefined>) =>
+    [...adminKeys.all, 'revisionsQueue', filters] as const,
   contentList: (type: AdminContentType, filters: Record<string, string | number | undefined>) =>
     [...adminKeys.all, 'content', type, filters] as const,
   contentItem: (type: AdminContentType, id: string) =>
@@ -50,6 +53,25 @@ export function useAdminUsersQuery(filters: {
   });
 }
 
+export function useAdminUserDetailQuery(userId: string | null) {
+  return useQuery({
+    queryKey: adminKeys.userDetail(userId ?? 'none'),
+    queryFn: () => adminApi.getUserDetail(userId!),
+    enabled: Boolean(userId),
+  });
+}
+
+export function useTriggerPasswordResetMutation() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (userId: string) => adminApi.triggerUserPasswordReset(userId),
+    onSuccess: (_res, userId) => {
+      void qc.invalidateQueries({ queryKey: adminKeys.userDetail(userId) });
+      void qc.invalidateQueries({ queryKey: [...adminKeys.all, 'auditLogs'] });
+    },
+  });
+}
+
 export function useAdminUserActionMutation() {
   const qc = useQueryClient();
   return useMutation({
@@ -65,8 +87,10 @@ export function useAdminUserActionMutation() {
       if (action === 'reactivate') return adminApi.reactivateUser(userId);
       return adminApi.promoteReviewer(userId);
     },
-    onSuccess: () => {
+    onSuccess: (_res, vars) => {
       void qc.invalidateQueries({ queryKey: [...adminKeys.all, 'users'] });
+      void qc.invalidateQueries({ queryKey: adminKeys.userDetail(vars.userId) });
+      void qc.invalidateQueries({ queryKey: [...adminKeys.all, 'communityPosts'] });
       void qc.invalidateQueries({ queryKey: adminKeys.dashboard() });
       void qc.invalidateQueries({ queryKey: [...adminKeys.all, 'auditLogs'] });
     },
@@ -90,6 +114,20 @@ export function useAdminReferencesQuery(enabled = true) {
     queryKey: adminKeys.references(),
     queryFn: adminApi.getReferenceOptions,
     enabled,
+  });
+}
+
+export function useAdminRevisionsQueueQuery(filters: {
+  status?: string;
+  type?: string;
+  search?: string;
+  page?: number;
+  pageSize?: number;
+}) {
+  return useQuery({
+    queryKey: adminKeys.revisionsQueue(filters),
+    queryFn: () => adminApi.getRevisionsQueue(filters),
+    placeholderData: keepPreviousData,
   });
 }
 
@@ -235,7 +273,7 @@ export function useDiscardAiDraftMutation() {
 
 export function useAdminCommunityPostsQuery(filters: {
   lessonId?: string;
-  resolution?: 'unanswered' | 'resolved';
+  resolution?: 'unanswered' | 'resolved' | 'reported';
   search?: string;
   page?: number;
   pageSize?: number;
@@ -244,6 +282,29 @@ export function useAdminCommunityPostsQuery(filters: {
     queryKey: adminKeys.communityPosts(filters),
     queryFn: () => adminApi.getCommunityPosts(filters),
     placeholderData: keepPreviousData,
+  });
+}
+
+export function useAdminCommunityReplyMutation() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ postId, content }: { postId: string; content: string }) =>
+      adminApi.replyToCommunityPost(postId, content),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: [...adminKeys.all, 'communityPosts'] });
+      void qc.invalidateQueries({ queryKey: [...adminKeys.all, 'auditLogs'] });
+    },
+  });
+}
+
+export function useDismissCommunityReportsMutation() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (postId: string) => adminApi.dismissCommunityReports(postId),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: [...adminKeys.all, 'communityPosts'] });
+      void qc.invalidateQueries({ queryKey: [...adminKeys.all, 'auditLogs'] });
+    },
   });
 }
 
@@ -264,6 +325,8 @@ export function useAdminAuditLogsQuery(filters: {
   entityType?: string;
   action?: string;
   search?: string;
+  dateFrom?: string;
+  dateTo?: string;
   page?: number;
   pageSize?: number;
 }) {
@@ -287,6 +350,17 @@ export function useCreateAiSourceMutation() {
   return useMutation({
     mutationFn: (payload: { title: string; sourceType: AiSourceType; urlOrReference: string }) =>
       adminApi.createAiSource(payload),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: [...adminKeys.all, 'aiSources'] });
+      void qc.invalidateQueries({ queryKey: [...adminKeys.all, 'auditLogs'] });
+    },
+  });
+}
+
+export function useReindexAiSourceMutation() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (sourceId: string) => adminApi.reindexAiSource(sourceId),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: [...adminKeys.all, 'aiSources'] });
       void qc.invalidateQueries({ queryKey: [...adminKeys.all, 'auditLogs'] });

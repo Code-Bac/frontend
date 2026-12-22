@@ -3,6 +3,7 @@
     "dashboard": "Dashboard",
     "users": "المستخدمين",
     "content": "المحتوى",
+    "revisions": "طابور المراجعات",
     "aiQuestions": "أسئلة الـ AI",
     "community": "المجتمع",
     "auditLog": "Audit Log",
@@ -97,6 +98,7 @@
     "quickActionsTitle": "اختصارات سريعة",
     "actions": {
       "newLesson": "إضافة درس جديد",
+      "revisionsQueue": "طابور المراجعات الموحّد",
       "manageUsers": "إدارة المستخدمين والـ Reviewers",
       "generateAi": "توليد مسودات أسئلة بالـ AI",
       "moderateCommunity": "إدارة بوستات المجتمع",
@@ -106,7 +108,18 @@
     "revisionsQueueEmpty": "مفيش Revisions معلقة أو محتاجة تعديل دلوقتي.",
     "reviewAction": "فحص",
     "recentAuditTitle": "آخر الحركات في الـ Audit Log",
-    "viewAllAudit": "كل الـ Audit Log"
+    "viewAllAudit": "كل الـ Audit Log",
+    "analytics": {
+      "activityTitle": "نشاط الطلبة اليومي",
+      "activitySubtitle": "عدد الطلبة النشطين والتسليمات خلال آخر 7 أيام",
+      "activeStudentsLegend": "الطلبة النشطين",
+      "submissionsLegend": "التسليمات",
+      "weakTopicsTitle": "أكتر الدروس اللي محتاجة دعم",
+      "weakTopicsSubtitle": "الدروس اللي متوسط الدقة فيها أقل على مستوى المنصة",
+      "accuracyLabel": "{{percent}}% دقة",
+      "attemptsLabel": "{{count}} محاولة",
+      "openLesson": "افتح الدرس"
+    }
   },
   "users": {
     "title": "المستخدمين والـ Reviewers",
@@ -167,7 +180,34 @@
       "validationPassword": "لازم كلمة السر تستوفي كل شروط الأمان اللي تحت."
     },
     "emptyTitle": "مفيش مستخدمين مطابقين",
-    "emptyDesc": "جرّب تغيّر البحث أو الفلاتر."
+    "emptyDesc": "جرّب تغيّر البحث أو الفلاتر.",
+    "details": {
+      "viewDetails": "التفاصيل",
+      "drawerTitle": "تفاصيل المستخدم",
+      "profileSection": "بيانات الحساب",
+      "academicSection": "البيانات الدراسية والمكان",
+      "roleMetrics": "إحصائيات الحساب",
+      "linkedStudents": "الطلاب المرتبطين",
+      "noLinkedStudents": "مفيش طلاب مرتبطين بالحساب ده دلوقتي.",
+      "recentActivity": "آخر النشاط المسجّل",
+      "noRecentActivity": "مفيش نشاط مسجّل في الـ Audit Log للحساب ده.",
+      "resetPassword": "إرسال Reset Password",
+      "resetPasswordSentToast": "اتبعت رابط إعادة تعيين كلمة السر على {{email}}.",
+      "promoteStudentWarning": "تنبيه: الحساب ده حالياً حساب طالب. الترقية هتغيّر صلاحياته لـ Reviewer ومش هيظهر له مسار الطالب العادي بنفس الدور.",
+      "points": "النقاط",
+      "streak": "الـ Streak",
+      "completedLessons": "الدروس المكتملة",
+      "linkedParent": "ولي الأمر المربوط",
+      "notLinked": "مش مربوط",
+      "communityPosts": "بوستات المجتمع",
+      "reviewsTotal": "إجمالي المراجعات",
+      "approved": "معتمد",
+      "changesRequested": "مطلوب تعديل",
+      "lastActive": "آخر ظهور",
+      "school": "المدرسة",
+      "grade": "الصف",
+      "studyType": "نوع التعليم"
+    }
   },
   "content": {
     "title": "إدارة المحتوى",
@@ -306,6 +346,33 @@
     "updateAndResubmit": "تحديث وإعادة الإرسال للمراجعة",
     "resubmittedToast": "الـ Revision اتحدّث واتبعت تاني للاعتماد."
   },
+  "revisionsQueue": {
+    "title": "طابور المراجعات الموحّد",
+    "subtitle": "كل الـ Revisions المعلّقة أو المطلوب تعديلها عبر الـ 10 أنواع من المحتوى في مكان واحد.",
+    "tabs": {
+      "Attention": "محتاج متابعة ({{count}})",
+      "PendingReview": "قيد المراجعة ({{count}})",
+      "ChangesRequested": "مطلوب تعديلات ({{count}})",
+      "Published": "منشور ({{count}})",
+      "All": "الكل ({{count}})"
+    },
+    "typeFilter": "نوع المحتوى",
+    "allTypes": "كل الأنواع",
+    "searchPlaceholder": "دوّر في العنوان، الوحدة، أو ملاحظة الـ Reviewer...",
+    "columns": {
+      "type": "النوع",
+      "item": "العنصر",
+      "status": "الحالة",
+      "updated": "آخر تحديث",
+      "actions": "إجراءات"
+    },
+    "actions": {
+      "inspect": "فحص",
+      "edit": "تعديل"
+    },
+    "emptyTitle": "مفيش Revisions مطابقة",
+    "emptyDesc": "كل العناصر خلصت أو جرّب تغيّر الفلتر والبحث."
+  },
   "aiQuestions": {
     "title": "مسودات أسئلة الـ AI",
     "subtitle": "ولّد مسودات أسئلة ملتزمة بالمنهج لكل درس، عدّلها مباشرة، وابعتها لقائمة مراجعة الأسئلة.",
@@ -343,7 +410,27 @@
     "filters": {
       "all": "كل البوستات",
       "unanswered": "من غير ردود",
-      "resolved": "فيها أفضل إجابة"
+      "resolved": "فيها أفضل إجابة",
+      "reported": "بلاغات"
+    },
+    "reports": {
+      "badge": "{{count}} بلاغ",
+      "bannerTitle": "بلاغات على البوست ده",
+      "dismissAction": "تجاهل البلاغات",
+      "dismissedToast": "اتقفل البلاغ واتمسح من الطابور."
+    },
+    "moderatorReply": {
+      "toggleButton": "رد كمشرف",
+      "placeholder": "اكتب رد رسمي أو توضيح للطالب (بيدعم Markdown)...",
+      "submitButton": "نشر رد المشرف",
+      "sentToast": "رد المشرف اتنشر بنجاح.",
+      "moderatorBadge": "رد مشرف"
+    },
+    "suspendAuthor": {
+      "action": "إيقاف الكاتب",
+      "confirmTitle": "إيقاف حساب {{name}} مؤقتاً؟",
+      "confirmDesc": "الكاتب مش هيقدر يسجل دخول أو يضيف بوستات لحد ما تفعّل حسابه تاني.",
+      "suspendedToast": "حساب الكاتب اتوقف مؤقتاً."
     },
     "answersCount": "{{count}} ردود",
     "bestAnswerBadge": "أفضل إجابة",
@@ -383,8 +470,18 @@
       "DELETE_ANSWER": "حذف رد",
       "ADD_AI_SOURCE": "إضافة مصدر AI",
       "REMOVE_AI_SOURCE": "حذف مصدر AI",
-      "GENERATE_AI_QUESTIONS": "توليد أسئلة AI"
+      "GENERATE_AI_QUESTIONS": "توليد أسئلة AI",
+      "MODERATOR_REPLY": "رد مشرف",
+      "DISMISS_REPORTS": "تجاهل بلاغ",
+      "TRIGGER_PASSWORD_RESET": "إرسال Reset Password",
+      "REINDEX_AI_SOURCE": "إعادة فهرسة AI"
     },
+    "dateFrom": "من تاريخ",
+    "dateTo": "إلى تاريخ",
+    "exportCsv": "تصدير CSV",
+    "exportJson": "تصدير JSON",
+    "exportedToast": "تم تصدير {{count}} سجل بنجاح.",
+    "exportEmptyToast": "مفيش سجلات مطابقة للتصدير.",
     "entities": {
       "users": "المستخدمين",
       "community": "المجتمع",
@@ -416,8 +513,11 @@
     "summary": {
       "indexed": "مصادر مفهرسة",
       "totalChunks": "إجمالي المقاطع (Chunks)",
-      "pending": "جاري / في الانتظار"
+      "pending": "جاري / في الانتظار",
+      "failed": "فشلت الفهرسة"
     },
+    "reindexAction": "إعادة فهرسة",
+    "reindexedToast": "تمت إعادة فهرسة \"{{title}}\" بنجاح.",
     "addTitle": "إضافة مصدر معرفة معتمد",
     "titleLabel": "عنوان المصدر",
     "titlePlaceholder": "مثلاً: دليل تقييم Python الرسمي 2026",

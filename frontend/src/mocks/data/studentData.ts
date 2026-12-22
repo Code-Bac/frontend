@@ -873,6 +873,7 @@ export interface StudentProgressStore {
 
 export interface StoredCommunityAnswer extends CommunityAnswer {
   likedByUserIds?: string[];
+  isModeratorReply?: boolean;
 }
 
 export interface StoredCommunityReport {
@@ -1315,6 +1316,14 @@ function createInitialCommunityPosts(): StoredCommunityPost[] {
       createdAt: hoursAgo(14),
       bestAnswerId: null,
       likedByUserIds: ['22222222-2222-4222-8222-222222222222'],
+      reports: [
+        {
+          id: 'rep-seed-1',
+          reporterId: '22222222-2222-4222-8222-222222222222',
+          reason: 'السؤال محتاج توضيح أكتر وتحديد الدرس المرتبط بيه',
+          createdAt: hoursAgo(4),
+        },
+      ],
       answers: [],
     },
     {

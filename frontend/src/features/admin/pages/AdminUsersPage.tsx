@@ -2,6 +2,8 @@ import { useState } from 'react';
 import {
   Ban,
   CheckCircle2,
+  Eye,
+  KeyRound,
   Plus,
   RotateCcw,
   Search,
@@ -10,7 +12,6 @@ import {
   UserX,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../../app/providers/AuthProvider';
 import { useToast } from '../../../app/providers/ToastProvider';
 import {
@@ -19,25 +20,32 @@ import {
   Chip,
   ClayAvatar,
   ConfirmModal,
+  Drawer,
+  ErrorState,
   Input,
   Modal,
   Pagination,
   Select,
+  Skeleton,
   Table,
   type TableColumn,
 } from '../../../components/ui';
+import { useDebouncedUrlSearch } from '../../../hooks/useDebouncedUrlSearch';
 import { getApiErrorMessage } from '../../../lib/api/errorMessages';
 import { cn } from '../../../lib/utils/cn';
-import { formatDate } from '../../../lib/utils/format';
+import { formatDate, formatDateTime, pickLocalized } from '../../../lib/utils/format';
 import { isStrongPassword } from '../../../lib/validation/password';
 import { PasswordChecklist } from '../../auth/components/PasswordChecklist';
 import { AccountStatusChip } from '../components/AdminStatusChip';
 import {
   useAdminUserActionMutation,
+  useAdminUserDetailQuery,
   useAdminUsersQuery,
   useCreateReviewerMutation,
+  useTriggerPasswordResetMutation,
 } from '../hooks/useAdminQueries';
 import type { AdminUserItem } from '../types';
+import { getAuditActionDisplay } from '../utils/auditLabels';
 
 type PendingUserAction = {
   action: 'suspend' | 'ban' | 'promote';
@@ -48,12 +56,19 @@ export function AdminUsersPage() {
   const { t, i18n } = useTranslation('admin');
   const { user: currentAdmin } = useAuth();
   const { pushToast } = useToast();
-  const [searchParams, setSearchParams] = useSearchParams();
+  const {
+    searchParams,
+    setSearchParams,
+    value: search,
+    debouncedValue: debouncedSearch,
+    onChange: handleSearchChange,
+    resetLocal: resetSearchLocal,
+  } = useDebouncedUrlSearch(250);
 
   const roleFilter = searchParams.get('role') || 'All';
   const [statusFilter, setStatusFilter] = useState('All');
-  const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
+  const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
 
   const [pendingAction, setPendingAction] = useState<PendingUserAction | null>(null);
   const [reviewerModalOpen, setReviewerModalOpen] = useState(false);
@@ -73,13 +88,15 @@ export function AdminUsersPage() {
   const usersQuery = useAdminUsersQuery({
     role: roleFilter === 'All' ? undefined : roleFilter,
     accountStatus: statusFilter === 'All' ? undefined : statusFilter,
-    search: search.trim() || undefined,
+    search: debouncedSearch || undefined,
     page,
     pageSize: 10,
   });
 
+  const userDetailQuery = useAdminUserDetailQuery(selectedUserId);
   const actionMutation = useAdminUserActionMutation();
   const createReviewerMutation = useCreateReviewerMutation();
+  const resetPasswordMutation = useTriggerPasswordResetMutation();
 
   const handleRoleChange = (nextRole: string) => {
     setPage(1);
@@ -92,10 +109,22 @@ export function AdminUsersPage() {
   const hasActiveFilters = Boolean(search.trim()) || roleFilter !== 'All' || statusFilter !== 'All';
 
   const handleClearFilters = () => {
-    setSearch('');
+    resetSearchLocal();
     setStatusFilter('All');
     setPage(1);
     setSearchParams({}, { replace: true });
+  };
+
+  const handleSendPasswordReset = async (userId: string) => {
+    try {
+      const res = await resetPasswordMutation.mutateAsync(userId);
+      pushToast({
+        tone: 'success',
+        title: t('users.details.resetPasswordSentToast', { email: res.email }),
+      });
+    } catch (err) {
+      pushToast({ tone: 'danger', title: getApiErrorMessage(err) });
+    }
   };
 
   const executeUserAction = async (
@@ -155,14 +184,22 @@ export function AdminUsersPage() {
             </span>
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
-                <span className="font-bold text-[var(--text)] truncate">{row.fullName}</span>
+                <button
+                  type="button"
+                  onClick={() => setSelectedUserId(row.id)}
+                  className="font-bold text-[var(--text)] truncate hover:text-[var(--brand-teal)] hover:underline cursor-pointer text-start"
+                >
+                  {row.fullName}
+                </button>
                 {isSelf && (
                   <Chip variant="ice" size="sm">
                     {t('users.youTag')}
                   </Chip>
                 )}
               </div>
-              <div className="text-xs text-[var(--text-muted)] font-mono truncate">{row.email}</div>
+              <div className="text-xs text-[var(--text-muted)] font-mono truncate" dir="ltr">
+                {row.email}
+              </div>
             </div>
           </div>
         );
@@ -219,6 +256,14 @@ export function AdminUsersPage() {
         const isSelf = currentAdmin?.id === row.id;
         return (
           <div className="flex flex-wrap items-center justify-end gap-1.5">
+            <Button
+              size="sm"
+              variant="ghost"
+              leftIcon={<Eye className="h-3.5 w-3.5" aria-hidden="true" />}
+              onClick={() => setSelectedUserId(row.id)}
+            >
+              {t('users.details.viewDetails')}
+            </Button>
             {row.accountStatus === 'Active' ? (
               <>
                 <Button
@@ -333,7 +378,7 @@ export function AdminUsersPage() {
               value={search}
               startIcon={<Search className="h-4 w-4" aria-hidden="true" />}
               onChange={(e) => {
-                setSearch(e.target.value);
+                handleSearchChange(e.target.value);
                 setPage(1);
               }}
             />
@@ -392,6 +437,296 @@ export function AdminUsersPage() {
         />
       )}
 
+      {/* User Details Drawer */}
+      <Drawer
+        open={Boolean(selectedUserId)}
+        onClose={() => setSelectedUserId(null)}
+        title={userDetailQuery.data?.fullName ?? t('users.details.drawerTitle')}
+        subtitle={userDetailQuery.data?.email}
+        size="md"
+        footer={
+          userDetailQuery.data ? (
+            <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+              <Button
+                size="sm"
+                variant="secondary"
+                loading={resetPasswordMutation.isPending}
+                leftIcon={<KeyRound className="h-3.5 w-3.5" aria-hidden="true" />}
+                onClick={() => void handleSendPasswordReset(userDetailQuery.data!.id)}
+              >
+                {t('users.details.resetPassword')}
+              </Button>
+              {userDetailQuery.data.accountStatus === 'Active' ? (
+                <Button
+                  size="sm"
+                  variant="danger"
+                  disabled={
+                    currentAdmin?.id === userDetailQuery.data.id || actionMutation.isPending
+                  }
+                  onClick={() => {
+                    const target = userDetailQuery.data!;
+                    setSelectedUserId(null);
+                    setPendingAction({ action: 'suspend', target });
+                  }}
+                >
+                  {t('users.actions.suspend')}
+                </Button>
+              ) : (
+                <Button
+                  size="sm"
+                  variant="primary"
+                  disabled={actionMutation.isPending}
+                  onClick={() => void executeUserAction('reactivate', userDetailQuery.data!)}
+                >
+                  {t('users.actions.reactivate')}
+                </Button>
+              )}
+            </div>
+          ) : undefined
+        }
+      >
+        {userDetailQuery.isLoading ? (
+          <div className="space-y-4">
+            <Skeleton className="h-20 w-full" />
+            <Skeleton className="h-28 w-full" />
+            <Skeleton className="h-24 w-full" />
+          </div>
+        ) : userDetailQuery.isError ? (
+          <ErrorState
+            message={getApiErrorMessage(userDetailQuery.error)}
+            onRetry={() => void userDetailQuery.refetch()}
+          />
+        ) : userDetailQuery.data ? (
+          <div className="space-y-5">
+            {/* Identity Summary */}
+            <div className="flex items-center gap-3.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-4">
+              <span className="h-14 w-14 shrink-0 overflow-hidden rounded-full bg-[var(--ice-halo-surface)]">
+                <ClayAvatar
+                  avatarKey={userDetailQuery.data.avatarKey || 'youssef'}
+                  className="h-14 w-14"
+                />
+              </span>
+              <div className="min-w-0 space-y-1">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <Chip variant="teal" size="sm">
+                    {t(`users.roles.${userDetailQuery.data.role}`)}
+                  </Chip>
+                  <AccountStatusChip status={userDetailQuery.data.accountStatus} />
+                  <Chip
+                    variant={userDetailQuery.data.emailVerified ? 'success' : 'neutral'}
+                    size="sm"
+                  >
+                    {userDetailQuery.data.emailVerified
+                      ? t('users.verifiedTag')
+                      : t('users.unverifiedTag')}
+                  </Chip>
+                </div>
+                <div className="text-xs font-mono text-[var(--text-muted)] truncate" dir="ltr">
+                  {userDetailQuery.data.email}
+                </div>
+                <div className="text-[11px] tabular-nums text-[var(--text-muted)]">
+                  {t('users.columns.joined')}:{' '}
+                  {formatDate(userDetailQuery.data.createdAt, i18n.language)}
+                </div>
+              </div>
+            </div>
+
+            {/* Academic info (if any) */}
+            {(userDetailQuery.data.schoolName ||
+              userDetailQuery.data.grade ||
+              userDetailQuery.data.studyType) && (
+              <div className="space-y-2">
+                <h3 className="text-xs font-extrabold text-[var(--text-muted)] uppercase">
+                  {t('users.details.academicSection')}
+                </h3>
+                <div className="grid grid-cols-2 gap-2 text-xs">
+                  {userDetailQuery.data.schoolName && (
+                    <div className="rounded-xl bg-[var(--surface-subtle)] p-3">
+                      <div className="text-[var(--text-muted)]">{t('users.details.school')}</div>
+                      <div className="font-bold text-[var(--text)] mt-0.5">
+                        {userDetailQuery.data.schoolName}
+                      </div>
+                    </div>
+                  )}
+                  {userDetailQuery.data.grade && (
+                    <div className="rounded-xl bg-[var(--surface-subtle)] p-3">
+                      <div className="text-[var(--text-muted)]">{t('users.details.grade')}</div>
+                      <div className="font-bold text-[var(--text)] mt-0.5">
+                        {userDetailQuery.data.grade}
+                      </div>
+                    </div>
+                  )}
+                  {userDetailQuery.data.studyType && (
+                    <div className="rounded-xl bg-[var(--surface-subtle)] p-3">
+                      <div className="text-[var(--text-muted)]">{t('users.details.studyType')}</div>
+                      <div className="font-bold text-[var(--text)] mt-0.5">
+                        {userDetailQuery.data.studyType}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* Role-specific metrics */}
+            {userDetailQuery.data.studentStats && (
+              <div className="space-y-2">
+                <h3 className="text-xs font-extrabold text-[var(--text-muted)]">
+                  {t('users.details.roleMetrics')}
+                </h3>
+                <div className="grid grid-cols-2 gap-2.5 text-xs">
+                  <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-3">
+                    <div className="text-[var(--text-muted)]">{t('users.details.points')}</div>
+                    <div className="text-lg font-extrabold tabular-nums text-[var(--text)] mt-0.5">
+                      {userDetailQuery.data.studentStats.totalPoints}
+                    </div>
+                  </div>
+                  <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-3">
+                    <div className="text-[var(--text-muted)]">{t('users.details.streak')}</div>
+                    <div className="text-lg font-extrabold tabular-nums text-[var(--text)] mt-0.5">
+                      {userDetailQuery.data.studentStats.currentStreak} /{' '}
+                      {userDetailQuery.data.studentStats.longestStreak}
+                    </div>
+                  </div>
+                  <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-3">
+                    <div className="text-[var(--text-muted)]">
+                      {t('users.details.completedLessons')}
+                    </div>
+                    <div className="text-lg font-extrabold tabular-nums text-[var(--text)] mt-0.5">
+                      {userDetailQuery.data.studentStats.completedLessons}
+                    </div>
+                  </div>
+                  <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-3">
+                    <div className="text-[var(--text-muted)]">
+                      {t('users.details.communityPosts')}
+                    </div>
+                    <div className="text-lg font-extrabold tabular-nums text-[var(--text)] mt-0.5">
+                      {userDetailQuery.data.studentStats.communityPostsCount}
+                    </div>
+                  </div>
+                </div>
+                <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3.5 py-2.5 text-xs flex items-center justify-between gap-2">
+                  <span className="text-[var(--text-muted)]">
+                    {t('users.details.linkedParent')}
+                  </span>
+                  <span className="font-bold text-[var(--text)]">
+                    {userDetailQuery.data.studentStats.linkedParentName ||
+                      t('users.details.notLinked')}
+                  </span>
+                </div>
+              </div>
+            )}
+
+            {userDetailQuery.data.linkedStudents && (
+              <div className="space-y-2">
+                <h3 className="text-xs font-extrabold text-[var(--text-muted)]">
+                  {t('users.details.linkedStudents')}
+                </h3>
+                {userDetailQuery.data.linkedStudents.length === 0 ? (
+                  <p className="text-xs text-[var(--text-muted)]">
+                    {t('users.details.noLinkedStudents')}
+                  </p>
+                ) : (
+                  <div className="space-y-2">
+                    {userDetailQuery.data.linkedStudents.map((child) => (
+                      <div
+                        key={child.id}
+                        className="flex items-center justify-between gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3.5 py-2.5 text-xs"
+                      >
+                        <div className="min-w-0">
+                          <div className="font-bold text-[var(--text)] truncate">
+                            {child.fullName}
+                          </div>
+                          <div
+                            className="font-mono text-[11px] text-[var(--text-muted)] truncate"
+                            dir="ltr"
+                          >
+                            {child.email}
+                          </div>
+                        </div>
+                        <Chip variant="ice" size="sm">
+                          {child.totalPoints} XP
+                        </Chip>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {userDetailQuery.data.reviewerStats && (
+              <div className="space-y-2">
+                <h3 className="text-xs font-extrabold text-[var(--text-muted)]">
+                  {t('users.details.roleMetrics')}
+                </h3>
+                <div className="grid grid-cols-3 gap-2 text-xs">
+                  <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-3 text-center">
+                    <div className="text-[var(--text-muted)]">
+                      {t('users.details.reviewsTotal')}
+                    </div>
+                    <div className="text-lg font-extrabold tabular-nums text-[var(--text)] mt-0.5">
+                      {userDetailQuery.data.reviewerStats.totalReviews}
+                    </div>
+                  </div>
+                  <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-3 text-center">
+                    <div className="text-[var(--text-muted)]">{t('users.details.approved')}</div>
+                    <div className="text-lg font-extrabold tabular-nums text-[var(--success-ink)] mt-0.5">
+                      {userDetailQuery.data.reviewerStats.approvedCount}
+                    </div>
+                  </div>
+                  <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-3 text-center">
+                    <div className="text-[var(--text-muted)]">
+                      {t('users.details.changesRequested')}
+                    </div>
+                    <div className="text-lg font-extrabold tabular-nums text-[var(--butter-ink)] mt-0.5">
+                      {userDetailQuery.data.reviewerStats.changesRequestedCount}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Recent Audit Logs */}
+            <div className="space-y-2">
+              <h3 className="text-xs font-extrabold text-[var(--text-muted)]">
+                {t('users.details.recentActivity')}
+              </h3>
+              {userDetailQuery.data.recentAuditLogs.length === 0 ? (
+                <p className="text-xs text-[var(--text-muted)]">
+                  {t('users.details.noRecentActivity')}
+                </p>
+              ) : (
+                <div className="space-y-2">
+                  {userDetailQuery.data.recentAuditLogs.map((log) => {
+                    const meta = getAuditActionDisplay(log.action, t);
+                    return (
+                      <div
+                        key={log.logId}
+                        className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3.5 py-2.5 text-xs space-y-1"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <Chip variant={meta.variant} size="sm">
+                            {meta.label}
+                          </Chip>
+                          <span className="tabular-nums text-[10px] text-[var(--text-muted)]">
+                            {formatDateTime(log.loggedAt, i18n.language)}
+                          </span>
+                        </div>
+                        <div className="font-semibold text-[var(--text)] truncate">
+                          {log.entityTitle
+                            ? pickLocalized(log.entityTitle, log.entityTitleAr, i18n.language)
+                            : log.entityId}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
+        ) : null}
+      </Drawer>
+
       {/* Confirmation Modal */}
       {pendingAction && (
         <ConfirmModal
@@ -402,7 +737,11 @@ export function AdminUsersPage() {
           title={t(`users.confirm.${pendingAction.action}Title`, {
             name: pendingAction.target.fullName,
           })}
-          description={t(`users.confirm.${pendingAction.action}Desc`)}
+          description={
+            pendingAction.action === 'promote' && pendingAction.target.role === 'Student'
+              ? `${t('users.confirm.promoteDesc')} ${t('users.details.promoteStudentWarning')}`
+              : t(`users.confirm.${pendingAction.action}Desc`)
+          }
           confirmLabel={t(`users.actions.${pendingAction.action}`)}
           onConfirm={() => void executeUserAction(pendingAction.action, pendingAction.target)}
         />
@@ -440,6 +779,8 @@ export function AdminUsersPage() {
           <Input
             label={t('users.modal.password')}
             type="password"
+            showPasswordToggle
+            autoComplete="new-password"
             value={revPassword}
             onChange={(e) => setRevPassword(e.target.value)}
             required

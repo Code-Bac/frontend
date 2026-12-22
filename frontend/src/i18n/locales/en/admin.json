@@ -3,6 +3,7 @@
     "dashboard": "Dashboard",
     "users": "Users",
     "content": "Content",
+    "revisions": "Revisions Queue",
     "aiQuestions": "AI Questions",
     "community": "Community",
     "auditLog": "Audit Log",
@@ -97,6 +98,7 @@
     "quickActionsTitle": "Quick Admin Actions",
     "actions": {
       "newLesson": "Create New Lesson",
+      "revisionsQueue": "Open Revisions Queue",
       "manageUsers": "Manage Users & Reviewers",
       "generateAi": "Generate AI Draft Questions",
       "moderateCommunity": "Moderate Community",
@@ -106,7 +108,18 @@
     "revisionsQueueEmpty": "No pending or change-requested revisions right now.",
     "reviewAction": "Inspect",
     "recentAuditTitle": "Recent Audit Activity",
-    "viewAllAudit": "Full Audit Log"
+    "viewAllAudit": "Full Audit Log",
+    "analytics": {
+      "activityTitle": "Daily Student Activity",
+      "activitySubtitle": "Active learners and exercise submissions over the last 7 days",
+      "activeStudentsLegend": "Active Students",
+      "submissionsLegend": "Submissions",
+      "weakTopicsTitle": "Topics Needing Support",
+      "weakTopicsSubtitle": "Lowest average accuracy lessons across the platform",
+      "accuracyLabel": "{{percent}}% accuracy",
+      "attemptsLabel": "{{count}} attempts",
+      "openLesson": "Open lesson"
+    }
   },
   "users": {
     "title": "Users & Reviewers",
@@ -167,7 +180,34 @@
       "validationPassword": "Password must satisfy all security rules below."
     },
     "emptyTitle": "No matching users",
-    "emptyDesc": "Try adjusting the role filter or search query."
+    "emptyDesc": "Try adjusting the role filter or search query.",
+    "details": {
+      "viewDetails": "Details",
+      "drawerTitle": "User Details",
+      "profileSection": "Account Info",
+      "academicSection": "Academic & Location",
+      "roleMetrics": "Role Activity Summary",
+      "linkedStudents": "Linked Students",
+      "noLinkedStudents": "No students are currently linked to this parent account.",
+      "recentActivity": "Recent Audit Activity",
+      "noRecentActivity": "No audit entries recorded for this account yet.",
+      "resetPassword": "Send Password Reset",
+      "resetPasswordSentToast": "Password reset email queued for {{email}}.",
+      "promoteStudentWarning": "Warning: This account currently belongs to a Student. Promoting it switches their role to Reviewer and replaces their student portal access.",
+      "points": "Total Points",
+      "streak": "Streak",
+      "completedLessons": "Completed Lessons",
+      "linkedParent": "Linked Parent",
+      "notLinked": "Not linked",
+      "communityPosts": "Community Posts",
+      "reviewsTotal": "Total Reviews",
+      "approved": "Approved",
+      "changesRequested": "Changes Req.",
+      "lastActive": "Last Active",
+      "school": "School",
+      "grade": "Grade",
+      "studyType": "Study Track"
+    }
   },
   "content": {
     "title": "Content Manager",
@@ -306,6 +346,33 @@
     "updateAndResubmit": "Update & Resubmit for Review",
     "resubmittedToast": "Revision updated and resubmitted for approval."
   },
+  "revisionsQueue": {
+    "title": "Revisions Queue",
+    "subtitle": "Unified queue of pending and change-requested revisions across all 10 content types.",
+    "tabs": {
+      "Attention": "Needs Attention ({{count}})",
+      "PendingReview": "Pending Review ({{count}})",
+      "ChangesRequested": "Changes Requested ({{count}})",
+      "Published": "Published ({{count}})",
+      "All": "All ({{count}})"
+    },
+    "typeFilter": "Content type",
+    "allTypes": "All Types",
+    "searchPlaceholder": "Search title, parent, or reviewer note...",
+    "columns": {
+      "type": "Type",
+      "item": "Item",
+      "status": "Status",
+      "updated": "Updated",
+      "actions": "Actions"
+    },
+    "actions": {
+      "inspect": "Inspect",
+      "edit": "Edit"
+    },
+    "emptyTitle": "No revisions match these filters",
+    "emptyDesc": "All caught up, or try adjusting the type/status filters."
+  },
   "aiQuestions": {
     "title": "AI Draft Questions",
     "subtitle": "Generate curriculum-bounded draft questions per lesson, edit them inline, and submit approved drafts as question revisions.",
@@ -343,7 +410,27 @@
     "filters": {
       "all": "All Posts",
       "unanswered": "Unanswered",
-      "resolved": "Best Answer"
+      "resolved": "Best Answer",
+      "reported": "Reported"
+    },
+    "reports": {
+      "badge": "{{count}} report(s)",
+      "bannerTitle": "Reported by students",
+      "dismissAction": "Dismiss Reports",
+      "dismissedToast": "Reports dismissed from queue."
+    },
+    "moderatorReply": {
+      "toggleButton": "Moderator Reply",
+      "placeholder": "Write an official moderator reply or clarification (Markdown supported)...",
+      "submitButton": "Post Reply",
+      "sentToast": "Moderator reply published.",
+      "moderatorBadge": "Moderator"
+    },
+    "suspendAuthor": {
+      "action": "Suspend Author",
+      "confirmTitle": "Suspend {{name}}?",
+      "confirmDesc": "The author will be temporarily blocked from signing in or posting until reactivated.",
+      "suspendedToast": "Author account suspended."
     },
     "answersCount": "{{count}} answers",
     "bestAnswerBadge": "Best Answer",
@@ -383,8 +470,18 @@
       "DELETE_ANSWER": "Deleted Answer",
       "ADD_AI_SOURCE": "Added AI Source",
       "REMOVE_AI_SOURCE": "Removed AI Source",
-      "GENERATE_AI_QUESTIONS": "Generated AI Drafts"
+      "GENERATE_AI_QUESTIONS": "Generated AI Drafts",
+      "MODERATOR_REPLY": "Moderator Reply",
+      "DISMISS_REPORTS": "Dismissed Reports",
+      "TRIGGER_PASSWORD_RESET": "Sent Password Reset",
+      "REINDEX_AI_SOURCE": "Re-indexed AI Source"
     },
+    "dateFrom": "From date",
+    "dateTo": "To date",
+    "exportCsv": "Export CSV",
+    "exportJson": "Export JSON",
+    "exportedToast": "Exported {{count}} audit entries.",
+    "exportEmptyToast": "No audit entries match the current filters to export.",
     "entities": {
       "users": "Users",
       "community": "Community",
@@ -416,8 +513,11 @@
     "summary": {
       "indexed": "Indexed Sources",
       "totalChunks": "Total RAG Chunks",
-      "pending": "Indexing / Pending"
+      "pending": "Indexing / Pending",
+      "failed": "Failed"
     },
+    "reindexAction": "Re-index",
+    "reindexedToast": "Re-indexed \"{{title}}\" successfully.",
     "addTitle": "Add Curriculum Knowledge Source",
     "titleLabel": "Source Title",
     "titlePlaceholder": "e.g. Secondary 2 Algorithms Official Errata 2026",

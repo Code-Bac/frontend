@@ -1,5 +1,17 @@
 import { useState } from 'react';
-import { Award, MessageSquare, RotateCcw, Search, Trash2 } from 'lucide-react';
+import {
+  Award,
+  CheckCircle2,
+  Flag,
+  MessageSquare,
+  RotateCcw,
+  Search,
+  Send,
+  ShieldAlert,
+  ShieldCheck,
+  Trash2,
+  UserX,
+} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../../../app/providers/ToastProvider';
 import {
@@ -14,52 +26,104 @@ import {
   Pagination,
   Select,
   Skeleton,
+  Textarea,
 } from '../../../components/ui';
 import { MarkdownContent } from '../../../components/ui/MarkdownContent';
+import { useDebouncedUrlSearch } from '../../../hooks/useDebouncedUrlSearch';
 import { getApiErrorMessage } from '../../../lib/api/errorMessages';
 import { cn } from '../../../lib/utils/cn';
 import { formatDateTime, pickLocalized } from '../../../lib/utils/format';
 import {
   useAdminCommunityPostsQuery,
+  useAdminCommunityReplyMutation,
   useAdminReferencesQuery,
+  useAdminUserActionMutation,
   useDeleteCommunityItemMutation,
+  useDismissCommunityReportsMutation,
 } from '../hooks/useAdminQueries';
 
 type DeleteTarget =
   { kind: 'post'; id: string; label: string } | { kind: 'answer'; id: string; label: string };
 
+type SuspendTarget = { userId: string; authorName: string };
+
 export function AdminCommunityPage() {
   const { t, i18n } = useTranslation('admin');
   const { pushToast } = useToast();
 
-  const [search, setSearch] = useState('');
+  const {
+    value: search,
+    debouncedValue: debouncedSearch,
+    onChange: handleSearchChange,
+    clear: clearSearch,
+  } = useDebouncedUrlSearch(250);
   const [lessonId, setLessonId] = useState('All');
-  const [resolutionFilter, setResolutionFilter] = useState<'all' | 'unanswered' | 'resolved'>(
-    'all',
-  );
+  const [resolutionFilter, setResolutionFilter] = useState<
+    'all' | 'unanswered' | 'resolved' | 'reported'
+  >('all');
   const [page, setPage] = useState(1);
   const [deleteTarget, setDeleteTarget] = useState<DeleteTarget | null>(null);
+  const [suspendTarget, setSuspendTarget] = useState<SuspendTarget | null>(null);
+  const [replyOpenPostId, setReplyOpenPostId] = useState<string | null>(null);
+  const [replyDraft, setReplyDraft] = useState('');
 
   const refsQuery = useAdminReferencesQuery();
   const postsQuery = useAdminCommunityPostsQuery({
     lessonId: lessonId === 'All' ? undefined : lessonId,
     resolution: resolutionFilter === 'all' ? undefined : resolutionFilter,
-    search: search.trim() || undefined,
+    search: debouncedSearch || undefined,
     page,
     pageSize: 8,
   });
   const deleteMutation = useDeleteCommunityItemMutation();
+  const replyMutation = useAdminCommunityReplyMutation();
+  const dismissReportsMutation = useDismissCommunityReportsMutation();
+  const userActionMutation = useAdminUserActionMutation();
 
   const visiblePosts = postsQuery.data?.items ?? [];
+  const reportedCount = postsQuery.data?.reportedCount ?? 0;
 
   const hasActiveFilters =
     Boolean(search.trim()) || lessonId !== 'All' || resolutionFilter !== 'all';
 
   const handleClearFilters = () => {
-    setSearch('');
+    clearSearch();
     setLessonId('All');
     setResolutionFilter('all');
     setPage(1);
+  };
+
+  const handleSubmitReply = async (postId: string) => {
+    const clean = replyDraft.trim();
+    if (!clean) return;
+    try {
+      await replyMutation.mutateAsync({ postId, content: clean });
+      pushToast({ tone: 'success', title: t('community.moderatorReply.sentToast') });
+      setReplyDraft('');
+      setReplyOpenPostId(null);
+    } catch (err) {
+      pushToast({ tone: 'danger', title: getApiErrorMessage(err) });
+    }
+  };
+
+  const handleDismissReports = async (postId: string) => {
+    try {
+      await dismissReportsMutation.mutateAsync(postId);
+      pushToast({ tone: 'success', title: t('community.reports.dismissedToast') });
+    } catch (err) {
+      pushToast({ tone: 'danger', title: getApiErrorMessage(err) });
+    }
+  };
+
+  const handleConfirmSuspendAuthor = async () => {
+    if (!suspendTarget) return;
+    try {
+      await userActionMutation.mutateAsync({ action: 'suspend', userId: suspendTarget.userId });
+      pushToast({ tone: 'success', title: t('community.suspendAuthor.suspendedToast') });
+      setSuspendTarget(null);
+    } catch (err) {
+      pushToast({ tone: 'danger', title: getApiErrorMessage(err) });
+    }
   };
 
   const handleConfirmDelete = async () => {
@@ -92,7 +156,7 @@ export function AdminCommunityPage() {
       <Card padding="md" className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap gap-1.5">
-            {(['all', 'unanswered', 'resolved'] as const).map((key) => (
+            {(['all', 'unanswered', 'resolved', 'reported'] as const).map((key) => (
               <button
                 key={key}
                 type="button"
@@ -102,13 +166,19 @@ export function AdminCommunityPage() {
                   setPage(1);
                 }}
                 className={cn(
-                  'rounded-full px-3 py-1 text-xs font-bold transition-colors cursor-pointer',
+                  'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold transition-colors cursor-pointer',
                   resolutionFilter === key
                     ? 'bg-[var(--bezel)] text-[var(--text-on-bezel)]'
                     : 'bg-[var(--surface-subtle)] text-[var(--text-secondary)] hover:text-[var(--text)]',
                 )}
               >
-                {t(`community.filters.${key}`)}
+                {key === 'reported' && <Flag className="h-3 w-3" aria-hidden="true" />}
+                <span>{t(`community.filters.${key}`)}</span>
+                {key === 'reported' && reportedCount > 0 && (
+                  <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--danger-ink)] px-1 text-[10px] font-extrabold tabular-nums text-white">
+                    {reportedCount}
+                  </span>
+                )}
               </button>
             ))}
           </div>
@@ -133,7 +203,7 @@ export function AdminCommunityPage() {
               startIcon={<Search className="h-4 w-4" aria-hidden="true" />}
               value={search}
               onChange={(e) => {
-                setSearch(e.target.value);
+                handleSearchChange(e.target.value);
                 setPage(1);
               }}
             />
@@ -171,6 +241,48 @@ export function AdminCommunityPage() {
         <div className="space-y-4">
           {visiblePosts.map((post) => (
             <Card key={post.id} padding="lg" className="space-y-4">
+              {post.reportsCount > 0 && (
+                <div className="rounded-2xl border border-[var(--danger-border)] bg-[var(--danger-surface)] p-3.5 space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-xs font-extrabold text-[var(--danger-ink)]">
+                      <ShieldAlert className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>{t('community.reports.bannerTitle')}</span>
+                      <Chip variant="danger" size="sm">
+                        {t('community.reports.badge', { count: post.reportsCount })}
+                      </Chip>
+                    </div>
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      loading={
+                        dismissReportsMutation.isPending &&
+                        dismissReportsMutation.variables === post.id
+                      }
+                      disabled={dismissReportsMutation.isPending}
+                      leftIcon={<CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />}
+                      onClick={() => void handleDismissReports(post.id)}
+                    >
+                      {t('community.reports.dismissAction')}
+                    </Button>
+                  </div>
+                  <div className="space-y-1.5">
+                    {post.reports.map((rep) => (
+                      <div
+                        key={rep.id}
+                        className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text)]"
+                      >
+                        <span>
+                          <strong className="font-bold">{rep.reporterName}:</strong> {rep.reason}
+                        </span>
+                        <span className="tabular-nums text-[11px] text-[var(--text-muted)]">
+                          {formatDateTime(rep.createdAt, i18n.language)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="space-y-1.5 min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
@@ -181,6 +293,11 @@ export function AdminCommunityPage() {
                       />
                     </span>
                     <span className="font-bold text-xs text-[var(--text)]">{post.authorName}</span>
+                    {post.authorStatus && post.authorStatus !== 'Active' && (
+                      <Chip variant="warning" size="sm">
+                        {t(`status.${post.authorStatus}`)}
+                      </Chip>
+                    )}
                     {post.lessonTitle && (
                       <Chip variant="ice" size="sm">
                         {pickLocalized(
@@ -204,15 +321,79 @@ export function AdminCommunityPage() {
                   </div>
                 </div>
 
-                <Button
-                  size="sm"
-                  variant="danger"
-                  leftIcon={<Trash2 className="h-3.5 w-3.5" aria-hidden="true" />}
-                  onClick={() => setDeleteTarget({ kind: 'post', id: post.id, label: post.title })}
-                >
-                  {t('community.deletePost')}
-                </Button>
+                <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    leftIcon={<ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />}
+                    onClick={() => {
+                      if (replyOpenPostId === post.id) {
+                        setReplyOpenPostId(null);
+                      } else {
+                        setReplyOpenPostId(post.id);
+                        setReplyDraft('');
+                      }
+                    }}
+                  >
+                    {t('community.moderatorReply.toggleButton')}
+                  </Button>
+                  {post.authorRole !== 'Admin' && post.authorStatus === 'Active' && (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      leftIcon={<UserX className="h-3.5 w-3.5" aria-hidden="true" />}
+                      onClick={() =>
+                        setSuspendTarget({ userId: post.authorId, authorName: post.authorName })
+                      }
+                    >
+                      {t('community.suspendAuthor.action')}
+                    </Button>
+                  )}
+                  <Button
+                    size="sm"
+                    variant="danger"
+                    leftIcon={<Trash2 className="h-3.5 w-3.5" aria-hidden="true" />}
+                    onClick={() =>
+                      setDeleteTarget({ kind: 'post', id: post.id, label: post.title })
+                    }
+                  >
+                    {t('community.deletePost')}
+                  </Button>
+                </div>
               </div>
+
+              {replyOpenPostId === post.id && (
+                <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface-subtle)] p-3.5 space-y-2.5">
+                  <Textarea
+                    rows={3}
+                    placeholder={t('community.moderatorReply.placeholder')}
+                    aria-label={t('community.moderatorReply.placeholder')}
+                    value={replyDraft}
+                    onChange={(e) => setReplyDraft(e.target.value)}
+                  />
+                  <div className="flex items-center justify-end gap-2">
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => {
+                        setReplyOpenPostId(null);
+                        setReplyDraft('');
+                      }}
+                    >
+                      {t('common.cancel')}
+                    </Button>
+                    <Button
+                      size="sm"
+                      loading={replyMutation.isPending}
+                      disabled={!replyDraft.trim()}
+                      leftIcon={<Send className="h-3.5 w-3.5" aria-hidden="true" />}
+                      onClick={() => void handleSubmitReply(post.id)}
+                    >
+                      {t('community.moderatorReply.submitButton')}
+                    </Button>
+                  </div>
+                </div>
+              )}
 
               {/* Answers moderation list */}
               <div className="space-y-2 border-t border-[var(--border-subtle)] pt-3">
@@ -235,6 +416,12 @@ export function AdminCommunityPage() {
                           <span className="text-xs font-bold text-[var(--text)]">
                             {ans.authorName}
                           </span>
+                          {ans.isModeratorReply && (
+                            <Chip variant="teal" size="sm">
+                              <ShieldCheck className="h-3 w-3 me-1 inline" aria-hidden="true" />
+                              {t('community.moderatorReply.moderatorBadge')}
+                            </Chip>
+                          )}
                           {ans.isBestAnswer && (
                             <Chip variant="success" size="sm">
                               <Award className="h-3 w-3 me-1 inline" aria-hidden="true" />
@@ -296,6 +483,18 @@ export function AdminCommunityPage() {
           }
           confirmLabel={t('common.delete')}
           onConfirm={() => void handleConfirmDelete()}
+        />
+      )}
+      {suspendTarget && (
+        <ConfirmModal
+          open={Boolean(suspendTarget)}
+          onClose={() => setSuspendTarget(null)}
+          loading={userActionMutation.isPending}
+          tone="danger"
+          title={t('community.suspendAuthor.confirmTitle', { name: suspendTarget.authorName })}
+          description={t('community.suspendAuthor.confirmDesc')}
+          confirmLabel={t('community.suspendAuthor.action')}
+          onConfirm={() => void handleConfirmSuspendAuthor()}
         />
       )}
     </div>
