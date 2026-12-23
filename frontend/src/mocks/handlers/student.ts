@@ -32,6 +32,7 @@ import {
   getCommunityPostsStore,
   getMockFailFlags,
   getOrCreateStudentStore,
+  getScopedSeedCatalog,
   isLessonCompletedForStore,
   SEED_ASSESSMENTS,
   SEED_EXERCISES,
@@ -458,7 +459,9 @@ export const studentHandlers = [
       if (typeof body.governorateId === 'string') acc.governorateId = body.governorateId;
       if (typeof body.cityId === 'string') acc.cityId = body.cityId;
       if (typeof body.schoolName === 'string') acc.schoolName = body.schoolName.trim();
-      if (typeof body.grade === 'string') acc.grade = body.grade;
+      if (typeof body.grade === 'string' && body.grade.trim().length > 0) {
+        acc.grade = body.grade.trim();
+      }
       if (body.studyType === null) acc.studyType = undefined;
       else if (body.studyType === 'General' || body.studyType === 'Azhar')
         acc.studyType = body.studyType;
@@ -518,13 +521,16 @@ export const studentHandlers = [
     const { account, error } = requireStudent(request);
     if (error) return error;
     const store = getOrCreateStudentStore(account.id);
+    const catalog = getScopedSeedCatalog(account.grade);
 
-    const items = SEED_SUBJECTS.map((sub) => {
-      const units = SEED_UNITS.filter((u) => u.subjectId === sub.id).sort(
-        (a, b) => a.unitNumber - b.unitNumber,
-      );
+    const items = catalog.subjects.map((sub) => {
+      const units = catalog.units
+        .filter((u) => u.subjectId === sub.id)
+        .sort((a, b) => a.unitNumber - b.unitNumber);
       const lessons = units.flatMap((u) =>
-        SEED_LESSONS.filter((l) => l.unitId === u.id).sort((a, b) => a.orderIndex - b.orderIndex),
+        catalog.lessons
+          .filter((l) => l.unitId === u.id)
+          .sort((a, b) => a.orderIndex - b.orderIndex),
       );
       const completedLessons = lessons.filter(
         (l) => computeLessonStatusForStore(l.id, store).status === 'Completed',
@@ -536,7 +542,7 @@ export const studentHandlers = [
         completedLessons,
         completionPercent:
           lessons.length > 0 ? Math.round((completedLessons / lessons.length) * 100) : 0,
-        firstLessonId: lessons[0]?.id ?? 'l-py-vars',
+        firstLessonId: lessons[0]?.id ?? '',
       };
     });
     return HttpResponse.json(items, { status: 200 });
@@ -546,10 +552,14 @@ export const studentHandlers = [
     const { account, error } = requireStudent(request);
     if (error) return error;
     const store = getOrCreateStudentStore(account.id);
+    const catalog = getScopedSeedCatalog(account.grade);
     const subjectId = String(params.subjectId);
-    const units = SEED_UNITS.filter((u) => u.subjectId === subjectId).sort(
-      (a, b) => a.unitNumber - b.unitNumber,
-    );
+    if (!catalog.subjectIds.has(subjectId)) {
+      return HttpResponse.json([], { status: 200 });
+    }
+    const units = catalog.units
+      .filter((u) => u.subjectId === subjectId)
+      .sort((a, b) => a.unitNumber - b.unitNumber);
 
     const payload: UnitWithLessons[] = units.map((unit) => {
       const lessons = SEED_LESSONS.filter((l) => l.unitId === unit.id)
@@ -600,10 +610,14 @@ export const studentHandlers = [
     const { account, error } = requireStudent(request);
     if (error) return error;
     const store = getOrCreateStudentStore(account.id);
+    const catalog = getScopedSeedCatalog(account.grade);
     const lessonId = String(params.lessonId);
     const seed = SEED_LESSONS.find((l) => l.id === lessonId);
     if (!seed) {
       return problem(404, 'CONTENT_NOT_PUBLISHED', 'Lesson not found.');
+    }
+    if (!catalog.lessonIds.has(lessonId)) {
+      return problem(403, 'FORBIDDEN', 'This lesson belongs to another grade.');
     }
     store.lastOpenedLessonId = lessonId;
     store.lastOpenedAt = new Date().toISOString();
@@ -621,7 +635,15 @@ export const studentHandlers = [
     const { account, error } = requireStudent(request);
     if (error) return error;
     const store = getOrCreateStudentStore(account.id);
+    const catalog = getScopedSeedCatalog(account.grade);
     const lessonId = String(params.lessonId);
+    const seed = SEED_LESSONS.find((l) => l.id === lessonId);
+    if (!seed) {
+      return problem(404, 'CONTENT_NOT_PUBLISHED', 'Lesson not found.');
+    }
+    if (!catalog.lessonIds.has(lessonId)) {
+      return problem(403, 'FORBIDDEN', 'This lesson belongs to another grade.');
+    }
     const body = (await request.json()) as { status?: LessonStatus; completionPercent?: number };
 
     const exercises = SEED_EXERCISES.filter((e) => e.lessonId === lessonId);
@@ -672,10 +694,14 @@ export const studentHandlers = [
   }),
 
   http.get('*/api/v1/lessons/:lessonId/summary', ({ request, params }) => {
-    const { error } = requireStudent(request);
+    const { account, error } = requireStudent(request);
     if (error) return error;
+    const catalog = getScopedSeedCatalog(account.grade);
     const lesson = SEED_LESSONS.find((l) => l.id === String(params.lessonId));
     if (!lesson) return problem(404, 'CONTENT_NOT_PUBLISHED', 'Lesson not found.');
+    if (!catalog.lessonIds.has(lesson.id)) {
+      return problem(403, 'FORBIDDEN', 'This lesson belongs to another grade.');
+    }
     return HttpResponse.json(
       {
         lessonId: lesson.id,
@@ -688,19 +714,18 @@ export const studentHandlers = [
   }),
 
   http.get('*/api/v1/glossary', ({ request }) => {
-    const { error } = requireStudent(request);
+    const { account, error } = requireStudent(request);
     if (error) return error;
+    const catalog = getScopedSeedCatalog(account.grade);
     const url = new URL(request.url);
     const search = (url.searchParams.get('search') || '').trim().toLowerCase();
     const lessonId = url.searchParams.get('lessonId');
     const page = Math.max(1, Number(url.searchParams.get('page') || 1));
     const pageSize = Math.max(1, Number(url.searchParams.get('pageSize') || 20));
-    let list = SEED_GLOSSARY;
+    let list = catalog.glossary;
     if (lessonId) {
-      const lesson = SEED_LESSONS.find((l) => l.id === lessonId);
-      if (lesson) {
-        list = list.filter((g) => lesson.glossaryTermIds.includes(g.id));
-      }
+      const lesson = catalog.lessons.find((l) => l.id === lessonId);
+      list = lesson ? list.filter((g) => lesson.glossaryTermIds.includes(g.id)) : [];
     }
     if (search) {
       list = list.filter(
@@ -728,12 +753,22 @@ export const studentHandlers = [
     const { account, error } = requireStudent(request);
     if (error) return error;
     const store = getOrCreateStudentStore(account.id);
+    const catalog = getScopedSeedCatalog(account.grade);
     const url = new URL(request.url);
     const lessonId = url.searchParams.get('lessonId');
     const page = Math.max(1, Number(url.searchParams.get('page') || 1));
     const pageSize = Math.max(1, Number(url.searchParams.get('pageSize') || 50));
 
-    let items = store.tutorHistory;
+    if (lessonId && !catalog.lessonIds.has(lessonId)) {
+      return problem(403, 'FORBIDDEN', 'This lesson belongs to another grade.');
+    }
+
+    let items = store.tutorHistory.filter(
+      (m) =>
+        (!m.lessonId || catalog.lessonIds.has(m.lessonId)) &&
+        (!m.sources ||
+          m.sources.every((s) => s.sourceType !== 'Lesson' || catalog.lessonIds.has(s.sourceId))),
+    );
     if (lessonId) {
       items = items.filter(
         (m) =>
@@ -749,11 +784,15 @@ export const studentHandlers = [
     const { account, error } = requireStudent(request);
     if (error) return error;
     const store = getOrCreateStudentStore(account.id);
+    const catalog = getScopedSeedCatalog(account.grade);
     const body = (await request.json()) as {
       message?: string;
       lessonId?: string | null;
       mode?: 'default' | 'socratic';
     };
+    if (body.lessonId && !catalog.lessonIds.has(body.lessonId)) {
+      return problem(403, 'FORBIDDEN', 'This lesson belongs to another grade.');
+    }
     const text = (body.message || '').trim();
     const lower = text.toLowerCase();
     const isSocratic = body.mode === 'socratic';
@@ -781,8 +820,8 @@ export const studentHandlers = [
     };
 
     const lesson = body.lessonId
-      ? SEED_LESSONS.find((l) => l.id === body.lessonId)
-      : SEED_LESSONS[0];
+      ? catalog.lessons.find((l) => l.id === body.lessonId)
+      : catalog.lessons[0];
     let answer: string;
     if (outOfScope) {
       answer =
@@ -826,8 +865,12 @@ export const studentHandlers = [
     const { account, error } = requireStudent(request);
     if (error) return error;
     const store = getOrCreateStudentStore(account.id);
+    const catalog = getScopedSeedCatalog(account.grade);
     const exercise = SEED_EXERCISES.find((e) => e.id === String(params.exerciseId));
     if (!exercise) return problem(404, 'CONTENT_NOT_PUBLISHED', 'Exercise not found.');
+    if (!catalog.exerciseIds.has(exercise.id)) {
+      return problem(403, 'FORBIDDEN', 'This exercise belongs to another grade.');
+    }
 
     const lesson = SEED_LESSONS.find((l) => l.id === exercise.lessonId)!;
     const exState = store.exerciseState[exercise.id];
@@ -923,9 +966,13 @@ export const studentHandlers = [
     const { account, error } = requireStudent(request);
     if (error) return error;
     const store = getOrCreateStudentStore(account.id);
+    const catalog = getScopedSeedCatalog(account.grade);
     const exerciseId = String(params.exerciseId);
     const exercise = SEED_EXERCISES.find((e) => e.id === exerciseId);
     if (!exercise) return problem(404, 'CONTENT_NOT_PUBLISHED', 'Exercise not found.');
+    if (!catalog.exerciseIds.has(exercise.id)) {
+      return problem(403, 'FORBIDDEN', 'This exercise belongs to another grade.');
+    }
 
     const body = (await request.json()) as { language?: string; sourceCode?: string };
     const code = body.sourceCode || '';
@@ -1052,9 +1099,13 @@ export const studentHandlers = [
     const { account, error } = requireStudent(request);
     if (error) return error;
     const store = getOrCreateStudentStore(account.id);
+    const catalog = getScopedSeedCatalog(account.grade);
     const exerciseId = String(params.exerciseId);
     const exercise = SEED_EXERCISES.find((e) => e.id === exerciseId);
     if (!exercise) return problem(404, 'CONTENT_NOT_PUBLISHED', 'Exercise not found.');
+    if (!catalog.exerciseIds.has(exercise.id)) {
+      return problem(403, 'FORBIDDEN', 'This exercise belongs to another grade.');
+    }
 
     const exState = store.exerciseState[exerciseId] ?? {
       status: 'NotStarted' as const,
@@ -1086,7 +1137,13 @@ export const studentHandlers = [
     const { account, error } = requireStudent(request);
     if (error) return error;
     const store = getOrCreateStudentStore(account.id);
-    const exState = store.exerciseState[String(params.exerciseId)];
+    const catalog = getScopedSeedCatalog(account.grade);
+    const exerciseId = String(params.exerciseId);
+    const exercise = SEED_EXERCISES.find((e) => e.id === exerciseId);
+    if (exercise && !catalog.exerciseIds.has(exercise.id)) {
+      return problem(403, 'FORBIDDEN', 'This exercise belongs to another grade.');
+    }
+    const exState = store.exerciseState[exerciseId];
     return HttpResponse.json(exState?.submissions ?? [], { status: 200 });
   }),
 
@@ -1096,7 +1153,13 @@ export const studentHandlers = [
       const { account, error } = requireStudent(request);
       if (error) return error;
       const store = getOrCreateStudentStore(account.id);
-      const exState = store.exerciseState[String(params.exerciseId)];
+      const catalog = getScopedSeedCatalog(account.grade);
+      const exerciseId = String(params.exerciseId);
+      const exercise = SEED_EXERCISES.find((e) => e.id === exerciseId);
+      if (exercise && !catalog.exerciseIds.has(exercise.id)) {
+        return problem(403, 'FORBIDDEN', 'This exercise belongs to another grade.');
+      }
+      const exState = store.exerciseState[exerciseId];
       const submissionId = String(params.submissionId);
       const review = exState?.reviews[submissionId];
       if (!review) {
@@ -1130,13 +1193,14 @@ export const studentHandlers = [
     const { account, error } = requireStudent(request);
     if (error) return error;
     const store = getOrCreateStudentStore(account.id);
+    const catalog = getScopedSeedCatalog(account.grade);
     const url = new URL(request.url);
     const unitId = url.searchParams.get('unitId');
     const lessonId = url.searchParams.get('lessonId');
 
-    let items = SEED_ASSESSMENTS.filter((a) => a.kind === 'quiz').map((q) =>
-      buildAssessmentListItem(q, store),
-    );
+    let items = catalog.assessments
+      .filter((a) => a.kind === 'quiz')
+      .map((q) => buildAssessmentListItem(q, store));
     if (unitId) items = items.filter((i) => i.unitId === unitId);
     if (lessonId) items = items.filter((i) => i.lessonId === lessonId);
     return HttpResponse.json(items, { status: 200 });
@@ -1146,9 +1210,10 @@ export const studentHandlers = [
     const { account, error } = requireStudent(request);
     if (error) return error;
     const store = getOrCreateStudentStore(account.id);
-    const items = SEED_ASSESSMENTS.filter((a) => a.kind === 'mockExam').map((m) =>
-      buildAssessmentListItem(m, store),
-    );
+    const catalog = getScopedSeedCatalog(account.grade);
+    const items = catalog.assessments
+      .filter((a) => a.kind === 'mockExam')
+      .map((m) => buildAssessmentListItem(m, store));
     return HttpResponse.json(items, { status: 200 });
   }),
 
@@ -1156,10 +1221,14 @@ export const studentHandlers = [
     const { account, error } = requireStudent(request);
     if (error) return error;
     const store = getOrCreateStudentStore(account.id);
+    const catalog = getScopedSeedCatalog(account.grade);
     const assessment = SEED_ASSESSMENTS.find(
       (a) => a.kind === 'quiz' && a.id === String(params.assessmentId),
     );
     if (!assessment) return problem(404, 'CONTENT_NOT_PUBLISHED', 'Quiz not found.');
+    if (!catalog.assessmentIds.has(assessment.id)) {
+      return problem(403, 'FORBIDDEN', 'This quiz belongs to another grade.');
+    }
     return HttpResponse.json(buildAssessmentDetail(assessment, store), { status: 200 });
   }),
 
@@ -1167,10 +1236,14 @@ export const studentHandlers = [
     const { account, error } = requireStudent(request);
     if (error) return error;
     const store = getOrCreateStudentStore(account.id);
+    const catalog = getScopedSeedCatalog(account.grade);
     const assessment = SEED_ASSESSMENTS.find(
       (a) => a.kind === 'mockExam' && a.id === String(params.assessmentId),
     );
     if (!assessment) return problem(404, 'CONTENT_NOT_PUBLISHED', 'Mock exam not found.');
+    if (!catalog.assessmentIds.has(assessment.id)) {
+      return problem(403, 'FORBIDDEN', 'This mock exam belongs to another grade.');
+    }
     return HttpResponse.json(buildAssessmentDetail(assessment, store), { status: 200 });
   }),
 
@@ -1181,10 +1254,14 @@ export const studentHandlers = [
         const { account, error } = requireStudent(request);
         if (error) return error;
         const store = getOrCreateStudentStore(account.id);
+        const catalog = getScopedSeedCatalog(account.grade);
         const assessment = SEED_ASSESSMENTS.find(
           (a) => a.kind === expectedKind && a.id === String(params.assessmentId),
         );
         if (!assessment) return problem(404, 'CONTENT_NOT_PUBLISHED', 'Assessment not found.');
+        if (!catalog.assessmentIds.has(assessment.id)) {
+          return problem(403, 'FORBIDDEN', 'This assessment belongs to another grade.');
+        }
 
         if (assessment.lessonId && !isLessonCompletedForStore(assessment.lessonId, store)) {
           return problem(
@@ -1247,6 +1324,11 @@ export const studentHandlers = [
           const { account, error } = requireStudent(request);
           if (error) return error;
           const store = getOrCreateStudentStore(account.id);
+          const catalog = getScopedSeedCatalog(account.grade);
+          const assessmentId = String(params.assessmentId);
+          if (!catalog.assessmentIds.has(assessmentId)) {
+            return problem(403, 'FORBIDDEN', 'This assessment belongs to another grade.');
+          }
           const attempt = store.activeAttempts[String(params.attemptId)];
           if (!attempt) return problem(404, 'ATTEMPT_ALREADY_SUBMITTED', 'Attempt not active.');
           const body = (await request.json()) as {
@@ -1265,8 +1347,12 @@ export const studentHandlers = [
           const { account, error } = requireStudent(request);
           if (error) return error;
           const store = getOrCreateStudentStore(account.id);
+          const catalog = getScopedSeedCatalog(account.grade);
           const assessmentId = String(params.assessmentId);
           const attemptId = String(params.attemptId);
+          if (!catalog.assessmentIds.has(assessmentId)) {
+            return problem(403, 'FORBIDDEN', 'This assessment belongs to another grade.');
+          }
 
           const existing = (store.assessmentAttempts[assessmentId] ?? []).find(
             (a) => a.attemptId === attemptId,
@@ -1303,7 +1389,12 @@ export const studentHandlers = [
         const { account, error } = requireStudent(request);
         if (error) return error;
         const store = getOrCreateStudentStore(account.id);
-        const attempts = store.assessmentAttempts[String(params.assessmentId)] ?? [];
+        const catalog = getScopedSeedCatalog(account.grade);
+        const assessmentId = String(params.assessmentId);
+        if (!catalog.assessmentIds.has(assessmentId)) {
+          return problem(403, 'FORBIDDEN', 'This assessment belongs to another grade.');
+        }
+        const attempts = store.assessmentAttempts[assessmentId] ?? [];
         const found = attempts.find((a) => a.attemptId === String(params.attemptId));
         if (!found) return problem(404, 'CONTENT_NOT_PUBLISHED', 'Attempt result not found.');
         return HttpResponse.json(found, { status: 200 });
@@ -1316,26 +1407,29 @@ export const studentHandlers = [
     const { account, error } = requireStudent(request);
     if (error) return error;
     const store = getOrCreateStudentStore(account.id);
+    const catalog = getScopedSeedCatalog(account.grade);
 
-    const completedLessons = SEED_LESSONS.filter(
+    const completedLessons = catalog.lessons.filter(
       (l) => computeLessonStatusForStore(l.id, store).status === 'Completed',
     );
     const overallCompletionPercent =
-      SEED_LESSONS.length > 0
-        ? Math.round((completedLessons.length / SEED_LESSONS.length) * 100)
+      catalog.lessons.length > 0
+        ? Math.round((completedLessons.length / catalog.lessons.length) * 100)
         : 0;
 
-    const lastSeed = store.lastOpenedLessonId
-      ? SEED_LESSONS.find((l) => l.id === store.lastOpenedLessonId)
-      : null;
-    const lastUnit = lastSeed ? SEED_UNITS.find((u) => u.id === lastSeed.unitId) : null;
-    const lastSub = lastUnit ? SEED_SUBJECTS.find((s) => s.id === lastUnit.subjectId) : null;
+    const lastSeed =
+      store.lastOpenedLessonId && catalog.lessonIds.has(store.lastOpenedLessonId)
+        ? catalog.lessons.find((l) => l.id === store.lastOpenedLessonId)
+        : null;
+    const lastUnit = lastSeed ? catalog.units.find((u) => u.id === lastSeed.unitId) : null;
+    const lastSub = lastUnit ? catalog.subjects.find((s) => s.id === lastUnit.subjectId) : null;
     const lastProgress = lastSeed
       ? computeLessonStatusForStore(lastSeed.id, store).completionPercent
       : 0;
 
     const assessmentsHistory = Object.values(store.assessmentAttempts)
       .flat()
+      .filter((a) => catalog.assessmentIds.has(a.assessmentId))
       .sort((a, b) => b.submittedAt.localeCompare(a.submittedAt))
       .map((a) => ({
         id: a.attemptId,
@@ -1349,7 +1443,7 @@ export const studentHandlers = [
       }));
 
     const strongTopics = completedLessons.slice(0, 3).map((l) => {
-      const u = SEED_UNITS.find((unit) => unit.id === l.unitId)!;
+      const u = catalog.units.find((unit) => unit.id === l.unitId)!;
       return {
         lessonId: l.id,
         lessonTitle: l.title,
@@ -1361,7 +1455,7 @@ export const studentHandlers = [
     const overview: ProgressOverview = {
       overallCompletionPercent,
       completedLessonsCount: completedLessons.length,
-      totalLessonsCount: SEED_LESSONS.length,
+      totalLessonsCount: catalog.lessons.length,
       totalPoints: account.totalPoints ?? 0,
       streak: account.streak,
       lastOpenedLesson:
@@ -1376,9 +1470,9 @@ export const studentHandlers = [
               lastUpdated: store.lastOpenedAt || new Date().toISOString(),
             }
           : null,
-      units: SEED_UNITS.map((u) => {
-        const sub = SEED_SUBJECTS.find((s) => s.id === u.subjectId)!;
-        const unitLessons = SEED_LESSONS.filter((l) => l.unitId === u.id);
+      units: catalog.units.map((u) => {
+        const sub = catalog.subjects.find((s) => s.id === u.subjectId)!;
+        const unitLessons = catalog.lessons.filter((l) => l.unitId === u.id);
         const done = unitLessons.filter(
           (l) => computeLessonStatusForStore(l.id, store).status === 'Completed',
         ).length;
@@ -1403,12 +1497,13 @@ export const studentHandlers = [
     const { account, error } = requireStudent(request);
     if (error) return error;
     const store = getOrCreateStudentStore(account.id);
+    const catalog = getScopedSeedCatalog(account.grade);
     const items: WeakTopicItem[] = Object.entries(store.weakTopicAccuracy)
-      .filter(([, acc]) => acc < 80)
+      .filter(([lessonId, acc]) => acc < 80 && catalog.lessonIds.has(lessonId))
       .slice(0, 3)
       .map(([lessonId, accuracyPercent]) => {
-        const l = SEED_LESSONS.find((item) => item.id === lessonId) ?? SEED_LESSONS[0]!;
-        const u = SEED_UNITS.find((unit) => unit.id === l.unitId)!;
+        const l = catalog.lessons.find((item) => item.id === lessonId)!;
+        const u = catalog.units.find((unit) => unit.id === l.unitId)!;
         return {
           unitId: u.id,
           unitTitle: `Unit ${u.unitNumber}: ${u.title}`,
@@ -1424,12 +1519,13 @@ export const studentHandlers = [
     const { account, error } = requireStudent(request);
     if (error) return error;
     const store = getOrCreateStudentStore(account.id);
-    const unfinished = SEED_LESSONS.filter(
-      (l) => computeLessonStatusForStore(l.id, store).status !== 'Completed',
-    ).slice(0, 3);
+    const catalog = getScopedSeedCatalog(account.grade);
+    const unfinished = catalog.lessons
+      .filter((l) => computeLessonStatusForStore(l.id, store).status !== 'Completed')
+      .slice(0, 3);
 
     const recs: RecommendationItem[] = unfinished.map((l, idx) => {
-      const u = SEED_UNITS.find((unit) => unit.id === l.unitId)!;
+      const u = catalog.units.find((unit) => unit.id === l.unitId)!;
       return {
         lessonId: l.id,
         lessonTitle: l.title,
@@ -1438,7 +1534,7 @@ export const studentHandlers = [
           idx === 0
             ? 'Next step on your active unit path.'
             : idx === 1
-              ? 'Builds core skills tested in Mock Exam #2.'
+              ? 'Builds core skills tested in upcoming assessments.'
               : 'Strengthens exam-weighted topics.',
       };
     });

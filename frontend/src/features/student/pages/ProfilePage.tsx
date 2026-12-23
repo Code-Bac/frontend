@@ -36,9 +36,9 @@ import { PasswordChecklist } from '../../auth/components/PasswordChecklist';
 import { studentApi } from '../api/studentApi';
 import egyptLocations from '../data/egyptLocations.json';
 import { useLinkingCodeQuery, useUpdateProfileMutation } from '../hooks/useStudentQueries';
+import { STUDENT_GRADES } from '../utils/gradeScope';
 
 type LocationOption = { id: string; ar: string; en: string };
-const GRADES = ['First Baccalaureate', 'Second Baccalaureate'] as const;
 const DEFAULT_MALE_AVATAR: SoftClayAvatarKey = 'male-1';
 const DEFAULT_FEMALE_AVATAR: SoftClayAvatarKey = 'female-2';
 
@@ -325,8 +325,11 @@ export function ProfilePage() {
               value={grade}
               onChange={(e) => setGrade(e.target.value)}
               options={[
-                { value: '', label: t('profile.selectGrade') },
-                ...GRADES.map((g) => ({ value: g, label: g })),
+                ...(grade ? [] : [{ value: '', label: t('profile.selectGrade') }]),
+                ...STUDENT_GRADES.map((g, idx) => ({
+                  value: g,
+                  label: t(`welcome.gradeOptions.${idx}`),
+                })),
               ]}
             />
             <Select

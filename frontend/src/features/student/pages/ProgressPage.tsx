@@ -13,6 +13,7 @@ import {
 } from '../../../components/ui';
 import { formatDate } from '../../../lib/utils/format';
 import {
+  useAllowedGradeScope,
   useProgressOverviewQuery,
   useRecommendationsQuery,
   useWeakTopicsQuery,
@@ -132,8 +133,9 @@ export function ProgressPage() {
   const progressQuery = useProgressOverviewQuery();
   const weakQuery = useWeakTopicsQuery();
   const recsQuery = useRecommendationsQuery();
+  const gradeScope = useAllowedGradeScope();
 
-  if (progressQuery.isLoading) {
+  if (progressQuery.isLoading || (gradeScope.gradeTier && gradeScope.isLoading)) {
     return (
       <div className="space-y-4">
         <Skeleton className="h-10 w-64" />
@@ -148,8 +150,28 @@ export function ProgressPage() {
   }
 
   const overview = progressQuery.data;
-  const weakTopics = weakQuery.data ?? [];
-  const recs = recsQuery.data ?? [];
+  const scopedUnits = gradeScope.gradeTier
+    ? gradeScope.isReady
+      ? overview.units.filter((u) => gradeScope.unitIds.has(u.unitId))
+      : []
+    : overview.units;
+  const scopedStrongTopics = gradeScope.gradeTier
+    ? gradeScope.isReady
+      ? overview.strongTopics.filter((st) => gradeScope.lessonIds.has(st.lessonId))
+      : []
+    : overview.strongTopics;
+  const rawWeakTopics = weakQuery.data ?? [];
+  const weakTopics = gradeScope.gradeTier
+    ? gradeScope.isReady
+      ? rawWeakTopics.filter((wt) => gradeScope.lessonIds.has(wt.lessonId))
+      : []
+    : rawWeakTopics;
+  const rawRecs = recsQuery.data ?? [];
+  const recs = gradeScope.gradeTier
+    ? gradeScope.isReady
+      ? rawRecs.filter((r) => gradeScope.lessonIds.has(r.lessonId))
+      : []
+    : rawRecs;
 
   type HistoryRow = ProgressOverview['assessmentsHistory'][number];
   const columns: TableColumn<HistoryRow>[] = [
@@ -253,7 +275,7 @@ export function ProgressPage() {
             {t('progress.unitBreakdown')}
           </h2>
           <div className="space-y-3">
-            {overview.units.map((u) => (
+            {scopedUnits.map((u) => (
               <ProgressBar
                 key={u.unitId}
                 variant="segmented"
@@ -301,11 +323,11 @@ export function ProgressPage() {
           <h2 className="text-base font-extrabold text-[var(--text)]">
             {t('progress.strongTopics')}
           </h2>
-          {overview.strongTopics.length === 0 ? (
+          {scopedStrongTopics.length === 0 ? (
             <p className="text-xs text-[var(--text-secondary)]">{t('dashboard.newStudentTitle')}</p>
           ) : (
             <div className="space-y-2">
-              {overview.strongTopics.map((st) => (
+              {scopedStrongTopics.map((st) => (
                 <Link
                   key={st.lessonId}
                   to={`/app/lessons/${st.lessonId}`}

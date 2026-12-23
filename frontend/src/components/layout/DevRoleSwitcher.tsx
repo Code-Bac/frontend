@@ -31,7 +31,7 @@ export function DevRoleSwitcher() {
 
   const handleSelectRole = (preset: DevPresetRole) => {
     switchDevRole(preset);
-    if (preset === 'student') navigate('/app/dashboard');
+    if (preset === 'student' || preset === 'student-sec2') navigate('/app/dashboard');
     else if (preset === 'student-first') navigate('/app/welcome');
     else if (preset === 'admin') navigate('/admin');
     else if (preset === 'parent') navigate('/parent');
@@ -83,6 +83,7 @@ export function DevRoleSwitcher() {
                   [
                     { id: 'guest', label: t('dev.guest') },
                     { id: 'student', label: t('dev.student') },
+                    { id: 'student-sec2', label: t('dev.studentSec2') },
                     { id: 'student-first', label: t('dev.studentFirstLogin') },
                     { id: 'admin', label: t('dev.admin') },
                     { id: 'parent', label: t('dev.parent') },

@@ -82,19 +82,23 @@ export function DashboardCurriculumJourney({
   const triggerRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const pendingFocusIdRef = useRef<string | null>(null);
 
-  const hasCustomFilter = selectedSubjectId !== 'all' || statusFilter !== 'all';
+  const effectiveSubjectId =
+    selectedSubjectId === 'all' || subjects.some((s) => s.id === selectedSubjectId)
+      ? selectedSubjectId
+      : 'all';
+  const hasCustomFilter = effectiveSubjectId !== 'all' || statusFilter !== 'all';
 
   const entries = useMemo<JourneyEntry[]>(() => {
     const list: JourneyEntry[] = [];
     for (const unit of units) {
-      if (selectedSubjectId !== 'all' && unit.subjectId !== selectedSubjectId) continue;
+      if (effectiveSubjectId !== 'all' && unit.subjectId !== effectiveSubjectId) continue;
       for (const lesson of unit.lessons) {
         if (statusFilter !== 'all' && lesson.status !== statusFilter) continue;
         list.push({ unit, lesson });
       }
     }
     return list;
-  }, [units, selectedSubjectId, statusFilter]);
+  }, [units, effectiveSubjectId, statusFilter]);
 
   const totalPages = Math.max(1, Math.ceil(entries.length / PAGE_SIZE));
   const defaultEntry = pickDefaultEntry(entries, hasCustomFilter ? null : highlightLessonId);
@@ -233,41 +237,47 @@ export function DashboardCurriculumJourney({
 
       {/* Compact Book + Status Filter Bar */}
       <div className="mt-3.5 flex flex-wrap items-center gap-2">
-        <div
-          role="group"
-          aria-label={t('dashboard.journeySubjectFilterLabel')}
-          className="inline-flex flex-wrap items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-1"
-        >
-          <button
-            type="button"
-            aria-pressed={selectedSubjectId === 'all'}
-            onClick={() => handleSubjectChange('all')}
-            className={cn(
-              'cursor-pointer rounded-full px-3 py-1 text-xs font-bold transition-colors',
-              selectedSubjectId === 'all'
-                ? 'bg-[var(--primary)] text-[var(--primary-fg)]'
-                : 'text-[var(--text-secondary)] hover:text-[var(--text)]',
-            )}
+        {subjects.length > 1 ? (
+          <div
+            role="group"
+            aria-label={t('dashboard.journeySubjectFilterLabel')}
+            className="inline-flex flex-wrap items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-1"
           >
-            {t('dashboard.allSubjects')}
-          </button>
-          {subjects.map((sub) => (
             <button
-              key={sub.id}
               type="button"
-              aria-pressed={selectedSubjectId === sub.id}
-              onClick={() => handleSubjectChange(sub.id)}
+              aria-pressed={effectiveSubjectId === 'all'}
+              onClick={() => handleSubjectChange('all')}
               className={cn(
                 'cursor-pointer rounded-full px-3 py-1 text-xs font-bold transition-colors',
-                selectedSubjectId === sub.id
+                effectiveSubjectId === 'all'
                   ? 'bg-[var(--primary)] text-[var(--primary-fg)]'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text)]',
               )}
             >
-              {isAr ? sub.titleAr || sub.title : sub.title}
+              {t('dashboard.allSubjects')}
             </button>
-          ))}
-        </div>
+            {subjects.map((sub) => (
+              <button
+                key={sub.id}
+                type="button"
+                aria-pressed={effectiveSubjectId === sub.id}
+                onClick={() => handleSubjectChange(sub.id)}
+                className={cn(
+                  'cursor-pointer rounded-full px-3 py-1 text-xs font-bold transition-colors',
+                  effectiveSubjectId === sub.id
+                    ? 'bg-[var(--primary)] text-[var(--primary-fg)]'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text)]',
+                )}
+              >
+                {isAr ? sub.titleAr || sub.title : sub.title}
+              </button>
+            ))}
+          </div>
+        ) : subjects.length === 1 ? (
+          <span className="inline-flex items-center rounded-full border border-[var(--border-subtle)] bg-[var(--primary)] px-3.5 py-1.5 text-xs font-bold text-[var(--primary-fg)]">
+            {isAr ? subjects[0]!.titleAr || subjects[0]!.title : subjects[0]!.title}
+          </span>
+        ) : null}
 
         <div
           role="group"

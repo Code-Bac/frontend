@@ -5,20 +5,23 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Card, Chip, EmptyState, ErrorState, Select, Skeleton } from '../../../components/ui';
 import { studentApi } from '../api/studentApi';
-import { studentKeys, useAllCurriculumUnitsQuery } from '../hooks/useStudentQueries';
+import { studentKeys, useAllowedGradeScope, useStudentGradeKey } from '../hooks/useStudentQueries';
 
 export function QuizzesPage() {
   const { t, i18n } = useTranslation('student');
   const isAr = i18n.language.startsWith('ar');
+  const gradeKey = useStudentGradeKey();
   const [unitId, setUnitId] = useState('');
 
-  const { units } = useAllCurriculumUnitsQuery();
+  const gradeScope = useAllowedGradeScope();
+  const { units } = gradeScope;
+  const effectiveUnitId = unitId && units.some((u) => u.id === unitId) ? unitId : '';
   const quizzesQuery = useQuery({
-    queryKey: studentKeys.quizzes(unitId || undefined),
-    queryFn: () => studentApi.getQuizzes(unitId ? { unitId } : undefined),
+    queryKey: studentKeys.quizzes(effectiveUnitId || undefined, gradeKey),
+    queryFn: () => studentApi.getQuizzes(effectiveUnitId ? { unitId: effectiveUnitId } : undefined),
   });
 
-  if (quizzesQuery.isLoading) {
+  if (quizzesQuery.isLoading || (gradeScope.gradeTier && gradeScope.isLoading)) {
     return (
       <div className="space-y-4">
         <Skeleton className="h-10 w-56" />
@@ -34,7 +37,12 @@ export function QuizzesPage() {
     return <ErrorState onRetry={() => void quizzesQuery.refetch()} />;
   }
 
-  const quizzes = quizzesQuery.data ?? [];
+  const rawQuizzes = quizzesQuery.data ?? [];
+  const quizzes = gradeScope.gradeTier
+    ? gradeScope.isReady
+      ? rawQuizzes.filter((q) => gradeScope.unitIds.has(q.unitId))
+      : []
+    : rawQuizzes;
   const unitOptions = [
     { value: '', label: t('quizzes.allUnits') },
     ...units.map((u) => ({
@@ -55,7 +63,7 @@ export function QuizzesPage() {
 
         <Select
           aria-label={t('quizzes.allUnits')}
-          value={unitId}
+          value={effectiveUnitId}
           onChange={(e) => setUnitId(e.target.value)}
           options={unitOptions}
           variant="pill"

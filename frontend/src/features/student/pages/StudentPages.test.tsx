@@ -30,11 +30,16 @@ function DevSessionGate({
   preset,
   children,
 }: {
-  preset: 'student' | 'student-first';
+  preset: 'student' | 'student-sec2' | 'student-first';
   children: React.ReactNode;
 }) {
   const { user, switchDevRole, isAuthenticated, isBootstrapping } = useAuth();
-  const expectedEmail = preset === 'student' ? 'youssef@codebac.eg' : 'salma@codebac.eg';
+  const expectedEmail =
+    preset === 'student'
+      ? 'youssef@codebac.eg'
+      : preset === 'student-sec2'
+        ? 'ziad@codebac.eg'
+        : 'salma@codebac.eg';
 
   useEffect(() => {
     if (!isBootstrapping && user?.email !== expectedEmail) {
@@ -48,7 +53,10 @@ function DevSessionGate({
   return <>{children}</>;
 }
 
-function renderStudentRoute(initialEntry: string, preset: 'student' | 'student-first' = 'student') {
+function renderStudentRoute(
+  initialEntry: string,
+  preset: 'student' | 'student-sec2' | 'student-first' = 'student',
+) {
   const router = createMemoryRouter(
     [
       {
@@ -351,7 +359,7 @@ describe('Phase 2 Student Pages & Business Rules (S1-S16)', () => {
       (await screen.findAllByText(/tracing loops & factorial iteration/i)).length,
     ).toBeGreaterThan(0);
 
-    const searchPayload = await studentApi.globalSearch('binary');
+    const searchPayload = await studentApi.globalSearch('loop');
     expect(searchPayload.lessons.length).toBeGreaterThan(0);
     expect(searchPayload.glossary.length).toBeGreaterThan(0);
     expect(searchPayload.exercises.length).toBeGreaterThan(0);
@@ -364,7 +372,7 @@ describe('Phase 2 Student Pages & Business Rules (S1-S16)', () => {
         {
           path: '/',
           element: (
-            <DevSessionGate preset="student">
+            <DevSessionGate preset="student-sec2">
               <GlobalSearchOverlay open onClose={() => undefined} />
             </DevSessionGate>
           ),
@@ -372,7 +380,7 @@ describe('Phase 2 Student Pages & Business Rules (S1-S16)', () => {
         {
           path: '/app/lessons/:lessonId',
           element: (
-            <DevSessionGate preset="student">
+            <DevSessionGate preset="student-sec2">
               <LessonPage />
             </DevSessionGate>
           ),
@@ -641,8 +649,8 @@ describe('Phase 2 Student Pages & Business Rules (S1-S16)', () => {
 
   it('CurriculumPage honors ?subject= query param and StudentShell toggles Practice group', async () => {
     const user = userEvent.setup();
-    const { unmount } = renderStudentRoute('/app/curriculum?subject=sub-sec2-p1', 'student');
-    const sec2Tab = await screen.findByRole('tab', { name: /secondary 2 part 1/i });
+    const { unmount } = renderStudentRoute('/app/curriculum?subject=sub-sec2-p2', 'student-sec2');
+    const sec2Tab = await screen.findByRole('tab', { name: /secondary 2 part 2/i });
     expect(sec2Tab).toHaveAttribute('aria-selected', 'true');
     unmount();
 

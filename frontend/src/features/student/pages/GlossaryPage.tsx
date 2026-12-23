@@ -16,7 +16,7 @@ import {
 import { cn } from '../../../lib/utils/cn';
 import { pickLocalized } from '../../../lib/utils/format';
 import { studentApi } from '../api/studentApi';
-import { useAllCurriculumUnitsQuery } from '../hooks/useStudentQueries';
+import { useAllowedGradeScope, useStudentGradeKey } from '../hooks/useStudentQueries';
 import type { GlossaryTermDto } from '../types';
 
 function GlossaryFlipCard({
@@ -107,14 +107,20 @@ export function GlossaryPage() {
     onChange: setSearchInput,
   } = useDebouncedUrlSearch(250);
 
-  const lessonId = searchParams.get('lesson') ?? '';
+  const rawLessonId = searchParams.get('lesson') ?? '';
   const page = Math.max(1, Number(searchParams.get('page') || 1));
   const [viewMode, setViewMode] = useState<'cards' | 'list'>('cards');
 
-  const { units } = useAllCurriculumUnitsQuery();
+  const gradeScope = useAllowedGradeScope();
+  const { units } = gradeScope;
+  const gradeKey = useStudentGradeKey();
+  const lessonId =
+    rawLessonId && (!gradeScope.isReady || gradeScope.lessonIds.has(rawLessonId))
+      ? rawLessonId
+      : '';
 
   const glossaryQuery = useQuery({
-    queryKey: ['student', 'glossaryPage', { search: debouncedSearch, lessonId, page }],
+    queryKey: ['student', 'glossaryPage', gradeKey, { search: debouncedSearch, lessonId, page }],
     queryFn: () =>
       studentApi.getGlossary({
         search: debouncedSearch || undefined,

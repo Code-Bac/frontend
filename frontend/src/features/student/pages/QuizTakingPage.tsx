@@ -9,19 +9,23 @@ import { getApiErrorMessage } from '../../../lib/api/errorMessages';
 import { formatDateTime } from '../../../lib/utils/format';
 import { studentApi } from '../api/studentApi';
 import { AssessmentAttemptRunner } from '../components/AssessmentAttemptRunner';
-import { studentKeys } from '../hooks/useStudentQueries';
+import { GradeRestrictedState } from '../components/GradeRestrictedState';
+import { studentKeys, useStudentGradeKey } from '../hooks/useStudentQueries';
 import type { StartedAssessmentAttempt } from '../types';
+import { isGradeRestrictedError } from '../utils/gradeScope';
 
 export function QuizTakingPage() {
   const { quizId = '' } = useParams();
   const { t, i18n } = useTranslation('student');
+  const gradeKey = useStudentGradeKey();
   const navigate = useNavigate();
   const { pushToast } = useToast();
 
   const detailQuery = useQuery({
-    queryKey: studentKeys.quizDetail(quizId),
+    queryKey: studentKeys.quizDetail(quizId, gradeKey),
     queryFn: () => studentApi.getQuizDetail(quizId),
     enabled: Boolean(quizId),
+    retry: false,
   });
 
   const [attempt, setAttempt] = useState<StartedAssessmentAttempt | null>(null);
@@ -43,6 +47,10 @@ export function QuizTakingPage() {
         <Skeleton variant="card" />
       </div>
     );
+  }
+
+  if (detailQuery.isError && isGradeRestrictedError(detailQuery.error)) {
+    return <GradeRestrictedState />;
   }
 
   if (detailQuery.isError || !detailQuery.data) {

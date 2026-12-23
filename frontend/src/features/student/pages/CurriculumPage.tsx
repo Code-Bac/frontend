@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ChevronDown, Clock, Code2, FileQuestion } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
+import { useAuth } from '../../../app/providers/AuthProvider';
 import {
   Card,
   Chip,
@@ -15,10 +16,13 @@ import { cn } from '../../../lib/utils/cn';
 import { LessonStatusChip, LessonStatusIcon } from '../components/StudentStatusChips';
 import { useSubjectsQuery, useSubjectUnitsQuery } from '../hooks/useStudentQueries';
 import type { LessonStatus } from '../types';
+import { normalizeStudentGrade } from '../utils/gradeScope';
 
 export function CurriculumPage() {
   const { t, i18n } = useTranslation('student');
+  const { user } = useAuth();
   const isAr = i18n.language.startsWith('ar');
+  const gradeTier = normalizeStudentGrade(user?.grade);
 
   const [searchParams, setSearchParams] = useSearchParams();
   const subjectsQuery = useSubjectsQuery();
@@ -27,7 +31,10 @@ export function CurriculumPage() {
   const paramSubjectId = searchParams.get('subject') ?? '';
   const validParamSubject = subjects.some((s) => s.id === paramSubjectId) ? paramSubjectId : '';
   const [selectedSubjectId, setSelectedSubjectId] = useState<string>('');
-  const activeSubjectId = selectedSubjectId || validParamSubject || subjects[0]?.id || '';
+  const validSelectedSubject = subjects.some((s) => s.id === selectedSubjectId)
+    ? selectedSubjectId
+    : '';
+  const activeSubjectId = validSelectedSubject || validParamSubject || subjects[0]?.id || '';
   const unitsQuery = useSubjectUnitsQuery(activeSubjectId);
 
   const handleSubjectChange = (subjectId: string) => {
@@ -64,7 +71,13 @@ export function CurriculumPage() {
         <h1 className="text-2xl sm:text-3xl font-extrabold text-[var(--text)]">
           {t('curriculum.title')}
         </h1>
-        <p className="text-sm text-[var(--text-secondary)]">{t('curriculum.subtitle')}</p>
+        <p className="text-sm text-[var(--text-secondary)]">
+          {gradeTier === 'first'
+            ? t('curriculum.subtitleFirst')
+            : gradeTier === 'second'
+              ? t('curriculum.subtitleSecond')
+              : t('curriculum.subtitle')}
+        </p>
       </div>
 
       {/* Subject Tabs + Status Filter */}

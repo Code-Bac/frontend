@@ -7,12 +7,8 @@ import {
   computeLessonStatusForStore,
   getCommunityPostsStore,
   getOrCreateStudentStore,
-  SEED_EXERCISES,
-  SEED_GLOSSARY,
-  SEED_LESSONS,
+  getScopedSeedCatalog,
   SEED_QUESTIONS,
-  SEED_SUBJECTS,
-  SEED_UNITS,
   toQuestionBankItem,
 } from '../data/studentData';
 import { getMockAccountFromRequest } from '../handlers/auth';
@@ -41,8 +37,9 @@ function requireStudent(request: Request) {
 export const proposedHandlers = [
   // Gap #1: Question Bank listing + self-check
   http.get('*/api/v1/questions', ({ request }) => {
-    const { error } = requireStudent(request);
+    const { account, error } = requireStudent(request);
     if (error) return error;
+    const catalog = getScopedSeedCatalog(account.grade);
 
     const url = new URL(request.url);
     const search = (url.searchParams.get('search') || '').trim().toLowerCase();
@@ -53,7 +50,7 @@ export const proposedHandlers = [
     const page = Math.max(1, Number(url.searchParams.get('page') || 1));
     const pageSize = Math.max(1, Number(url.searchParams.get('pageSize') || 10));
 
-    let items = SEED_QUESTIONS;
+    let items = catalog.questions;
     if (unitId) items = items.filter((q) => q.unitId === unitId);
     if (lessonId) items = items.filter((q) => q.lessonId === lessonId);
     if (difficulty) items = items.filter((q) => q.difficulty === difficulty);
@@ -80,14 +77,21 @@ export const proposedHandlers = [
   }),
 
   http.post('*/api/v1/questions/:questionId/check', async ({ request, params }) => {
-    const { error } = requireStudent(request);
+    const { account, error } = requireStudent(request);
     if (error) return error;
+    const catalog = getScopedSeedCatalog(account.grade);
 
     const question = SEED_QUESTIONS.find((q) => q.id === String(params.questionId));
     if (!question) {
       return HttpResponse.json(
         { status: 404, code: 'CONTENT_NOT_PUBLISHED', detail: 'Question not found.' },
         { status: 404 },
+      );
+    }
+    if (!catalog.questionIds.has(question.id)) {
+      return HttpResponse.json(
+        { status: 403, code: 'FORBIDDEN', detail: 'This question belongs to another grade.' },
+        { status: 403 },
       );
     }
     const body = (await request.json()) as { selectedOptionId?: string };
@@ -107,6 +111,7 @@ export const proposedHandlers = [
     const { account, error } = requireStudent(request);
     if (error) return error;
     const store = getOrCreateStudentStore(account.id);
+    const catalog = getScopedSeedCatalog(account.grade);
 
     const url = new URL(request.url);
     const q = (url.searchParams.get('q') || '').trim().toLowerCase();
@@ -119,16 +124,17 @@ export const proposedHandlers = [
       );
     }
 
-    const lessons = SEED_LESSONS.filter(
-      (l) =>
-        l.title.toLowerCase().includes(q) ||
-        l.titleAr.toLowerCase().includes(q) ||
-        l.contentMarkdown.toLowerCase().includes(q),
-    )
+    const lessons = catalog.lessons
+      .filter(
+        (l) =>
+          l.title.toLowerCase().includes(q) ||
+          l.titleAr.toLowerCase().includes(q) ||
+          l.contentMarkdown.toLowerCase().includes(q),
+      )
       .slice(0, limit)
       .map((l) => {
-        const u = SEED_UNITS.find((unit) => unit.id === l.unitId)!;
-        const sub = SEED_SUBJECTS.find((s) => s.id === u.subjectId)!;
+        const u = catalog.units.find((unit) => unit.id === l.unitId)!;
+        const sub = catalog.subjects.find((s) => s.id === u.subjectId)!;
         return {
           id: l.id,
           title: l.title,
@@ -139,28 +145,30 @@ export const proposedHandlers = [
         };
       });
 
-    const glossary = SEED_GLOSSARY.filter(
-      (g) =>
-        g.termEn.toLowerCase().includes(q) ||
-        g.termAr.toLowerCase().includes(q) ||
-        g.definitionEn.toLowerCase().includes(q) ||
-        g.definitionAr.toLowerCase().includes(q),
-    )
+    const glossary = catalog.glossary
+      .filter(
+        (g) =>
+          g.termEn.toLowerCase().includes(q) ||
+          g.termAr.toLowerCase().includes(q) ||
+          g.definitionEn.toLowerCase().includes(q) ||
+          g.definitionAr.toLowerCase().includes(q),
+      )
       .slice(0, limit)
       .map((g) => {
-        const matchedLesson = SEED_LESSONS.find((l) => l.glossaryTermIds.includes(g.id));
+        const matchedLesson = catalog.lessons.find((l) => l.glossaryTermIds.includes(g.id));
         return {
           ...g,
           lessonId: matchedLesson?.id ?? null,
         };
       });
 
-    const exercises = SEED_EXERCISES.filter(
-      (e) => e.title.toLowerCase().includes(q) || e.statementMarkdown.toLowerCase().includes(q),
-    )
+    const exercises = catalog.exercises
+      .filter(
+        (e) => e.title.toLowerCase().includes(q) || e.statementMarkdown.toLowerCase().includes(q),
+      )
       .slice(0, limit)
       .map((e) => {
-        const l = SEED_LESSONS.find((lesson) => lesson.id === e.lessonId)!;
+        const l = catalog.lessons.find((lesson) => lesson.id === e.lessonId)!;
         return {
           id: e.id,
           title: e.title,

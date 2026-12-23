@@ -20,6 +20,7 @@ export interface SubjectSummary {
   subtitle: string;
   subtitleAr: string;
   termLabel: string;
+  grade?: string;
   totalUnits: number;
   totalLessons: number;
   completedLessons: number;

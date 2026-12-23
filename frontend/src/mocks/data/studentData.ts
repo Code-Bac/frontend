@@ -1,3 +1,7 @@
+import {
+  filterSubjectsByGrade,
+  type CanonicalStudentGrade,
+} from '../../features/student/utils/gradeScope';
 import type {
   AiCodeReviewResponse,
   AiTutorMessage,
@@ -26,6 +30,7 @@ export interface SeedSubject {
   subtitle: string;
   subtitleAr: string;
   termLabel: string;
+  grade: CanonicalStudentGrade;
   orderIndex: number;
 }
 
@@ -150,6 +155,7 @@ export const SEED_SUBJECTS: SeedSubject[] = [
     subtitle: 'Python Foundations, Variables & Control Flow',
     subtitleAr: 'أساسيات بايثون والمتغيرات وهياكل التحكم',
     termLabel: 'Full Year',
+    grade: 'First Baccalaureate',
     orderIndex: 1,
   },
   {
@@ -159,6 +165,7 @@ export const SEED_SUBJECTS: SeedSubject[] = [
     subtitle: 'Algorithms, Searching & Recursion',
     subtitleAr: 'الخوارزميات والبحث والاستدعاء الذاتي',
     termLabel: 'Part 1',
+    grade: 'Second Baccalaureate',
     orderIndex: 2,
   },
   {
@@ -168,6 +175,7 @@ export const SEED_SUBJECTS: SeedSubject[] = [
     subtitle: 'Relational Databases, SQL & Web Integration',
     subtitleAr: 'قواعد البيانات العلائقية و SQL وتطبيقات الويب',
     termLabel: 'Part 2',
+    grade: 'Second Baccalaureate',
     orderIndex: 3,
   },
 ];
@@ -780,14 +788,14 @@ export const SEED_ASSESSMENTS: SeedAssessment[] = [
   {
     id: 'quiz-3',
     kind: 'quiz',
-    title: 'Loops & Binary Search Quiz',
+    title: 'Loops & Functions Quiz',
     unitId: 'unit-2',
     unitTitle: 'Unit 2: Loops & Modular Functions',
     lessonId: 'l-loops-nested',
     lessonTitle: 'Tracing Loops & Factorial Iteration',
     maxAttempts: 3,
     scorePolicy: 'Highest',
-    questionIds: ['q-4', 'q-5', 'q-6'],
+    questionIds: ['q-4', 'q-5', 'q-1'],
     rules: [
       'Locked until "Tracing Loops & Factorial Iteration" is marked Completed.',
       '3 attempts allowed; Highest score counts.',
@@ -831,7 +839,7 @@ export const SEED_ASSESSMENTS: SeedAssessment[] = [
     durationMinutes: 6,
     maxAttempts: 3,
     scorePolicy: 'Latest',
-    questionIds: ['q-4', 'q-5', 'q-6', 'q-7', 'q-8'],
+    questionIds: ['q-6', 'q-7', 'q-8'],
     rules: [
       '6-minute rapid mock exam (timer highlights warning in final 5 minutes).',
       'Latest attempt sets counted score and awards +5 points per counted correct answer.',
@@ -901,6 +909,7 @@ export interface StoredCommunityPost {
 }
 
 const RETURNING_STUDENT_ID = '11111111-1111-4111-8111-111111111111';
+const SECOND_GRADE_STUDENT_ID = '99999999-9999-4999-8999-222222222222';
 
 let studentStores = new Map<string, StudentProgressStore>();
 let communityPosts: StoredCommunityPost[] = [];
@@ -1101,7 +1110,7 @@ function createInitialReturningStore(): StudentProgressStore {
         lessonId: 'l-loops-nested',
         lessonTitle: 'Tracing Loops & Factorial Iteration',
         unitTitle: 'Unit 2: Loops & Modular Functions',
-        reason: 'Strengthen nested loop trace accuracy before Mock #2.',
+        reason: 'Strengthen nested loop trace accuracy before your next timed mock.',
       },
     ],
   };
@@ -1360,9 +1369,40 @@ function createInitialCommunityPosts(): StoredCommunityPost[] {
   ];
 }
 
+function createInitialSecondGradeStore(): StudentProgressStore {
+  return {
+    lessonStatus: {
+      'l-bin-search': { status: 'InProgress', completionPercent: 50 },
+    },
+    lessonPointsAwarded: {},
+    lastOpenedLessonId: 'l-bin-search',
+    lastOpenedAt: '2026-12-08T17:30:00Z',
+    exerciseState: {},
+    assessmentAttempts: {},
+    assessmentAwardedCountedCorrect: {},
+    activeAttempts: {},
+    tutorHistory: [],
+    pointsHistory: [
+      {
+        id: 'pt-sec2-1',
+        reason: 'Practice streak milestone bonus',
+        points: 60,
+        createdAt: '2026-12-08T17:00:00Z',
+      },
+    ],
+    linkingCode: {
+      code: 'CB-ZIAD-2026',
+      used: false,
+      linkedParentName: null,
+    },
+    weakTopicAccuracy: {},
+  };
+}
+
 export function resetMockStudentState(): void {
   studentStores = new Map();
   studentStores.set(RETURNING_STUDENT_ID, createInitialReturningStore());
+  studentStores.set(SECOND_GRADE_STUDENT_ID, createInitialSecondGradeStore());
   communityPosts = createInitialCommunityPosts();
   mockFailFlags = {
     runnerUnavailable: false,
@@ -1514,5 +1554,56 @@ export function buildAssessmentDetail(
       submittedAt: a.submittedAt,
     })),
     rules: assessment.rules,
+  };
+}
+
+export interface ScopedSeedCatalog {
+  subjects: SeedSubject[];
+  units: SeedUnit[];
+  lessons: SeedLesson[];
+  exercises: SeedExercise[];
+  assessments: SeedAssessment[];
+  questions: SeedQuizQuestion[];
+  glossary: GlossaryTermDto[];
+  subjectIds: Set<string>;
+  unitIds: Set<string>;
+  lessonIds: Set<string>;
+  exerciseIds: Set<string>;
+  assessmentIds: Set<string>;
+  questionIds: Set<string>;
+  glossaryIds: Set<string>;
+}
+
+export function getScopedSeedCatalog(grade?: string | null): ScopedSeedCatalog {
+  const subjects = filterSubjectsByGrade(SEED_SUBJECTS, grade);
+  const subjectIds = new Set(subjects.map((s) => s.id));
+  const units = SEED_UNITS.filter((u) => subjectIds.has(u.subjectId));
+  const unitIds = new Set(units.map((u) => u.id));
+  const lessons = SEED_LESSONS.filter((l) => unitIds.has(l.unitId));
+  const lessonIds = new Set(lessons.map((l) => l.id));
+  const exercises = SEED_EXERCISES.filter((e) => lessonIds.has(e.lessonId));
+  const exerciseIds = new Set(exercises.map((e) => e.id));
+  const assessments = SEED_ASSESSMENTS.filter((a) => unitIds.has(a.unitId));
+  const assessmentIds = new Set(assessments.map((a) => a.id));
+  const questions = SEED_QUESTIONS.filter((q) => unitIds.has(q.unitId));
+  const questionIds = new Set(questions.map((q) => q.id));
+  const glossaryIds = new Set(lessons.flatMap((l) => l.glossaryTermIds));
+  const glossary = SEED_GLOSSARY.filter((g) => glossaryIds.has(g.id));
+
+  return {
+    subjects,
+    units,
+    lessons,
+    exercises,
+    assessments,
+    questions,
+    glossary,
+    subjectIds,
+    unitIds,
+    lessonIds,
+    exerciseIds,
+    assessmentIds,
+    questionIds,
+    glossaryIds,
   };
 }

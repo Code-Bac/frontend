@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { AppProviders } from '../../../app/providers/AppProviders';
 import { useAuth } from '../../../app/providers/AuthProvider';
 import i18n from '../../../i18n';
+import { updateMockAccount } from '../../../mocks/handlers/auth';
 import { DashboardCurriculumJourney } from './DashboardCurriculumJourney';
 
 function StudentGate({ children }: { children: React.ReactNode }) {
@@ -24,7 +25,12 @@ function StudentGate({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
-function renderJourney(highlightLessonId?: string | null) {
+function renderJourney(highlightLessonId?: string | null, unscopeGrade = true) {
+  if (unscopeGrade) {
+    updateMockAccount('11111111-1111-4111-8111-111111111111', (acc) => {
+      acc.grade = undefined;
+    });
+  }
   const router = createMemoryRouter(
     [
       {
@@ -255,5 +261,21 @@ describe('DashboardCurriculumJourney (Horizontal Expanding Accordion)', () => {
     await user.keyboard('{ArrowRight}');
     expect(rtlTriggers[0]).toHaveAttribute('aria-expanded', 'true');
     expect(rtlTriggers[0]).toHaveFocus();
+  });
+
+  it('scopes First Baccalaureate student to Secondary 1 only (4 lessons, single subject badge, no pagination)', async () => {
+    renderJourney('l-loops-nested', false);
+
+    expect(
+      await screen.findByRole('button', { name: /tracing loops & factorial iteration/i }),
+    ).toHaveAttribute('aria-expanded', 'true');
+
+    const triggers = screen
+      .getAllByRole('button')
+      .filter((btn) => btn.hasAttribute('aria-expanded'));
+    expect(triggers).toHaveLength(4);
+    expect(screen.queryByText(/secondary 2/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /all subjects/i })).not.toBeInTheDocument();
+    expect(screen.getByText('Secondary 1')).toBeInTheDocument();
   });
 });

@@ -3,33 +3,40 @@ import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/rea
 import { useAuth } from '../../../app/providers/AuthProvider';
 import { studentApi } from '../api/studentApi';
 import type { LessonStatus, ProfileUpdatePayload, UnitWithLessons } from '../types';
+import { filterSubjectsByGrade, normalizeStudentGrade } from '../utils/gradeScope';
 
 export const studentKeys = {
   all: ['student'] as const,
   linkingCode: () => [...studentKeys.all, 'linkingCode'] as const,
-  subjects: () => [...studentKeys.all, 'subjects'] as const,
-  subjectUnits: (subjectId: string) => [...studentKeys.all, 'subjectUnits', subjectId] as const,
-  lesson: (lessonId: string) => [...studentKeys.all, 'lesson', lessonId] as const,
+  subjects: (grade = 'all') => [...studentKeys.all, 'subjects', grade] as const,
+  subjectUnits: (subjectId: string, grade = 'all') =>
+    [...studentKeys.all, 'subjectUnits', grade, subjectId] as const,
+  lesson: (lessonId: string, grade = 'all') =>
+    [...studentKeys.all, 'lesson', grade, lessonId] as const,
   lessonSummary: (lessonId: string) => [...studentKeys.all, 'lessonSummary', lessonId] as const,
   tutorHistory: (lessonId?: string) =>
     [...studentKeys.all, 'tutorHistory', lessonId ?? 'all'] as const,
-  exercise: (exerciseId: string) => [...studentKeys.all, 'exercise', exerciseId] as const,
+  exercise: (exerciseId: string, grade = 'all') =>
+    [...studentKeys.all, 'exercise', grade, exerciseId] as const,
   submissions: (exerciseId: string) => [...studentKeys.all, 'submissions', exerciseId] as const,
   review: (exerciseId: string, submissionId: string) =>
     [...studentKeys.all, 'review', exerciseId, submissionId] as const,
-  quizzes: (unitId?: string) => [...studentKeys.all, 'quizzes', unitId ?? 'all'] as const,
-  quizDetail: (quizId: string) => [...studentKeys.all, 'quizDetail', quizId] as const,
-  quizResult: (quizId: string, attemptId: string) =>
-    [...studentKeys.all, 'quizResult', quizId, attemptId] as const,
-  mockExams: () => [...studentKeys.all, 'mockExams'] as const,
-  mockExamDetail: (examId: string) => [...studentKeys.all, 'mockExamDetail', examId] as const,
-  mockExamResult: (examId: string, attemptId: string) =>
-    [...studentKeys.all, 'mockExamResult', examId, attemptId] as const,
-  questionBank: (filters: Record<string, string | number | undefined>) =>
-    [...studentKeys.all, 'questionBank', filters] as const,
-  progress: () => [...studentKeys.all, 'progress'] as const,
-  weakTopics: () => [...studentKeys.all, 'weakTopics'] as const,
-  recommendations: () => [...studentKeys.all, 'recommendations'] as const,
+  quizzes: (unitId?: string, grade = 'all') =>
+    [...studentKeys.all, 'quizzes', grade, unitId ?? 'all'] as const,
+  quizDetail: (quizId: string, grade = 'all') =>
+    [...studentKeys.all, 'quizDetail', grade, quizId] as const,
+  quizResult: (quizId: string, attemptId: string, grade = 'all') =>
+    [...studentKeys.all, 'quizResult', grade, quizId, attemptId] as const,
+  mockExams: (grade = 'all') => [...studentKeys.all, 'mockExams', grade] as const,
+  mockExamDetail: (examId: string, grade = 'all') =>
+    [...studentKeys.all, 'mockExamDetail', grade, examId] as const,
+  mockExamResult: (examId: string, attemptId: string, grade = 'all') =>
+    [...studentKeys.all, 'mockExamResult', grade, examId, attemptId] as const,
+  questionBank: (filters: Record<string, string | number | undefined>, grade = 'all') =>
+    [...studentKeys.all, 'questionBank', grade, filters] as const,
+  progress: (grade = 'all') => [...studentKeys.all, 'progress', grade] as const,
+  weakTopics: (grade = 'all') => [...studentKeys.all, 'weakTopics', grade] as const,
+  recommendations: (grade = 'all') => [...studentKeys.all, 'recommendations', grade] as const,
   gamificationMe: () => [...studentKeys.all, 'gamificationMe'] as const,
   badges: () => [...studentKeys.all, 'badges'] as const,
   pointsHistory: (page: number) => [...studentKeys.all, 'pointsHistory', page] as const,
@@ -38,10 +45,15 @@ export const studentKeys = {
   communityPosts: (filters: Record<string, string | number | undefined>) =>
     [...studentKeys.all, 'communityPosts', filters] as const,
   communityPost: (postId: string) => [...studentKeys.all, 'communityPost', postId] as const,
-  glossary: (page: number, pageSize: number) =>
-    [...studentKeys.all, 'glossary', page, pageSize] as const,
-  search: (q: string) => [...studentKeys.all, 'search', q] as const,
+  glossary: (page: number, pageSize: number, grade = 'all') =>
+    [...studentKeys.all, 'glossary', grade, page, pageSize] as const,
+  search: (q: string, grade = 'all') => [...studentKeys.all, 'search', grade, q] as const,
 };
+
+export function useStudentGradeKey(): string {
+  const { user } = useAuth();
+  return normalizeStudentGrade(user?.grade) ?? 'all';
+}
 
 export function useLinkingCodeQuery() {
   return useQuery({
@@ -51,26 +63,31 @@ export function useLinkingCodeQuery() {
 }
 
 export function useSubjectsQuery() {
+  const { user } = useAuth();
+  const gradeKey = normalizeStudentGrade(user?.grade) ?? 'all';
   return useQuery({
-    queryKey: studentKeys.subjects(),
+    queryKey: studentKeys.subjects(gradeKey),
     queryFn: studentApi.getSubjects,
+    select: (subjects) => filterSubjectsByGrade(subjects, user?.grade),
   });
 }
 
 export function useSubjectUnitsQuery(subjectId: string) {
+  const gradeKey = useStudentGradeKey();
   return useQuery({
-    queryKey: studentKeys.subjectUnits(subjectId),
+    queryKey: studentKeys.subjectUnits(subjectId, gradeKey),
     queryFn: () => studentApi.getSubjectUnits(subjectId),
     enabled: Boolean(subjectId),
   });
 }
 
 export function useAllCurriculumUnitsQuery() {
+  const gradeKey = useStudentGradeKey();
   const subjectsQuery = useSubjectsQuery();
   const subjects = subjectsQuery.data ?? [];
   const unitQueries = useQueries({
     queries: subjects.map((sub) => ({
-      queryKey: studentKeys.subjectUnits(sub.id),
+      queryKey: studentKeys.subjectUnits(sub.id, gradeKey),
       queryFn: () => studentApi.getSubjectUnits(sub.id),
       enabled: Boolean(sub.id),
     })),
@@ -95,46 +112,76 @@ export function useAllCurriculumUnitsQuery() {
   };
 }
 
+export function useAllowedGradeScope() {
+  const { user } = useAuth();
+  const gradeTier = normalizeStudentGrade(user?.grade);
+  const { subjects, units, isLoading, isError, refetch } = useAllCurriculumUnitsQuery();
+
+  return useMemo(() => {
+    const subjectIds = new Set(subjects.map((s) => s.id));
+    const unitIds = new Set(units.map((u) => u.id));
+    const lessonIds = new Set(units.flatMap((u) => u.lessons.map((l) => l.id)));
+    return {
+      gradeTier,
+      subjects,
+      units,
+      isLoading,
+      isError,
+      refetch,
+      isReady: !isLoading && !isError,
+      subjectIds,
+      unitIds,
+      lessonIds,
+    };
+  }, [gradeTier, isError, isLoading, refetch, subjects, units]);
+}
+
 export function useLessonQuery(lessonId: string) {
+  const gradeKey = useStudentGradeKey();
   return useQuery({
-    queryKey: studentKeys.lesson(lessonId),
+    queryKey: studentKeys.lesson(lessonId, gradeKey),
     queryFn: () => studentApi.getLesson(lessonId),
     enabled: Boolean(lessonId),
+    retry: false,
   });
 }
 
 export function usePatchLessonProgressMutation(lessonId: string) {
   const qc = useQueryClient();
   const { updateUser } = useAuth();
+  const gradeKey = useStudentGradeKey();
   return useMutation({
     mutationFn: (payload: { status: LessonStatus; completionPercent: number }) =>
       studentApi.patchLessonProgress(lessonId, payload),
     onSuccess: (res) => {
       updateUser({ totalPoints: res.totalPoints, isFirstLogin: false });
-      void qc.invalidateQueries({ queryKey: studentKeys.lesson(lessonId) });
-      void qc.invalidateQueries({ queryKey: studentKeys.subjects() });
+      void qc.invalidateQueries({ queryKey: studentKeys.lesson(lessonId, gradeKey) });
+      void qc.invalidateQueries({ queryKey: studentKeys.subjects(gradeKey) });
       void qc.invalidateQueries({ queryKey: studentKeys.all });
     },
   });
 }
 
 export function useProgressOverviewQuery() {
+  const gradeKey = useStudentGradeKey();
   return useQuery({
-    queryKey: studentKeys.progress(),
+    queryKey: studentKeys.progress(gradeKey),
     queryFn: studentApi.getProgressOverview,
   });
 }
 
 export function useWeakTopicsQuery() {
+  const gradeKey = useStudentGradeKey();
   return useQuery({
-    queryKey: studentKeys.weakTopics(),
+    queryKey: studentKeys.weakTopics(gradeKey),
     queryFn: studentApi.getWeakTopics,
   });
 }
 
 export function useRecommendationsQuery() {
+  const gradeKey = useStudentGradeKey();
   return useQuery({
-    queryKey: studentKeys.recommendations(),
+    queryKey: studentKeys.recommendations(gradeKey),
     queryFn: studentApi.getRecommendations,
   });
 }
@@ -147,8 +194,9 @@ export function useGamificationMeQuery() {
 }
 
 export function useGlossaryQuery(page = 1, pageSize = 12) {
+  const gradeKey = useStudentGradeKey();
   return useQuery({
-    queryKey: studentKeys.glossary(page, pageSize),
+    queryKey: studentKeys.glossary(page, pageSize, gradeKey),
     queryFn: () => studentApi.getGlossary({ page, pageSize }),
   });
 }

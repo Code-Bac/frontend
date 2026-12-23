@@ -35,15 +35,17 @@ import { getApiErrorMessage } from '../../../lib/api/errorMessages';
 import { getLanguageLabel } from '../../../lib/code/languages';
 import { cn } from '../../../lib/utils/cn';
 import { formatTime } from '../../../lib/utils/format';
+import { GradeRestrictedState } from '../components/GradeRestrictedState';
 import { DifficultyChip, ExerciseStatusChip } from '../components/StudentStatusChips';
 import { studentApi } from '../api/studentApi';
-import { studentKeys } from '../hooks/useStudentQueries';
+import { studentKeys, useAllowedGradeScope, useStudentGradeKey } from '../hooks/useStudentQueries';
 import type {
   CodeRunResponse,
   ExerciseDetail,
   ExerciseSubmissionRecord,
   ExerciseSubmissionResult,
 } from '../types';
+import { isGradeRestrictedError } from '../utils/gradeScope';
 
 function draftStorageKey(userId: string | undefined, exerciseId: string): string {
   return `codebac.exerciseDraft.${userId || 'anon'}.${exerciseId}`;
@@ -69,6 +71,7 @@ function ExerciseWorkspace({ exercise }: { exercise: ExerciseDetail }) {
   const { t, i18n } = useTranslation('student');
   const qc = useQueryClient();
   const { user, updateUser } = useAuth();
+  const gradeKey = useStudentGradeKey();
   const { pushToast } = useToast();
 
   const [mobileTab, setMobileTab] = useState<'problem' | 'code' | 'output'>('problem');
@@ -134,7 +137,7 @@ function ExerciseWorkspace({ exercise }: { exercise: ExerciseDetail }) {
         pushToast({ tone: 'success', title: t('exercise.solvedTitle') });
       }
       setMobileTab('output');
-      void qc.invalidateQueries({ queryKey: studentKeys.exercise(exercise.id) });
+      void qc.invalidateQueries({ queryKey: studentKeys.exercise(exercise.id, gradeKey) });
       void qc.invalidateQueries({ queryKey: studentKeys.submissions(exercise.id) });
       void qc.invalidateQueries({ queryKey: studentKeys.all });
     },
@@ -147,7 +150,7 @@ function ExerciseWorkspace({ exercise }: { exercise: ExerciseDetail }) {
   const hintMutation = useMutation({
     mutationFn: () => studentApi.requestHint(exercise.id),
     onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: studentKeys.exercise(exercise.id) });
+      void qc.invalidateQueries({ queryKey: studentKeys.exercise(exercise.id, gradeKey) });
     },
     onError: (err) => {
       pushToast({ tone: 'warning', title: getApiErrorMessage(err) });
@@ -616,14 +619,17 @@ function ExerciseWorkspace({ exercise }: { exercise: ExerciseDetail }) {
 
 export function ExercisePage() {
   const { exerciseId = '' } = useParams();
+  const gradeKey = useStudentGradeKey();
+  const gradeScope = useAllowedGradeScope();
 
   const exerciseQuery = useQuery({
-    queryKey: studentKeys.exercise(exerciseId),
+    queryKey: studentKeys.exercise(exerciseId, gradeKey),
     queryFn: () => studentApi.getExercise(exerciseId),
     enabled: Boolean(exerciseId),
+    retry: false,
   });
 
-  if (exerciseQuery.isLoading) {
+  if (exerciseQuery.isLoading || (gradeScope.gradeTier && gradeScope.isLoading)) {
     return (
       <div className="space-y-4">
         <Skeleton className="h-10 w-64" />
@@ -639,8 +645,20 @@ export function ExercisePage() {
     );
   }
 
+  if (exerciseQuery.isError && isGradeRestrictedError(exerciseQuery.error)) {
+    return <GradeRestrictedState />;
+  }
+
   if (exerciseQuery.isError || !exerciseQuery.data) {
     return <ErrorState onRetry={() => void exerciseQuery.refetch()} />;
+  }
+
+  if (
+    gradeScope.gradeTier &&
+    gradeScope.isReady &&
+    !gradeScope.lessonIds.has(exerciseQuery.data.lessonId)
+  ) {
+    return <GradeRestrictedState />;
   }
 
   return <ExerciseWorkspace key={`${exerciseQuery.data.id}`} exercise={exerciseQuery.data} />;

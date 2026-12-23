@@ -28,6 +28,7 @@ import { DashboardBottomTrio } from '../components/DashboardBottomTrio';
 import { DashboardCurriculumJourney } from '../components/DashboardCurriculumJourney';
 import { BadgeChip } from '../components/StudentStatusChips';
 import {
+  useAllowedGradeScope,
   useGamificationMeQuery,
   useLinkingCodeQuery,
   useProgressOverviewQuery,
@@ -48,6 +49,7 @@ export function DashboardPage() {
   const recsQuery = useRecommendationsQuery();
   const gamificationQuery = useGamificationMeQuery();
   const linkingCodeQuery = useLinkingCodeQuery();
+  const gradeScope = useAllowedGradeScope();
 
   const [codeCopied, setCodeCopied] = useState(false);
   const copyTimerRef = useRef<number | null>(null);
@@ -96,10 +98,26 @@ export function DashboardPage() {
   const subjects = subjectsQuery.data ?? [];
   const firstLessonId = subjects[0]?.firstLessonId;
   const firstLessonRoute = firstLessonId ? `/app/lessons/${firstLessonId}` : '/app/curriculum';
-  const recommendations = recsQuery.data ?? [];
-  const weakTopics = weakQuery.data ?? [];
+  const rawRecommendations = recsQuery.data ?? [];
+  const recommendations = gradeScope.gradeTier
+    ? gradeScope.isReady
+      ? rawRecommendations.filter((r) => gradeScope.lessonIds.has(r.lessonId))
+      : []
+    : rawRecommendations;
+  const rawWeakTopics = weakQuery.data ?? [];
+  const weakTopics = gradeScope.gradeTier
+    ? gradeScope.isReady
+      ? rawWeakTopics.filter((w) => gradeScope.lessonIds.has(w.lessonId))
+      : []
+    : rawWeakTopics;
+  const scopedLastOpenedLesson =
+    overview.lastOpenedLesson &&
+    (!gradeScope.gradeTier ||
+      (gradeScope.isReady && gradeScope.lessonIds.has(overview.lastOpenedLesson.lessonId)))
+      ? overview.lastOpenedLesson
+      : null;
   const firstName = user?.fullName?.split(' ')[0] || user?.fullName || t('dashboard.fallbackName');
-  const isNewStudent = !overview.lastOpenedLesson && overview.completedLessonsCount === 0;
+  const isNewStudent = !scopedLastOpenedLesson && overview.completedLessonsCount === 0;
 
   const overallPct = Math.max(0, Math.min(100, overview.overallCompletionPercent));
   const ringCircumference = 188.5; // 2 * PI * 30
@@ -192,7 +210,7 @@ export function DashboardPage() {
               }
             />
           ) : (
-            overview.lastOpenedLesson && (
+            scopedLastOpenedLesson && (
               <div className="rounded-[24px] border border-[var(--bezel-border)] bg-[var(--bezel)] p-5 text-[var(--text-on-bezel)] shadow-bezel">
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                   <div className="min-w-0 flex-1 space-y-2">
@@ -200,11 +218,10 @@ export function DashboardPage() {
                       {t('dashboard.continueTitle')}
                     </Chip>
                     <h2 className="line-clamp-2 text-lg font-extrabold text-[var(--text-on-bezel)] sm:text-xl">
-                      {overview.lastOpenedLesson.lessonTitle}
+                      {scopedLastOpenedLesson.lessonTitle}
                     </h2>
                     <p className="truncate text-xs text-[var(--text-muted-on-bezel)]">
-                      {overview.lastOpenedLesson.subjectTitle} •{' '}
-                      {overview.lastOpenedLesson.unitTitle}
+                      {scopedLastOpenedLesson.subjectTitle} • {scopedLastOpenedLesson.unitTitle}
                     </p>
                   </div>
 
@@ -214,7 +231,7 @@ export function DashboardPage() {
                     className="shrink-0 whitespace-nowrap"
                     leftIcon={<Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />}
                     rightIcon={<ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />}
-                    onClick={() => navigate(`/app/lessons/${overview.lastOpenedLesson!.lessonId}`)}
+                    onClick={() => navigate(`/app/lessons/${scopedLastOpenedLesson.lessonId}`)}
                   >
                     {t('dashboard.resume')}
                   </Button>
@@ -222,7 +239,7 @@ export function DashboardPage() {
 
                 <div className="mt-4">
                   <ProgressBar
-                    value={overview.lastOpenedLesson.completionPercent}
+                    value={scopedLastOpenedLesson.completionPercent}
                     tone="butter"
                     size="sm"
                     showValue
@@ -235,7 +252,7 @@ export function DashboardPage() {
 
           {/* Bottom Subject Progress Quick Strip */}
           {subjects.length > 0 && (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className={cn('grid grid-cols-1 gap-3', subjects.length > 1 && 'sm:grid-cols-2')}>
               {subjects.slice(0, 2).map((sub) => (
                 <Link
                   key={sub.id}
@@ -445,7 +462,7 @@ export function DashboardPage() {
       </section>
 
       {/* ZONE B: Interactive Horizontal Expanding Curriculum Journey Accordion */}
-      <DashboardCurriculumJourney highlightLessonId={overview.lastOpenedLesson?.lessonId} />
+      <DashboardCurriculumJourney highlightLessonId={scopedLastOpenedLesson?.lessonId} />
 
       {/* ZONE C: Weak Topics & Recommendations + Mini Leaderboard + 3D Flip Term Card */}
       <DashboardBottomTrio

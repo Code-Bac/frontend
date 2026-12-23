@@ -37,6 +37,7 @@ import { MarkdownContent } from '../../../components/ui/MarkdownContent';
 import { getApiErrorMessage } from '../../../lib/api/errorMessages';
 import { cn } from '../../../lib/utils/cn';
 import { getSafeYoutubeEmbedUrl } from '../../../lib/utils/format';
+import { GradeRestrictedState } from '../components/GradeRestrictedState';
 import { ExerciseStatusChip, LessonStatusChip } from '../components/StudentStatusChips';
 import { studentApi } from '../api/studentApi';
 import {
@@ -45,6 +46,7 @@ import {
   usePatchLessonProgressMutation,
 } from '../hooks/useStudentQueries';
 import type { AiTutorMessage, LessonDetail, LessonResource } from '../types';
+import { isGradeRestrictedError, isSubjectVisibleForGrade } from '../utils/gradeScope';
 
 function LessonSvgDiagram({ diagram }: { diagram: LessonResource }) {
   const { t, i18n } = useTranslation('student');
@@ -1056,6 +1058,7 @@ function LessonWorkspace({ lesson }: { lesson: LessonDetail }) {
 
 export function LessonPage() {
   const { lessonId = '' } = useParams();
+  const { user } = useAuth();
   const lessonQuery = useLessonQuery(lessonId);
 
   if (lessonQuery.isLoading) {
@@ -1074,8 +1077,21 @@ export function LessonPage() {
     );
   }
 
+  if (lessonQuery.isError && isGradeRestrictedError(lessonQuery.error)) {
+    return <GradeRestrictedState />;
+  }
+
   if (lessonQuery.isError || !lessonQuery.data) {
     return <ErrorState onRetry={() => void lessonQuery.refetch()} />;
+  }
+
+  if (
+    !isSubjectVisibleForGrade(
+      { id: lessonQuery.data.subjectId, title: lessonQuery.data.subjectTitle },
+      user?.grade,
+    )
+  ) {
+    return <GradeRestrictedState />;
   }
 
   return <LessonWorkspace key={lessonQuery.data.id} lesson={lessonQuery.data} />;

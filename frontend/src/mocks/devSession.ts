@@ -1,7 +1,7 @@
 import type { StreakSummary, UserSummary } from '../lib/api/types';
-import { MOCK_ACCOUNTS } from './data/users';
 
-export type DevPresetRole = 'guest' | 'student' | 'student-first' | 'admin' | 'parent' | 'reviewer';
+export type DevPresetRole =
+  'guest' | 'student' | 'student-sec2' | 'student-first' | 'admin' | 'parent' | 'reviewer';
 
 export interface DevPresetSession {
   accessToken: string;
@@ -14,15 +14,15 @@ export async function activateDevPresetSession(
 ): Promise<DevPresetSession | null> {
   const emailMap: Record<Exclude<DevPresetRole, 'guest'>, string> = {
     student: 'youssef@codebac.eg',
+    'student-sec2': 'ziad@codebac.eg',
     'student-first': 'salma@codebac.eg',
     admin: 'admin@codebac.eg',
     parent: 'parent@codebac.eg',
     reviewer: 'reviewer@codebac.eg',
   };
-  const account = MOCK_ACCOUNTS.find((a) => a.email === emailMap[preset]);
+  const { getMockAccounts, setMockActiveSession } = await import('./handlers/auth');
+  const account = getMockAccounts().find((a) => a.email === emailMap[preset]);
   if (!account) return null;
-
-  const { setMockActiveSession } = await import('./handlers/auth');
   setMockActiveSession(account.id);
 
   return {
@@ -34,6 +34,11 @@ export async function activateDevPresetSession(
       role: account.role,
       gender: account.gender,
       avatarKey: account.avatarKey,
+      governorateId: account.governorateId,
+      cityId: account.cityId,
+      schoolName: account.schoolName,
+      grade: account.grade,
+      studyType: account.studyType,
       leaderboardOptIn: account.leaderboardOptIn,
       totalPoints: account.totalPoints,
       isFirstLogin: account.isFirstLogin,

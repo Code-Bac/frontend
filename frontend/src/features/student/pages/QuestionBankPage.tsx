@@ -18,12 +18,13 @@ import { getApiErrorMessage } from '../../../lib/api/errorMessages';
 import { cn } from '../../../lib/utils/cn';
 import { DifficultyChip } from '../components/StudentStatusChips';
 import { studentApi } from '../api/studentApi';
-import { studentKeys, useAllCurriculumUnitsQuery } from '../hooks/useStudentQueries';
+import { studentKeys, useAllowedGradeScope, useStudentGradeKey } from '../hooks/useStudentQueries';
 import type { QuestionBankCheckResponse } from '../types';
 
 export function QuestionBankPage() {
   const { t, i18n } = useTranslation('student');
   const isAr = i18n.language.startsWith('ar');
+  const gradeKey = useStudentGradeKey();
   const { pushToast } = useToast();
 
   const [search, setSearch] = useState('');
@@ -35,11 +36,13 @@ export function QuestionBankPage() {
   const [selectedByQ, setSelectedByQ] = useState<Record<string, string>>({});
   const [checkedByQ, setCheckedByQ] = useState<Record<string, QuestionBankCheckResponse>>({});
 
-  const { units } = useAllCurriculumUnitsQuery();
+  const gradeScope = useAllowedGradeScope();
+  const { units } = gradeScope;
+  const effectiveUnitId = unitId && units.some((u) => u.id === unitId) ? unitId : '';
 
   const filters = {
     search: search.trim() || undefined,
-    unitId: unitId || undefined,
+    unitId: effectiveUnitId || undefined,
     difficulty: difficulty || undefined,
     type: type || undefined,
     page,
@@ -47,7 +50,7 @@ export function QuestionBankPage() {
   };
 
   const qbQuery = useQuery({
-    queryKey: studentKeys.questionBank(filters),
+    queryKey: studentKeys.questionBank(filters, gradeKey),
     queryFn: () => studentApi.getQuestionBank(filters),
   });
 
@@ -62,7 +65,12 @@ export function QuestionBankPage() {
     },
   });
 
-  const items = qbQuery.data?.items ?? [];
+  const rawItems = qbQuery.data?.items ?? [];
+  const items = gradeScope.gradeTier
+    ? gradeScope.isReady
+      ? rawItems.filter((q) => gradeScope.unitIds.has(q.unitId))
+      : []
+    : rawItems;
   const unitOptions = [
     { value: '', label: t('questionBank.allUnits') },
     ...units.map((u) => ({
@@ -105,7 +113,7 @@ export function QuestionBankPage() {
         />
         <Select
           aria-label={t('questionBank.allUnits')}
-          value={unitId}
+          value={effectiveUnitId}
           onChange={(e) => {
             setUnitId(e.target.value);
             setPage(1);
@@ -141,7 +149,7 @@ export function QuestionBankPage() {
         />
       </Card>
 
-      {qbQuery.isLoading ? (
+      {qbQuery.isLoading || (gradeScope.gradeTier && gradeScope.isLoading) ? (
         <div className="space-y-4">
           <Skeleton variant="card" />
           <Skeleton variant="card" />

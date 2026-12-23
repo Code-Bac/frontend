@@ -7,7 +7,7 @@ import { useAuth } from '../../../app/providers/AuthProvider';
 import { Chip, ErrorState, Modal, Skeleton } from '../../../components/ui';
 import { cn } from '../../../lib/utils/cn';
 import { studentApi } from '../api/studentApi';
-import { studentKeys } from '../hooks/useStudentQueries';
+import { studentKeys, useAllowedGradeScope, useStudentGradeKey } from '../hooks/useStudentQueries';
 
 function recentStorageKey(userId?: string | null): string {
   return `codebac.recentSearches.${userId || 'anon'}`;
@@ -37,6 +37,8 @@ export function GlobalSearchOverlay({ open, onClose }: { open: boolean; onClose:
   const { t, i18n } = useTranslation('student');
   const isAr = i18n.language.startsWith('ar');
   const { user } = useAuth();
+  const gradeKey = useStudentGradeKey();
+  const gradeScope = useAllowedGradeScope();
   const navigate = useNavigate();
 
   const inputRef = useRef<HTMLInputElement>(null);
@@ -80,7 +82,7 @@ export function GlobalSearchOverlay({ open, onClose }: { open: boolean; onClose:
 
   const trimmed = queryText.trim() ? debouncedQuery.trim() : '';
   const searchQuery = useQuery({
-    queryKey: studentKeys.search(trimmed),
+    queryKey: studentKeys.search(trimmed, gradeKey),
     queryFn: () => studentApi.globalSearch(trimmed, 5),
     enabled: open && trimmed.length > 0,
     retry: false,
@@ -89,22 +91,35 @@ export function GlobalSearchOverlay({ open, onClose }: { open: boolean; onClose:
   const flatEntries = useMemo<SearchEntry[]>(() => {
     const data = searchQuery.data;
     if (!data) return [];
+    const filterByGrade = Boolean(gradeScope.gradeTier);
+    if (filterByGrade && !gradeScope.isReady) return [];
+
+    const scopedLessons = filterByGrade
+      ? data.lessons.filter((l) => gradeScope.lessonIds.has(l.id))
+      : data.lessons;
+    const scopedGlossary = filterByGrade
+      ? data.glossary.filter((g) => !g.lessonId || gradeScope.lessonIds.has(g.lessonId))
+      : data.glossary;
+    const scopedExercises = filterByGrade
+      ? data.exercises.filter((e) => gradeScope.lessonIds.has(e.lessonId))
+      : data.exercises;
+
     return [
-      ...data.lessons.map((l) => ({
+      ...scopedLessons.map((l) => ({
         id: l.id,
         group: 'lessons' as const,
         title: l.title,
         meta: `${l.subjectTitle} • ${l.unitTitle}`,
         to: `/app/lessons/${l.id}`,
       })),
-      ...data.glossary.map((g) => ({
+      ...scopedGlossary.map((g) => ({
         id: g.id,
         group: 'glossary' as const,
         title: `${g.termEn} — ${g.termAr}`,
         meta: isAr ? g.definitionAr : g.definitionEn,
         to: g.lessonId ? `/app/lessons/${g.lessonId}` : '/app/curriculum',
       })),
-      ...data.exercises.map((e) => ({
+      ...scopedExercises.map((e) => ({
         id: e.id,
         group: 'exercises' as const,
         title: e.title,
@@ -112,7 +127,7 @@ export function GlobalSearchOverlay({ open, onClose }: { open: boolean; onClose:
         to: `/app/exercises/${e.id}`,
       })),
     ];
-  }, [isAr, searchQuery.data, t]);
+  }, [gradeScope.gradeTier, gradeScope.isReady, gradeScope.lessonIds, isAr, searchQuery.data, t]);
 
   const safeActiveIdx = flatEntries.length > 0 ? Math.min(activeIdx, flatEntries.length - 1) : 0;
 

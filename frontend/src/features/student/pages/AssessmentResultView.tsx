@@ -13,25 +13,29 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Button, Card, Chip, ErrorState, Skeleton } from '../../../components/ui';
 import { cn } from '../../../lib/utils/cn';
 import { studentApi } from '../api/studentApi';
-import { studentKeys } from '../hooks/useStudentQueries';
+import { GradeRestrictedState } from '../components/GradeRestrictedState';
+import { studentKeys, useStudentGradeKey } from '../hooks/useStudentQueries';
+import { isGradeRestrictedError } from '../utils/gradeScope';
 
 function AssessmentResultView({ kind }: { kind: 'quiz' | 'mockExam' }) {
   const params = useParams();
   const assessmentId = (kind === 'quiz' ? params.quizId : params.examId) || '';
   const attemptId = params.attemptId || '';
   const { t } = useTranslation('student');
+  const gradeKey = useStudentGradeKey();
   const navigate = useNavigate();
 
   const resultQuery = useQuery({
     queryKey:
       kind === 'quiz'
-        ? studentKeys.quizResult(assessmentId, attemptId)
-        : studentKeys.mockExamResult(assessmentId, attemptId),
+        ? studentKeys.quizResult(assessmentId, attemptId, gradeKey)
+        : studentKeys.mockExamResult(assessmentId, attemptId, gradeKey),
     queryFn: () =>
       kind === 'quiz'
         ? studentApi.getQuizAttemptResult(assessmentId, attemptId)
         : studentApi.getMockExamAttemptResult(assessmentId, attemptId),
     enabled: Boolean(assessmentId && attemptId),
+    retry: false,
   });
 
   if (resultQuery.isLoading) {
@@ -42,6 +46,10 @@ function AssessmentResultView({ kind }: { kind: 'quiz' | 'mockExam' }) {
         <Skeleton variant="card" />
       </div>
     );
+  }
+
+  if (resultQuery.isError && isGradeRestrictedError(resultQuery.error)) {
+    return <GradeRestrictedState />;
   }
 
   if (resultQuery.isError || !resultQuery.data) {

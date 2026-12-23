@@ -213,6 +213,11 @@
   "curriculum": {
     "title": "Curriculum Map",
     "subtitle": "Explore Secondary 1 and Secondary 2 Baccalaureate CS units, lessons, exercises, and quizzes.",
+    "subtitleFirst": "Explore Secondary 1 Baccalaureate CS units, lessons, exercises, and quizzes.",
+    "subtitleSecond": "Explore Secondary 2 Baccalaureate CS units, lessons, exercises, and quizzes.",
+    "gradeRestrictedTitle": "This content belongs to another grade",
+    "gradeRestrictedDesc": "This lesson or assessment is outside your registered grade level. Return to your curriculum or update your grade in Profile.",
+    "backToCurriculum": "Back to my curriculum",
     "filterLabel": "Lesson status",
     "filters": {
       "all": "All",

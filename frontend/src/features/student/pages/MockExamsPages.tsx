@@ -10,20 +10,27 @@ import { getApiErrorMessage } from '../../../lib/api/errorMessages';
 import { formatDateTime } from '../../../lib/utils/format';
 import { studentApi } from '../api/studentApi';
 import { AssessmentAttemptRunner } from '../components/AssessmentAttemptRunner';
-import { studentKeys } from '../hooks/useStudentQueries';
+import { GradeRestrictedState } from '../components/GradeRestrictedState';
+import { studentKeys, useAllowedGradeScope, useStudentGradeKey } from '../hooks/useStudentQueries';
 import type { StartedAssessmentAttempt } from '../types';
+import { isGradeRestrictedError } from '../utils/gradeScope';
 
-function activeExamStorageKey(userId: string | undefined, examId: string): string {
-  return `codebac.activeMockExam.${userId || 'anon'}.${examId}`;
+function activeExamStorageKey(
+  userId: string | undefined,
+  gradeKey: string,
+  examId: string,
+): string {
+  return `codebac.activeMockExam.${userId || 'anon'}.${gradeKey}.${examId}`;
 }
 
 function readStoredAttempt(
   userId: string | undefined,
+  gradeKey: string,
   examId: string,
 ): StartedAssessmentAttempt | null {
   if (!examId) return null;
   try {
-    const raw = window.sessionStorage.getItem(activeExamStorageKey(userId, examId));
+    const raw = window.sessionStorage.getItem(activeExamStorageKey(userId, gradeKey, examId));
     if (!raw) return null;
     const parsed = JSON.parse(raw) as StartedAssessmentAttempt;
     if (!parsed?.attemptId) return null;
@@ -35,19 +42,23 @@ function readStoredAttempt(
 
 function writeStoredAttempt(
   userId: string | undefined,
+  gradeKey: string,
   examId: string,
   attempt: StartedAssessmentAttempt,
 ): void {
   try {
-    window.sessionStorage.setItem(activeExamStorageKey(userId, examId), JSON.stringify(attempt));
+    window.sessionStorage.setItem(
+      activeExamStorageKey(userId, gradeKey, examId),
+      JSON.stringify(attempt),
+    );
   } catch {
     // Ignore storage failures
   }
 }
 
-function clearStoredAttempt(userId: string | undefined, examId: string): void {
+function clearStoredAttempt(userId: string | undefined, gradeKey: string, examId: string): void {
   try {
-    window.sessionStorage.removeItem(activeExamStorageKey(userId, examId));
+    window.sessionStorage.removeItem(activeExamStorageKey(userId, gradeKey, examId));
   } catch {
     // Ignore storage failures
   }
@@ -55,12 +66,14 @@ function clearStoredAttempt(userId: string | undefined, examId: string): void {
 
 export function MockExamsListPage() {
   const { t } = useTranslation('student');
+  const gradeKey = useStudentGradeKey();
+  const gradeScope = useAllowedGradeScope();
   const examsQuery = useQuery({
-    queryKey: studentKeys.mockExams(),
+    queryKey: studentKeys.mockExams(gradeKey),
     queryFn: studentApi.getMockExams,
   });
 
-  if (examsQuery.isLoading) {
+  if (examsQuery.isLoading || (gradeScope.gradeTier && gradeScope.isLoading)) {
     return (
       <div className="space-y-4">
         <Skeleton className="h-10 w-64" />
@@ -73,7 +86,12 @@ export function MockExamsListPage() {
     return <ErrorState onRetry={() => void examsQuery.refetch()} />;
   }
 
-  const exams = examsQuery.data ?? [];
+  const rawExams = examsQuery.data ?? [];
+  const exams = gradeScope.gradeTier
+    ? gradeScope.isReady
+      ? rawExams.filter((e) => gradeScope.unitIds.has(e.unitId))
+      : []
+    : rawExams;
 
   return (
     <div className="space-y-6">
@@ -148,19 +166,21 @@ export function MockExamStartPage() {
   const { examId = '' } = useParams();
   const { t, i18n } = useTranslation('student');
   const { user } = useAuth();
+  const gradeKey = useStudentGradeKey();
   const navigate = useNavigate();
   const { pushToast } = useToast();
 
   const detailQuery = useQuery({
-    queryKey: studentKeys.mockExamDetail(examId),
+    queryKey: studentKeys.mockExamDetail(examId, gradeKey),
     queryFn: () => studentApi.getMockExamDetail(examId),
     enabled: Boolean(examId),
+    retry: false,
   });
 
   const startMutation = useMutation({
     mutationFn: () => studentApi.startMockExamAttempt(examId),
     onSuccess: (attempt) => {
-      writeStoredAttempt(user?.id, examId, attempt);
+      writeStoredAttempt(user?.id, gradeKey, examId, attempt);
       navigate(`/app/mock-exams/${examId}/live`, {
         replace: true,
         state: { attempt },
@@ -172,6 +192,9 @@ export function MockExamStartPage() {
   });
 
   if (detailQuery.isLoading) return <Skeleton variant="card" />;
+  if (detailQuery.isError && isGradeRestrictedError(detailQuery.error)) {
+    return <GradeRestrictedState />;
+  }
   if (detailQuery.isError || !detailQuery.data) {
     return <ErrorState onRetry={() => void detailQuery.refetch()} />;
   }
@@ -298,21 +321,22 @@ export function MockExamLivePage() {
   const { examId = '' } = useParams();
   const location = useLocation();
   const { user } = useAuth();
+  const gradeKey = useStudentGradeKey();
 
   const routeState = location.state as { attempt?: StartedAssessmentAttempt } | null;
-  const initialAttempt = routeState?.attempt ?? readStoredAttempt(user?.id, examId);
+  const initialAttempt = routeState?.attempt ?? readStoredAttempt(user?.id, gradeKey, examId);
 
   useEffect(() => {
     if (routeState?.attempt && examId) {
-      writeStoredAttempt(user?.id, examId, routeState.attempt);
+      writeStoredAttempt(user?.id, gradeKey, examId, routeState.attempt);
     }
-  }, [examId, routeState?.attempt, user?.id]);
+  }, [examId, gradeKey, routeState?.attempt, user?.id]);
 
   const fallbackStart = useQuery({
-    queryKey: ['student', 'mockLiveFallback', examId, user?.id],
+    queryKey: ['student', 'mockLiveFallback', gradeKey, examId, user?.id],
     queryFn: async () => {
       const started = await studentApi.startMockExamAttempt(examId);
-      writeStoredAttempt(user?.id, examId, started);
+      writeStoredAttempt(user?.id, gradeKey, examId, started);
       return started;
     },
     enabled: !initialAttempt && Boolean(examId),
@@ -323,10 +347,13 @@ export function MockExamLivePage() {
   const attempt = initialAttempt ?? fallbackStart.data ?? null;
 
   const handleFinished = useCallback(() => {
-    clearStoredAttempt(user?.id, examId);
-  }, [examId, user?.id]);
+    clearStoredAttempt(user?.id, gradeKey, examId);
+  }, [examId, gradeKey, user?.id]);
 
   if (!attempt) {
+    if (fallbackStart.isError && isGradeRestrictedError(fallbackStart.error)) {
+      return <GradeRestrictedState />;
+    }
     if (fallbackStart.isError) {
       return <ErrorState onRetry={() => void fallbackStart.refetch()} />;
     }

@@ -23,6 +23,7 @@ import { cn } from '../../../lib/utils/cn';
 import { copyTextToClipboard } from '../../../lib/utils/format';
 import egyptLocations from '../data/egyptLocations.json';
 import { useLinkingCodeQuery, useUpdateProfileMutation } from '../hooks/useStudentQueries';
+import { STUDENT_GRADES } from '../utils/gradeScope';
 
 type StudyType = 'General' | 'Azhar';
 type LocationOption = { id: string; ar: string; en: string };
@@ -30,7 +31,6 @@ type LocationOption = { id: string; ar: string; en: string };
 const steps = [1, 2, 3, 4] as const;
 const DEFAULT_MALE_AVATAR: SoftClayAvatarKey = 'male-1';
 const DEFAULT_FEMALE_AVATAR: SoftClayAvatarKey = 'female-2';
-const grades = ['First Baccalaureate', 'Second Baccalaureate'];
 
 export function WelcomePage() {
   const { t, i18n } = useTranslation('student');
@@ -322,7 +322,7 @@ export function WelcomePage() {
                 value={grade}
                 onChange={(event) => setGrade(event.target.value)}
                 placeholder={t('welcome.chooseGrade')}
-                options={grades.map((value, index) => ({
+                options={STUDENT_GRADES.map((value, index) => ({
                   value,
                   label: t(`welcome.gradeOptions.${index}`),
                 }))}
