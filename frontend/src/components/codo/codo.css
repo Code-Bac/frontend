@@ -1,0 +1,315 @@
+/* ============================================================
+   Codo AI Tutor Mascot Motion (Compositor-only, Reduced-Motion Safe)
+   ============================================================ */
+
+@keyframes codoLevitate {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -8px, 0);
+  }
+}
+
+@keyframes codoShadowPulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scale(0.84);
+    opacity: 0.32;
+  }
+}
+
+@keyframes codoHandWave {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  20% {
+    transform: translate3d(2px, -4px, 0) rotate(14deg);
+  }
+  40% {
+    transform: translate3d(-1px, -2px, 0) rotate(-10deg);
+  }
+  60% {
+    transform: translate3d(2px, -4px, 0) rotate(12deg);
+  }
+  80% {
+    transform: translate3d(0, -1px, 0) rotate(-6deg);
+  }
+}
+
+@keyframes codoHandFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -5px, 0) rotate(-5deg);
+  }
+}
+
+@keyframes codoHandGestureFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(-2px, -5px, 0) rotate(6deg);
+  }
+}
+
+@keyframes codoThinkTilt {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-3deg);
+  }
+  50% {
+    transform: translate3d(0, -7px, 0) rotate(3deg);
+  }
+}
+
+@keyframes codoAvatarThink {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-4deg);
+  }
+  50% {
+    transform: translate3d(0, -3px, 0) rotate(4deg);
+  }
+}
+
+@keyframes codoCheerBounce {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  30% {
+    transform: translate3d(0, -11px, 0) scale(1.06) rotate(-3deg);
+  }
+  65% {
+    transform: translate3d(0, -3px, 0) scale(0.98) rotate(2deg);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+  }
+}
+
+@keyframes codoAvatarCheer {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  35% {
+    transform: translate3d(0, -5px, 0) scale(1.08) rotate(-4deg);
+  }
+  70% {
+    transform: translate3d(0, -1px, 0) scale(0.98) rotate(3deg);
+  }
+}
+
+@keyframes codoGlyphDrift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translate3d(0, -5px, 0);
+    opacity: 1;
+  }
+}
+
+.codo-stage {
+  position: relative;
+  display: inline-block;
+  isolation: isolate;
+  user-select: none;
+}
+
+.codo-rig {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.35s var(--ease-spring);
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+  .codo-rig {
+    transition-timing-function: linear(
+      0,
+      0.04 3%,
+      0.16 7%,
+      0.58 17%,
+      0.98 29%,
+      1.11 38%,
+      1.07 49%,
+      0.99 64%,
+      1.01 80%,
+      1
+    );
+  }
+}
+
+.codo-backlight {
+  position: absolute;
+  inset: 6% 10% 14% 10%;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    rgba(223, 243, 247, 0.28) 0%,
+    rgba(214, 245, 227, 0.14) 48%,
+    transparent 74%
+  );
+  opacity: 0.35;
+  transition: opacity 0.3s ease;
+}
+
+:root[data-theme='dark'] .codo-backlight {
+  background: radial-gradient(
+    circle,
+    rgba(223, 243, 247, 0.36) 0%,
+    rgba(214, 245, 227, 0.2) 45%,
+    transparent 74%
+  );
+  opacity: 0.9;
+}
+
+.codo-underglow {
+  position: absolute;
+  inset-inline-start: 22%;
+  bottom: 2%;
+  width: 56%;
+  height: 13%;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(39, 62, 65, 0.24) 0%,
+    rgba(214, 245, 227, 0.42) 45%,
+    rgba(223, 243, 247, 0) 76%
+  );
+  filter: blur(4px);
+}
+
+:root[data-theme='dark'] .codo-underglow {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(214, 245, 227, 0.42) 0%,
+    rgba(223, 243, 247, 0.22) 48%,
+    rgba(223, 243, 247, 0) 78%
+  );
+}
+
+.codo-body-layer {
+  filter: drop-shadow(0 10px 18px rgba(39, 62, 65, 0.18));
+}
+
+:root[data-theme='dark'] .codo-body-layer {
+  filter: drop-shadow(0 8px 18px rgba(223, 243, 247, 0.16));
+}
+
+.codo-hand-wave {
+  transform-origin: 28% 82%;
+  filter: drop-shadow(0 6px 10px rgba(39, 62, 65, 0.14));
+}
+
+.codo-hand-gesture {
+  transform-origin: 78% 28%;
+  filter: drop-shadow(0 6px 10px rgba(39, 62, 65, 0.14));
+}
+
+.codo-glyph {
+  position: absolute;
+  pointer-events: none;
+  font-family: var(--font-mono);
+  font-weight: 800;
+  line-height: 1;
+  color: var(--brand-teal);
+  opacity: 0.72;
+  text-shadow: 0 0 10px rgba(223, 243, 247, 0.9);
+}
+
+:root[data-theme='dark'] .codo-glyph {
+  color: var(--ice-halo);
+  text-shadow: 0 0 10px rgba(214, 245, 227, 0.65);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .codo-stage .codo-body-layer {
+    animation: codoLevitate 3.6s ease-in-out infinite;
+  }
+
+  .codo-stage .codo-underglow {
+    animation: codoShadowPulse 3.6s ease-in-out infinite;
+  }
+
+  .codo-stage .codo-hand-wave {
+    animation: codoHandFloat 3.8s ease-in-out infinite 0.35s;
+  }
+
+  .codo-stage .codo-hand-gesture {
+    animation: codoHandGestureFloat 3.9s ease-in-out infinite 0.7s;
+  }
+
+  .codo-stage[data-mood='wave'] .codo-hand-wave,
+  .codo-stage[data-interactive='true']:hover .codo-hand-wave,
+  .codo-stage[data-interactive='true']:focus-within .codo-hand-wave,
+  .group:hover .codo-stage[data-interactive='true'] .codo-hand-wave,
+  .group:focus-visible .codo-stage[data-interactive='true'] .codo-hand-wave {
+    animation: codoHandWave 1.45s ease-in-out infinite;
+  }
+
+  .codo-stage[data-mood='think'] .codo-body-layer {
+    animation: codoThinkTilt 2.2s ease-in-out infinite;
+  }
+
+  .codo-stage[data-mood='think'] .codo-hand-gesture {
+    animation: codoHandGestureFloat 1.8s ease-in-out infinite;
+  }
+
+  .codo-stage[data-mood='cheer'] .codo-body-layer {
+    animation: codoCheerBounce 1.1s var(--ease-spring) 2;
+  }
+
+  .codo-stage[data-mood='cheer'] .codo-hand-wave {
+    animation: codoHandWave 1.1s ease-in-out 2;
+  }
+
+  /* Compact avatar mood animations (drawer header, typing indicator, button badge) */
+  .codo-stage[data-codo='avatar'][data-mood='wave'] .codo-avatar-img {
+    animation: codoHandFloat 3.2s ease-in-out infinite;
+  }
+
+  .codo-stage[data-codo='avatar'][data-mood='think'] .codo-avatar-img {
+    animation: codoAvatarThink 1.8s ease-in-out infinite;
+  }
+
+  .codo-stage[data-codo='avatar'][data-mood='cheer'] .codo-avatar-img {
+    animation: codoAvatarCheer 0.9s var(--ease-spring) 2;
+  }
+
+  .codo-stage .codo-glyph {
+    animation: codoGlyphDrift 4.2s ease-in-out infinite;
+  }
+
+  .codo-stage .codo-glyph--b {
+    animation-delay: -1.4s;
+  }
+
+  .codo-stage .codo-glyph--c {
+    animation-delay: -2.7s;
+  }
+
+  .codo-stage[data-interactive='true']:hover .codo-rig,
+  .codo-stage[data-interactive='true']:focus-within .codo-rig,
+  .group:hover .codo-stage[data-interactive='true'] .codo-rig,
+  .group:focus-visible .codo-stage[data-interactive='true'] .codo-rig {
+    transform: translate3d(0, -4px, 0) rotate(-3deg) scale(1.05);
+  }
+}
+

@@ -176,7 +176,7 @@ export function CurriculumPage() {
                 {isExpanded && (
                   <div className="space-y-2 border-t border-[var(--border-subtle)] pt-3">
                     {filteredLessons.length === 0 ? (
-                      <EmptyState title={t('curriculum.emptyFiltered')} className="py-4" />
+                      <EmptyState mascot="codo" title={t('curriculum.emptyFiltered')} className="py-4" />
                     ) : (
                       filteredLessons.map((lesson) => (
                         <Link

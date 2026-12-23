@@ -241,7 +241,7 @@
     "completed": "Lesson completed (+10 pts)",
     "autoCompleteNote": "Automatically marked complete once you finish all exercises above (Solved or 5 attempts).",
     "summarizeBtn": "Summarize lesson",
-    "askTutorBtn": "Ask the AI Tutor",
+    "askTutorBtn": "Ask Codo — AI Tutor",
     "exercisesTitle": "Hands-on Exercises",
     "submissionsUsed": "{{used}} of {{max}} submissions",
     "openExercise": "Open IDE",
@@ -788,5 +788,19 @@
       "sleepDoneTitle": "Sleep timer finished",
       "sleepDoneBody": "Audio faded out automatically. Sleep well!"
     }
+  },
+  "codo": {
+    "name": "Codo",
+    "fabLabel": "Ask Codo",
+    "altLabel": "Codo, the AI study assistant",
+    "greeting": "Hi! I'm Codo — ask me anything in the curriculum.",
+    "dismissGreeting": "Dismiss greeting",
+    "drawerTitle": "Codo — Your AI Study Buddy",
+    "drawerSubtitle": "Grounded in your Baccalaureate CS curriculum",
+    "generalPlaceholder": "Ask Codo anything about Python, SQL, or algorithms...",
+    "typing": "Codo is thinking…",
+    "emptyTitle": "Hey there, I'm Codo!",
+    "emptyHistory": "Ask your first question or tap a quick prompt above — I'll walk you through it step by step.",
+    "welcomeBadge": "Codo is here to help"
   }
 }

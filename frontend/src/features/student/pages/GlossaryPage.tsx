@@ -249,7 +249,7 @@ export function GlossaryPage() {
         <ErrorState onRetry={() => void glossaryQuery.refetch()} />
       ) : items.length === 0 ? (
         <EmptyState
-          icon={<BookMarked className="h-6 w-6" aria-hidden="true" />}
+          mascot="codo"
           title={t('glossary.emptyTitle')}
           description={t('glossary.emptyDesc')}
         />

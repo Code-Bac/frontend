@@ -12,6 +12,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../app/providers/AuthProvider';
+import { Codo } from '../../../components/codo';
 import { Button, Card, ClayAvatar, Input, Select } from '../../../components/ui';
 import {
   isSoftClayAvatarKey,
@@ -130,11 +131,25 @@ export function WelcomePage() {
         <div className="ambient-orb absolute -end-24 bottom-0 h-64 w-64 rounded-full bg-[var(--lavender-card)]" />
       </div>
       <div className="relative mx-auto w-full max-w-[560px] space-y-5">
-        <header className="space-y-2 text-end">
-          <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
-            {t('welcome.title')}
-          </h1>
-          <p className="text-sm leading-6 text-[var(--text-secondary)]">{t('welcome.subtitle')}</p>
+        <header className="flex flex-col-reverse items-center gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="space-y-2 text-center sm:text-start">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-teal-subtle)] bg-[var(--ice-halo-surface)] px-3 py-1 text-xs font-extrabold text-[var(--ice-halo-ink)]">
+              {t('codo.welcomeBadge')}
+            </span>
+            <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
+              {t('welcome.title')}
+            </h1>
+            <p className="text-sm leading-6 text-[var(--text-secondary)]">
+              {t('welcome.subtitle')}
+            </p>
+          </div>
+          <Codo
+            size="lg"
+            mood={isLastStep ? 'cheer' : 'wave'}
+            showGlyphs
+            interactive
+            label={t('codo.altLabel')}
+          />
         </header>
 
         <Card variant="subtle" padding="sm" className="flex items-center justify-between gap-4">

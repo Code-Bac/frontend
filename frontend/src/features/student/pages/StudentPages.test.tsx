@@ -463,7 +463,7 @@ describe('Phase 2 Student Pages & Business Rules (S1-S16)', () => {
     expect(await screen.findByText(/key takeaways/i)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /close/i }));
 
-    await user.click(screen.getByRole('button', { name: /ask the ai tutor/i }));
+    await user.click(screen.getByRole('button', { name: /ask codo/i }));
     const tutorInput = await screen.findByPlaceholderText(/ask a question about this lesson/i);
     await user.type(tutorInput, 'Explain __rate_limit__ nested loop');
     await user.click(screen.getByRole('button', { name: /^send$/i }));
@@ -772,7 +772,7 @@ describe('Phase 2 Student Pages & Business Rules (S1-S16)', () => {
       ),
     ).toBe('Remember f-strings syntax!');
 
-    await user.click(screen.getByRole('button', { name: /ask the ai tutor/i }));
+    await user.click(screen.getByRole('button', { name: /ask codo/i }));
     await user.click(await screen.findByRole('button', { name: /guide me step-by-step/i }));
     expect(await screen.findByText(/let's solve this step by step/i)).toBeInTheDocument();
     unmountLesson();

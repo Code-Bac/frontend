@@ -9,6 +9,7 @@ export interface DrawerProps {
   onClose: () => void;
   title: string;
   subtitle?: string;
+  headerVisual?: ReactNode;
   children: ReactNode;
   footer?: ReactNode;
   size?: 'md' | 'lg';
@@ -21,6 +22,7 @@ export function Drawer({
   onClose,
   title,
   subtitle,
+  headerVisual,
   children,
   footer,
   size = 'md',
@@ -47,11 +49,14 @@ export function Drawer({
       )}
     >
       <div className="flex items-start justify-between gap-3 border-b border-[var(--border-subtle)] px-5 py-4 sm:px-6">
-        <div className="min-w-0">
-          <h2 id={titleId} className="text-lg font-extrabold text-[var(--text)] truncate">
-            {title}
-          </h2>
-          {subtitle && <p className="text-xs text-[var(--text-muted)] mt-0.5">{subtitle}</p>}
+        <div className="flex min-w-0 items-center gap-3">
+          {headerVisual && <div className="shrink-0">{headerVisual}</div>}
+          <div className="min-w-0">
+            <h2 id={titleId} className="text-lg font-extrabold text-[var(--text)] truncate">
+              {title}
+            </h2>
+            {subtitle && <p className="text-xs text-[var(--text-muted)] mt-0.5">{subtitle}</p>}
+          </div>
         </div>
         <button
           type="button"

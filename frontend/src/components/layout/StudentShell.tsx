@@ -23,6 +23,8 @@ import { useTranslation } from 'react-i18next';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../app/providers/AuthProvider';
 import { GlobalSearchOverlay } from '../../features/student/components/GlobalSearchOverlay';
+import { CodoProvider } from '../../features/student/codo/CodoContext';
+import { CodoLauncher } from '../../features/student/codo/CodoLauncher';
 import { MiniFocusPill } from '../../features/student/components/MiniFocusPill';
 import { BadgeChip } from '../../features/student/components/StudentStatusChips';
 import { StudyFocusProvider } from '../../features/student/focus/StudyFocusContext';
@@ -221,7 +223,8 @@ export function StudentShell() {
 
   return (
     <StudyFocusProvider key={user?.id ?? 'guest'}>
-      <div className="relative min-h-dvh bg-[var(--bg)] text-[var(--text)] pb-24 lg:pb-6">
+      <CodoProvider>
+        <div className="relative min-h-dvh bg-[var(--bg)] text-[var(--text)] pb-24 lg:pb-6">
         {/* Subtle Ambient Background Orbs */}
         <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
           <div className="ambient-orb absolute -top-24 -start-24 h-80 w-80 rounded-full bg-[var(--ice-halo)] sm:h-96 sm:w-96" />
@@ -667,7 +670,9 @@ export function StudentShell() {
         </div>
 
         <GlobalSearchOverlay open={searchOpen} onClose={() => setSearchOpen(false)} />
-      </div>
+        <CodoLauncher />
+        </div>
+      </CodoProvider>
     </StudyFocusProvider>
   );
 }

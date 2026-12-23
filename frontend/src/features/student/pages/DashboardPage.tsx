@@ -9,7 +9,6 @@ import {
   Link2,
   Play,
   Trophy,
-  Zap,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
@@ -200,7 +199,8 @@ export function DashboardPage() {
           {/* Primary Spotlight: New Student CTA vs Continue Lesson Bezel */}
           {isNewStudent ? (
             <EmptyState
-              icon={<Zap className="h-6 w-6" aria-hidden="true" />}
+              mascot="codo"
+              mascotMood="wave"
               title={t('dashboard.newStudentTitle')}
               description={t('dashboard.newStudentDesc')}
               action={

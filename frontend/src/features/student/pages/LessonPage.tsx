@@ -1,11 +1,9 @@
-import { useState, type FormEvent } from 'react';
+import { useState } from 'react';
 import {
-  AlertTriangle,
   ArrowLeft,
   ArrowRight,
   Bookmark,
   BookOpen,
-  Bot,
   CheckCircle2,
   ChevronRight,
   Circle,
@@ -15,21 +13,20 @@ import {
   FileDown,
   FileQuestion,
   Lock,
-  Send,
   Sparkles,
 } from 'lucide-react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
 import { useAuth } from '../../../app/providers/AuthProvider';
 import { useToast } from '../../../app/providers/ToastProvider';
+import { Codo } from '../../../components/codo';
 import {
   Button,
   Card,
   Chip,
   Drawer,
   ErrorState,
-  Input,
   Skeleton,
   Textarea,
 } from '../../../components/ui';
@@ -37,6 +34,8 @@ import { MarkdownContent } from '../../../components/ui/MarkdownContent';
 import { getApiErrorMessage } from '../../../lib/api/errorMessages';
 import { cn } from '../../../lib/utils/cn';
 import { getSafeYoutubeEmbedUrl } from '../../../lib/utils/format';
+import { CodoChatDrawer } from '../codo/CodoChatDrawer';
+import { useCodoOptional } from '../codo/codoStore';
 import { GradeRestrictedState } from '../components/GradeRestrictedState';
 import { ExerciseStatusChip, LessonStatusChip } from '../components/StudentStatusChips';
 import { studentApi } from '../api/studentApi';
@@ -45,7 +44,7 @@ import {
   useLessonQuery,
   usePatchLessonProgressMutation,
 } from '../hooks/useStudentQueries';
-import type { AiTutorMessage, LessonDetail, LessonResource } from '../types';
+import type { LessonDetail, LessonResource } from '../types';
 import { isGradeRestrictedError, isSubjectVisibleForGrade } from '../utils/gradeScope';
 
 function LessonSvgDiagram({ diagram }: { diagram: LessonResource }) {
@@ -324,7 +323,7 @@ function LessonWorkspace({ lesson }: { lesson: LessonDetail }) {
   const isAr = i18n.language.startsWith('ar');
   const { user } = useAuth();
   const userId = user?.id ?? 'guest';
-  const qc = useQueryClient();
+  const codo = useCodoOptional();
   const { pushToast } = useToast();
   const lessonId = lesson.id;
 
@@ -334,11 +333,7 @@ function LessonWorkspace({ lesson }: { lesson: LessonDetail }) {
     lesson.status === 'Completed' || lesson.status === 'InProgress',
   );
   const [summaryOpen, setSummaryOpen] = useState(false);
-  const [tutorOpen, setTutorOpen] = useState(false);
-  const [socraticMode, setSocraticMode] = useState(false);
-  const [tutorInput, setTutorInput] = useState('');
-  const [tutorError, setTutorError] = useState<string | null>(null);
-  const [optimisticUserMsg, setOptimisticUserMsg] = useState<AiTutorMessage | null>(null);
+  const [localTutorOpen, setLocalTutorOpen] = useState(false);
   const [bookmarked, setBookmarked] = useState(() =>
     readLessonBookmarks(userId).includes(lessonId),
   );
@@ -371,36 +366,6 @@ function LessonWorkspace({ lesson }: { lesson: LessonDetail }) {
     enabled: summaryOpen && Boolean(lessonId),
   });
 
-  const tutorHistoryQuery = useQuery({
-    queryKey: studentKeys.tutorHistory(lessonId),
-    queryFn: () => studentApi.getTutorHistory(lessonId),
-    enabled: tutorOpen && Boolean(lessonId),
-  });
-
-  const askTutorMutation = useMutation({
-    mutationFn: (vars: { message: string; mode: 'default' | 'socratic' }) =>
-      studentApi.askTutor({ message: vars.message, lessonId, mode: vars.mode }),
-    onMutate: (vars) => {
-      setTutorError(null);
-      setOptimisticUserMsg({
-        id: `temp-${Date.now()}`,
-        role: 'student',
-        content: vars.message,
-        lessonId,
-        createdAt: new Date().toISOString(),
-      });
-    },
-    onSuccess: () => {
-      setOptimisticUserMsg(null);
-      setTutorInput('');
-      void qc.invalidateQueries({ queryKey: studentKeys.tutorHistory(lessonId) });
-    },
-    onError: (err) => {
-      setOptimisticUserMsg(null);
-      setTutorError(getApiErrorMessage(err));
-    },
-  });
-
   const handleMarkComplete = async () => {
     try {
       const res = await completeMutation.mutateAsync({
@@ -419,18 +384,12 @@ function LessonWorkspace({ lesson }: { lesson: LessonDetail }) {
     }
   };
 
-  const handleAskTutor = (text: string, modeOverride?: 'default' | 'socratic') => {
-    const clean = text.trim();
-    if (!clean || askTutorMutation.isPending) return;
-    askTutorMutation.mutate({
-      message: clean,
-      mode: modeOverride ?? (socraticMode ? 'socratic' : 'default'),
-    });
-  };
-
-  const onTutorSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    handleAskTutor(tutorInput);
+  const handleOpenTutor = () => {
+    if (codo) {
+      codo.openCodo({ lessonId });
+    } else {
+      setLocalTutorOpen(true);
+    }
   };
 
   const canMarkComplete = lesson.canMarkComplete ?? !lesson.hasExercises;
@@ -438,10 +397,6 @@ function LessonWorkspace({ lesson }: { lesson: LessonDetail }) {
   const exercisesDone = lesson.exercises.filter(
     (e) => e.status === 'Solved' || e.status === 'Attempted',
   ).length;
-  const tutorMessages = [
-    ...(tutorHistoryQuery.data ?? []),
-    ...(optimisticUserMsg ? [optimisticUserMsg] : []),
-  ];
 
   const videoResources = lesson.resources.filter((r) => r.resourceType === 'video');
   const diagramResources = lesson.resources.filter((r) => r.resourceType === 'diagram');
@@ -766,8 +721,8 @@ function LessonWorkspace({ lesson }: { lesson: LessonDetail }) {
                 <Sparkles className="h-4 w-4" aria-hidden="true" />
                 <span>{t('lesson.summarizeBtn')}</span>
               </Button>
-              <Button variant="pastel" fullWidth onClick={() => setTutorOpen(true)}>
-                <Bot className="h-4 w-4" aria-hidden="true" />
+              <Button variant="pastel" fullWidth onClick={handleOpenTutor}>
+                <Codo size="2xs" mood="wave" className="-my-1" />
                 <span>{t('lesson.askTutorBtn')}</span>
               </Button>
             </div>
@@ -901,157 +856,14 @@ function LessonWorkspace({ lesson }: { lesson: LessonDetail }) {
         ) : null}
       </Drawer>
 
-      {/* AI Tutor Drawer (full screen on mobile) */}
-      <Drawer
-        open={tutorOpen}
-        onClose={() => setTutorOpen(false)}
-        title={t('lesson.tutorDrawerTitle')}
-        subtitle={t('lesson.tutorSubtitle')}
-        mobileFullScreen
-        size="lg"
-        footer={
-          <form onSubmit={onTutorSubmit} className="flex w-full items-center gap-2">
-            <Input
-              value={tutorInput}
-              onChange={(e) => setTutorInput(e.target.value)}
-              placeholder={t('lesson.tutorPlaceholder')}
-              aria-label={t('lesson.tutorPlaceholder')}
-              className="flex-1"
-            />
-            <Button
-              type="submit"
-              disabled={!tutorInput.trim() || askTutorMutation.isPending}
-              loading={askTutorMutation.isPending}
-            >
-              <Send className="h-4 w-4" aria-hidden="true" />
-              <span className="hidden sm:inline">{t('lesson.tutorSend')}</span>
-            </Button>
-          </form>
-        }
-      >
-        <div className="space-y-4">
-          {/* Socratic Mode Toggle + Suggestion Chips */}
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              aria-pressed={socraticMode}
-              onClick={() => setSocraticMode((prev) => !prev)}
-              className={cn(
-                'cursor-pointer rounded-full border px-3 py-1.5 text-xs font-extrabold transition-colors',
-                socraticMode
-                  ? 'border-[var(--brand-teal)] bg-[var(--ice-halo-surface)] text-[var(--ice-halo-ink)]'
-                  : 'border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text-secondary)] hover:text-[var(--text)]',
-              )}
-            >
-              {socraticMode ? t('lesson.socraticModeOn') : t('lesson.socraticModeOff')}
-            </button>
-            <button
-              type="button"
-              onClick={() => handleAskTutor(t('lesson.tutorChips.explainSimply'))}
-              className="cursor-pointer rounded-full border border-[var(--border)] bg-[var(--surface-subtle)] px-3 py-1.5 text-xs font-bold text-[var(--text)] hover:border-[var(--brand-teal)] hover:bg-[var(--ice-halo-surface)]"
-            >
-              {t('lesson.tutorChips.explainSimply')}
-            </button>
-            <button
-              type="button"
-              onClick={() => handleAskTutor(t('lesson.tutorChips.giveExample'))}
-              className="cursor-pointer rounded-full border border-[var(--border)] bg-[var(--surface-subtle)] px-3 py-1.5 text-xs font-bold text-[var(--text)] hover:border-[var(--brand-teal)] hover:bg-[var(--ice-halo-surface)]"
-            >
-              {t('lesson.tutorChips.giveExample')}
-            </button>
-            <button
-              type="button"
-              onClick={() => handleAskTutor(t('lesson.tutorChips.socratic'), 'socratic')}
-              className="cursor-pointer rounded-full border border-[var(--lavender-border)] bg-[var(--lavender-surface)] px-3 py-1.5 text-xs font-bold text-[var(--text)] hover:border-[var(--brand-teal)]"
-            >
-              {t('lesson.tutorChips.socratic')}
-            </button>
-          </div>
-
-          {tutorHistoryQuery.isLoading ? (
-            <Skeleton variant="card" />
-          ) : tutorHistoryQuery.isError ? (
-            <ErrorState onRetry={() => void tutorHistoryQuery.refetch()} />
-          ) : (
-            <div className="space-y-3">
-              {tutorMessages.map((msg) => (
-                <div
-                  key={msg.id}
-                  className={cn(
-                    'rounded-2xl p-3.5 text-sm space-y-2',
-                    msg.role === 'student'
-                      ? 'ms-8 bg-[var(--primary)] text-[var(--primary-fg)]'
-                      : 'me-4 border border-[var(--border-subtle)] bg-[var(--surface-subtle)] text-[var(--text)]',
-                  )}
-                >
-                  {msg.outOfScope && (
-                    <Chip variant="warning" size="sm">
-                      <AlertTriangle className="h-3 w-3" aria-hidden="true" />
-                      <span>{t('lesson.tutorOutOfScope')}</span>
-                    </Chip>
-                  )}
-
-                  {msg.role === 'student' ? (
-                    <p className="font-semibold">{msg.content}</p>
-                  ) : (
-                    <MarkdownContent content={msg.content} />
-                  )}
-
-                  {msg.sources && msg.sources.length > 0 && (
-                    <div className="flex flex-wrap items-center gap-1.5 border-t border-[var(--border-subtle)] pt-2 text-[11px]">
-                      <span className="font-bold text-[var(--text-muted)]">
-                        {t('lesson.tutorSources')}
-                      </span>
-                      {msg.sources.map((src, idx) => (
-                        <Link
-                          key={`${src.sourceId}-${idx}`}
-                          to={
-                            src.sourceType === 'Exercise'
-                              ? `/app/exercises/${src.sourceId}`
-                              : src.sourceType === 'Lesson'
-                                ? `/app/lessons/${src.sourceId}`
-                                : `/app/curriculum`
-                          }
-                          onClick={() => setTutorOpen(false)}
-                          className="rounded-full bg-[var(--surface)] px-2.5 py-0.5 font-bold text-[var(--brand-teal)] underline underline-offset-2"
-                        >
-                          {src.title}
-                        </Link>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              ))}
-
-              {askTutorMutation.isPending && (
-                <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-3 text-xs font-bold text-[var(--text-muted)]">
-                  {t('lesson.tutorTyping')}
-                </div>
-              )}
-
-              {tutorError && (
-                <div
-                  role="alert"
-                  className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--danger-border)] bg-[var(--danger-surface)] p-3 text-xs font-bold text-[var(--danger-ink)]"
-                >
-                  <span>{tutorError}</span>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => {
-                      if (askTutorMutation.variables) {
-                        askTutorMutation.mutate(askTutorMutation.variables);
-                      }
-                    }}
-                  >
-                    {t('common.retry')}
-                  </Button>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-      </Drawer>
+      {/* Local Codo Drawer fallback when LessonPage is rendered outside StudentShell */}
+      {!codo && (
+        <CodoChatDrawer
+          open={localTutorOpen}
+          onClose={() => setLocalTutorOpen(false)}
+          lessonId={lessonId}
+        />
+      )}
     </div>
   );
 }

@@ -356,13 +356,8 @@ export function CommunityListPage() {
             <ErrorState onRetry={() => void postsQuery.refetch()} />
           ) : visibleItems.length === 0 ? (
             <EmptyState
-              icon={
-                feedFilter === 'saved' ? (
-                  <Bookmark className="h-6 w-6" aria-hidden="true" />
-                ) : (
-                  <MessageSquare className="h-6 w-6" aria-hidden="true" />
-                )
-              }
+              mascot="codo"
+              mascotMood="wave"
               title={
                 feedFilter === 'saved'
                   ? t('community.filters.emptySavedTitle')

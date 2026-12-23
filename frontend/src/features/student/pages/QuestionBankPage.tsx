@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CheckCircle2, HelpCircle, Search, XCircle } from 'lucide-react';
+import { CheckCircle2, Search, XCircle } from 'lucide-react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../../../app/providers/ToastProvider';
@@ -157,10 +157,7 @@ export function QuestionBankPage() {
       ) : qbQuery.isError ? (
         <ErrorState onRetry={() => void qbQuery.refetch()} />
       ) : items.length === 0 ? (
-        <EmptyState
-          icon={<HelpCircle className="h-6 w-6" aria-hidden="true" />}
-          title={t('questionBank.empty')}
-        />
+        <EmptyState mascot="codo" title={t('questionBank.empty')} />
       ) : (
         <div className="space-y-4">
           {items.map((q) => {

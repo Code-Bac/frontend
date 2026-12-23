@@ -1,0 +1,60 @@
+import { useCallback, useMemo, useState, type ReactNode } from 'react';
+import { useMatch } from 'react-router-dom';
+import { CodoChatDrawer, type CodoPromptRequest } from './CodoChatDrawer';
+import {
+  CodoContext,
+  useIsCodoHiddenRoute,
+  type CodoContextValue,
+  type OpenCodoOptions,
+} from './codoStore';
+
+export function CodoProvider({ children }: { children: ReactNode }) {
+  const lessonMatch = useMatch('/app/lessons/:lessonId');
+  const routeLessonId = lessonMatch?.params.lessonId;
+  const isHiddenRoute = useIsCodoHiddenRoute();
+
+  const [isOpen, setIsOpen] = useState(false);
+  const [explicitLessonId, setExplicitLessonId] = useState<string | undefined>(undefined);
+  const [promptRequest, setPromptRequest] = useState<CodoPromptRequest | undefined>(undefined);
+
+  const openCodo = useCallback(
+    (options?: OpenCodoOptions) => {
+      if (isHiddenRoute) return;
+      setExplicitLessonId(options?.lessonId);
+      if (options?.prompt !== undefined) {
+        setPromptRequest((prev) => ({
+          id: (prev?.id ?? 0) + 1,
+          text: options.prompt ?? '',
+        }));
+      }
+      setIsOpen(true);
+    },
+    [isHiddenRoute],
+  );
+
+  const closeCodo = useCallback(() => {
+    setIsOpen(false);
+    setExplicitLessonId(undefined);
+    setPromptRequest(undefined);
+  }, []);
+
+  const effectiveOpen = isOpen && !isHiddenRoute;
+  const activeLessonId = explicitLessonId ?? routeLessonId;
+
+  const value = useMemo<CodoContextValue>(
+    () => ({ isOpen: effectiveOpen, openCodo, closeCodo }),
+    [effectiveOpen, openCodo, closeCodo],
+  );
+
+  return (
+    <CodoContext.Provider value={value}>
+      {children}
+      <CodoChatDrawer
+        open={effectiveOpen}
+        onClose={closeCodo}
+        lessonId={activeLessonId}
+        promptRequest={promptRequest}
+      />
+    </CodoContext.Provider>
+  );
+}
