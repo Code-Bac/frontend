@@ -4,7 +4,7 @@
 
 @font-face {
   font-family: 'Thmanyah Sans';
-  src: url('../assets/fonts/thmanyahsans/thmanyahsans-Light.woff2') format('woff2');
+  src: local('Thmanyah Sans Light'), local('ThmanyahSans-Light'), local('Thmanyah Sans');
   font-weight: 300;
   font-style: normal;
   font-display: swap;
@@ -12,7 +12,7 @@
 
 @font-face {
   font-family: 'Thmanyah Sans';
-  src: url('../assets/fonts/thmanyahsans/thmanyahsans-Regular.woff2') format('woff2');
+  src: local('Thmanyah Sans Regular'), local('ThmanyahSans-Regular'), local('Thmanyah Sans');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -20,7 +20,7 @@
 
 @font-face {
   font-family: 'Thmanyah Sans';
-  src: url('../assets/fonts/thmanyahsans/thmanyahsans-Medium.woff2') format('woff2');
+  src: local('Thmanyah Sans Medium'), local('ThmanyahSans-Medium'), local('Thmanyah Sans');
   font-weight: 500;
   font-style: normal;
   font-display: swap;
@@ -28,7 +28,7 @@
 
 @font-face {
   font-family: 'Thmanyah Sans';
-  src: url('../assets/fonts/thmanyahsans/thmanyahsans-Bold.woff2') format('woff2');
+  src: local('Thmanyah Sans Bold'), local('ThmanyahSans-Bold'), local('Thmanyah Sans');
   font-weight: 700;
   font-style: normal;
   font-display: swap;
@@ -36,7 +36,7 @@
 
 @font-face {
   font-family: 'Thmanyah Sans';
-  src: url('../assets/fonts/thmanyahsans/thmanyahsans-Black.woff2') format('woff2');
+  src: local('Thmanyah Sans Black'), local('ThmanyahSans-Black'), local('Thmanyah Sans');
   font-weight: 800;
   font-style: normal;
   font-display: swap;
@@ -44,14 +44,14 @@
 
 @font-face {
   font-family: 'Thmanyah Sans';
-  src: url('../assets/fonts/thmanyahsans/thmanyahsans-Black.woff2') format('woff2');
+  src: local('Thmanyah Sans Black'), local('ThmanyahSans-Black'), local('Thmanyah Sans');
   font-weight: 900;
   font-style: normal;
   font-display: swap;
 }
 
 @theme {
-  --font-sans: 'Plus Jakarta Sans', 'Thmanyah Sans', system-ui, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', 'Thmanyah Sans', 'IBM Plex Sans Arabic', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
 
   --color-bg: var(--bg);
@@ -76,7 +76,7 @@
 }
 
 html[dir='rtl'] {
-  --font-sans: 'Thmanyah Sans', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-sans: 'Thmanyah Sans', 'IBM Plex Sans Arabic', 'Plus Jakarta Sans', system-ui, sans-serif;
 }
 
 @layer base {
@@ -96,7 +96,7 @@ html[dir='rtl'] {
   }
 
   html[dir='rtl'] body {
-    font-family: 'Thmanyah Sans', 'Plus Jakarta Sans', system-ui, sans-serif;
+    font-family: 'Thmanyah Sans', 'IBM Plex Sans Arabic', 'Plus Jakarta Sans', system-ui, sans-serif;
   }
 
   ::selection {
