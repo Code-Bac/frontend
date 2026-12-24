@@ -4,6 +4,8 @@ Interactive study platform frontend for Egypt's Baccalaureate Computer Science a
 
 ## Getting Started
 
+Requires **Node.js 20+** and **npm**.
+
 ```bash
 cd frontend
 cp .env.example .env
@@ -34,17 +36,19 @@ Open `http://localhost:5173`.
 
 ## Mock Accounts & Dev Tools
 
-When `VITE_USE_MOCKS=true` (or in dev mode), use the floating **Dev Switcher** pill at the bottom-start corner to switch roles (`Guest`, `Student`, `Student (First login)`, `Admin`), open `/dev/components`, or simulate system states (`Offline`, `Cold start`, `Rate limit`, `Session expired`).
+When `VITE_USE_MOCKS=true` (or in dev mode), use the floating **Dev Switcher** pill at the bottom-start corner to switch roles (`Guest`, `Student`, `Student (First login)`, `Parent`, `Reviewer`, `Admin`), open `/dev/components`, or simulate system states (`Offline`, `Cold start`, `Rate limit`, `Session expired`).
 
 | Scenario | Email | Password |
 | --- | --- | --- |
-| Student (Returning) | `youssef@codebac.eg` | `BacStudent@2026` |
+| Student (1st Bac, Returning) | `youssef@codebac.eg` | `BacStudent@2026` |
+| Student (2nd Bac, Returning) | `ziad@codebac.eg` | `BacStudent@2026` |
 | Student (First login) | `salma@codebac.eg` | `BacStudent@2026` |
+| Parent | `parent@codebac.eg` | `BacParent@2026` |
+| Reviewer | `reviewer@codebac.eg` | `BacReviewer@2026` |
 | Admin | `admin@codebac.eg` | `BacAdmin@2026` |
 | Email not verified (`403`) | `unverified@codebac.eg` | `BacStudent@2026` |
 | Account suspended (`403`) | `suspended@codebac.eg` | `BacStudent@2026` |
 | Account locked (`429`) | `locked@codebac.eg` | `BacStudent@2026` |
-| Rate limited (`429`) | `ratelimit@codebac.eg` | `BacStudent@2026` |
 
 Verify & reset token behaviors in mock mode:
 - `/verify-email?token=valid` → verified success
@@ -52,12 +56,43 @@ Verify & reset token behaviors in mock mode:
 - `/reset-password?token=valid` → reset password form
 - `/reset-password?token=expired` → invalid/expired token state
 
-## Key Phase 1 Routes
+## Navigating the App (All Routes)
 
-- `/` — Ported landing page (Light/Dark, EN/AR RTL)
+### Public, Auth & System
+- `/` — Public landing page (Light/Dark, EN/AR RTL, interactive Sandbox, Codo AI Tutor Bento, Parent Portal Bento, 3D Flashcards)
+- `/privacy`, `/terms` — Legal pages
 - `/login`, `/register`, `/verify-email`, `/forgot-password`, `/reset-password` — Auth suite
 - `/403`, `/503`, `*` (404) — System error pages
 - `/dev/components` — Shared UI component showcase (dev/mock mode only)
-- `/app/...` — Student shell & lazy-loaded role routes
-- `/admin/...` — Admin shell & lazy-loaded role routes
 
+### Student Portal (`/app/*`)
+- `/app/welcome` — First-login onboarding & Parent linking code
+- `/app/dashboard` — Main student dashboard
+- `/app/curriculum` — Curriculum map
+- `/app/lessons/:lessonId` — Lesson reader, notes, summary & Codo AI Tutor drawer
+- `/app/exercises/:exerciseId` — CodeMirror 6 coding exercise & AI review
+- `/app/quizzes`, `/app/quizzes/:quizId`, `/app/quizzes/:quizId/attempts/:attemptId` — Quizzes & attempt results
+- `/app/mock-exams`, `/app/mock-exams/:examId`, `/app/mock-exams/:examId/live`, `/app/mock-exams/:examId/attempts/:attemptId` — Timed mock exams
+- `/app/question-bank` — Practice question bank
+- `/app/glossary` — Bilingual CS glossary
+- `/app/focus` — Focus & Study Timer with Web Audio soundscapes
+- `/app/community`, `/app/community/new`, `/app/community/:postId` — Student Q&A community
+- `/app/leaderboard`, `/app/progress`, `/app/achievements`, `/app/notifications`, `/app/profile`
+
+### Parent Portal (`/parent/*`)
+- `/parent` — Read-only student progress dashboard
+- `/parent/reports` — Printable weekly progress report
+- `/parent/notifications`, `/parent/profile`
+
+### Reviewer Portal (`/reviewer/*`)
+- `/reviewer` — Pending content revisions queue
+- `/reviewer/revisions/:revisionId` — Diff & approval workspace
+- `/reviewer/history`, `/reviewer/notifications`, `/reviewer/profile`
+
+### Admin Portal (`/admin/*`)
+- `/admin` — Admin analytics dashboard
+- `/admin/users` — User management drawer
+- `/admin/content/:type`, `/admin/content/:type/new`, `/admin/content/:type/:id` — Curriculum content manager & editor
+- `/admin/revisions`, `/admin/revisions/:revisionId` — Revisions queue
+- `/admin/ai-questions`, `/admin/ai-sources` — AI question generator & knowledge sources
+- `/admin/community`, `/admin/audit-log`, `/admin/notifications`, `/admin/profile`
