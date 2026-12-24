@@ -489,7 +489,9 @@ const appRouter = createBrowserRouter([
       { path: '*', element: withSuspense(<SystemErrorPage code="404" />) },
     ],
   },
-]);
+], {
+  basename: import.meta.env.BASE_URL,
+});
 
 export function AppRouterProvider() {
   return <RouterProvider router={appRouter} />;

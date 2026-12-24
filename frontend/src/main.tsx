@@ -11,6 +11,9 @@ async function enableMocking(): Promise<void> {
   }
   const { worker } = await import('./mocks/browser');
   await worker.start({
+    serviceWorker: {
+      url: `${import.meta.env.BASE_URL}mockServiceWorker.js`,
+    },
     onUnhandledFrame: 'bypass',
   });
 }
