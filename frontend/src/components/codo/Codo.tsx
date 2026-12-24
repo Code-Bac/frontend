@@ -1,20 +1,38 @@
 import codoAvatarSrc from '../../assets/codo/codo-avatar.webp';
+import codoBodyBlankSrc from '../../assets/codo/codo-body-blank.webp';
 import codoBodySrc from '../../assets/codo/codo-body.webp';
 import codoHandGestureSrc from '../../assets/codo/codo-hand-gesture.webp';
 import codoHandWaveSrc from '../../assets/codo/codo-hand-wave.webp';
 import { cn } from '../../lib/utils/cn';
+import { CodoFace, type CodoExpression } from './CodoFace';
 import './codo.css';
 
 export type CodoMood = 'idle' | 'wave' | 'think' | 'cheer';
+export type CodoReaction = 'greet' | 'celebrate' | 'curious' | 'hop' | 'peek';
+export type { CodoExpression };
 export type CodoSize = '2xs' | 'xs' | 'sm' | 'md' | 'lg' | 'hero';
 
 export interface CodoProps {
   mood?: CodoMood;
+  reaction?: CodoReaction | null;
+  expression?: CodoExpression;
   size?: CodoSize;
   showGlyphs?: boolean;
   interactive?: boolean;
   label?: string;
   className?: string;
+}
+
+function resolveExpression(
+  expression: CodoExpression | undefined,
+  reaction: CodoReaction | null,
+  mood: CodoMood,
+): CodoExpression {
+  if (expression) return expression;
+  if (reaction) return reaction;
+  if (mood === 'think') return 'think';
+  if (mood === 'cheer') return 'celebrate';
+  return 'happy';
 }
 
 const AVATAR_SIZE_CLASSES: Record<'2xs' | 'xs' | 'sm', string> = {
@@ -37,6 +55,8 @@ const GLYPH_SIZE_CLASSES: Record<'md' | 'lg' | 'hero', string> = {
 
 export function Codo({
   mood = 'idle',
+  reaction = null,
+  expression,
   size = 'md',
   showGlyphs = false,
   interactive = false,
@@ -44,6 +64,7 @@ export function Codo({
   className,
 }: CodoProps) {
   const isCompact = size === '2xs' || size === 'xs' || size === 'sm';
+  const resolvedExpression = resolveExpression(expression, reaction, mood);
   const a11yProps = label
     ? ({ role: 'img', 'aria-label': label } as const)
     : ({ 'aria-hidden': true } as const);
@@ -54,6 +75,8 @@ export function Codo({
         {...a11yProps}
         data-codo="avatar"
         data-mood={mood}
+        data-reaction={reaction ?? undefined}
+        data-expression={resolvedExpression}
         data-interactive={interactive ? 'true' : undefined}
         className={cn(
           'codo-stage shrink-0 align-middle',
@@ -80,6 +103,8 @@ export function Codo({
       dir="ltr"
       data-codo="rig"
       data-mood={mood}
+      data-reaction={reaction ?? undefined}
+      data-expression={resolvedExpression}
       data-interactive={interactive ? 'true' : undefined}
       className={cn('codo-stage shrink-0', RIG_SIZE_CLASSES[size], className)}
     >
@@ -116,15 +141,37 @@ export function Codo({
       )}
 
       <span className="codo-rig block">
-        <img
-          src={codoBodySrc}
-          alt=""
-          aria-hidden="true"
-          decoding="async"
-          draggable={false}
+        <span
           data-codo-part="body"
-          className="codo-body-layer pointer-events-none absolute start-[6%] top-[2%] z-10 w-[76%] h-auto object-contain"
-        />
+          className="codo-body-layer pointer-events-none absolute start-[6%] top-[2%] z-10 block w-[76%]"
+        >
+          {/* Default resting/moving face uses the 100% original codo-body.webp asset */}
+          <img
+            src={codoBodySrc}
+            alt=""
+            aria-hidden="true"
+            width={640}
+            height={564}
+            decoding="async"
+            draggable={false}
+            className="block h-auto w-full object-contain"
+          />
+          {/* Blank glossy screen + live matching LED expression layered on top when reacting */}
+          <img
+            src={codoBodyBlankSrc}
+            alt=""
+            aria-hidden="true"
+            width={640}
+            height={564}
+            decoding="async"
+            draggable={false}
+            className={cn(
+              'pointer-events-none absolute inset-0 block h-full w-full object-contain transition-opacity duration-150',
+              resolvedExpression === 'happy' ? 'opacity-0' : 'opacity-100',
+            )}
+          />
+          {resolvedExpression !== 'happy' && <CodoFace expression={resolvedExpression} />}
+        </span>
         <img
           src={codoHandGestureSrc}
           alt=""

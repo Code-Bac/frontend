@@ -13,8 +13,10 @@ import {
   SANDBOX_PRESETS,
   type SandboxPresetKey,
 } from './landingData';
+import { KodoBentoSection } from './KodoBentoSection';
 import { LandingFooter } from './LandingFooter';
 import { LearningRoadmap } from './LearningRoadmap';
+import { ParentBentoSection } from './ParentBentoSection';
 
 function triggerConfettiFromTokens(originEl: HTMLElement | null) {
   if (
@@ -393,6 +395,12 @@ export function LandingSections({
           </div>
         </div>
       </section>
+
+      {/* 4B. KODO AI TUTOR INTERACTIVE BENTO */}
+      <KodoBentoSection />
+
+      {/* 4C. PARENT TRACKING PORTAL INTERACTIVE BENTO */}
+      <ParentBentoSection />
 
       {/* 5. 3D BILINGUAL FLASHCARDS & MASTERY SNAPSHOT */}
       <section id="flashcards" className="px-4 py-16 sm:px-6 sm:py-24">

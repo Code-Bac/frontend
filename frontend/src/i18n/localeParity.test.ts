@@ -3,11 +3,13 @@ import i18n from './index';
 import arAdmin from './locales/ar/admin.json';
 import arCommon from './locales/ar/common.json';
 import arErrors from './locales/ar/errors.json';
+import arLanding from './locales/ar/landing.json';
 import arParent from './locales/ar/parent.json';
 import arReviewer from './locales/ar/reviewer.json';
 import enAdmin from './locales/en/admin.json';
 import enCommon from './locales/en/common.json';
 import enErrors from './locales/en/errors.json';
+import enLanding from './locales/en/landing.json';
 import enParent from './locales/en/parent.json';
 import enReviewer from './locales/en/reviewer.json';
 
@@ -15,7 +17,16 @@ function flatten(obj: Record<string, unknown>, prefix = ''): Record<string, stri
   const out: Record<string, string> = {};
   for (const [k, v] of Object.entries(obj)) {
     const key = prefix ? `${prefix}.${k}` : k;
-    if (v && typeof v === 'object' && !Array.isArray(v)) {
+    if (Array.isArray(v)) {
+      out[`${key}.__length`] = String(v.length);
+      v.forEach((item, idx) => {
+        if (item && typeof item === 'object') {
+          Object.assign(out, flatten(item as Record<string, unknown>, `${key}[${idx}]`));
+        } else {
+          out[`${key}[${idx}]`] = String(item);
+        }
+      });
+    } else if (v && typeof v === 'object') {
       Object.assign(out, flatten(v as Record<string, unknown>, key));
     } else {
       out[key] = String(v);
@@ -35,6 +46,7 @@ describe('Portal locale parity & Egyptian Arabic guardrails', () => {
     ['reviewer', enReviewer, arReviewer],
     ['parent', enParent, arParent],
     ['errors', enErrors, arErrors],
+    ['landing', enLanding, arLanding],
   ];
 
   for (const [ns, enObj, arObj] of strictPairs) {

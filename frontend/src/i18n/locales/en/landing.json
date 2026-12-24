@@ -158,6 +158,213 @@
   "modalWalkthrough": "Interactive Walkthrough",
   "modalPlaying": "⏸ Playing",
   "modalPaused": "▶ Paused",
-  "modalPractice": "Practice in Sandbox →"
+  "modalPractice": "Practice in Sandbox →",
+  "kodoBento": {
+    "badge": "Your AI Study Companion · Codo",
+    "title": "Ask Codo Anytime While You Study",
+    "subtitle": "Instant answers grounded in the official Egyptian Baccalaureate CS curriculum, with textbook citations and smart code feedback.",
+    "status": {
+      "idle": "Codo is online",
+      "thinking": "Checking curriculum...",
+      "answering": "Answer ready with source!"
+    },
+    "ragBadge": "RAG · AI Tutor",
+    "mascotAlt": "Codo, the CodeBac AI study companion",
+    "mascotInteractLabel": "Interact with Codo — hover or click",
+    "hoverReactions": [
+      "Hi! I'm Codo, your AI study assistant 👋",
+      "Ready to solve `Python` exercises together? 🚀",
+      "Stuck on a bug? I'll guide you step by step!",
+      "Every answer cites your Baccalaureate textbook 📚",
+      "Pick any mode below or ask me a question now! ✨"
+    ],
+    "modeGroupLabel": "Choose how Codo helps you",
+    "modes": {
+      "explain": "Explain Concept",
+      "review": "Review My Code",
+      "summarize": "Summarize Lesson",
+      "hint": "Step-by-Step Hint"
+    },
+    "chatHeaderBrand": "CodeBac AI",
+    "chatHeaderName": "Codo",
+    "customModeBadge": "Quick Question",
+    "resetBtn": "Reset",
+    "resetAria": "Reset demo conversation to default",
+    "thinkingLabel": "Codo is drafting your answer...",
+    "sourceLabel": "Source",
+    "sourceActiveHint": "Curriculum citation verified",
+    "inputLabel": "Ask Codo a demo question",
+    "inputPlaceholder": "Try asking about SQL, if, while, list, or HTML...",
+    "sendBtn": "Send",
+    "fullCta": "Try full Codo inside CodeBac →",
+    "presets": {
+      "explain": {
+        "question": "What is a `for` loop and when should I use it?",
+        "intro": "Use a `for` loop when you know how many times to repeat or want to step through numbers or items in order. Use `while` when repetition depends on a condition whose stop point isn't fixed ahead of time.",
+        "code": "for i in range(1, 6):\n    print(i)",
+        "source": "1st Baccalaureate · Loops & Modular Functions · p. 44"
+      },
+      "review": {
+        "question": "Why does my factorial code print 24 instead of 120?",
+        "wentWellLabel": "What went well",
+        "wentWellText": "Your loop structure and accumulator setup (`result = 1`) are spot on.",
+        "improveLabel": "How to improve",
+        "improveText": "`range(1, n)` stops at `n - 1`, so the factorial stops at 4. Update it to `range(1, n + 1)` to include 5 and output 120.",
+        "code": "result = 1\nfor i in range(1, n + 1):\n    result *= i",
+        "source": "1st Baccalaureate · Tracing Loops & Factorial Iteration · p. 44"
+      },
+      "summarize": {
+        "question": "Summarize the key difference between `int` and `float` before my quiz",
+        "bullets": [
+          "`int`: Whole numbers without a decimal point, like `42` or `-7`.",
+          "`float`: Numbers with a decimal part, like `94.5` or `3.14`.",
+          "Standard division `/` in `Python 3` always returns a `float`, while `//` returns an integer."
+        ],
+        "trapLabel": "Quick Exam Trap",
+        "trapText": "In `Python 3`, `10 / 2` evaluates to `5.0`, whose type is `float` — not `int`!",
+        "source": "1st Baccalaureate · Variables & Data Types · p. 12"
+      },
+      "hint": {
+        "question": "I'm stuck on how to start the `classify_grade()` exercise",
+        "intro": "Let's walk through it step by step without spoiling the full solution:",
+        "steps": [
+          "Check the highest threshold first (`score >= 90`) so top scores don't match a lower branch.",
+          "Chain the next tier using `elif score >= 75` for the second bracket.",
+          "Finish with a fallback `else` branch so every remaining score is handled cleanly."
+        ],
+        "source": "1st Baccalaureate · Conditional Branching `if / elif / else` · p. 24"
+      }
+    },
+    "customReplies": {
+      "for": {
+        "intro": "A `for` loop steps through a `range()` or sequence a known number of times. Remember that `range(1, 6)` prints 1 through 5 because the stop value is excluded.",
+        "code": "for i in range(1, 6):\n    print(i)",
+        "source": "1st Baccalaureate · Loops & Modular Functions · p. 44"
+      },
+      "sql": {
+        "intro": "In `SQL`, use `SELECT` to pick columns, `FROM` to name the table, and `WHERE` to filter matching rows.",
+        "code": "SELECT name, score\nFROM students\nWHERE score >= 90;",
+        "source": "2nd Baccalaureate · Relational Databases & `SQL` · p. 76"
+      },
+      "if": {
+        "intro": "An `if / elif / else` chain lets your program choose a path based on conditions — always order thresholds from highest to lowest.",
+        "code": "if score >= 90:\n    print(\"A+\")\nelif score >= 75:\n    print(\"B\")\nelse:\n    print(\"Pass\")",
+        "source": "1st Baccalaureate · Conditional Branching `if / elif / else` · p. 24"
+      },
+      "while": {
+        "intro": "A `while` loop repeats as long as its condition stays `True`. Always update the loop variable inside to avoid an infinite loop.",
+        "code": "count = 1\nwhile count <= 3:\n    print(count)\n    count += 1",
+        "source": "1st Baccalaureate · Loops & Modular Functions · p. 46"
+      },
+      "list": {
+        "intro": "A `Python` `list` stores ordered values in one variable, and `.append()` adds a new item to the end.",
+        "code": "scores = [88, 92]\nscores.append(95)\nprint(scores)",
+        "source": "1st Baccalaureate · Lists (`list`) & Iteration · p. 52"
+      },
+      "html": {
+        "intro": "On the web, `HTML` defines page structure like headings and buttons, while `CSS` controls colors, spacing, and layout.",
+        "code": "<section class=\"card\">\n  <h2>Hello CodeBac</h2>\n</section>",
+        "source": "1st Baccalaureate · Web Projects with `HTML` & `CSS` · p. 90"
+      },
+      "default": {
+        "intro": "Great question! Codo answers Egyptian Baccalaureate CS topics (`Python`, `SQL`, `HTML`, and Networks) with textbook sources and guided hints.",
+        "code": "# Try asking Codo about: for, while, if, list, SQL, HTML",
+        "source": "Official Egyptian Baccalaureate CS Curriculum"
+      }
+    },
+    "features": {
+      "citations": {
+        "title": "Curriculum-Grounded Citations",
+        "body": "Every answer links back to the exact ministry textbook unit and page — no guesswork."
+      },
+      "review": {
+        "title": "Smart Code Review & Hints",
+        "body": "Highlights what you got right and nudges you toward the fix step by step without spoiling."
+      },
+      "summary": {
+        "title": "1-Click Summaries & Study Path",
+        "body": "Condense any lesson right before an exam and get a revision plan tailored to your level."
+      }
+    }
+  },
+  "parentBento": {
+    "badge": "For Parents · Read-Only Portal",
+    "title": "Track Progress Without Micromanaging",
+    "subtitle": "A calm read-only dashboard showing completed lessons, quiz scores, and topics to review — linked safely via a one-time code shared by the student.",
+    "cardTitle": "Parent Monitoring",
+    "readOnlyBadge": "Read-Only",
+    "metrics": {
+      "lessons": {
+        "value": "68%",
+        "label": "Lessons Completed"
+      },
+      "quiz": {
+        "value": "82%",
+        "label": "Latest Quiz Score"
+      },
+      "loops": {
+        "value": "45%",
+        "label": "Loops Mastery"
+      }
+    },
+    "chartTitle": "7-Day Study Activity",
+    "chartAria": "Weekly study activity chart — select a day to inspect details",
+    "minutesShort": "m",
+    "daySummary": "{{day}}: {{minutes}} min studied · {{lessons}}",
+    "days": {
+      "sat": {
+        "short": "Sat",
+        "full": "Saturday",
+        "lessons": "1 lesson completed"
+      },
+      "sun": {
+        "short": "Sun",
+        "full": "Sunday",
+        "lessons": "2 lessons completed"
+      },
+      "mon": {
+        "short": "Mon",
+        "full": "Monday",
+        "lessons": "1 lesson completed"
+      },
+      "tue": {
+        "short": "Tue",
+        "full": "Tuesday",
+        "lessons": "2 lessons completed"
+      },
+      "wed": {
+        "short": "Wed",
+        "full": "Wednesday",
+        "lessons": "1 lesson completed"
+      },
+      "thu": {
+        "short": "Thu",
+        "full": "Thursday",
+        "lessons": "2 lessons completed"
+      },
+      "fri": {
+        "short": "Fri",
+        "full": "Friday",
+        "lessons": "1 lesson completed"
+      }
+    },
+    "insight": "Loops & iteration need a quick review before the exam",
+    "disclaimer": "Illustrative preview data",
+    "linkCard": {
+      "title": "One-Time Linking Code",
+      "codeLabel": "Demo linking code",
+      "generateBtn": "Generate Demo Code",
+      "generatedFeedback": "New code ready",
+      "steps": [
+        "Student shares a linking code from their account",
+        "Parent enters the code in Parent Portal",
+        "Instant read-only progress tracking"
+      ]
+    },
+    "privacyCard": {
+      "title": "Student Privacy First",
+      "body": "Codo AI chats and exercise code stay strictly private — parents only see progress summaries and scores."
+    }
+  }
 }
 

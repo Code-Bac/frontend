@@ -123,6 +123,186 @@
   }
 }
 
+@keyframes codoReactGreetBody {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
+  30% {
+    transform: translate3d(0, -10px, 0) rotate(-4deg) scale(1.04);
+  }
+  65% {
+    transform: translate3d(0, -4px, 0) rotate(2deg) scale(1.02);
+  }
+}
+
+@keyframes codoReactCelebrateBody {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
+  20% {
+    transform: translate3d(0, -14px, 0) rotate(-6deg) scale(1.07);
+  }
+  45% {
+    transform: translate3d(0, -6px, 0) rotate(6deg) scale(1.04);
+  }
+  70% {
+    transform: translate3d(0, -12px, 0) rotate(-4deg) scale(1.06);
+  }
+}
+
+@keyframes codoReactCuriousBody {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  28% {
+    transform: translate3d(-4px, -5px, 0) rotate(-8deg);
+  }
+  68% {
+    transform: translate3d(4px, -6px, 0) rotate(6deg);
+  }
+}
+
+@keyframes codoReactHopBody {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1, 1);
+  }
+  18% {
+    transform: translate3d(0, 3px, 0) scale(1.05, 0.94);
+  }
+  42% {
+    transform: translate3d(0, -15px, 0) scale(0.97, 1.05);
+  }
+  64% {
+    transform: translate3d(0, 1px, 0) scale(1.03, 0.96);
+  }
+  82% {
+    transform: translate3d(0, -8px, 0) scale(0.99, 1.02);
+  }
+}
+
+@keyframes codoReactPeekBody {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+  }
+  35% {
+    transform: translate3d(0, -6px, 0) scale(1.08) rotate(-3deg);
+  }
+  70% {
+    transform: translate3d(0, -8px, 0) scale(1.06) rotate(3deg);
+  }
+}
+
+@keyframes codoHandGestureLift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  40% {
+    transform: translate3d(-4px, -11px, 0) rotate(14deg);
+  }
+  70% {
+    transform: translate3d(-2px, -8px, 0) rotate(8deg);
+  }
+}
+
+@keyframes codoHandCelebrateBoth {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  30% {
+    transform: translate3d(3px, -12px, 0) rotate(18deg);
+  }
+  65% {
+    transform: translate3d(-2px, -9px, 0) rotate(-12deg);
+  }
+}
+
+@keyframes codoGlyphBurst {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.8;
+  }
+  45% {
+    transform: translate3d(0, -10px, 0) scale(1.24) rotate(8deg);
+    opacity: 1;
+  }
+}
+
+@keyframes codoSpeechIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes codoFaceBlink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  95.5% {
+    transform: scaleY(0.08);
+  }
+}
+
+@keyframes codoFaceStarTwinkle {
+  0%,
+  100% {
+    transform: scale(0.94) rotate(-5deg);
+    opacity: 0.92;
+  }
+  50% {
+    transform: scale(1.12) rotate(7deg);
+    opacity: 1;
+  }
+}
+
+@keyframes codoFaceScan {
+  0%,
+  100% {
+    transform: translate(-7px, -2px);
+  }
+  50% {
+    transform: translate(8px, -2px);
+  }
+}
+
+@keyframes codoFaceThinkDot {
+  0%,
+  80%,
+  100% {
+    transform: translate(0, 0) scale(0.85);
+    opacity: 0.45;
+  }
+  40% {
+    transform: translate(0, -6px) scale(1.18);
+    opacity: 1;
+  }
+}
+
+@keyframes codoFacePop {
+  0% {
+    transform: scale(0.88);
+    opacity: 0.6;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
 .codo-stage {
   position: relative;
   display: inline-block;
@@ -205,11 +385,11 @@
   );
 }
 
-.codo-body-layer {
+.codo-body-layer > img:first-child {
   filter: drop-shadow(0 10px 18px rgba(39, 62, 65, 0.18));
 }
 
-:root[data-theme='dark'] .codo-body-layer {
+:root[data-theme='dark'] .codo-body-layer > img:first-child {
   filter: drop-shadow(0 8px 18px rgba(223, 243, 247, 0.16));
 }
 
@@ -256,11 +436,11 @@
     animation: codoHandGestureFloat 3.9s ease-in-out infinite 0.7s;
   }
 
-  .codo-stage[data-mood='wave'] .codo-hand-wave,
-  .codo-stage[data-interactive='true']:hover .codo-hand-wave,
-  .codo-stage[data-interactive='true']:focus-within .codo-hand-wave,
-  .group:hover .codo-stage[data-interactive='true'] .codo-hand-wave,
-  .group:focus-visible .codo-stage[data-interactive='true'] .codo-hand-wave {
+  .codo-stage[data-mood='wave']:not([data-reaction]) .codo-hand-wave,
+  .codo-stage[data-interactive='true']:not([data-reaction]):hover .codo-hand-wave,
+  .codo-stage[data-interactive='true']:not([data-reaction]):focus-within .codo-hand-wave,
+  .group:hover .codo-stage[data-interactive='true']:not([data-reaction]) .codo-hand-wave,
+  .group:focus-visible .codo-stage[data-interactive='true']:not([data-reaction]) .codo-hand-wave {
     animation: codoHandWave 1.45s ease-in-out infinite;
   }
 
@@ -310,6 +490,134 @@
   .group:hover .codo-stage[data-interactive='true'] .codo-rig,
   .group:focus-visible .codo-stage[data-interactive='true'] .codo-rig {
     transform: translate3d(0, -4px, 0) rotate(-3deg) scale(1.05);
+  }
+
+  /* Expressive Hover / Tap Reactions (5 distinct choreographies) */
+  .codo-stage[data-reaction='greet'] .codo-body-layer {
+    animation: codoReactGreetBody 1.15s var(--ease-spring) infinite;
+  }
+
+  .codo-stage[data-reaction='greet'] .codo-hand-wave {
+    animation: codoHandWave 0.95s ease-in-out infinite;
+  }
+
+  .codo-stage[data-reaction='greet'] .codo-backlight {
+    opacity: 0.95;
+  }
+
+  .codo-stage[data-reaction='celebrate'] .codo-body-layer {
+    animation: codoReactCelebrateBody 1.1s var(--ease-spring) infinite;
+  }
+
+  .codo-stage[data-reaction='celebrate'] .codo-hand-wave {
+    animation: codoHandCelebrateBoth 0.9s ease-in-out infinite;
+  }
+
+  .codo-stage[data-reaction='celebrate'] .codo-hand-gesture {
+    animation: codoHandGestureLift 0.9s ease-in-out infinite 0.12s;
+  }
+
+  .codo-stage[data-reaction='celebrate'] .codo-glyph {
+    animation: codoGlyphBurst 1s var(--ease-spring) infinite;
+  }
+
+  .codo-stage[data-reaction='celebrate'] .codo-backlight {
+    opacity: 1;
+  }
+
+  .codo-stage[data-reaction='curious'] .codo-body-layer {
+    animation: codoReactCuriousBody 1.9s ease-in-out infinite;
+  }
+
+  .codo-stage[data-reaction='curious'] .codo-hand-gesture {
+    animation: codoHandGestureLift 1.5s ease-in-out infinite;
+  }
+
+  .codo-stage[data-reaction='hop'] .codo-body-layer {
+    animation: codoReactHopBody 1.25s var(--ease-spring) infinite;
+  }
+
+  .codo-stage[data-reaction='hop'] .codo-underglow {
+    animation: codoShadowPulse 1.25s ease-in-out infinite;
+  }
+
+  .codo-stage[data-reaction='hop'] .codo-glyph {
+    animation: codoGlyphBurst 1.25s ease-in-out infinite;
+  }
+
+  .codo-stage[data-reaction='peek'] .codo-body-layer {
+    animation: codoReactPeekBody 1.35s var(--ease-spring) infinite;
+  }
+
+  .codo-stage[data-reaction='peek'] .codo-hand-wave {
+    animation: codoHandWave 0.85s ease-in-out infinite;
+  }
+
+  .codo-speech-bubble {
+    animation: codoSpeechIn 0.34s var(--ease-spring) both;
+  }
+
+  @supports (animation-timing-function: linear(0, 1)) {
+    .codo-speech-bubble {
+      animation-timing-function: linear(
+        0,
+        0.04 3%,
+        0.18 8%,
+        0.62 18%,
+        1.02 31%,
+        1.1 40%,
+        1.04 54%,
+        0.99 70%,
+        1.01 84%,
+        1
+      );
+    }
+  }
+
+  /* Live LED Facial Micro-Animations (Reduced-Motion Safe) */
+  .codo-face-pop {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: codoFacePop 0.24s var(--ease-spring) both;
+  }
+
+  .codo-face-eyes-blink {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: codoFaceBlink 4.6s ease-in-out infinite;
+  }
+
+  .codo-face-pupil {
+    transform: translate(var(--codo-gaze-x, 0px), var(--codo-gaze-y, 0px));
+    transition: transform 0.14s ease-out;
+  }
+
+  .codo-face-star {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: codoFaceStarTwinkle 0.95s ease-in-out infinite;
+  }
+
+  .codo-face-star--b {
+    animation-delay: 0.22s;
+  }
+
+  .codo-face-scan {
+    animation: codoFaceScan 1.1s ease-in-out infinite;
+  }
+
+  .codo-face-think-dot {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: codoFaceThinkDot 0.9s ease-in-out infinite;
+  }
+
+  .codo-face-think-dot--2 {
+    animation-delay: 0.16s;
+  }
+
+  .codo-face-think-dot--3 {
+    animation-delay: 0.32s;
   }
 }
 

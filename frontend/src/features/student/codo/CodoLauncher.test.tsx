@@ -80,6 +80,34 @@ describe('CodoLauncher & CodoChatDrawer integration', () => {
     expect(screen.queryByRole('button', { name: /dismiss greeting/i })).not.toBeInTheDocument();
 
     const fab = await screen.findByRole('button', { name: /ask codo/i });
+    const getRig = () => fab.querySelector('[data-codo="rig"]');
+
+    // Hover cycles through all 4 Codo intro messages & reactions and wraps around
+    await user.hover(fab);
+    expect(screen.getByTestId('codo-launcher-hover-bubble')).toHaveTextContent(
+      /Hi! I'm Codo, your AI assistant/i,
+    );
+    expect(getRig()).toHaveAttribute('data-reaction', 'greet');
+
+    await user.unhover(fab);
+    await user.hover(fab);
+    expect(screen.getByTestId('codo-launcher-hover-bubble')).toHaveTextContent(
+      /Need a hint on your code/i,
+    );
+    expect(getRig()).toHaveAttribute('data-reaction', 'celebrate');
+
+    await user.unhover(fab);
+    await user.hover(fab);
+    expect(getRig()).toHaveAttribute('data-reaction', 'curious');
+
+    await user.unhover(fab);
+    await user.hover(fab);
+    expect(getRig()).toHaveAttribute('data-reaction', 'hop');
+
+    await user.unhover(fab);
+    await user.hover(fab);
+    expect(getRig()).toHaveAttribute('data-reaction', 'greet');
+
     await user.click(fab);
     expect(
       await screen.findByPlaceholderText(/ask codo anything about python/i),

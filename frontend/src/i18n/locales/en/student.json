@@ -801,6 +801,12 @@
     "typing": "Codo is thinking…",
     "emptyTitle": "Hey there, I'm Codo!",
     "emptyHistory": "Ask your first question or tap a quick prompt above — I'll walk you through it step by step.",
-    "welcomeBadge": "Codo is here to help"
+    "welcomeBadge": "Codo is here to help",
+    "hoverLines": [
+      "Hi! I'm Codo, your AI assistant 👋",
+      "Need a hint on your code? 🚀",
+      "Ask me anything in the curriculum 📚",
+      "Click me anytime to open chat! ✨"
+    ]
   }
 }

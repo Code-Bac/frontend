@@ -1,12 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useMatch } from 'react-router-dom';
-import { Codo } from '../../../components/codo';
+import { Codo, type CodoReaction } from '../../../components/codo';
 import { cn } from '../../../lib/utils/cn';
 import { useCodo, useIsCodoHiddenRoute } from './codoStore';
 
 const GREETING_STORAGE_KEY = 'codebac.codoGreeted';
+const LAUNCHER_REACTIONS: readonly CodoReaction[] = ['greet', 'celebrate', 'curious', 'hop'];
 
 function hasSeenGreeting(): boolean {
   try {
@@ -33,6 +34,8 @@ export function CodoLauncher() {
 
   const [showGreeting, setShowGreeting] = useState(() => !hasSeenGreeting());
   const [hovered, setHovered] = useState(false);
+  const [hoverIdx, setHoverIdx] = useState(0);
+  const hasHoveredOnceRef = useRef(false);
 
   useEffect(() => {
     if (isHidden || !showGreeting) return;
@@ -45,8 +48,35 @@ export function CodoLauncher() {
 
   if (isHidden) return null;
 
+  const hoverLines = t('codo.hoverLines', { returnObjects: true }) as string[];
+  const activeHoverLine =
+    Array.isArray(hoverLines) && hoverLines.length > 0
+      ? (hoverLines[hoverIdx % hoverLines.length] ?? t('codo.fabLabel'))
+      : t('codo.fabLabel');
+  const activeReaction: CodoReaction | null =
+    hovered && !isOpen ? (LAUNCHER_REACTIONS[hoverIdx % LAUNCHER_REACTIONS.length] ?? 'greet') : null;
+
+  const handleEnter = () => {
+    if (isOpen) return;
+    if (!hovered) {
+      if (!showGreeting) {
+        if (hasHoveredOnceRef.current) {
+          setHoverIdx((prev) => (prev + 1) % LAUNCHER_REACTIONS.length);
+        } else {
+          hasHoveredOnceRef.current = true;
+        }
+      }
+      setHovered(true);
+    }
+  };
+
+  const handleLeave = () => {
+    setHovered(false);
+  };
+
   const handleOpen = () => {
     setShowGreeting(false);
+    setHovered(false);
     markGreetingSeen();
     openCodo({ lessonId: currentLessonId });
   };
@@ -81,23 +111,24 @@ export function CodoLauncher() {
       <div className="pointer-events-none relative flex items-center gap-2">
         <span
           aria-hidden="true"
+          data-testid="codo-launcher-hover-bubble"
           className={cn(
-            'pointer-events-none rounded-full border border-[var(--border-teal-subtle)] bg-[var(--ice-halo-surface)] px-3 py-1.5 text-xs font-extrabold text-[var(--ice-halo-ink)] shadow-bento transition-all duration-200',
-            hovered && !isOpen
-              ? 'translate-y-0 opacity-100'
-              : 'translate-y-1 opacity-0',
+            'pointer-events-none max-w-[min(230px,calc(100vw-8.5rem))] rounded-2xl rounded-ee-sm border border-[var(--border-teal-subtle)] bg-[var(--surface)] px-3.5 py-2 text-xs font-extrabold leading-snug text-[var(--text)] shadow-lifted transition-all duration-200',
+            hovered && !isOpen && !showGreeting
+              ? 'translate-y-0 scale-100 opacity-100'
+              : 'translate-y-1 scale-95 opacity-0',
           )}
         >
-          {t('codo.fabLabel')}
+          {activeHoverLine}
         </span>
 
         <button
           type="button"
           onClick={handleOpen}
-          onMouseEnter={() => setHovered(true)}
-          onMouseLeave={() => setHovered(false)}
-          onFocus={() => setHovered(true)}
-          onBlur={() => setHovered(false)}
+          onMouseEnter={handleEnter}
+          onMouseLeave={handleLeave}
+          onFocus={handleEnter}
+          onBlur={handleLeave}
           aria-label={t('codo.fabLabel')}
           aria-haspopup="dialog"
           aria-expanded={isOpen}
@@ -106,6 +137,7 @@ export function CodoLauncher() {
           <Codo
             size="md"
             mood={showGreeting || hovered ? 'wave' : 'idle'}
+            reaction={activeReaction}
             showGlyphs
             interactive
           />
