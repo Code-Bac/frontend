@@ -1,37 +1,36 @@
 # `<CodeBac/>` — UI/UX Presentation Export Package
 
-حزمة العرض الكاملة لتجربة المستخدم ونظام التصميم لمنصة **CodeBac**، مولّدة مباشرة من التطبيق الحيّ بدون أي تعديل على كود `frontend/`.
+Complete UI/UX and design-system presentation package for **CodeBac**, generated directly from the live application without modifying `frontend/` source code.
 
-## محتويات الحزمة
+## Package Contents
 
-1. **نسخة مناقشة مشروع التخرج (`defense/`)**
-   - `defense/index.html` — عرض تفاعلي 16:9 من 25 شريحة، عربي أولًا (`RTL`)، يدعم الكيبورد (`←` / `→`)، الفهرس (`G`)، ملاحظات المتحدث (`N`)، الوضع الداكن، ملء الشاشة (`F`)، ومؤشرات مقارنة حيّة.
-   - `defense/CodeBac-Defense-Deck-AR.pdf` — نسخة PDF جاهزة للعرض أو الطباعة (25 صفحة بنسبة 16:9).
+1. **Graduation Defense Deck (`defense/`)**
+   - `defense/index.html` — Interactive 16:9, 25-slide presentation (Arabic-first `RTL`), supporting keyboard navigation (`←` / `→`), slide grid overview (`G`), speaker notes (`N`), dark mode, fullscreen (`F`), and live comparison sliders.
+   - `defense/CodeBac-Defense-Deck-AR.pdf` — Ready-to-present and print PDF version (25 pages, 16:9).
 
-2. **نسخة البورتفوليو / Behance (`portfolio/`)**
-   - `portfolio/index.html` — دراسة حالة تحريرية طولية مع إطارات أجهزة، لوحة ألوان تفاعلية (اضغط للنسخ)، 4 مقارنات بالسحب (`Light ↔ Dark` و`AR ↔ EN`)، ومعرض قابل للتصفية لكل الشاشات.
-   - `portfolio/CodeBac-Case-Study-AR.pdf` — نسخة PDF تحريرية متعددة الصفحات (تتحول فيها المقارنات تلقائيًا لصور جنب بعض للطباعة).
+2. **Portfolio / Behance Case Study (`portfolio/`)**
+   - `portfolio/index.html` — Vertical editorial case study featuring device frames, an interactive color palette (click to copy), 4 draggable comparison sliders (`Light ↔ Dark` and `AR ↔ EN`), and a filterable gallery of all screens.
+   - `portfolio/CodeBac-Case-Study-AR.pdf` — Multi-page editorial PDF version (comparison sliders automatically render side-by-side for print).
 
-3. **الأصول واللقطات (`assets/`)**
-   - `assets/screenshots/` — معرض PNG عالي الدقة مقسّم في 8 مجلدات (`01-landing` حتى `08-mobile`) مع ملف `manifest.json`.
-   - `assets/fonts/` — خط `Thmanyah Sans` محلي (`woff2`) لضمان عرض عربي سليم حتى بدون إنترنت.
+3. **Assets & Screenshots (`assets/`)**
+   - `assets/screenshots/` — High-resolution PNG gallery organized into 9 folders (`01-landing` through `09-tablet`) with a `manifest.json` index.
+   - `assets/fonts/` — Bundled local `Thmanyah Sans` (`woff2`) font files for reliable offline Arabic rendering.
 
-## فتح العروض
+## Viewing the Presentations
 
-تقدر تفتح `defense/index.html` أو `portfolio/index.html` مباشرة في المتصفح (Double-Click / `file://`) بدون أي سيرفر.
+You can open `defense/index.html` or `portfolio/index.html` directly in your browser (double-click / `file://`) with no server required, or view the live deployment under `/presentation/` on GitHub Pages.
 
-## إعادة توليد اللقطات أو الـ PDF بعد أي تحديث في الواجهة
+## Regenerating Screenshots & PDFs
 
 ```bash
 cd presentation/scripts
 npm install
-npm run capture      # يعيد التقاط كل الشاشات في assets/screenshots/
-npm run export-pdf   # يتحقق من الروابط ويحدّث manifest-data.js وملفي PDF
+npm run capture      # Re-captures all screens into assets/screenshots/
+npm run export-pdf   # Verifies links and updates manifest-data.js and both PDFs
 ```
 
-لتجديد شاشة معينة فقط بسرعة:
+To quickly re-capture a single screen:
 
 ```bash
 node capture.mjs --only=dashboard
 ```
-
