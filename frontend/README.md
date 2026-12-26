@@ -1,8 +1,10 @@
-# `<CodeBac/>` Frontend
+# `<CodeBac/>` Frontend — Developer Guide
 
-Interactive study platform frontend for Egypt's Baccalaureate Computer Science and Programming curriculum, built with React, TypeScript (strict), Vite, Tailwind CSS v4 (CSS token-driven), TanStack Query, React Router, react-hook-form + Zod, react-i18next (EN + Egyptian Arabic RTL), CodeMirror 6, and MSW.
+React 19 + TypeScript (strict) + Vite 8 + Tailwind CSS v4 app for Egypt's Baccalaureate Computer Science platform.
 
-## Getting Started
+> Looking for the quick overview? See the root [`README.md`](../README.md).
+
+## 1. Run Locally
 
 Requires **Node.js 20+** and **npm**.
 
@@ -15,28 +17,114 @@ npm run dev
 
 Open `http://localhost:5173`.
 
-## Environment Variables
+### Environment Variables
 
-| Variable | Default | Description |
+| Variable | Default | Purpose |
 | --- | --- | --- |
-| `VITE_API_BASE_URL` | `/api/v1` | Base path/URL for REST API requests |
-| `VITE_USE_MOCKS` | `true` | Enables Mock Service Worker (MSW) in the browser |
-| `VITE_SKIP_EMAIL_VERIFICATION` | matches `VITE_USE_MOCKS` | Optional override for skipping registration email verification (`true` / `false`). Leave unset in production builds so `VITE_USE_MOCKS=false` automatically enforces email verification. |
+| `VITE_API_BASE_URL` | `/api/v1` | Backend REST API base URL |
+| `VITE_USE_MOCKS` | `true` | Enables MSW in the browser (`false` uses the real backend) |
+| `VITE_SKIP_EMAIL_VERIFICATION` | matches `VITE_USE_MOCKS` | Override email verification bypass (`true` / `false`). Leave unset in production so `VITE_USE_MOCKS=false` enforces verification. |
+| `VITE_BASE_PATH` | `/` | Public base path (auto-set by GitHub Pages CI for subpath deploys) |
 
-## Available Scripts
+### Available Scripts
 
 | Command | Purpose |
 | --- | --- |
-| `npm run dev` | Start Vite dev server with MSW mocks enabled |
-| `npm run build` | Type-check (`tsc -b`) and build production bundle |
-| `npm run preview` | Preview the production build locally |
-| `npm run lint` | Run ESLint across all TypeScript/React files |
+| `npm run dev` | Start Vite dev server with MSW mocks |
+| `npm run build` | Type-check (`tsc -b`) and build production bundle to `dist/` |
+| `npm run preview` | Serve `dist/` locally |
+| `npm run lint` | Run ESLint |
 | `npm run format:check` | Check Prettier formatting |
 | `npm run test` | Run Vitest + React Testing Library suite |
 
-## Mock Accounts & Dev Tools
+---
 
-When `VITE_USE_MOCKS=true` (or in dev mode), use the floating **Dev Switcher** pill at the bottom-start corner to switch roles (`Guest`, `Student`, `Student (First login)`, `Parent`, `Reviewer`, `Admin`), open `/dev/components`, or simulate system states (`Offline`, `Cold start`, `Rate limit`, `Session expired`).
+## 2. How `src/` Is Organized
+
+```text
+src/
+├── main.tsx                # Starts MSW (if enabled) and mounts <App />
+├── App.tsx                 # AppProviders + AppRouterProvider
+├── app/
+│   ├── providers/          # QueryClient, Theme, Auth, Toast, StudyFocus
+│   └── router/             # Route tree, GuestOnly/RoleGuard, TitleSync, ScrollManager
+├── assets/codo/            # Transparent WebP sprites for the Codo mascot
+├── components/
+│   ├── codo/               # Reusable <Codo /> rig + perspective-matched LED faces
+│   ├── layout/             # Role shells (Student/Parent/Reviewer/Admin/Exam/Auth) + DevRoleSwitcher
+│   └── ui/                 # Design-system primitives (Button, Card, Modal, CodeEditor, Markdown...)
+├── features/               # Feature-sliced domains (each has api/ + hooks/ + components/ + pages/)
+│   ├── landing/            # /, /privacy, /terms (Sandbox, Codo Bento, Parent Bento, Flashcards)
+│   ├── auth/               # /login, /register, /verify-email, /forgot-password, /reset-password, /403, /503
+│   ├── student/            # /app/* (curriculum, lessons, IDE exercises, quizzes, exams, Codo, Focus, community)
+│   ├── parent/             # /parent/* (read-only progress & printable weekly reports)
+│   ├── reviewer/           # /reviewer/* (revision queue, diffs, preview & approval)
+│   ├── admin/              # /admin/* (analytics, users, content, AI tools, moderation, audit log)
+│   ├── notifications/      # Shared bell & notifications page for all 4 roles
+│   └── dev/                # /dev/components UI showcase (dev/mock mode only)
+├── hooks/                  # Shared hooks (useDebouncedUrlSearch, useUnsavedChangesGuard)
+├── i18n/
+│   ├── index.ts            # i18next config
+│   ├── localeParity.test.ts # Fails if EN/AR keys, {{placeholders}}, or array lengths drift
+│   └── locales/{en,ar}/    # admin, auth, common, errors, landing, parent, reviewer, student
+├── lib/
+│   ├── api/                # Shared fetch client, error message mapper & common types
+│   ├── code/               # Editor language definitions
+│   ├── env.ts              # Typed env reader
+│   ├── theme/              # Light/Dark/System persistence
+│   ├── validation/         # Password rules
+│   └── utils/              # cn(), format helpers
+├── mocks/
+│   ├── browser.ts / server.ts # MSW browser worker & Vitest node server
+│   ├── devSession.ts       # Dev Role Switcher state & error simulators
+│   ├── data/               # Seeded users, lessons, exercises, quizzes, parent & admin data
+│   ├── handlers/           # Mock REST endpoints matching features/*/api/
+│   └── proposed/           # Draft endpoints (notifications & extra portal features)
+├── styles/
+│   ├── tokens.css          # Semantic color, surface, shadow & dark-mode variables
+│   └── globals.css         # Tailwind v4 setup, @theme tokens, animations & reduced-motion
+└── test/setup.ts           # Vitest + RTL + MSW test setup
+```
+
+---
+
+## 3. How to Work With the Codebase
+
+### Data Flow
+```text
+Page (features/<role>/pages/*.tsx)
+  → Hook (features/<role>/hooks/*.ts — TanStack Query)
+    → API (features/<role>/api/*.ts)
+      → HTTP Client (lib/api/client.ts)
+        → MSW Handler (mocks/handlers/*.ts)  [when VITE_USE_MOCKS=true]
+        → Real Backend (VITE_API_BASE_URL)   [when VITE_USE_MOCKS=false]
+```
+
+### Common Workflows
+
+1. **Add a new page:**
+   - Create `src/features/<domain>/pages/MyPage.tsx`.
+   - Lazy-import and register it inside `src/app/router/index.tsx` under the right `RoleGuard`.
+   - Add its localized title in `src/app/router/RouteTitleSync.tsx`.
+2. **Add or edit UI text:**
+   - Update **both** `src/i18n/locales/en/<ns>.json` and `src/i18n/locales/ar/<ns>.json` using the same keys and `{{placeholders}}`.
+   - Run `npm test` to confirm `localeParity.test.ts` passes.
+   - Wrap inline English code/terms inside Arabic prose with `dir="ltr"` isolation (e.g. `InlineCodeText`).
+3. **Add a new API endpoint:**
+   - Add the typed method in `src/features/<domain>/api/*.ts` and matching query/mutation hook in `hooks/*.ts`.
+   - Mirror the mock route in `src/mocks/handlers/*.ts` so dev mode and Vitest keep working.
+4. **Styling & theming:**
+   - Always use semantic CSS variables from `src/styles/tokens.css` (`var(--bg)`, `var(--surface)`, `var(--text)`, `var(--border)`, etc.) — avoid hardcoded light-only colors so Light/Dark mode stays intact.
+   - Use logical spacing utilities (`ps-`, `pe-`, `ms-`, `me-`, `start-`, `end-`) so Arabic RTL mirrors automatically.
+   - Guard continuous animations with `prefers-reduced-motion`.
+5. **Switch to a real backend:**
+   - Set `VITE_USE_MOCKS=false` and `VITE_API_BASE_URL=...` in `.env` and rebuild. `main.tsx` automatically skips starting MSW.
+
+---
+
+## 4. Mock Accounts & Dev Tools
+
+In dev/mock mode, use the floating **Dev Switcher** pill (bottom-start corner) to switch roles, open `/dev/components`, or simulate `Offline`, `Cold start`, `Rate limit`, and `Session expired`.
 
 | Scenario | Email | Password |
 | --- | --- | --- |
@@ -50,49 +138,30 @@ When `VITE_USE_MOCKS=true` (or in dev mode), use the floating **Dev Switcher** p
 | Account suspended (`403`) | `suspended@codebac.eg` | `BacStudent@2026` |
 | Account locked (`429`) | `locked@codebac.eg` | `BacStudent@2026` |
 
-Verify & reset token behaviors in mock mode:
-- `/verify-email?token=valid` → verified success
-- `/verify-email?token=expired` → expired/invalid link with resend
-- `/reset-password?token=valid` → reset password form
-- `/reset-password?token=expired` → invalid/expired token state
+Token link shortcuts in mock mode:
+- `/verify-email?token=valid` / `?token=expired`
+- `/reset-password?token=valid` / `?token=expired`
 
-## Navigating the App (All Routes)
+---
 
-### Public, Auth & System
-- `/` — Public landing page (Light/Dark, EN/AR RTL, interactive Sandbox, Codo AI Tutor Bento, Parent Portal Bento, 3D Flashcards)
-- `/privacy`, `/terms` — Legal pages
-- `/login`, `/register`, `/verify-email`, `/forgot-password`, `/reset-password` — Auth suite
-- `/403`, `/503`, `*` (404) — System error pages
-- `/dev/components` — Shared UI component showcase (dev/mock mode only)
+## 5. Before Opening a PR
 
-### Student Portal (`/app/*`)
-- `/app/welcome` — First-login onboarding & Parent linking code
-- `/app/dashboard` — Main student dashboard
-- `/app/curriculum` — Curriculum map
-- `/app/lessons/:lessonId` — Lesson reader, notes, summary & Codo AI Tutor drawer
-- `/app/exercises/:exerciseId` — CodeMirror 6 coding exercise & AI review
-- `/app/quizzes`, `/app/quizzes/:quizId`, `/app/quizzes/:quizId/attempts/:attemptId` — Quizzes & attempt results
-- `/app/mock-exams`, `/app/mock-exams/:examId`, `/app/mock-exams/:examId/live`, `/app/mock-exams/:examId/attempts/:attemptId` — Timed mock exams
-- `/app/question-bank` — Practice question bank
-- `/app/glossary` — Bilingual CS glossary
-- `/app/focus` — Focus & Study Timer with Web Audio soundscapes
-- `/app/community`, `/app/community/new`, `/app/community/:postId` — Student Q&A community
-- `/app/leaderboard`, `/app/progress`, `/app/achievements`, `/app/notifications`, `/app/profile`
+```bash
+npm run test
+npm run lint
+npm run build
+```
 
-### Parent Portal (`/parent/*`)
-- `/parent` — Read-only student progress dashboard
-- `/parent/reports` — Printable weekly progress report
-- `/parent/notifications`, `/parent/profile`
+- Keep `package-lock.json` in sync whenever `package.json` changes (GitHub Actions runs `npm ci`).
+- Test both **EN/LTR** and **AR/RTL**, plus **Light** and **Dark** themes, for UI changes.
+- Verify no horizontal overflow on mobile (`390px`) and tablet (`768px` / `1024px`).
 
-### Reviewer Portal (`/reviewer/*`)
-- `/reviewer` — Pending content revisions queue
-- `/reviewer/revisions/:revisionId` — Diff & approval workspace
-- `/reviewer/history`, `/reviewer/notifications`, `/reviewer/profile`
+---
 
-### Admin Portal (`/admin/*`)
-- `/admin` — Admin analytics dashboard
-- `/admin/users` — User management drawer
-- `/admin/content/:type`, `/admin/content/:type/new`, `/admin/content/:type/:id` — Curriculum content manager & editor
-- `/admin/revisions`, `/admin/revisions/:revisionId` — Revisions queue
-- `/admin/ai-questions`, `/admin/ai-sources` — AI question generator & knowledge sources
-- `/admin/community`, `/admin/audit-log`, `/admin/notifications`, `/admin/profile`
+## 6. Route Reference
+
+- **Public / Auth / System:** `/`, `/privacy`, `/terms`, `/login`, `/register`, `/verify-email`, `/forgot-password`, `/reset-password`, `/403`, `/503`, `*` (404), `/dev/components` (dev only)
+- **Student (`/app/*`):** `welcome`, `dashboard`, `curriculum`, `lessons/:lessonId`, `exercises/:exerciseId`, `quizzes`, `quizzes/:quizId`, `quizzes/:quizId/attempts/:attemptId`, `mock-exams`, `mock-exams/:examId`, `mock-exams/:examId/live`, `mock-exams/:examId/attempts/:attemptId`, `question-bank`, `glossary`, `focus`, `community`, `community/new`, `community/:postId`, `leaderboard`, `progress`, `achievements`, `notifications`, `profile`
+- **Parent (`/parent/*`):** `/parent`, `reports`, `notifications`, `profile`
+- **Reviewer (`/reviewer/*`):** `/reviewer`, `revisions/:revisionId`, `history`, `notifications`, `profile`
+- **Admin (`/admin/*`):** `/admin`, `users`, `content/:type`, `content/:type/new`, `content/:type/:id`, `revisions`, `revisions/:revisionId`, `ai-questions`, `ai-sources`, `community`, `audit-log`, `notifications`, `profile`
