@@ -24,11 +24,11 @@ import { Codo, type CodoMood, type CodoReaction } from '../../components/codo';
 import { cn } from '../../lib/utils/cn';
 import { InlineCodeText } from './InlineCodeText';
 
-export type KodoModeKey = 'explain' | 'review' | 'summarize' | 'hint';
+export type CodoModeKey = 'explain' | 'review' | 'summarize' | 'hint';
 type CustomTopicKey = 'for' | 'sql' | 'if' | 'while' | 'list' | 'html' | 'default';
 type StageStatus = 'idle' | 'thinking' | 'answering';
 
-const MODE_ORDER: KodoModeKey[] = ['explain', 'review', 'summarize', 'hint'];
+const MODE_ORDER: CodoModeKey[] = ['explain', 'review', 'summarize', 'hint'];
 const HOVER_REACTIONS: readonly CodoReaction[] = [
   'greet',
   'celebrate',
@@ -37,7 +37,7 @@ const HOVER_REACTIONS: readonly CodoReaction[] = [
   'peek',
 ];
 
-const MODE_ICONS: Record<KodoModeKey, typeof BookOpen> = {
+const MODE_ICONS: Record<CodoModeKey, typeof BookOpen> = {
   explain: BookOpen,
   review: FileCode2,
   summarize: Sparkles,
@@ -75,25 +75,25 @@ function prefersReducedMotion(): boolean {
   );
 }
 
-interface KodoReplyBodyProps {
-  activeMode: KodoModeKey;
+interface CodoReplyBodyProps {
+  activeMode: CodoModeKey;
   customTopic: CustomTopicKey | null;
 }
 
-function KodoReplyBody({ activeMode, customTopic }: KodoReplyBodyProps) {
+function CodoReplyBody({ activeMode, customTopic }: CodoReplyBodyProps) {
   const { t } = useTranslation('landing');
 
   if (customTopic) {
     return (
       <>
         <p className="text-[var(--text)]">
-          <InlineCodeText text={t(`kodoBento.customReplies.${customTopic}.intro`)} />
+          <InlineCodeText text={t(`codoBento.customReplies.${customTopic}.intro`)} />
         </p>
         <pre
           dir="ltr"
           className="code-scroll overflow-x-auto rounded-xl border border-white/10 bg-[#0B1416] p-3.5 font-mono text-xs leading-relaxed text-[#DFF3F7]"
         >
-          <code>{t(`kodoBento.customReplies.${customTopic}.code`)}</code>
+          <code>{t(`codoBento.customReplies.${customTopic}.code`)}</code>
         </pre>
       </>
     );
@@ -103,13 +103,13 @@ function KodoReplyBody({ activeMode, customTopic }: KodoReplyBodyProps) {
     return (
       <>
         <p className="text-[var(--text)]">
-          <InlineCodeText text={t('kodoBento.presets.explain.intro')} />
+          <InlineCodeText text={t('codoBento.presets.explain.intro')} />
         </p>
         <pre
           dir="ltr"
           className="code-scroll overflow-x-auto rounded-xl border border-white/10 bg-[#0B1416] p-3.5 font-mono text-xs leading-relaxed text-[#DFF3F7]"
         >
-          <code>{t('kodoBento.presets.explain.code')}</code>
+          <code>{t('codoBento.presets.explain.code')}</code>
         </pre>
       </>
     );
@@ -122,11 +122,11 @@ function KodoReplyBody({ activeMode, customTopic }: KodoReplyBodyProps) {
           <div className="rounded-xl border border-[#9EE2BD] bg-[#D6F5E3]/70 p-3 dark:border-[#224B42] dark:bg-[#112426]">
             <span className="mb-1 inline-flex items-center gap-1.5 rounded-full bg-[#166534] px-2.5 py-0.5 text-[11px] font-bold text-white dark:bg-[#1E4D3B] dark:text-[#A7F3D0]">
               <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-              <span>{t('kodoBento.presets.review.wentWellLabel')}</span>
+              <span>{t('codoBento.presets.review.wentWellLabel')}</span>
             </span>
             <p className="text-xs leading-relaxed text-[#14532D] dark:text-[#D1FAE5] sm:text-sm">
               <InlineCodeText
-                text={t('kodoBento.presets.review.wentWellText')}
+                text={t('codoBento.presets.review.wentWellText')}
                 tokenClassName="bg-white/75 text-[#14532D] dark:bg-black/35 dark:text-[#A7F3D0]"
               />
             </p>
@@ -135,11 +135,11 @@ function KodoReplyBody({ activeMode, customTopic }: KodoReplyBodyProps) {
           <div className="rounded-xl border border-[#E9D574] bg-[#FFF0A8]/80 p-3 dark:border-[#5C4D1E] dark:bg-[#272214]">
             <span className="mb-1 inline-flex items-center gap-1.5 rounded-full bg-[#854D0E] px-2.5 py-0.5 text-[11px] font-bold text-white dark:bg-[#4A3B12] dark:text-[#FDE68A]">
               <Lightbulb className="h-3 w-3" aria-hidden="true" />
-              <span>{t('kodoBento.presets.review.improveLabel')}</span>
+              <span>{t('codoBento.presets.review.improveLabel')}</span>
             </span>
             <p className="text-xs leading-relaxed text-[#4A3B12] dark:text-[#FDE68A] sm:text-sm">
               <InlineCodeText
-                text={t('kodoBento.presets.review.improveText')}
+                text={t('codoBento.presets.review.improveText')}
                 tokenClassName="bg-white/75 text-[#4A3B12] dark:bg-black/35 dark:text-[#FFF0A8]"
               />
             </p>
@@ -150,14 +150,14 @@ function KodoReplyBody({ activeMode, customTopic }: KodoReplyBodyProps) {
           dir="ltr"
           className="code-scroll overflow-x-auto rounded-xl border border-white/10 bg-[#0B1416] p-3.5 font-mono text-xs leading-relaxed text-[#DFF3F7]"
         >
-          <code>{t('kodoBento.presets.review.code')}</code>
+          <code>{t('codoBento.presets.review.code')}</code>
         </pre>
       </>
     );
   }
 
   if (activeMode === 'summarize') {
-    const bullets = t('kodoBento.presets.summarize.bullets', {
+    const bullets = t('codoBento.presets.summarize.bullets', {
       returnObjects: true,
     }) as string[];
 
@@ -184,10 +184,10 @@ function KodoReplyBody({ activeMode, customTopic }: KodoReplyBodyProps) {
           />
           <div>
             <span className="me-1.5 font-extrabold">
-              {t('kodoBento.presets.summarize.trapLabel')}:
+              {t('codoBento.presets.summarize.trapLabel')}:
             </span>
             <InlineCodeText
-              text={t('kodoBento.presets.summarize.trapText')}
+              text={t('codoBento.presets.summarize.trapText')}
               tokenClassName="bg-white/75 text-[#4A3B12] dark:bg-black/35 dark:text-[#FFF0A8]"
             />
           </div>
@@ -196,14 +196,14 @@ function KodoReplyBody({ activeMode, customTopic }: KodoReplyBodyProps) {
     );
   }
 
-  const hintSteps = t('kodoBento.presets.hint.steps', {
+  const hintSteps = t('codoBento.presets.hint.steps', {
     returnObjects: true,
   }) as string[];
 
   return (
     <>
       <p className="font-semibold text-[var(--text)]">
-        <InlineCodeText text={t('kodoBento.presets.hint.intro')} />
+        <InlineCodeText text={t('codoBento.presets.hint.intro')} />
       </p>
       <ol className="space-y-2">
         {(Array.isArray(hintSteps) ? hintSteps : []).map((step, idx) => (
@@ -227,12 +227,12 @@ function KodoReplyBody({ activeMode, customTopic }: KodoReplyBodyProps) {
   );
 }
 
-export function KodoBentoSection() {
+export function CodoBentoSection() {
   const { t, i18n } = useTranslation('landing');
   const isAr = i18n.language.toLowerCase().startsWith('ar');
   const inputId = useId();
 
-  const [activeMode, setActiveMode] = useState<KodoModeKey>('explain');
+  const [activeMode, setActiveMode] = useState<CodoModeKey>('explain');
   const [status, setStatus] = useState<StageStatus>('idle');
   const [isBouncing, setIsBouncing] = useState(false);
   const [sourceChecked, setSourceChecked] = useState(false);
@@ -384,7 +384,7 @@ export function KodoBentoSection() {
     }, 500);
   };
 
-  const handleSelectMode = (mode: KodoModeKey) => {
+  const handleSelectMode = (mode: CodoModeKey) => {
     if (mode === activeMode && !customConversation && status !== 'thinking') {
       pulseBounce();
       return;
@@ -455,7 +455,7 @@ export function KodoBentoSection() {
   const codoMood: CodoMood =
     status === 'thinking' ? 'think' : status === 'answering' ? 'cheer' : 'wave';
 
-  const hoverMessages = t('kodoBento.hoverReactions', {
+  const hoverMessages = t('codoBento.hoverReactions', {
     returnObjects: true,
   }) as string[];
   const showSpeechBubble = isMascotEngaged && status !== 'thinking';
@@ -466,23 +466,23 @@ export function KodoBentoSection() {
     ? (hoverMessages[hoverIdx] ?? hoverMessages[0] ?? '')
     : '';
 
-  const statusText = t(`kodoBento.status.${status}`);
+  const statusText = t(`codoBento.status.${status}`);
   const headerBadgeLabel = customConversation
-    ? t('kodoBento.customModeBadge')
-    : t(`kodoBento.modes.${activeMode}`);
+    ? t('codoBento.customModeBadge')
+    : t(`codoBento.modes.${activeMode}`);
 
   const currentQuestion = customConversation
     ? customConversation.question
-    : t(`kodoBento.presets.${activeMode}.question`);
+    : t(`codoBento.presets.${activeMode}.question`);
 
   const currentSource = customConversation
-    ? t(`kodoBento.customReplies.${customConversation.topic}.source`)
-    : t(`kodoBento.presets.${activeMode}.source`);
+    ? t(`codoBento.customReplies.${customConversation.topic}.source`)
+    : t(`codoBento.presets.${activeMode}.source`);
 
   return (
     <section
-      id="kodo-tutor"
-      aria-labelledby="kodo-bento-heading"
+      id="codo-tutor"
+      aria-labelledby="codo-bento-heading"
       className="px-4 py-16 sm:px-6 sm:py-24"
     >
       <div className="mx-auto max-w-7xl">
@@ -490,25 +490,25 @@ export function KodoBentoSection() {
         <div className="mx-auto mb-10 max-w-3xl text-center sm:mb-12">
           <span className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#9EE2BD] bg-[#D6F5E3] px-3.5 py-1.5 text-xs font-bold text-[#14532D] dark:border-[#224B42] dark:bg-[#112426] dark:text-[#A7F3D0]">
             <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span>{t('kodoBento.badge')}</span>
+            <span>{t('codoBento.badge')}</span>
           </span>
           <h2
-            id="kodo-bento-heading"
+            id="codo-bento-heading"
             className={cn(
               'mb-3 text-3xl font-extrabold text-[var(--text)] sm:text-4xl',
               !isAr && 'tracking-tight',
             )}
           >
-            {t('kodoBento.title')}
+            {t('codoBento.title')}
           </h2>
           <p className="text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
-            {t('kodoBento.subtitle')}
+            {t('codoBento.subtitle')}
           </p>
         </div>
 
         {/* 12-Column Asymmetric Bento Grid */}
         <div className="grid grid-cols-1 gap-4 md:gap-5 lg:grid-cols-12">
-          {/* Tile A: Kodo Interactive Stage (Dark Bezel in both themes) */}
+          {/* Tile A: Codo Interactive Stage (Dark Bezel in both themes) */}
           <div
             onPointerMove={handleStagePointerMove}
             onPointerLeave={handleStagePointerLeave}
@@ -532,7 +532,7 @@ export function KodoBentoSection() {
                 dir="ltr"
                 className="inline-block [unicode-bidi:isolate] rounded-full border border-[#6EE7B7]/30 bg-[#273E41]/60 px-2.5 py-1 font-mono text-[11px] font-bold text-[#D6F5E3]"
               >
-                {t('kodoBento.ragBadge')}
+                {t('codoBento.ragBadge')}
               </span>
             </div>
 
@@ -547,7 +547,7 @@ export function KodoBentoSection() {
                 {showSpeechBubble && activeHoverMessage && (
                   <div
                     key={hoverIdx}
-                    data-testid="kodo-speech-bubble"
+                    data-testid="codo-speech-bubble"
                     className="codo-speech-bubble relative max-w-[92%] rounded-2xl border border-[#6EE7B7]/75 bg-white px-3.5 py-2 text-center text-xs font-extrabold leading-snug text-[#020101] shadow-[0_14px_34px_-10px_rgba(110,231,183,0.5)] sm:max-w-[88%] sm:px-4 sm:py-2.5 sm:text-sm"
                   >
                     <InlineCodeText
@@ -579,7 +579,7 @@ export function KodoBentoSection() {
 
               <div
                 ref={tiltRef}
-                data-testid="kodo-mascot-tilt"
+                data-testid="codo-mascot-tilt"
                 className="relative z-10 transition-transform duration-200 ease-out"
                 style={{ transform: 'perspective(900px) rotateX(0deg) rotateY(0deg)' }}
               >
@@ -592,10 +592,10 @@ export function KodoBentoSection() {
                   onMouseLeave={handleMascotLeave}
                   onFocus={handleMascotEnter}
                   onBlur={handleMascotBlur}
-                  aria-label={t('kodoBento.mascotInteractLabel')}
+                  aria-label={t('codoBento.mascotInteractLabel')}
                   className={cn(
                     'cursor-pointer rounded-3xl bg-transparent p-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#DFF3F7]',
-                    isBouncing && 'kodo-react-bounce',
+                    isBouncing && 'codo-react-bounce',
                   )}
                 >
                   <Codo
@@ -604,7 +604,7 @@ export function KodoBentoSection() {
                     reaction={activeReaction}
                     showGlyphs
                     interactive
-                    className="kodo-bento-mascot"
+                    className="codo-bento-mascot"
                   />
                 </button>
               </div>
@@ -613,7 +613,7 @@ export function KodoBentoSection() {
             {/* Bottom Mode Selector (4 compact pills) */}
             <div
               role="group"
-              aria-label={t('kodoBento.modeGroupLabel')}
+              aria-label={t('codoBento.modeGroupLabel')}
               className="relative z-10 grid grid-cols-2 gap-2"
             >
               {MODE_ORDER.map((mode) => {
@@ -633,14 +633,14 @@ export function KodoBentoSection() {
                     )}
                   >
                     <Icon className="h-3.5 w-3.5 shrink-0 text-[#6EE7B7]" aria-hidden="true" />
-                    <span>{t(`kodoBento.modes.${mode}`)}</span>
+                    <span>{t(`codoBento.modes.${mode}`)}</span>
                   </button>
                 );
               })}
             </div>
           </div>
 
-          {/* Tile B: Live Interactive Kodo Chat Playground */}
+          {/* Tile B: Live Interactive Codo Chat Playground */}
           <div className="flex min-w-0 flex-col overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-white shadow-bento dark:bg-[#131F21] lg:col-span-7">
             {/* Dark Bezel Mini-Header */}
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-[#020101] px-4 py-3 text-[#EFF4F8] sm:px-5">
@@ -648,15 +648,15 @@ export function KodoBentoSection() {
                 <Codo size="xs" mood={codoMood} />
                 <span className="inline-flex items-center gap-1.5 text-xs font-extrabold">
                   <span dir="ltr" className="inline-block [unicode-bidi:isolate] font-mono">
-                    {t('kodoBento.chatHeaderBrand')}
+                    {t('codoBento.chatHeaderBrand')}
                   </span>
                   <span aria-hidden="true" className="text-white/40">
                     ·
                   </span>
-                  <span>{t('kodoBento.chatHeaderName')}</span>
+                  <span>{t('codoBento.chatHeaderName')}</span>
                 </span>
                 <span
-                  data-testid="kodo-header-mode-badge"
+                  data-testid="codo-header-mode-badge"
                   className="rounded-full border border-[#6EE7B7]/35 bg-[#273E41] px-2.5 py-0.5 text-[11px] font-bold text-[#D6F5E3]"
                 >
                   {headerBadgeLabel}
@@ -666,11 +666,11 @@ export function KodoBentoSection() {
               <button
                 type="button"
                 onClick={handleReset}
-                aria-label={t('kodoBento.resetAria')}
+                aria-label={t('codoBento.resetAria')}
                 className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-white/8 px-3 py-1 text-xs font-bold text-[#C4CFCE] transition-colors hover:bg-white/15 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DFF3F7]"
               >
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{t('kodoBento.resetBtn')}</span>
+                <span>{t('codoBento.resetBtn')}</span>
               </button>
             </div>
 
@@ -687,7 +687,7 @@ export function KodoBentoSection() {
                   </div>
                 </div>
 
-                {/* Typing Indicator OR Kodo Reply Card */}
+                {/* Typing Indicator OR Codo Reply Card */}
                 {status === 'thinking' ? (
                   <div
                     role="status"
@@ -695,15 +695,15 @@ export function KodoBentoSection() {
                     className="flex items-center gap-3 rounded-2xl border border-[#CBE8E4] bg-[#F2FAF9] px-4 py-4 text-xs font-bold text-[#273E41] dark:border-[#214147] dark:bg-[#102124] dark:text-[#DFF3F7]"
                   >
                     <span className="inline-flex items-center gap-1.5" aria-hidden="true">
-                      <span className="kodo-typing-dot h-2 w-2 rounded-full bg-emerald-500" />
-                      <span className="kodo-typing-dot kodo-typing-dot--2 h-2 w-2 rounded-full bg-emerald-500" />
-                      <span className="kodo-typing-dot kodo-typing-dot--3 h-2 w-2 rounded-full bg-emerald-500" />
+                      <span className="codo-typing-dot h-2 w-2 rounded-full bg-emerald-500" />
+                      <span className="codo-typing-dot codo-typing-dot--2 h-2 w-2 rounded-full bg-emerald-500" />
+                      <span className="codo-typing-dot codo-typing-dot--3 h-2 w-2 rounded-full bg-emerald-500" />
                     </span>
-                    <span>{t('kodoBento.thinkingLabel')}</span>
+                    <span>{t('codoBento.thinkingLabel')}</span>
                   </div>
                 ) : (
                   <div className="space-y-3 rounded-2xl rounded-es-md border border-[#CBE8E4] bg-[#F2FAF9] p-4 text-sm leading-relaxed text-[var(--text)] dark:border-[#214147] dark:bg-[#102124]">
-                    <KodoReplyBody
+                    <CodoReplyBody
                       activeMode={activeMode}
                       customTopic={customConversation?.topic ?? null}
                     />
@@ -727,14 +727,14 @@ export function KodoBentoSection() {
                           <BookOpen className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                         )}
                         <span>
-                          {t('kodoBento.sourceLabel')}:{' '}
+                          {t('codoBento.sourceLabel')}:{' '}
                           <InlineCodeText text={currentSource} variant="inline" />
                         </span>
                       </button>
 
                       {sourceChecked && (
                         <span className="text-[11px] font-bold text-[#166534] dark:text-[#6EE7B7]">
-                          {t('kodoBento.sourceActiveHint')}
+                          {t('codoBento.sourceActiveHint')}
                         </span>
                       )}
                     </div>
@@ -746,14 +746,14 @@ export function KodoBentoSection() {
               <div className="space-y-2.5 border-t border-[var(--border-subtle)] pt-4">
                 <form onSubmit={handleSubmit} className="flex items-center gap-2">
                   <label htmlFor={inputId} className="sr-only">
-                    {t('kodoBento.inputLabel')}
+                    {t('codoBento.inputLabel')}
                   </label>
                   <input
                     id={inputId}
                     type="text"
                     value={draft}
                     onChange={(e) => setDraft(e.target.value)}
-                    placeholder={t('kodoBento.inputPlaceholder')}
+                    placeholder={t('codoBento.inputPlaceholder')}
                     className="min-h-11 min-w-0 flex-1 rounded-full border border-[var(--border)] bg-[var(--surface-subtle)] px-4 py-2 text-xs text-[var(--text)] placeholder:text-[var(--text-muted)] focus:border-[var(--brand-teal)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] sm:text-sm"
                   />
                   <button
@@ -762,7 +762,7 @@ export function KodoBentoSection() {
                     className="inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[#273E41] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[#324F53] disabled:cursor-not-allowed disabled:opacity-50 sm:px-5 sm:text-sm"
                   >
                     <Send className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    <span>{t('kodoBento.sendBtn')}</span>
+                    <span>{t('codoBento.sendBtn')}</span>
                   </button>
                 </form>
 
@@ -771,7 +771,7 @@ export function KodoBentoSection() {
                     to="/register"
                     className="inline-flex items-center gap-1 text-xs font-extrabold text-[var(--brand-teal)] underline-offset-4 transition-colors hover:underline"
                   >
-                    {t('kodoBento.fullCta')}
+                    {t('codoBento.fullCta')}
                   </Link>
                 </div>
               </div>
@@ -785,10 +785,10 @@ export function KodoBentoSection() {
             </div>
             <div className="space-y-1.5">
               <h3 className="text-base font-extrabold text-[#020101] dark:text-[#F3D4FE]">
-                {t('kodoBento.features.citations.title')}
+                {t('codoBento.features.citations.title')}
               </h3>
               <p className="text-xs leading-relaxed text-[#3E2C47] dark:text-[#DEC8EA] sm:text-sm">
-                {t('kodoBento.features.citations.body')}
+                {t('codoBento.features.citations.body')}
               </p>
             </div>
           </article>
@@ -799,10 +799,10 @@ export function KodoBentoSection() {
             </div>
             <div className="space-y-1.5">
               <h3 className="text-base font-extrabold text-[#020101] dark:text-[#FFF0A8]">
-                {t('kodoBento.features.review.title')}
+                {t('codoBento.features.review.title')}
               </h3>
               <p className="text-xs leading-relaxed text-[#4A3B12] dark:text-[#E8DBAA] sm:text-sm">
-                {t('kodoBento.features.review.body')}
+                {t('codoBento.features.review.body')}
               </p>
             </div>
           </article>
@@ -813,10 +813,10 @@ export function KodoBentoSection() {
             </div>
             <div className="space-y-1.5">
               <h3 className="text-base font-extrabold text-[#020101] dark:text-[#DFF3F7]">
-                {t('kodoBento.features.summary.title')}
+                {t('codoBento.features.summary.title')}
               </h3>
               <p className="text-xs leading-relaxed text-[#273E41] dark:text-[#B8D7DE] sm:text-sm">
-                {t('kodoBento.features.summary.body')}
+                {t('codoBento.features.summary.body')}
               </p>
             </div>
           </article>

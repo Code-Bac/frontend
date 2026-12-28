@@ -3,7 +3,7 @@ import { I18nextProvider } from 'react-i18next';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import i18n from '../../i18n';
-import { KodoBentoSection } from './KodoBentoSection';
+import { CodoBentoSection } from './CodoBentoSection';
 import { ParentBentoSection } from './ParentBentoSection';
 
 function renderWithProviders(ui: React.ReactElement) {
@@ -14,7 +14,7 @@ function renderWithProviders(ui: React.ReactElement) {
   );
 }
 
-describe('KodoBentoSection', () => {
+describe('CodoBentoSection', () => {
   afterEach(async () => {
     vi.useRealTimers();
     if (i18n.language !== 'en') {
@@ -23,7 +23,7 @@ describe('KodoBentoSection', () => {
   });
 
   it('renders immediately visible without scroll-reveal opacity traps and isolates inline code tokens', () => {
-    const { container } = renderWithProviders(<KodoBentoSection />);
+    const { container } = renderWithProviders(<CodoBentoSection />);
 
     expect(container.querySelector('.reveal, .reveal-scale')).toBeNull();
     expect(
@@ -41,9 +41,9 @@ describe('KodoBentoSection', () => {
     expect(registerLink).toHaveAttribute('href', '/register');
   });
 
-  it('switches modes with a 500ms thinking transition and updates Kodo status', () => {
+  it('switches modes with a 500ms thinking transition and updates Codo status', () => {
     vi.useFakeTimers();
-    renderWithProviders(<KodoBentoSection />);
+    renderWithProviders(<CodoBentoSection />);
 
     const reviewBtn = screen.getByRole('button', { name: /Review My Code/i });
     fireEvent.click(reviewBtn);
@@ -95,13 +95,13 @@ describe('KodoBentoSection', () => {
 
   it('answers custom typed questions (including for loops with word boundaries) and updates header badge', () => {
     vi.useFakeTimers();
-    renderWithProviders(<KodoBentoSection />);
+    renderWithProviders(<CodoBentoSection />);
 
     const input = screen.getByLabelText(/Ask Codo a demo question/i);
     fireEvent.change(input, { target: { value: 'How do I filter rows in SQL?' } });
     fireEvent.submit(input.closest('form')!);
 
-    expect(screen.getByTestId('kodo-header-mode-badge')).toHaveTextContent('Quick Question');
+    expect(screen.getByTestId('codo-header-mode-badge')).toHaveTextContent('Quick Question');
     expect(screen.getByText(/How do I filter rows in SQL\?/)).toBeInTheDocument();
 
     act(() => {
@@ -126,13 +126,13 @@ describe('KodoBentoSection', () => {
     expect(screen.getByText(/Great question!/i)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /Reset demo conversation/i }));
-    expect(screen.getByTestId('kodo-header-mode-badge')).toHaveTextContent('Explain Concept');
+    expect(screen.getByTestId('codo-header-mode-badge')).toHaveTextContent('Explain Concept');
     expect(screen.getByText(/for i in range\(1, 6\):/)).toBeInTheDocument();
   });
 
   it('renders natural Arabic copy with isolated LTR code tokens', async () => {
     await i18n.changeLanguage('ar');
-    const { container } = renderWithProviders(<KodoBentoSection />);
+    const { container } = renderWithProviders(<CodoBentoSection />);
 
     expect(
       screen.getByRole('heading', { name: /اسأل كودو في أي وقت وأنت بتذاكر/ }),
@@ -146,16 +146,16 @@ describe('KodoBentoSection', () => {
 
   it('shows Codo intro speech bubble on first hover, cycles 5 reactions on re-hover/tap, and hides while thinking', async () => {
     vi.useFakeTimers();
-    const { container } = renderWithProviders(<KodoBentoSection />);
+    const { container } = renderWithProviders(<CodoBentoSection />);
 
     const mascotBtn = screen.getByRole('button', { name: /Interact with Codo/i });
     const getRig = () => container.querySelector('[data-codo="rig"]');
 
-    expect(screen.queryByTestId('kodo-speech-bubble')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('codo-speech-bubble')).not.toBeInTheDocument();
 
     // First hover -> introduces himself with greet reaction & greet face
     fireEvent.mouseEnter(mascotBtn);
-    expect(screen.getByTestId('kodo-speech-bubble')).toHaveTextContent(
+    expect(screen.getByTestId('codo-speech-bubble')).toHaveTextContent(
       /Hi! I'm Codo, your AI study assistant/i,
     );
     expect(getRig()).toHaveAttribute('data-reaction', 'greet');
@@ -169,11 +169,11 @@ describe('KodoBentoSection', () => {
     act(() => {
       vi.advanceTimersByTime(200);
     });
-    expect(screen.queryByTestId('kodo-speech-bubble')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('codo-speech-bubble')).not.toBeInTheDocument();
 
     // Second hover -> advances to celebrate reaction with isolated Python token
     fireEvent.mouseEnter(mascotBtn);
-    const bubble2 = screen.getByTestId('kodo-speech-bubble');
+    const bubble2 = screen.getByTestId('codo-speech-bubble');
     expect(bubble2).toHaveTextContent(/Ready to solve Python exercises together/i);
     expect(bubble2.querySelector('span[dir="ltr"]')).toHaveTextContent('Python');
     expect(getRig()).toHaveAttribute('data-reaction', 'celebrate');
@@ -188,7 +188,7 @@ describe('KodoBentoSection', () => {
 
     // Switching chat mode pauses the hover bubble during 500ms thinking and switches face to think
     fireEvent.click(screen.getByRole('button', { name: /Review My Code/i }));
-    expect(screen.queryByTestId('kodo-speech-bubble')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('codo-speech-bubble')).not.toBeInTheDocument();
     expect(container.querySelector('[data-codo-part="face"]')).toHaveAttribute(
       'data-expression',
       'think',
@@ -196,19 +196,19 @@ describe('KodoBentoSection', () => {
     act(() => {
       vi.advanceTimersByTime(500);
     });
-    expect(screen.getByTestId('kodo-speech-bubble')).toBeInTheDocument();
+    expect(screen.getByTestId('codo-speech-bubble')).toBeInTheDocument();
 
     // Switch to Arabic and verify intro text wraps cleanly
     vi.useRealTimers();
     await i18n.changeLanguage('ar');
     fireEvent.click(mascotBtn); // wraps from peek -> greet (index 0)
-    expect(screen.getByTestId('kodo-speech-bubble')).toHaveTextContent(
+    expect(screen.getByTestId('codo-speech-bubble')).toHaveTextContent(
       /أهلاً! أنا كودو، المساعد الذكي بتاعك/,
     );
   });
 
   it('does not double-advance on first touch tap and supports keyboard focus/blur', () => {
-    const { container } = renderWithProviders(<KodoBentoSection />);
+    const { container } = renderWithProviders(<CodoBentoSection />);
     const mascotBtn = screen.getByRole('button', { name: /Interact with Codo/i });
     const getRig = () => container.querySelector('[data-codo="rig"]');
 
@@ -217,7 +217,7 @@ describe('KodoBentoSection', () => {
     fireEvent.focus(mascotBtn);
     fireEvent.click(mascotBtn);
     expect(getRig()).toHaveAttribute('data-reaction', 'greet');
-    expect(screen.getByTestId('kodo-speech-bubble')).toHaveTextContent(
+    expect(screen.getByTestId('codo-speech-bubble')).toHaveTextContent(
       /Hi! I'm Codo, your AI study assistant/i,
     );
 
@@ -228,7 +228,7 @@ describe('KodoBentoSection', () => {
 
     // Blur dismisses speech bubble; next keyboard focus shows index 2 (curious)
     fireEvent.blur(mascotBtn);
-    expect(screen.queryByTestId('kodo-speech-bubble')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('codo-speech-bubble')).not.toBeInTheDocument();
     fireEvent.focus(mascotBtn);
     expect(getRig()).toHaveAttribute('data-reaction', 'curious');
   });
@@ -242,8 +242,8 @@ describe('KodoBentoSection', () => {
       });
 
     try {
-      const { container } = renderWithProviders(<KodoBentoSection />);
-      const tiltEl = screen.getByTestId('kodo-mascot-tilt');
+      const { container } = renderWithProviders(<CodoBentoSection />);
+      const tiltEl = screen.getByTestId('codo-mascot-tilt');
       const stageCard = tiltEl.closest('.lg\\:col-span-5') as HTMLDivElement;
       expect(stageCard).toBeTruthy();
 

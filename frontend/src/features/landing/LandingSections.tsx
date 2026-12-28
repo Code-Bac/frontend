@@ -13,7 +13,7 @@ import {
   SANDBOX_PRESETS,
   type SandboxPresetKey,
 } from './landingData';
-import { KodoBentoSection } from './KodoBentoSection';
+import { CodoBentoSection } from './CodoBentoSection';
 import { LandingFooter } from './LandingFooter';
 import { LearningRoadmap } from './LearningRoadmap';
 import { ParentBentoSection } from './ParentBentoSection';
@@ -396,8 +396,8 @@ export function LandingSections({
         </div>
       </section>
 
-      {/* 4B. KODO AI TUTOR INTERACTIVE BENTO */}
-      <KodoBentoSection />
+      {/* 4B. CODO AI TUTOR INTERACTIVE BENTO */}
+      <CodoBentoSection />
 
       {/* 4C. PARENT TRACKING PORTAL INTERACTIVE BENTO */}
       <ParentBentoSection />
