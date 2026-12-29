@@ -135,7 +135,7 @@ describe('CodoBentoSection', () => {
     const { container } = renderWithProviders(<CodoBentoSection />);
 
     expect(
-      screen.getByRole('heading', { name: /اسأل كودو في أي وقت وأنت بتذاكر/ }),
+      screen.getByRole('heading', { name: /محتاج مساعدة؟ اسأل كودو/ }),
     ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /شرح مفهوم/ })).toHaveAttribute(
       'aria-pressed',
