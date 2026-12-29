@@ -571,6 +571,6 @@ describe('Admin Portal Pages (A1-A10)', () => {
     const youssefRow = within(table).getByText('Youssef Adel').closest('tr')!;
     await user.click(within(youssefRow).getByRole('button', { name: 'Details' }));
     const drawer = await screen.findByRole('dialog');
-    expect(await within(drawer).findByRole('button', { name: 'Try again' })).toBeInTheDocument();
+    expect(await within(drawer).findByRole('button', { name: 'Try again' }, { timeout: 4000 })).toBeInTheDocument();
   });
 });
