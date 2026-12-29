@@ -158,7 +158,7 @@ describe('LearningRoadmap', () => {
       </I18nextProvider>,
     );
 
-    expect(screen.getByText('خطتك في منهج البرمجة')).toBeInTheDocument();
+    expect(screen.getByText('رحلة تعلّم البرمجة')).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'سنة أولى بكالوريا' })).toHaveAttribute(
       'aria-selected',
       'true',
