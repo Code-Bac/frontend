@@ -49,22 +49,22 @@ export function RegisterPage() {
   } = useResendVerification();
 
   const schema = z
-    .object({
-      fullName: z.string().trim().min(2, t('validation.fullNameRequired')),
-      email: z.string().trim().email(t('validation.emailInvalid')),
-      password: z.string().refine(isStrongPassword, t('validation.passwordWeak')),
-      confirmPassword: z.string().min(1, t('validation.passwordsMismatch')),
-      linkingCode: z.string().optional(),
-      acceptTerms: z.boolean().refine((val) => val === true, t('validation.termsRequired')),
-    })
-    .refine((data) => data.password === data.confirmPassword, {
-      path: ['confirmPassword'],
-      message: t('validation.passwordsMismatch'),
-    })
-    .refine((data) => role !== 'Parent' || Boolean(data.linkingCode?.trim()), {
-      path: ['linkingCode'],
-      message: t('validation.linkingCodeRequired'),
-    });
+  .object({
+    fullName: z.string().trim().min(2, 'validation.fullNameRequired'),
+    email: z.string().trim().email('validation.emailInvalid'),
+    password: z.string().refine(isStrongPassword, 'validation.passwordWeak'),
+    confirmPassword: z.string().min(1, 'validation.passwordsMismatch'),
+    linkingCode: z.string().optional(),
+    acceptTerms: z.boolean().refine((val) => val === true, 'validation.termsRequired'),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    path: ['confirmPassword'],
+    message: 'validation.passwordsMismatch',
+  })
+  .refine((data) => role !== 'Parent' || Boolean(data.linkingCode?.trim()), {
+    path: ['linkingCode'],
+    message: 'validation.linkingCodeRequired',
+  });  
 
   const {
     register,
@@ -140,14 +140,16 @@ export function RegisterPage() {
       setResendCooldown(60);
     } catch (err) {
       if (err instanceof ApiError) {
+
         if (err.code === 'EMAIL_ALREADY_REGISTERED') {
-          setError('email', { message: getApiErrorMessage(err) });
+          setError('email', { message: 'errors:EMAIL_ALREADY_REGISTERED' });
           return;
         }
         if (err.code === 'INVALID_LINK_CODE') {
-          setError('linkingCode', { message: getApiErrorMessage(err) });
+          setError('linkingCode', { message: 'errors:INVALID_LINK_CODE' });
           return;
         }
+
         if (err.errors) {
           Object.entries(err.errors).forEach(([field, msgs]) => {
             if (field in values && msgs[0]) {
@@ -156,7 +158,8 @@ export function RegisterPage() {
           });
         }
       }
-      setFormError(getApiErrorMessage(err));
+
+      setFormError(err instanceof ApiError ? err.code : 'UNKNOWN_ERROR');
     }
   };
 
@@ -217,8 +220,10 @@ export function RegisterPage() {
             role="alert"
             className="rounded-2xl border border-[var(--danger-border)] bg-[var(--danger-surface)] p-3.5 text-xs font-bold text-[var(--danger-ink)]"
           >
-            {formError}
-          </div>
+            {t(`errors:${formError}`, {
+            defaultValue: formError,
+          })}
+        </div>
         )}
 
         <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
@@ -258,7 +263,7 @@ export function RegisterPage() {
             required
             startIcon={<User className="h-4 w-4" />}
             placeholder={t('fullNamePlaceholder')}
-            error={errors.fullName?.message}
+            error={errors.fullName?.message ? t(errors.fullName.message) : undefined}
             {...register('fullName')}
           />
 
@@ -272,7 +277,7 @@ export function RegisterPage() {
             required
             startIcon={<Mail className="h-4 w-4" />}
             placeholder={t('emailPlaceholder')}
-            error={errors.email?.message}
+            error={errors.email?.message ? t(errors.email.message) : undefined}
             {...register('email')}
           />
 
@@ -284,7 +289,7 @@ export function RegisterPage() {
             required
             startIcon={<Lock className="h-4 w-4" />}
             placeholder={t('passwordPlaceholder')}
-            error={errors.password?.message}
+            error={errors.password?.message ? t(errors.password.message) : undefined}
             {...register('password')}
           />
 
@@ -298,7 +303,7 @@ export function RegisterPage() {
             required
             startIcon={<Lock className="h-4 w-4" />}
             placeholder={t('confirmPasswordPlaceholder')}
-            error={errors.confirmPassword?.message}
+            error={errors.confirmPassword?.message ? t(errors.confirmPassword.message) : undefined}
             {...register('confirmPassword')}
           />
 
@@ -314,14 +319,14 @@ export function RegisterPage() {
               required
               startIcon={<KeyRound className="h-4 w-4" />}
               placeholder={t('linkingCodePlaceholder')}
-              error={errors.linkingCode?.message}
+              error={errors.linkingCode?.message ? t(errors.linkingCode.message) : undefined}
               {...register('linkingCode')}
             />
           )}
 
           <Checkbox
             {...register('acceptTerms')}
-            error={errors.acceptTerms?.message}
+            error={errors.acceptTerms?.message ? t(errors.acceptTerms.message) : undefined}
             label={
               <span>
                 {t('acceptTermsPrefix')}
