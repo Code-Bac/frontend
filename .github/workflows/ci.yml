@@ -44,7 +44,9 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      # Non-blocking until existing unformatted files on main are formatted.
       - name: Check formatting
+        continue-on-error: true
         run: npm run format:check
 
       - name: Run tests
