@@ -1,3 +1,4 @@
+
 {
   "nav": {
     "dashboard": "Dashboard",
@@ -69,7 +70,7 @@
     "summaries": "Summ",
     "exercises": "Exer",
     "quizzes": "Quiz",
-    "mock-exams": "Mocks",
+    "mock-exams": "Mock Exams",
     "glossary": "Gloss"
   },
   "difficulties": {
@@ -123,7 +124,7 @@
   },
   "users": {
     "title": "Users & Reviewers",
-    "subtitle": "Search accounts, manage status, promote trusted reviewers, or provision reviewer access.",
+    "subtitle": "Search accounts, manage their status, promote users to reviewers, or provision reviewer access.",
     "createReviewer": "Create Reviewer",
     "searchPlaceholder": "Search by name or email...",
     "roleFilter": "Filter by role",
@@ -173,7 +174,7 @@
       "subtitle": "Reviewer accounts are provisioned by Admins and can approve or request changes on revisions.",
       "fullName": "Full name",
       "email": "Email address",
-      "password": "Temporary strong password",
+      "password": "Temporary Password",
       "submit": "Create Reviewer",
       "validationName": "Enter the reviewer's full name.",
       "validationEmail": "Enter a valid email address.",
@@ -211,7 +212,7 @@
   },
   "content": {
     "title": "Content Manager",
-    "subtitle": "All educational creates and edits are saved as pending revisions until a Reviewer approves them.",
+    "subtitle": "All new educational content and edits are saved as pending revisions until a Reviewer approves them.",
     "newButton": "New {{type}}",
     "itemsCount": "{{count}} items",
     "reviewerNotePrefix": "Reviewer note:",
@@ -257,7 +258,7 @@
       "bold": "Bold",
       "italic": "Italic",
       "inlineCode": "Code",
-      "codeBlock": "Python Block",
+      "codeBlock": "Python Code Block",
       "list": "Bullet List"
     },
     "fields": {
@@ -273,7 +274,7 @@
       "estimatedDuration": "Estimated Duration (minutes)",
       "textbookReference": "Textbook Reference",
       "contentMarkdown": "Content (Markdown — raw HTML disabled)",
-      "youtubeUrl": "Video YouTube URL (saved as Video Resource)",
+      "youtubeUrl": "YouTube Video URL (saved as a Video Resource)",
       "youtubeHint": "Stored as a lesson Resource of type video when saved.",
       "glossaryTerms": "Linked Glossary Terms",
       "glossarySearch": "Filter glossary terms...",
@@ -340,7 +341,7 @@
     "reviewerFeedbackTitle": "Reviewer Feedback",
     "noFeedbackYet": "No reviewer comments yet. This revision is currently {{status}}.",
     "reviewedAt": "Reviewed {{date}}",
-    "submittedAt": "Created {{date}}",
+    "submittedAt": "Submitted {{date}}",
     "readOnlyNotice": "Only revisions that are Pending Review or have Changes Requested can be modified here.",
     "jsonSnapshotToggle": "Inspect Raw JSON Snapshot",
     "updateAndResubmit": "Update & Resubmit for Review",
@@ -375,7 +376,7 @@
   },
   "aiQuestions": {
     "title": "AI Draft Questions",
-    "subtitle": "Generate curriculum-bounded draft questions per lesson, edit them inline, and submit approved drafts as question revisions.",
+    "subtitle": "Generate draft questions aligned with the curriculum for each lesson, edit them inline, and submit them as question revisions.",
     "generatorTitle": "Generate New Drafts",
     "lessonLabel": "Target Lesson",
     "countLabel": "Question Count",
@@ -549,9 +550,10 @@
   },
   "profile": {
     "title": "Admin Profile",
-    "subtitle": "Manage your administrator identity, password, display preferences, and account access.",
+    "subtitle": "Manage your administrator identity, password, language and display preferences, and account access.",
     "roleBadge": "Role: Admin",
     "deleteConfirmTitle": "Delete your Admin account?",
     "deleteConfirmDesc": "This action anonymizes your account and signs you out immediately."
   }
 }
+
