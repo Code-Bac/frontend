@@ -71,7 +71,7 @@
     "points_few": "+{{count}} نقط",
     "points_many": "+{{count}} نقطة",
     "points_other": "+{{count}} نقطة",
-    "lessons_zero": "0 درس",
+    "lessons_zero": "مفيش دروس",
     "lessons_one": "درس واحد",
     "lessons_two": "درسين",
     "lessons_few": "{{count}} دروس",
@@ -81,7 +81,7 @@
   "dev": {
     "switcherTitle": "أدوات التطوير",
     "role": "نوع الحساب",
-    "guest": "زائر",
+    "guest": "ضيف",
     "student": "طالب (أولى ثانوي)",
     "studentSec2": "طالب (تانية ثانوي)",
     "studentFirstLogin": "طالب (أول مرة يسجّل دخول)",
@@ -128,7 +128,7 @@
     "emailLabel": "الإيميل",
     "genderLabel": "النوع (اختياري)",
     "genderOptions": {
-      "unset": "مش حابب تحدد",
+      "unset": "مش حابب أحدد",
       "Male": "ذكر",
       "Female": "أنثى"
     },
@@ -146,7 +146,7 @@
     "passwordChanged": "كلمة السر اتغيّرت بنجاح.",
     "validationCurrentPw": "اكتب كلمة السر الحالية.",
     "validationConfirmPw": "أكّد كلمة السر الجديدة.",
-    "dangerSection": "إعدادات الحساب المهمة",
+    "dangerSection": "منطقة الخطر",
     "dangerDesc": "تعطيل حسابك وإخفاء بياناته بشكل نهائي.",
     "deleteAccount": "احذف حسابي"
   },

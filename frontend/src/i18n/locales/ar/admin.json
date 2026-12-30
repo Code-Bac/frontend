@@ -8,7 +8,7 @@
     "aiQuestions": "أسئلة الذكاء الاصطناعي",
     "community": "المجتمع",
     "auditLog": "سجل العمليات",
-    "aiSources": "مصادر المعرفة",
+    "aiSources": "مصادر معرفة الذكاء الاصطناعي",
     "profile": "حسابي",
     "logout": "تسجيل الخروج"
   },
@@ -24,7 +24,7 @@
     "search": "دور هنا",
     "actions": "الإجراءات",
     "updatedAt": "آخر تحديث",
-    "createdAt": "تاريخ الإضافة",
+    "createdAt": "تاريخ الإنشاء",
     "status": "الحالة",
     "cancel": "إلغاء",
     "save": "حفظ",
@@ -57,8 +57,8 @@
     "resources": "المصادر التعليمية",
     "summaries": "الملخصات",
     "exercises": "التمارين",
-    "quizzes": "الاختبارات القصيرة",
-    "mock-exams": "الامتحانات التجريبية",
+    "quizzes": "اختبارات قصيرة",
+    "mock-exams": "امتحانات تجريبية",
     "glossary": "المصطلحات"
   },
   "contentShort": {
@@ -69,7 +69,7 @@
     "resources": "مصادر",
     "summaries": "ملخصات",
     "exercises": "تمارين",
-    "quizzes": "اختبارات",
+    "quizzes": "اختبارات قصيرة",
     "mock-exams": "امتحانات تجريبية",
     "glossary": "مصطلحات"
   },
@@ -83,7 +83,7 @@
     "TrueFalse": "صح ولا غلط"
   },
   "dashboard": {
-    "subtitle": "تابع الطلاب، وراجع المحتوى، واطّلع على نشاط المجتمع ومصادر الذكاء الاصطناعي، كله من مكان واحد.",
+    "subtitle": "تابع الطلاب، وراجع المحتوى، واطّلع على نشاط المجتمع ومصادر الذكاء الاصطناعي، من مكان واحد.",
     "kpis": {
       "students": "الطلاب",
       "parents": "أولياء الأمور",
@@ -249,8 +249,8 @@
     "saveAndSubmit": "احفظ وابعت للمراجعة",
     "validationSummary": "لسه فيه {{count}} خانة محتاجة تعديل قبل الإرسال.",
     "unsavedChanges": "فيه تعديلات لسه متحفظتش",
-    "livePreview": "شوف شكل المحتوى",
-    "markdownSource": "تنسيق المحتوى",
+    "livePreview": "معاينة مباشرة للمحتوى بتنسيق Markdown",
+    "markdownSource": "محتوى Markdown",
     "splitView": "عرض الناحيتين",
     "previewPlaceholder": "_لسه مفيش محتوى عشان نعرضه._",
     "toolbar": {
@@ -258,7 +258,7 @@
       "bold": "خط عريض",
       "italic": "خط مائل",
       "inlineCode": "كود داخل الكلام",
-      "codeBlock": "كتلة كود",
+      "codeBlock": "كتلة كود Python",
       "list": "قائمة"
     },
     "fields": {
@@ -273,8 +273,8 @@
       "orderNumber": "الترتيب",
       "estimatedDuration": "المدة المتوقعة (بالدقايق)",
       "textbookReference": "رقم الصفحة أو المرجع في الكتاب",
-      "contentMarkdown": "محتوى الدرس (اكتب النص بالتنسيق المطلوب)",
-      "youtubeUrl": "رابط فيديو من منصة الفيديوهات",
+      "contentMarkdown": "محتوى الدرس (اكتب المحتوى بتنسيق Markdown بدون HTML خام)",
+      "youtubeUrl": "رابط فيديو على YouTube",
       "youtubeHint": "الرابط هيتحفظ كمصدر تعليمي مرتبط بالدرس.",
       "glossaryTerms": "المصطلحات المرتبطة بالدرس",
       "glossarySearch": "دور على مصطلح...",
@@ -297,11 +297,11 @@
         "Lesson": "ملخص درس",
         "Unit": "ملخص وحدة"
       },
-      "summaryContent": "محتوى الملخص (اكتب النص بالتنسيق المطلوب)",
-      "exerciseDescription": "وصف المسألة (اكتب النص بالتنسيق المطلوب)",
-      "starterCode": "كود البداية",
+      "summaryContent": "محتوى الملخص بتنسيق Markdown",
+      "exerciseDescription": "وصف المسألة بتنسيق Markdown",
+      "starterCode": "كود البداية بلغة Python",
       "solutionCode": "كود الحل النموذجي (بيظهر بعد 5 محاولات)",
-      "noLanguageNotice": "لغة البرمجة المستخدمة محددة حاليًا، وتغييرها مش متاح دلوقتي.",
+      "noLanguageNotice": "لغة Python المستخدمة محددة حاليًا، وتغييرها مش متاح دلوقتي.",
       "testCases": "حالات الاختبار",
       "addTestCase": "ضيف حالة اختبار",
       "input": "المدخلات",
@@ -328,12 +328,12 @@
       "optionsMin": "ضيف اختيارين على الأقل.",
       "oneCorrectOption": "اختار إجابة صح واحدة بس.",
       "atLeastOneTestCase": "ضيف حالة اختبار واحدة على الأقل وحدد المخرجات المتوقعة.",
-      "invalidYoutubeUrl": "اكتب رابط صحيح يبدأ بـ https://.",
+      "invalidYoutubeUrl": "اكتب رابط صحيح لفيديو على YouTube.",
       "invalidUrl": "اكتب رابط صحيح يبدأ بـ http:// أو https://.",
       "atLeastOneQuestion": "اختار سؤال واحد على الأقل.",
-      "positiveNumber": "اكتب رقم أكبر من صفر."
+      "positiveNumber": "لازم الرقم يكون 1 على الأقل."
     },
-    "submittedToast": "طلب المراجعة رقم {{num}} اتحفظ واتبعَت بنجاح."
+    "submittedToast": "طلب المراجعة رقم {{num}} اتحفظ واتبعت بنجاح."
   },
   "revisions": {
     "title": "ملاحظات المراجعة",
@@ -343,7 +343,7 @@
     "reviewedAt": "اتراجع يوم {{date}}",
     "submittedAt": "اتبعت يوم {{date}}",
     "readOnlyNotice": "تقدر تعدّل الطلبات اللي لسه مستنية المراجعة أو اللي المراجع طلب فيها تعديلات بس.",
-    "jsonSnapshotToggle": "عرض البيانات الأصلية",
+    "jsonSnapshotToggle": "عرض بيانات JSON الأصلية",
     "updateAndResubmit": "احفظ التعديلات وابعتها للمراجعة تاني",
     "resubmittedToast": "التعديلات اتحفظت والطلب اتبعت للمراجعة من جديد."
   },
@@ -382,7 +382,7 @@
     "countLabel": "عدد الأسئلة",
     "difficultyLabel": "مستوى الصعوبة",
     "focusLabel": "عايز تركز على نقطة معينة؟ (اختياري)",
-    "focusPlaceholder": "مثلاً: حدود التكرار في دالة تحديد النطاق",
+    "focusPlaceholder": "مثلاً: حدود التكرار في range()",
     "generateButton": "جهّز الأسئلة",
     "generatedToast": "اتجهّزت {{count}} مسودة سؤال من المنهج.",
     "curriculumBoundedBadge": "مرتبط بالمنهج",
@@ -422,7 +422,7 @@
     },
     "moderatorReply": {
       "toggleButton": "رد بصفتك مشرف",
-      "placeholder": "اكتب رد أو توضيح للطالب هنا...",
+      "placeholder": "اكتب رد أو توضيح للطالب هنا بتنسيق Markdown...",
       "submitButton": "انشر رد المشرف",
       "sentToast": "رد المشرف اتنشر بنجاح.",
       "moderatorBadge": "رد المشرف"
@@ -479,8 +479,8 @@
     },
     "dateFrom": "من تاريخ",
     "dateTo": "لحد تاريخ",
-    "exportCsv": "تصدير جدول البيانات",
-    "exportJson": "تصدير البيانات",
+    "exportCsv": "تصدير CSV",
+    "exportJson": "تصدير JSON",
     "exportedToast": "{{count}} سجل اتصدّر بنجاح.",
     "exportEmptyToast": "مفيش سجلات مطابقة عشان تصدّرها.",
     "entities": {
@@ -515,7 +515,7 @@
       "indexed": "المصادر جاهزة للبحث",
       "totalChunks": "إجمالي أجزاء المحتوى",
       "pending": "جاري التجهيز أو في الانتظار",
-      "failed": "المصادر حصلت مشكلة في تجهيزها"
+      "failed": "فيه مشكلة في تجهيز المصادر"
     },
     "reindexAction": "جهّز المصدر للبحث تاني",
     "reindexedToast": "المصدر \"{{title}}\" بقى جاهز للبحث من جديد.",
@@ -529,7 +529,7 @@
       "ApprovedNotes": "مذكرات معتمدة"
     },
     "refLabel": "اسم الملف أو الرابط",
-    "refPlaceholder": "اكتب اسم الملف أو حط الرابط هنا",
+    "refPlaceholder": "MOE-BAC-CS-GUIDE.pdf أو https://...",
     "addButton": "ضيف المصدر وابدأ التجهيز",
     "addedToast": "المصدر اتضاف لقائمة التجهيز.",
     "deletedToast": "مصدر المعرفة اتمسح.",
