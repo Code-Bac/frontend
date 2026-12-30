@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '../../lib/utils/cn';
@@ -126,7 +126,21 @@ function RoadmapCard({
   );
 }
 
-export function LearningRoadmap({
+const CHEVRON_THRESHOLDS = [...CHEVRON_POSITIONS.map((c) => c.at), 0.96] as const;
+
+function computeDiscreteStage(progress: number, stepThresholds: readonly number[]): number {
+  let stepMask = 0;
+  for (let i = 0; i < stepThresholds.length; i += 1) {
+    if (progress >= stepThresholds[i]!) stepMask |= 1 << i;
+  }
+  let chevronMask = 0;
+  for (let i = 0; i < CHEVRON_THRESHOLDS.length; i += 1) {
+    if (progress >= CHEVRON_THRESHOLDS[i]!) chevronMask |= 1 << i;
+  }
+  return (stepMask << 8) | chevronMask;
+}
+
+export const LearningRoadmap = memo(function LearningRoadmap({
   onOpenModal,
 }: {
   onOpenModal: (title: string, badge: string, desc: string, snippet?: string) => void;
@@ -134,23 +148,36 @@ export function LearningRoadmap({
   const { t, i18n } = useTranslation('landing');
   const lang = i18n.language;
   const trackRef = useRef<HTMLDivElement>(null);
+  const desktopBarRef = useRef<HTMLDivElement>(null);
+  const mobileBarRef = useRef<HTMLDivElement>(null);
   const mobileCardRefs = useRef<Array<HTMLDivElement | null>>([]);
   const [selectedYear, setSelectedYear] = useState<RoadmapYearKey>('year1');
   const [hasSwitchedYear, setHasSwitchedYear] = useState(false);
   const steps = LANDING_ROADMAP_BY_YEAR[selectedYear];
-  const [progress, setProgress] = useState(() =>
-    typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-      ? 1
-      : 0,
+  const initialReducedMotion =
+    typeof window !== 'undefined' &&
+    Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+  const [stageMask, setStageMask] = useState(() =>
+    computeDiscreteStage(
+      initialReducedMotion ? 1 : 0,
+      steps.map((s) => s.threshold),
+    ),
   );
+  const stepThresholdsRef = useRef(steps.map((s) => s.threshold));
+  useEffect(() => {
+    stepThresholdsRef.current = steps.map((s) => s.threshold);
+  }, [steps]);
 
   useEffect(() => {
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     if (reducedMotion) {
+      if (desktopBarRef.current) desktopBarRef.current.style.transform = 'scaleX(1)';
+      if (mobileBarRef.current) mobileBarRef.current.style.transform = 'scaleY(1)';
       return undefined;
     }
 
     let rafId: number | null = null;
+    let isNearViewport = true;
 
     const computeProgress = () => {
       rafId = null;
@@ -160,19 +187,47 @@ export function LearningRoadmap({
       const scrollable = Math.max(1, track.offsetHeight - window.innerHeight);
       const raw =
         (-rect.top + window.innerHeight * 0.12) / (scrollable + window.innerHeight * 0.05);
-      setProgress(Math.max(0, Math.min(1, raw)));
+      const clamped = Math.max(0, Math.min(1, raw));
+
+      if (desktopBarRef.current) {
+        desktopBarRef.current.style.transform = `scaleX(${clamped.toFixed(4)})`;
+      }
+      if (mobileBarRef.current) {
+        mobileBarRef.current.style.transform = `scaleY(${Math.max(0.25, clamped).toFixed(4)})`;
+      }
+
+      const nextMask = computeDiscreteStage(clamped, stepThresholdsRef.current);
+      setStageMask((prev) => (prev === nextMask ? prev : nextMask));
     };
 
     const scheduleUpdate = () => {
-      if (rafId !== null) return;
+      if (!isNearViewport || rafId !== null) return;
       rafId = window.requestAnimationFrame(computeProgress);
     };
+
+    const track = trackRef.current;
+    let observer: IntersectionObserver | null = null;
+    if (track && typeof window.IntersectionObserver !== 'undefined') {
+      observer = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[0];
+          if (!entry) return;
+          isNearViewport = entry.isIntersecting;
+          if (isNearViewport) {
+            scheduleUpdate();
+          }
+        },
+        { rootMargin: '300px 0px' },
+      );
+      observer.observe(track);
+    }
 
     computeProgress();
     window.addEventListener('scroll', scheduleUpdate, { passive: true });
     window.addEventListener('resize', scheduleUpdate, { passive: true });
 
     return () => {
+      observer?.disconnect();
       window.removeEventListener('scroll', scheduleUpdate);
       window.removeEventListener('resize', scheduleUpdate);
       if (rafId !== null) {
@@ -200,10 +255,12 @@ export function LearningRoadmap({
     window.scrollTo({ top: trackTop + scrollable * targetProgress, behavior });
   };
 
+  const stepMask = stageMask >> 8;
+  const chevronMask = stageMask & 0xff;
   let revealedCount = 0;
   let latestIdx = -1;
-  steps.forEach((step, idx) => {
-    if (progress >= step.threshold) {
+  steps.forEach((_, idx) => {
+    if ((stepMask & (1 << idx)) !== 0) {
       revealedCount += 1;
       latestIdx = idx;
     }
@@ -297,7 +354,7 @@ export function LearningRoadmap({
             <div className="grid min-h-[218px] grid-cols-10 items-end">
               {[0, 2].map((stepIdx) => {
                 const step = steps[stepIdx]!;
-                const lit = progress >= step.threshold;
+                const lit = (stepMask & (1 << stepIdx)) !== 0;
                 return (
                   <div
                     key={step.num}
@@ -335,12 +392,13 @@ export function LearningRoadmap({
               })}
             </div>
 
-            {/* Center Arrowed Line (Draws 0% -> 100% on Scroll) */}
+            {/* Center Arrowed Line (Draws 0% -> 100% on Scroll via GPU scaleX) */}
             <div className="relative my-0.5 flex h-10 items-center">
               <div className="relative h-1.5 w-full overflow-hidden rounded-full bg-[var(--border)]">
                 <div
-                  className="absolute inset-y-0 start-0 rounded-full bg-[var(--primary)]"
-                  style={{ width: `${(progress * 100).toFixed(2)}%` }}
+                  ref={desktopBarRef}
+                  className="absolute inset-0 origin-left rtl:origin-right rounded-full bg-[var(--primary)]"
+                  style={{ transform: initialReducedMotion ? 'scaleX(1)' : 'scaleX(0)' }}
                 />
               </div>
 
@@ -348,16 +406,16 @@ export function LearningRoadmap({
                 <ChevronRight
                   className={cn(
                     'roadmap-chevron absolute top-1/2 end-0 h-6 w-6 translate-x-2 -translate-y-1/2 text-[var(--border)] rtl:-translate-x-2 rtl:rotate-180',
-                    progress >= 0.96 && 'is-lit',
+                    (chevronMask & (1 << CHEVRON_POSITIONS.length)) !== 0 && 'is-lit',
                   )}
                 />
-                {CHEVRON_POSITIONS.map((item) => (
+                {CHEVRON_POSITIONS.map((item, chevronIdx) => (
                   <ChevronRight
                     key={item.left}
                     style={{ insetInlineStart: item.left }}
                     className={cn(
                       'roadmap-chevron absolute top-1/2 h-5 w-5 -translate-x-1/2 -translate-y-1/2 text-[var(--text-secondary)] rtl:translate-x-1/2 rtl:rotate-180',
-                      progress >= item.at && 'is-lit',
+                      (chevronMask & (1 << chevronIdx)) !== 0 && 'is-lit',
                     )}
                   />
                 ))}
@@ -365,7 +423,7 @@ export function LearningRoadmap({
 
               {/* 4 Numbered Milestone Nodes */}
               {steps.map((step, idx) => {
-                const lit = progress >= step.threshold;
+                const lit = (stepMask & (1 << idx)) !== 0;
                 return (
                   <button
                     key={step.num}
@@ -390,7 +448,7 @@ export function LearningRoadmap({
             <div className="grid min-h-[218px] grid-cols-10 items-start">
               {[1, 3].map((stepIdx) => {
                 const step = steps[stepIdx]!;
-                const lit = progress >= step.threshold;
+                const lit = (stepMask & (1 << stepIdx)) !== 0;
                 return (
                   <div
                     key={step.num}
@@ -433,8 +491,9 @@ export function LearningRoadmap({
           <div className="relative space-y-5 ps-8 lg:hidden">
             <div className="absolute top-2 bottom-2 start-3.5 w-1 overflow-hidden rounded-full bg-[var(--border)]">
               <div
-                className="w-full rounded-full bg-[var(--primary)] transition-all duration-150"
-                style={{ height: `${Math.max(25, progress * 100).toFixed(1)}%` }}
+                ref={mobileBarRef}
+                className="h-full w-full origin-top rounded-full bg-[var(--primary)]"
+                style={{ transform: initialReducedMotion ? 'scaleY(1)' : 'scaleY(0.25)' }}
               />
             </div>
 
@@ -463,4 +522,4 @@ export function LearningRoadmap({
       </div>
     </section>
   );
-}
+});

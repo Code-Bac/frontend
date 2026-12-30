@@ -57,7 +57,7 @@ describe('Phase 5 — Landing & Auth Polish', () => {
     });
 
     // Submit #join-cta email form
-    const emailInput = screen.getByPlaceholderText(/Enter your student email/i);
+    const emailInput = await screen.findByPlaceholderText(/Enter your student email/i);
     await user.type(emailInput, 'ali@codebac.eg');
     await user.click(screen.getByRole('button', { name: /Join <CodeBac\/> Free/i }));
 

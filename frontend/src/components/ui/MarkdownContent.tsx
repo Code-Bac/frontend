@@ -1,5 +1,13 @@
-import { cloneElement, Fragment, isValidElement, type ReactElement, type ReactNode } from 'react';
-import Markdown from 'react-markdown';
+import {
+  cloneElement,
+  Fragment,
+  isValidElement,
+  memo,
+  useMemo,
+  type ReactElement,
+  type ReactNode,
+} from 'react';
+import Markdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { cn } from '../../lib/utils/cn';
 import { GlossaryTermPopover } from './Tooltip';
@@ -12,18 +20,45 @@ export interface GlossaryMatchTerm {
   definitionAr: string;
 }
 
+interface CompiledGlossaryMatcher {
+  regex: RegExp;
+  lookup: Map<string, GlossaryMatchTerm>;
+}
+
+const REMARK_PLUGINS = [remarkGfm];
+
 function escapeRegExp(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-function injectGlossaryTerms(text: string, terms: GlossaryMatchTerm[]): ReactNode {
-  if (!terms.length || !text) return text;
-  const candidates = terms
-    .flatMap((t) => [t.termEn.trim(), t.termAr.trim()])
-    .filter((s) => s.length > 1)
-    .sort((a, b) => b.length - a.length);
+function compileGlossaryMatcher(terms: GlossaryMatchTerm[]): CompiledGlossaryMatcher | null {
+  if (!terms.length) return null;
 
-  if (candidates.length === 0) return text;
+  const lookup = new Map<string, GlossaryMatchTerm>();
+  const candidates: string[] = [];
+
+  for (const term of terms) {
+    const en = term.termEn.trim();
+    const ar = term.termAr.trim();
+    if (en.length > 1) {
+      const key = en.toLowerCase();
+      if (!lookup.has(key)) {
+        lookup.set(key, term);
+        candidates.push(en);
+      }
+    }
+    if (ar.length > 1) {
+      const key = ar.toLowerCase();
+      if (!lookup.has(key)) {
+        lookup.set(key, term);
+        candidates.push(ar);
+      }
+    }
+  }
+
+  if (candidates.length === 0) return null;
+
+  candidates.sort((a, b) => b.length - a.length);
 
   const pattern = candidates
     .map((term) => {
@@ -33,15 +68,19 @@ function injectGlossaryTerms(text: string, terms: GlossaryMatchTerm[]): ReactNod
     })
     .join('|');
 
-  const regex = new RegExp(`(${pattern})`, 'gi');
-  const parts = text.split(regex);
+  return {
+    regex: new RegExp(`(${pattern})`, 'gi'),
+    lookup,
+  };
+}
+
+function injectGlossaryTerms(text: string, matcher: CompiledGlossaryMatcher | null): ReactNode {
+  if (!matcher || !text) return text;
+  const parts = text.split(matcher.regex);
+  if (parts.length <= 1) return text;
 
   return parts.map((part, idx) => {
-    const matched = terms.find(
-      (t) =>
-        t.termEn.toLowerCase() === part.toLowerCase() ||
-        t.termAr.toLowerCase() === part.toLowerCase(),
-    );
+    const matched = matcher.lookup.get(part.toLowerCase());
     if (!matched) {
       return <Fragment key={idx}>{part}</Fragment>;
     }
@@ -114,20 +153,20 @@ function shouldSkipGlossaryInjection(type: ReactElement['type']): boolean {
   );
 }
 
-function processChildren(children: ReactNode, terms: GlossaryMatchTerm[]): ReactNode {
-  if (!terms.length) return children;
+function processChildren(children: ReactNode, matcher: CompiledGlossaryMatcher | null): ReactNode {
+  if (!matcher) return children;
   if (typeof children === 'string') {
-    return injectGlossaryTerms(children, terms);
+    return injectGlossaryTerms(children, matcher);
   }
   if (Array.isArray(children)) {
     return children.map((child, idx) => {
       if (typeof child === 'string') {
-        return <Fragment key={idx}>{injectGlossaryTerms(child, terms)}</Fragment>;
+        return <Fragment key={idx}>{injectGlossaryTerms(child, matcher)}</Fragment>;
       }
       if (isValidElement(child)) {
         const el = child as ReactElement<{ children?: ReactNode }>;
         if (el.props.children !== undefined && !shouldSkipGlossaryInjection(el.type)) {
-          return cloneElement(el, { key: idx }, processChildren(el.props.children, terms));
+          return cloneElement(el, { key: idx }, processChildren(el.props.children, matcher));
         }
       }
       return child;
@@ -136,7 +175,7 @@ function processChildren(children: ReactNode, terms: GlossaryMatchTerm[]): React
   if (isValidElement(children)) {
     const el = children as ReactElement<{ children?: ReactNode }>;
     if (el.props.children !== undefined && !shouldSkipGlossaryInjection(el.type)) {
-      return cloneElement(el, undefined, processChildren(el.props.children, terms));
+      return cloneElement(el, undefined, processChildren(el.props.children, matcher));
     }
   }
   return children;
@@ -148,7 +187,59 @@ export interface MarkdownContentProps {
   className?: string;
 }
 
-export function MarkdownContent({ content, glossaryTerms = [], className }: MarkdownContentProps) {
+const EMPTY_TERMS: GlossaryMatchTerm[] = [];
+
+export const MarkdownContent = memo(function MarkdownContent({
+  content,
+  glossaryTerms = EMPTY_TERMS,
+  className,
+}: MarkdownContentProps) {
+  const matcher = useMemo(() => compileGlossaryMatcher(glossaryTerms), [glossaryTerms]);
+
+  const components = useMemo<Components>(
+    () => ({
+      h1: ({ children }) => (
+        <h2 className="text-2xl font-extrabold text-[var(--text)] pt-2">{children}</h2>
+      ),
+      h2: ({ children }) => (
+        <h3 className="text-xl font-extrabold text-[var(--text)] pt-2">{children}</h3>
+      ),
+      h3: ({ children }) => (
+        <h4 className="text-base sm:text-lg font-extrabold text-[var(--text)] pt-1">{children}</h4>
+      ),
+      p: ({ children }) => <p>{processChildren(children, matcher)}</p>,
+      ul: ({ children }) => <ul className="list-disc ps-6 space-y-1.5">{children}</ul>,
+      ol: ({ children }) => <ol className="list-decimal ps-6 space-y-1.5">{children}</ol>,
+      li: ({ children }) => <li>{processChildren(children, matcher)}</li>,
+      blockquote: ({ children }) => (
+        <blockquote className="border-s-4 border-[var(--brand-teal)] bg-[var(--surface-subtle)] rounded-e-2xl px-4 py-3 text-[var(--text)]">
+          {processChildren(children, matcher)}
+        </blockquote>
+      ),
+      pre: MarkdownPre,
+      code: MarkdownCode,
+      a: MarkdownAnchor,
+      table: ({ children }) => (
+        <div className="overflow-x-auto rounded-2xl border border-[var(--border-subtle)]">
+          <table className="w-full border-collapse text-start text-xs sm:text-sm">
+            {children}
+          </table>
+        </div>
+      ),
+      th: ({ children }) => (
+        <th className="bg-[var(--surface-subtle)] px-3 py-2 font-bold text-[var(--text)] border-b border-[var(--border-subtle)]">
+          {processChildren(children, matcher)}
+        </th>
+      ),
+      td: ({ children }) => (
+        <td className="px-3 py-2 border-b border-[var(--border-subtle)]">
+          {processChildren(children, matcher)}
+        </td>
+      ),
+    }),
+    [matcher],
+  );
+
   return (
     <div
       className={cn(
@@ -156,54 +247,9 @@ export function MarkdownContent({ content, glossaryTerms = [], className }: Mark
         className,
       )}
     >
-      <Markdown
-        remarkPlugins={[remarkGfm]}
-        skipHtml
-        components={{
-          h1: ({ children }) => (
-            <h2 className="text-2xl font-extrabold text-[var(--text)] pt-2">{children}</h2>
-          ),
-          h2: ({ children }) => (
-            <h3 className="text-xl font-extrabold text-[var(--text)] pt-2">{children}</h3>
-          ),
-          h3: ({ children }) => (
-            <h4 className="text-base sm:text-lg font-extrabold text-[var(--text)] pt-1">
-              {children}
-            </h4>
-          ),
-          p: ({ children }) => <p>{processChildren(children, glossaryTerms)}</p>,
-          ul: ({ children }) => <ul className="list-disc ps-6 space-y-1.5">{children}</ul>,
-          ol: ({ children }) => <ol className="list-decimal ps-6 space-y-1.5">{children}</ol>,
-          li: ({ children }) => <li>{processChildren(children, glossaryTerms)}</li>,
-          blockquote: ({ children }) => (
-            <blockquote className="border-s-4 border-[var(--brand-teal)] bg-[var(--surface-subtle)] rounded-e-2xl px-4 py-3 text-[var(--text)]">
-              {processChildren(children, glossaryTerms)}
-            </blockquote>
-          ),
-          pre: MarkdownPre,
-          code: MarkdownCode,
-          a: MarkdownAnchor,
-          table: ({ children }) => (
-            <div className="overflow-x-auto rounded-2xl border border-[var(--border-subtle)]">
-              <table className="w-full border-collapse text-start text-xs sm:text-sm">
-                {children}
-              </table>
-            </div>
-          ),
-          th: ({ children }) => (
-            <th className="bg-[var(--surface-subtle)] px-3 py-2 font-bold text-[var(--text)] border-b border-[var(--border-subtle)]">
-              {processChildren(children, glossaryTerms)}
-            </th>
-          ),
-          td: ({ children }) => (
-            <td className="px-3 py-2 border-b border-[var(--border-subtle)]">
-              {processChildren(children, glossaryTerms)}
-            </td>
-          ),
-        }}
-      >
+      <Markdown remarkPlugins={REMARK_PLUGINS} skipHtml components={components}>
         {content}
       </Markdown>
     </div>
   );
-}
+});

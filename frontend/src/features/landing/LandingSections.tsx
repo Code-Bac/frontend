@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
+import { memo, useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import { Play, RotateCcw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import { ClayAvatar } from '../../components/ui';
+import { useOffscreenPause } from '../../hooks/useOffscreenPause';
 import { cn } from '../../lib/utils/cn';
 import {
   LANDING_FAQS,
@@ -38,6 +39,8 @@ function triggerConfettiFromTokens(originEl: HTMLElement | null) {
   const cx = rect.left + rect.width / 2;
   const cy = rect.top + rect.height / 2;
 
+  const fragment = document.createDocumentFragment();
+  const dots: HTMLSpanElement[] = [];
   for (let i = 0; i < 18; i += 1) {
     const dot = document.createElement('span');
     dot.className = 'confetti-dot';
@@ -48,12 +51,16 @@ function triggerConfettiFromTokens(originEl: HTMLElement | null) {
     dot.style.background = colors[i % colors.length] ?? 'currentColor';
     dot.style.setProperty('--dx', `${(Math.cos(angle) * dist).toFixed(1)}px`);
     dot.style.setProperty('--dy', `${(Math.sin(angle) * dist - 20).toFixed(1)}px`);
-    document.body.appendChild(dot);
-    window.setTimeout(() => dot.remove(), 900);
+    fragment.appendChild(dot);
+    dots.push(dot);
   }
+  document.body.appendChild(fragment);
+  window.setTimeout(() => {
+    dots.forEach((dot) => dot.remove());
+  }, 900);
 }
 
-export function LandingSections({
+export const LandingSections = memo(function LandingSections({
   onOpenModal,
 }: {
   onOpenModal: (title: string, badge: string, desc: string, snippet?: string) => void;
@@ -61,6 +68,42 @@ export function LandingSections({
   const { t, i18n } = useTranslation('landing');
   const lang = i18n.language;
   const locale = resolveLocale(lang);
+  const sectionsRef = useRef<HTMLDivElement>(null);
+  const testimonialsRef = useRef<HTMLDivElement>(null);
+  useOffscreenPause(testimonialsRef);
+
+  useEffect(() => {
+    const root = sectionsRef.current;
+    if (!root) return undefined;
+    const targets = Array.from(root.querySelectorAll<HTMLElement>('.reveal, .reveal-scale'));
+    if (targets.length === 0) return undefined;
+
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (reducedMotion || typeof window.IntersectionObserver === 'undefined') {
+      targets.forEach((el) => el.classList.add('is-visible'));
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12 },
+    );
+
+    targets.forEach((el) => {
+      if (!el.classList.contains('is-visible')) {
+        observer.observe(el);
+      }
+    });
+
+    return () => observer.disconnect();
+  }, []);
 
   // Sandbox state
   const [presetKey, setPresetKey] = useState<SandboxPresetKey>('grade');
@@ -211,14 +254,14 @@ export function LandingSections({
   const fcBadgeText = t('fcBadge').trim();
 
   return (
-    <>
+    <div ref={sectionsRef}>
       {/* 3. SCROLL-DRIVEN ALTERNATING LEARNING ROADMAP */}
       <LearningRoadmap onOpenModal={onOpenModal} />
 
       {/* 4. LIVE CODE SANDBOX */}
       <section
         id="sandbox"
-        className="border-y border-[var(--border-subtle)] bg-[var(--surface-card-glass)] px-4 py-16 sm:px-6 sm:py-24"
+        className="cv-auto cv-auto--tall border-y border-[var(--border-subtle)] bg-[var(--surface-card-glass)] px-4 py-16 sm:px-6 sm:py-24"
       >
         <div className="mx-auto max-w-7xl">
           <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-10">
@@ -403,7 +446,7 @@ export function LandingSections({
       <ParentBentoSection />
 
       {/* 5. 3D BILINGUAL FLASHCARDS & MASTERY SNAPSHOT */}
-      <section id="flashcards" className="px-4 py-16 sm:px-6 sm:py-24">
+      <section id="flashcards" className="cv-auto cv-auto--tall px-4 py-16 sm:px-6 sm:py-24">
         <div className="mx-auto max-w-7xl">
           <div className="reveal mx-auto mb-12 max-w-2xl text-center">
             {fcBadgeText && (
@@ -659,7 +702,7 @@ export function LandingSections({
       {/* 6. PEER STORIES & FAQ */}
       <section
         id="faq"
-        className="border-t border-[var(--border-subtle)] bg-[var(--surface-card-glass)] px-4 py-16 sm:px-6 sm:py-24"
+        className="cv-auto cv-auto--tall border-t border-[var(--border-subtle)] bg-[var(--surface-card-glass)] px-4 py-16 sm:px-6 sm:py-24"
       >
         <div className="mx-auto max-w-7xl">
           <div className="reveal mx-auto mb-12 max-w-2xl text-center">
@@ -669,7 +712,7 @@ export function LandingSections({
             <p className="text-sm text-[var(--text-secondary)] sm:text-base">{t('storiesSub')}</p>
           </div>
 
-          <div className="mb-20 grid grid-cols-1 gap-6 md:grid-cols-3">
+          <div ref={testimonialsRef} className="mb-20 grid grid-cols-1 gap-6 md:grid-cols-3">
             {LANDING_TESTIMONIALS.map((item, idx) => (
               <div
                 key={item.avatar}
@@ -752,7 +795,7 @@ export function LandingSections({
       </section>
 
       {/* 7. DARK BEZEL FINAL CTA & FOOTER */}
-      <section id="join-cta" className="px-4 py-12 sm:px-6 sm:py-16">
+      <section id="join-cta" className="cv-auto cv-auto--md px-4 py-12 sm:px-6 sm:py-16">
         <div
           className="reveal-scale relative mx-auto max-w-6xl overflow-hidden rounded-[34px] border border-[var(--bezel-border)] p-8 text-[var(--text-on-bezel)] shadow-bezel sm:p-14"
           style={{ background: 'var(--gradient-cta)' }}
@@ -830,6 +873,6 @@ export function LandingSections({
       </section>
 
       <LandingFooter />
-    </>
+    </div>
   );
-}
+});
