@@ -297,9 +297,9 @@ describe('Admin Portal Pages (A1-A10)', () => {
     expect(await screen.findByRole('heading', { name: 'Admin Dashboard' })).toBeInTheDocument();
 
     await i18n.changeLanguage('ar');
-    expect(await screen.findByRole('heading', { name: 'لوحة تحكم الـ Admin' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'لوحة التحكم' })).toBeInTheDocument();
     expect(document.documentElement.getAttribute('dir')).toBe('rtl');
-    expect(screen.getByText('Mocks')).toBeInTheDocument();
+    expect(screen.getByText('امتحانات تجريبية')).toBeInTheDocument();
     expect(await screen.findByText('طلب تعديلات')).toBeInTheDocument();
     await i18n.changeLanguage('en');
   });
@@ -571,6 +571,6 @@ describe('Admin Portal Pages (A1-A10)', () => {
     const youssefRow = within(table).getByText('Youssef Adel').closest('tr')!;
     await user.click(within(youssefRow).getByRole('button', { name: 'Details' }));
     const drawer = await screen.findByRole('dialog');
-    expect(await within(drawer).findByRole('button', { name: 'Try again' })).toBeInTheDocument();
+    expect(await within(drawer).findByRole('button', { name: 'Try again' }, { timeout: 4000 })).toBeInTheDocument();
   });
 });

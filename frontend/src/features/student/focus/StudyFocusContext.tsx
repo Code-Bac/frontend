@@ -3,11 +3,13 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../../app/providers/AuthProvider';
 import { useToast } from '../../../app/providers/ToastProvider';
 import type { SoundTrackId } from './soundCatalog';
-import { StudyAudioEngine } from './studyAudioEngine';
+import type { StudyAudioEngine } from './studyAudioEngine';
 import {
-  StudyFocusContext,
+  StudyFocusConfigContext,
+  StudyFocusTimerContext,
   type FocusSessionRecord,
-  type StudyFocusContextValue,
+  type StudyFocusConfigValue,
+  type StudyFocusTimerValue,
   type TimerMode,
   type TimerPhase,
 } from './studyFocusTypes';
@@ -148,6 +150,11 @@ function getDurationSeconds(
   return (phase === 'focus' ? customFocusMinutes : customBreakMinutes) * 60;
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
+export function preloadStudyAudioEngine(): void {
+  void import('./studyAudioEngine').catch(() => {});
+}
+
 export function StudyFocusProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   const { pushToast } = useToast();
@@ -181,11 +188,30 @@ export function StudyFocusProvider({ children }: { children: ReactNode }) {
   );
 
   const engineRef = useRef<StudyAudioEngine | null>(null);
-  const getEngine = useCallback(() => {
-    if (!engineRef.current) {
-      engineRef.current = new StudyAudioEngine();
+  const enginePromiseRef = useRef<Promise<StudyAudioEngine> | null>(null);
+  const disposedRef = useRef(false);
+
+  const loadEngine = useCallback(async (): Promise<StudyAudioEngine> => {
+    if (engineRef.current) {
+      return engineRef.current;
     }
-    return engineRef.current;
+    if (!enginePromiseRef.current) {
+      enginePromiseRef.current = import('./studyAudioEngine')
+        .then(({ StudyAudioEngine }) => {
+          const instance = new StudyAudioEngine();
+          if (disposedRef.current) {
+            instance.dispose();
+          } else {
+            engineRef.current = instance;
+          }
+          return instance;
+        })
+        .catch((err) => {
+          enginePromiseRef.current = null;
+          throw err;
+        });
+    }
+    return enginePromiseRef.current;
   }, []);
 
   const endTimeRef = useRef<number | null>(null);
@@ -193,6 +219,8 @@ export function StudyFocusProvider({ children }: { children: ReactNode }) {
   const totalSecondsRef = useRef(totalSeconds);
   const isRunningRef = useRef(isRunning);
   const activeTrackIdRef = useRef<SoundTrackId | null>(activeTrackId);
+  const volumeRef = useRef(volume);
+  const mutedRef = useRef(muted);
   const lastNonZeroVolumeRef = useRef(initialPrefs.volume > 0 ? initialPrefs.volume : 65);
   const handlePhaseCompleteRef = useRef<() => void>(() => {});
 
@@ -214,18 +242,23 @@ export function StudyFocusProvider({ children }: { children: ReactNode }) {
 
   // Sync volume on mount & changes
   useEffect(() => {
+    volumeRef.current = volume;
     engineRef.current?.setVolume(volume / 100);
   }, [volume]);
 
   useEffect(() => {
+    mutedRef.current = muted;
     engineRef.current?.setMuted(muted);
   }, [muted]);
 
   // Dispose audio engine cleanly on shell unmount (logout or entering live exam)
   useEffect(() => {
+    disposedRef.current = false;
     return () => {
+      disposedRef.current = true;
       engineRef.current?.dispose();
       engineRef.current = null;
+      enginePromiseRef.current = null;
     };
   }, []);
 
@@ -273,11 +306,18 @@ export function StudyFocusProvider({ children }: { children: ReactNode }) {
       setRemainingSeconds(sleepMinutes * 60);
       setTotalSeconds(sleepMinutes * 60);
       if (activeTrackId) {
-        setIsFadingOut(true);
-        engineRef.current?.fadeOutAndStop(6, () => {
+        if (engineRef.current) {
+          setIsFadingOut(true);
+          engineRef.current.fadeOutAndStop(6, () => {
+            activeTrackIdRef.current = null;
+            setActiveTrackId(null);
+            setIsFadingOut(false);
+          });
+        } else {
+          activeTrackIdRef.current = null;
           setActiveTrackId(null);
           setIsFadingOut(false);
-        });
+        }
       }
       pushToast({
         tone: 'info',
@@ -288,10 +328,16 @@ export function StudyFocusProvider({ children }: { children: ReactNode }) {
     }
 
     if (chimeEnabled) {
-      const eng = getEngine();
-      eng.setVolume(volume / 100);
-      eng.setMuted(muted);
-      eng.playCompletionChime();
+      void loadEngine()
+        .then((eng) => {
+          if (disposedRef.current) return;
+          eng.setVolume(volumeRef.current / 100);
+          eng.setMuted(mutedRef.current);
+          eng.playCompletionChime();
+        })
+        .catch(() => {
+          // Audio engine failed to load; keep timer flow uninterrupted.
+        });
     }
 
     if (phase === 'focus') {
@@ -369,9 +415,7 @@ export function StudyFocusProvider({ children }: { children: ReactNode }) {
     customFocusMinutes,
     customBreakMinutes,
     autoStartBreak,
-    getEngine,
-    volume,
-    muted,
+    loadEngine,
   ]);
 
   useEffect(() => {
@@ -512,25 +556,36 @@ export function StudyFocusProvider({ children }: { children: ReactNode }) {
   const selectTrack = useCallback(
     (trackId: SoundTrackId) => {
       setIsFadingOut(false);
-      const eng = getEngine();
       if (activeTrackIdRef.current === trackId) {
-        eng.stopTrack();
+        engineRef.current?.stopTrack();
         activeTrackIdRef.current = null;
         setActiveTrackId(null);
         return;
       }
-      const nextVolume = volume > 0 ? volume : lastNonZeroVolumeRef.current;
-      if (volume === 0) {
+      const nextVolume = volumeRef.current > 0 ? volumeRef.current : lastNonZeroVolumeRef.current;
+      if (volumeRef.current === 0) {
+        volumeRef.current = nextVolume;
         setVolumeState(nextVolume);
       }
+      mutedRef.current = false;
       setMuted(false);
-      eng.setVolume(nextVolume / 100);
-      eng.setMuted(false);
-      eng.playTrack(trackId);
       activeTrackIdRef.current = trackId;
       setActiveTrackId(trackId);
+      void loadEngine()
+        .then((eng) => {
+          if (disposedRef.current || activeTrackIdRef.current !== trackId) return;
+          eng.setVolume(volumeRef.current / 100);
+          eng.setMuted(mutedRef.current);
+          eng.playTrack(trackId);
+        })
+        .catch(() => {
+          if (!disposedRef.current && activeTrackIdRef.current === trackId) {
+            activeTrackIdRef.current = null;
+            setActiveTrackId(null);
+          }
+        });
     },
-    [getEngine, volume],
+    [loadEngine],
   );
 
   const stopAudio = useCallback(() => {
@@ -570,13 +625,19 @@ export function StudyFocusProvider({ children }: { children: ReactNode }) {
     [todaySessions],
   );
 
-  const value = useMemo<StudyFocusContextValue>(
+  const timerValue = useMemo<StudyFocusTimerValue>(
     () => ({
-      mode,
       phase,
       totalSeconds,
       remainingSeconds,
       isRunning,
+    }),
+    [phase, totalSeconds, remainingSeconds, isRunning],
+  );
+
+  const configValue = useMemo<StudyFocusConfigValue>(
+    () => ({
+      mode,
       completedRounds,
       studyGoal,
       autoStartBreak,
@@ -608,10 +669,6 @@ export function StudyFocusProvider({ children }: { children: ReactNode }) {
     }),
     [
       mode,
-      phase,
-      totalSeconds,
-      remainingSeconds,
-      isRunning,
       completedRounds,
       studyGoal,
       autoStartBreak,
@@ -639,5 +696,11 @@ export function StudyFocusProvider({ children }: { children: ReactNode }) {
     ],
   );
 
-  return <StudyFocusContext.Provider value={value}>{children}</StudyFocusContext.Provider>;
+  return (
+    <StudyFocusConfigContext.Provider value={configValue}>
+      <StudyFocusTimerContext.Provider value={timerValue}>
+        {children}
+      </StudyFocusTimerContext.Provider>
+    </StudyFocusConfigContext.Provider>
+  );
 }

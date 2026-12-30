@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   Award,
@@ -22,8 +22,20 @@ import {
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../app/providers/AuthProvider';
-import { GlobalSearchOverlay } from '../../features/student/components/GlobalSearchOverlay';
+import { isSaveDataEnabled, prefetchRoute } from '../../app/router/prefetchRoutes';
 import { CodoProvider } from '../../features/student/codo/CodoContext';
+
+const loadGlobalSearchOverlay = () =>
+  import('../../features/student/components/GlobalSearchOverlay').then((m) => ({
+    default: m.GlobalSearchOverlay,
+  }));
+
+function preloadGlobalSearchOverlay(): void {
+  if (isSaveDataEnabled()) return;
+  void loadGlobalSearchOverlay().catch(() => {});
+}
+
+const LazyGlobalSearchOverlay = lazy(loadGlobalSearchOverlay);
 import { CodoLauncher } from '../../features/student/codo/CodoLauncher';
 import { MiniFocusPill } from '../../features/student/components/MiniFocusPill';
 import { BadgeChip } from '../../features/student/components/StudentStatusChips';
@@ -202,6 +214,8 @@ export function StudentShell() {
         to={item.to}
         title={sidebarCollapsed ? label : undefined}
         aria-label={label}
+        onPointerEnter={() => prefetchRoute(item.to)}
+        onFocus={() => prefetchRoute(item.to)}
         className={sidebarNavClass}
       >
         {({ isActive }) => (
@@ -304,13 +318,28 @@ export function StudentShell() {
 
                   {!sidebarCollapsed && practiceExpanded && (
                     <div className="mt-1 ms-3 space-y-0.5 border-s border-white/15 ps-2.5">
-                      <NavLink to="/app/question-bank" className={subNavClass}>
+                      <NavLink
+                        to="/app/question-bank"
+                        onPointerEnter={() => prefetchRoute('/app/question-bank')}
+                        onFocus={() => prefetchRoute('/app/question-bank')}
+                        className={subNavClass}
+                      >
                         {t('nav.questionBank')}
                       </NavLink>
-                      <NavLink to="/app/quizzes" className={subNavClass}>
+                      <NavLink
+                        to="/app/quizzes"
+                        onPointerEnter={() => prefetchRoute('/app/quizzes')}
+                        onFocus={() => prefetchRoute('/app/quizzes')}
+                        className={subNavClass}
+                      >
                         {t('nav.quizzes')}
                       </NavLink>
-                      <NavLink to="/app/mock-exams" className={subNavClass}>
+                      <NavLink
+                        to="/app/mock-exams"
+                        onPointerEnter={() => prefetchRoute('/app/mock-exams')}
+                        onFocus={() => prefetchRoute('/app/mock-exams')}
+                        className={subNavClass}
+                      >
                         {t('nav.mockExams')}
                       </NavLink>
                     </div>
@@ -436,6 +465,8 @@ export function StudentShell() {
                 <button
                   type="button"
                   onClick={() => setSearchOpen(true)}
+                  onPointerEnter={preloadGlobalSearchOverlay}
+                  onFocus={preloadGlobalSearchOverlay}
                   aria-label={t('nav.search')}
                   className="flex min-w-0 flex-1 cursor-pointer items-center justify-between gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3.5 py-1.5 text-xs text-[var(--text-muted)] transition-colors hover:border-[var(--brand-teal)] hover:text-[var(--text)] sm:text-sm"
                 >
@@ -669,7 +700,11 @@ export function StudentShell() {
           </nav>
         </div>
 
-        <GlobalSearchOverlay open={searchOpen} onClose={() => setSearchOpen(false)} />
+        {searchOpen && (
+          <Suspense fallback={null}>
+            <LazyGlobalSearchOverlay open={searchOpen} onClose={() => setSearchOpen(false)} />
+          </Suspense>
+        )}
         <CodoLauncher />
         </div>
       </CodoProvider>

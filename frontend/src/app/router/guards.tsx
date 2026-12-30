@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Navigate, Outlet } from 'react-router-dom';
 import { useAuth } from '../providers/AuthProvider';
 import type { UserRole } from '../../lib/api/types';
@@ -16,9 +17,16 @@ function AuthBootstrapFallback() {
 }
 
 export function RoleGuard({ allowedRoles }: { allowedRoles: UserRole[] }) {
-  const { user, isAuthenticated, isBootstrapping } = useAuth();
+  const { user, isAuthenticated, isBootstrapping, hasBootstrapped, ensureAuthBootstrapped } =
+    useAuth();
 
-  if (isBootstrapping) {
+  useEffect(() => {
+    if (!hasBootstrapped) {
+      ensureAuthBootstrapped();
+    }
+  }, [hasBootstrapped, ensureAuthBootstrapped]);
+
+  if (isBootstrapping || !hasBootstrapped) {
     return <AuthBootstrapFallback />;
   }
 
@@ -34,9 +42,16 @@ export function RoleGuard({ allowedRoles }: { allowedRoles: UserRole[] }) {
 }
 
 export function GuestOnly() {
-  const { user, isAuthenticated, isBootstrapping } = useAuth();
+  const { user, isAuthenticated, isBootstrapping, hasBootstrapped, ensureAuthBootstrapped } =
+    useAuth();
 
-  if (isBootstrapping) {
+  useEffect(() => {
+    if (!hasBootstrapped) {
+      ensureAuthBootstrapped();
+    }
+  }, [hasBootstrapped, ensureAuthBootstrapped]);
+
+  if (isBootstrapping || !hasBootstrapped) {
     return <AuthBootstrapFallback />;
   }
 

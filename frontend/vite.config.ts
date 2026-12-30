@@ -26,6 +26,16 @@ export default defineConfig({
               priority: 20,
             },
             {
+              name: 'lucide-icons',
+              test: /[\\/]node_modules[\\/]lucide-react[\\/]/,
+              priority: 20,
+            },
+            {
+              name: 'forms-vendor',
+              test: /[\\/]node_modules[\\/](react-hook-form|@hookform|zod)[\\/]/,
+              priority: 20,
+            },
+            {
               name: 'codemirror-vendor',
               test: /[\\/]node_modules[\\/](@codemirror|@lezer)[\\/]/,
               priority: 20,

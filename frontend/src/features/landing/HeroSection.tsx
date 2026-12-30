@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
   Clock,
@@ -43,7 +43,7 @@ function WaveformSvg() {
   );
 }
 
-export function HeroSection({ onOpenModal }: HeroSectionProps) {
+export const HeroSection = memo(function HeroSection({ onOpenModal }: HeroSectionProps) {
   const { t, i18n } = useTranslation('landing');
   const lang = i18n.language;
   const heroRef = useRef<HTMLElement>(null);
@@ -61,92 +61,180 @@ export function HeroSection({ onOpenModal }: HeroSectionProps) {
       return;
     }
 
-    const wraps = hero.querySelectorAll<HTMLElement>('.parallax-wrap');
+    const wraps = Array.from(hero.querySelectorAll<HTMLElement>('.parallax-wrap')).map((el) => ({
+      el,
+      depth: Number.parseFloat(el.dataset.parallaxDepth || '16'),
+    }));
+
     let targetX = 0;
     let targetY = 0;
     let currentX = 0;
     let currentY = 0;
     let frameId = 0;
+    let isVisible = true;
+    let cachedRect: DOMRect | null = null;
+
+    const updateRect = () => {
+      cachedRect = hero.getBoundingClientRect();
+    };
+
+    const stopLoop = () => {
+      if (frameId !== 0) {
+        window.cancelAnimationFrame(frameId);
+        frameId = 0;
+      }
+    };
+
+    const tick = () => {
+      frameId = 0;
+      if (!isVisible) return;
+
+      currentX += (targetX - currentX) * 0.08;
+      currentY += (targetY - currentY) * 0.08;
+
+      const settled =
+        Math.abs(targetX - currentX) < 0.001 && Math.abs(targetY - currentY) < 0.001;
+      if (settled) {
+        currentX = targetX;
+        currentY = targetY;
+      }
+
+      for (let i = 0; i < wraps.length; i += 1) {
+        const item = wraps[i]!;
+        item.el.style.transform = `translate3d(${(currentX * item.depth).toFixed(2)}px, ${(currentY * item.depth).toFixed(2)}px, 0)`;
+      }
+
+      if (!settled) {
+        frameId = window.requestAnimationFrame(tick);
+      }
+    };
+
+    const startLoop = () => {
+      if (frameId === 0 && isVisible && wraps.length > 0) {
+        frameId = window.requestAnimationFrame(tick);
+      }
+    };
+
+    const onEnter = () => {
+      updateRect();
+    };
 
     const onMove = (e: MouseEvent) => {
-      const rect = hero.getBoundingClientRect();
+      const rect = cachedRect ?? hero.getBoundingClientRect();
+      cachedRect = rect;
+      if (rect.width === 0 || rect.height === 0) return;
       targetX = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
       targetY = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+      startLoop();
     };
+
     const onLeave = () => {
       targetX = 0;
       targetY = 0;
+      startLoop();
     };
 
+    const onViewportChange = () => {
+      cachedRect = null;
+    };
+
+    let observer: IntersectionObserver | null = null;
+    if (typeof window.IntersectionObserver !== 'undefined') {
+      observer = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[0];
+          if (!entry) return;
+          isVisible = entry.isIntersecting;
+          if (isVisible) {
+            delete hero.dataset.offscreen;
+            cachedRect = null;
+            if (currentX !== targetX || currentY !== targetY) {
+              startLoop();
+            }
+          } else {
+            hero.dataset.offscreen = 'true';
+            stopLoop();
+          }
+        },
+        { rootMargin: '120px 0px' },
+      );
+      observer.observe(hero);
+    }
+
+    hero.addEventListener('mouseenter', onEnter);
     hero.addEventListener('mousemove', onMove);
     hero.addEventListener('mouseleave', onLeave);
-
-    const tick = () => {
-      currentX += (targetX - currentX) * 0.08;
-      currentY += (targetY - currentY) * 0.08;
-      wraps.forEach((el) => {
-        const depth = Number.parseFloat(el.dataset.parallaxDepth || '16');
-        el.style.transform = `translate3d(${(currentX * depth).toFixed(2)}px, ${(currentY * depth).toFixed(2)}px, 0)`;
-      });
-      frameId = window.requestAnimationFrame(tick);
-    };
-    frameId = window.requestAnimationFrame(tick);
+    window.addEventListener('resize', onViewportChange, { passive: true });
+    window.addEventListener('scroll', onViewportChange, { passive: true });
 
     return () => {
+      hero.removeEventListener('mouseenter', onEnter);
       hero.removeEventListener('mousemove', onMove);
       hero.removeEventListener('mouseleave', onLeave);
-      window.cancelAnimationFrame(frameId);
+      window.removeEventListener('resize', onViewportChange);
+      window.removeEventListener('scroll', onViewportChange);
+      observer?.disconnect();
+      delete hero.dataset.offscreen;
+      stopLoop();
     };
   }, []);
 
-  const q = peerQuery.trim().toLowerCase();
-  const filteredCards = WORKSPACE_CARDS.filter((c) => {
-    if (!q) return true;
-    if ('isLavender' in c) {
-      return c.title.en.toLowerCase().includes(q) || c.title.ar.toLowerCase().includes(q);
-    }
-    return (
-      c.name.en.toLowerCase().includes(q) ||
-      c.name.ar.toLowerCase().includes(q) ||
-      c.role.en.toLowerCase().includes(q) ||
-      c.role.ar.toLowerCase().includes(q) ||
-      c.lesson.en.toLowerCase().includes(q) ||
-      c.lesson.ar.toLowerCase().includes(q) ||
-      c.unit.includes(q)
-    );
-  });
+  const filteredCards = useMemo(() => {
+    const q = peerQuery.trim().toLowerCase();
+    return WORKSPACE_CARDS.filter((c) => {
+      if (!q) return true;
+      if ('isLavender' in c) {
+        return c.title.en.toLowerCase().includes(q) || c.title.ar.toLowerCase().includes(q);
+      }
+      return (
+        c.name.en.toLowerCase().includes(q) ||
+        c.name.ar.toLowerCase().includes(q) ||
+        c.role.en.toLowerCase().includes(q) ||
+        c.role.ar.toLowerCase().includes(q) ||
+        c.lesson.en.toLowerCase().includes(q) ||
+        c.lesson.ar.toLowerCase().includes(q) ||
+        c.unit.includes(q)
+      );
+    });
+  }, [peerQuery]);
 
-  const activePeer =
-    (WORKSPACE_CARDS.find((c) => c.id === activeCardId && !('isLavender' in c)) as
-      PeerCardItem | undefined) ?? (WORKSPACE_CARDS[3] as PeerCardItem);
-
-  const lbEntries = LANDING_LEADERBOARD[lbMode];
-  const podiumSlots = [
-    {
-      entry: lbEntries[1],
-      rank: 2,
-      heightClass: 'h-14',
-      toneClass:
-        'bg-[var(--lavender-surface)] text-[var(--lavender-ink)] border-[var(--lavender-border)]',
-    },
-    {
-      entry: lbEntries[0],
-      rank: 1,
-      heightClass: 'h-20',
-      toneClass:
-        'bg-[var(--butter-surface)] text-[var(--butter-ink)] border-[var(--butter-border)]',
-    },
-    {
-      entry: lbEntries[2],
-      rank: 3,
-      heightClass: 'h-11',
-      toneClass:
-        'bg-[var(--ice-halo-surface)] text-[var(--ice-halo-ink)] border-[var(--border-teal-subtle)]',
-    },
-  ].filter((slot): slot is typeof slot & { entry: NonNullable<(typeof lbEntries)[number]> } =>
-    Boolean(slot.entry),
+  const activePeer = useMemo(
+    () =>
+      (WORKSPACE_CARDS.find((c) => c.id === activeCardId && !('isLavender' in c)) as
+        | PeerCardItem
+        | undefined) ?? (WORKSPACE_CARDS[3] as PeerCardItem),
+    [activeCardId],
   );
-  const restRows = lbEntries.slice(3);
+
+  const { podiumSlots, restRows } = useMemo(() => {
+    const lbEntries = LANDING_LEADERBOARD[lbMode];
+    const slots = [
+      {
+        entry: lbEntries[1],
+        rank: 2,
+        heightClass: 'h-14',
+        toneClass:
+          'bg-[var(--lavender-surface)] text-[var(--lavender-ink)] border-[var(--lavender-border)]',
+      },
+      {
+        entry: lbEntries[0],
+        rank: 1,
+        heightClass: 'h-20',
+        toneClass:
+          'bg-[var(--butter-surface)] text-[var(--butter-ink)] border-[var(--butter-border)]',
+      },
+      {
+        entry: lbEntries[2],
+        rank: 3,
+        heightClass: 'h-11',
+        toneClass:
+          'bg-[var(--ice-halo-surface)] text-[var(--ice-halo-ink)] border-[var(--border-teal-subtle)]',
+      },
+    ].filter((slot): slot is typeof slot & { entry: NonNullable<(typeof lbEntries)[number]> } =>
+      Boolean(slot.entry),
+    );
+    return { podiumSlots: slots, restRows: lbEntries.slice(3) };
+  }, [lbMode]);
 
   const heroTitleLine2 = t('heroTitleLine2').trim();
   const learningPlanText = t('learningPlan').trim();
@@ -761,4 +849,4 @@ export function HeroSection({ onOpenModal }: HeroSectionProps) {
       </div>
     </section>
   );
-}
+});
