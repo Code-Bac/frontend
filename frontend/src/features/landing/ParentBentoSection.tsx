@@ -78,7 +78,7 @@ export function ParentBentoSection() {
     <section
       id="parent-portal"
       aria-labelledby="parent-bento-heading"
-      className="border-t border-[var(--border-subtle)] bg-[var(--surface-card-glass)] px-4 py-16 sm:px-6 sm:py-24"
+      className="cv-auto cv-auto--tall border-t border-[var(--border-subtle)] bg-[var(--surface-card-glass)] px-4 py-16 sm:px-6 sm:py-24"
     >
       <div className="mx-auto max-w-7xl">
         {/* Section Header */}

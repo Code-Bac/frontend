@@ -19,6 +19,7 @@ export interface CodoProps {
   size?: CodoSize;
   showGlyphs?: boolean;
   interactive?: boolean;
+  loading?: 'eager' | 'lazy';
   label?: string;
   className?: string;
 }
@@ -60,6 +61,7 @@ export function Codo({
   size = 'md',
   showGlyphs = false,
   interactive = false,
+  loading = 'eager',
   label,
   className,
 }: CodoProps) {
@@ -89,6 +91,9 @@ export function Codo({
           src={codoAvatarSrc}
           alt=""
           aria-hidden="true"
+          width={192}
+          height={192}
+          loading={loading}
           decoding="async"
           draggable={false}
           className="codo-avatar-img relative z-10 h-full w-full object-contain drop-shadow-[0_4px_10px_rgba(39,62,65,0.2)]"
@@ -152,30 +157,35 @@ export function Codo({
             aria-hidden="true"
             width={640}
             height={564}
+            loading={loading}
             decoding="async"
             draggable={false}
             className="block h-auto w-full object-contain"
           />
-          {/* Blank glossy screen + live matching LED expression layered on top when reacting */}
-          <img
-            src={codoBodyBlankSrc}
-            alt=""
-            aria-hidden="true"
-            width={640}
-            height={564}
-            decoding="async"
-            draggable={false}
-            className={cn(
-              'pointer-events-none absolute inset-0 block h-full w-full object-contain transition-opacity duration-150',
-              resolvedExpression === 'happy' ? 'opacity-0' : 'opacity-100',
-            )}
-          />
-          {resolvedExpression !== 'happy' && <CodoFace expression={resolvedExpression} />}
+          {/* Blank glossy screen + live matching LED expression mounted only when reacting */}
+          {resolvedExpression !== 'happy' && (
+            <>
+              <img
+                src={codoBodyBlankSrc}
+                alt=""
+                aria-hidden="true"
+                width={640}
+                height={564}
+                decoding="async"
+                draggable={false}
+                className="pointer-events-none absolute inset-0 block h-full w-full object-contain"
+              />
+              <CodoFace expression={resolvedExpression} />
+            </>
+          )}
         </span>
         <img
           src={codoHandGestureSrc}
           alt=""
           aria-hidden="true"
+          width={240}
+          height={217}
+          loading={loading}
           decoding="async"
           draggable={false}
           data-codo-part="hand-gesture"
@@ -185,6 +195,9 @@ export function Codo({
           src={codoHandWaveSrc}
           alt=""
           aria-hidden="true"
+          width={218}
+          height={240}
+          loading={loading}
           decoding="async"
           draggable={false}
           data-codo-part="hand-wave"

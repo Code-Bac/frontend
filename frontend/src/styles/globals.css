@@ -4,14 +4,6 @@
 
 @font-face {
   font-family: 'Thmanyah Sans';
-  src: local('Thmanyah Sans Light'), local('ThmanyahSans-Light'), local('Thmanyah Sans');
-  font-weight: 300;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Thmanyah Sans';
   src: local('Thmanyah Sans Regular'), local('ThmanyahSans-Regular'), local('Thmanyah Sans');
   font-weight: 400;
   font-style: normal;
@@ -21,7 +13,7 @@
 @font-face {
   font-family: 'Thmanyah Sans';
   src: local('Thmanyah Sans Medium'), local('ThmanyahSans-Medium'), local('Thmanyah Sans');
-  font-weight: 500;
+  font-weight: 500 600;
   font-style: normal;
   font-display: swap;
 }
@@ -29,23 +21,7 @@
 @font-face {
   font-family: 'Thmanyah Sans';
   src: local('Thmanyah Sans Bold'), local('ThmanyahSans-Bold'), local('Thmanyah Sans');
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Thmanyah Sans';
-  src: local('Thmanyah Sans Black'), local('ThmanyahSans-Black'), local('Thmanyah Sans');
-  font-weight: 800;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Thmanyah Sans';
-  src: local('Thmanyah Sans Black'), local('ThmanyahSans-Black'), local('Thmanyah Sans');
-  font-weight: 900;
+  font-weight: 700 900;
   font-style: normal;
   font-display: swap;
 }
@@ -91,6 +67,7 @@ html[dir='rtl'] {
     background-color: var(--bg);
     color: var(--text);
     font-family: var(--font-sans);
+    font-size-adjust: from-font;
     overflow-x: clip;
     margin: 0;
   }
@@ -162,6 +139,26 @@ html[dir='rtl'] {
   }
 }
 
+/* Below-the-fold rendering deferral & off-screen animation pausing */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 32rem;
+}
+
+.cv-auto--tall {
+  contain-intrinsic-block-size: auto 48rem;
+}
+
+.cv-auto--md {
+  contain-intrinsic-block-size: auto 24rem;
+}
+
+[data-offscreen='true'] *,
+[data-offscreen='true'] *::before,
+[data-offscreen='true'] *::after {
+  animation-play-state: paused !important;
+}
+
 /* Landing & App Micro-interactions */
 .nav-scrolled {
   background-color: var(--bezel-scrolled);
@@ -201,7 +198,7 @@ html[dir='rtl'] {
   content: '';
   position: absolute;
   inset-block-start: 0;
-  inset-inline-start: -120%;
+  inset-inline-start: 0;
   inline-size: 70%;
   block-size: 100%;
   background: linear-gradient(
@@ -210,7 +207,7 @@ html[dir='rtl'] {
     rgba(255, 255, 255, 0.28) 50%,
     transparent 80%
   );
-  transform: skewX(-20deg);
+  transform: translate3d(-170%, 0, 0) skewX(-20deg);
   animation: shimmerSweep 3.8s var(--ease-smooth) infinite;
   pointer-events: none;
 }
@@ -218,10 +215,24 @@ html[dir='rtl'] {
 @keyframes shimmerSweep {
   0%,
   60% {
-    inset-inline-start: -120%;
+    transform: translate3d(-170%, 0, 0) skewX(-20deg);
   }
   100% {
-    inset-inline-start: 160%;
+    transform: translate3d(290%, 0, 0) skewX(-20deg);
+  }
+}
+
+html[dir='rtl'] .btn-shimmer::after {
+  animation-name: shimmerSweepRtl;
+}
+
+@keyframes shimmerSweepRtl {
+  0%,
+  60% {
+    transform: translate3d(170%, 0, 0) skewX(20deg);
+  }
+  100% {
+    transform: translate3d(-290%, 0, 0) skewX(20deg);
   }
 }
 
@@ -563,7 +574,7 @@ html[dir='rtl'] {
   content: '';
   position: absolute;
   inset-block-start: 0;
-  inset-inline-start: -130%;
+  inset-inline-start: 0;
   inline-size: 65%;
   block-size: 100%;
   background: linear-gradient(
@@ -572,13 +583,21 @@ html[dir='rtl'] {
     rgba(255, 255, 255, 0.35) 50%,
     transparent 80%
   );
-  transform: skewX(-20deg);
-  transition: inset-inline-start 0.7s var(--ease-smooth);
+  transform: translate3d(-180%, 0, 0) skewX(-20deg);
+  transition: transform 0.7s var(--ease-smooth);
   pointer-events: none;
 }
 
 .flashcard-container:hover .flashcard-face::before {
-  inset-inline-start: 150%;
+  transform: translate3d(290%, 0, 0) skewX(-20deg);
+}
+
+html[dir='rtl'] .flashcard-face::before {
+  transform: translate3d(180%, 0, 0) skewX(20deg);
+}
+
+html[dir='rtl'] .flashcard-container:hover .flashcard-face::before {
+  transform: translate3d(-290%, 0, 0) skewX(20deg);
 }
 
 .deck-slide-next {
