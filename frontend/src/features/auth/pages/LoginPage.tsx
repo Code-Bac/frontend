@@ -9,6 +9,7 @@ import { useAuth } from '../../../app/providers/AuthProvider';
 import { getDefaultRouteForUser } from '../../../app/router/defaultRoute';
 import { AuthLayout } from '../../../components/layout/AuthLayout';
 import { Button, Chip, Input } from '../../../components/ui';
+import { getApiErrorMessageDescriptor } from '../../../lib/api/errorMessages';
 import { ApiError } from '../../../lib/api/types';
 import { authApi } from '../api/authApi';
 import { useResendVerification } from '../hooks/useResendVerification';
@@ -22,20 +23,18 @@ export function LoginPage() {
   const { t } = useTranslation('auth');
   const { setSessionFromLogin } = useAuth();
   const navigate = useNavigate();
-
   const [authBanner, setAuthBanner] = useState<{
-  code: string;
-} | null>(null);
-
+    code: string;
+    message: ReturnType<typeof getApiErrorMessageDescriptor>;
+  } | null>(null);
 
   const [lockedCountdown, setLockedCountdown] = useState(0);
   const { cooldown: resendCooldown, resending, resend } = useResendVerification();
 
-
   const schema = z.object({
-  email: z.string().trim().email('validation.emailInvalid'),
-  password: z.string().min(1, 'validation.passwordRequired'),
-});
+    email: z.string().trim().email('validation.emailInvalid'),
+    password: z.string().min(1, 'validation.passwordRequired'),
+  });
 
   const {
     register,
@@ -77,8 +76,10 @@ export function LoginPage() {
         setLockedCountdown(apiErr?.retryAfterSeconds || 45);
       }
 
-      setAuthBanner({ code });
-
+      setAuthBanner({
+        code,
+        message: getApiErrorMessageDescriptor(err),
+      });
     }
   };
 
@@ -108,10 +109,9 @@ export function LoginPage() {
               <span>
                 {authBanner.code === 'ACCOUNT_LOCKED' && lockedCountdown > 0
                   ? t('accountLockedCountdown', { count: lockedCountdown })
-                  : t(`errors:${authBanner.code}`, {
-                      defaultValue: t('errors:UNKNOWN_ERROR'),
-                })}
-        
+                  : authBanner.message.type === 'translation'
+                    ? t(authBanner.message.key)
+                    : authBanner.message.message}
               </span>
             </div>
 
