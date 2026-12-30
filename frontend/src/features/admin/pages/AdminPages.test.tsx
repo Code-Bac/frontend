@@ -297,9 +297,9 @@ describe('Admin Portal Pages (A1-A10)', () => {
     expect(await screen.findByRole('heading', { name: 'Admin Dashboard' })).toBeInTheDocument();
 
     await i18n.changeLanguage('ar');
-    expect(await screen.findByRole('heading', { name: 'لوحة تحكم الـ Admin' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'لوحة التحكم' })).toBeInTheDocument();
     expect(document.documentElement.getAttribute('dir')).toBe('rtl');
-    expect(screen.getByText('Mocks')).toBeInTheDocument();
+    expect(screen.getByText('امتحانات تجريبية')).toBeInTheDocument();
     expect(await screen.findByText('طلب تعديلات')).toBeInTheDocument();
     await i18n.changeLanguage('en');
   });
