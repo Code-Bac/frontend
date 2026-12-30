@@ -5,6 +5,10 @@ import { studentApi } from '../api/studentApi';
 import type { LessonStatus, ProfileUpdatePayload, UnitWithLessons } from '../types';
 import { filterSubjectsByGrade, normalizeStudentGrade } from '../utils/gradeScope';
 
+const CURRICULUM_STALE_TIME = 5 * 60_000;
+const LESSON_STALE_TIME = 2 * 60_000;
+const PROGRESS_STALE_TIME = 60_000;
+
 export const studentKeys = {
   all: ['student'] as const,
   linkingCode: () => [...studentKeys.all, 'linkingCode'] as const,
@@ -68,6 +72,7 @@ export function useSubjectsQuery() {
   return useQuery({
     queryKey: studentKeys.subjects(gradeKey),
     queryFn: studentApi.getSubjects,
+    staleTime: CURRICULUM_STALE_TIME,
     select: (subjects) => filterSubjectsByGrade(subjects, user?.grade),
   });
 }
@@ -77,6 +82,7 @@ export function useSubjectUnitsQuery(subjectId: string) {
   return useQuery({
     queryKey: studentKeys.subjectUnits(subjectId, gradeKey),
     queryFn: () => studentApi.getSubjectUnits(subjectId),
+    staleTime: CURRICULUM_STALE_TIME,
     enabled: Boolean(subjectId),
   });
 }
@@ -89,6 +95,7 @@ export function useAllCurriculumUnitsQuery() {
     queries: subjects.map((sub) => ({
       queryKey: studentKeys.subjectUnits(sub.id, gradeKey),
       queryFn: () => studentApi.getSubjectUnits(sub.id),
+      staleTime: CURRICULUM_STALE_TIME,
       enabled: Boolean(sub.id),
     })),
   });
@@ -141,6 +148,7 @@ export function useLessonQuery(lessonId: string) {
   return useQuery({
     queryKey: studentKeys.lesson(lessonId, gradeKey),
     queryFn: () => studentApi.getLesson(lessonId),
+    staleTime: LESSON_STALE_TIME,
     enabled: Boolean(lessonId),
     retry: false,
   });
@@ -157,7 +165,14 @@ export function usePatchLessonProgressMutation(lessonId: string) {
       updateUser({ totalPoints: res.totalPoints, isFirstLogin: false });
       void qc.invalidateQueries({ queryKey: studentKeys.lesson(lessonId, gradeKey) });
       void qc.invalidateQueries({ queryKey: studentKeys.subjects(gradeKey) });
-      void qc.invalidateQueries({ queryKey: studentKeys.all });
+      void qc.invalidateQueries({ queryKey: [...studentKeys.all, 'subjectUnits', gradeKey] });
+      void qc.invalidateQueries({ queryKey: studentKeys.progress(gradeKey) });
+      void qc.invalidateQueries({ queryKey: studentKeys.weakTopics(gradeKey) });
+      void qc.invalidateQueries({ queryKey: studentKeys.recommendations(gradeKey) });
+      void qc.invalidateQueries({ queryKey: studentKeys.gamificationMe() });
+      void qc.invalidateQueries({ queryKey: studentKeys.badges() });
+      void qc.invalidateQueries({ queryKey: [...studentKeys.all, 'pointsHistory'] });
+      void qc.invalidateQueries({ queryKey: [...studentKeys.all, 'leaderboard'] });
     },
   });
 }
@@ -167,6 +182,7 @@ export function useProgressOverviewQuery() {
   return useQuery({
     queryKey: studentKeys.progress(gradeKey),
     queryFn: studentApi.getProgressOverview,
+    staleTime: PROGRESS_STALE_TIME,
   });
 }
 
@@ -175,6 +191,7 @@ export function useWeakTopicsQuery() {
   return useQuery({
     queryKey: studentKeys.weakTopics(gradeKey),
     queryFn: studentApi.getWeakTopics,
+    staleTime: PROGRESS_STALE_TIME,
   });
 }
 
@@ -183,6 +200,7 @@ export function useRecommendationsQuery() {
   return useQuery({
     queryKey: studentKeys.recommendations(gradeKey),
     queryFn: studentApi.getRecommendations,
+    staleTime: PROGRESS_STALE_TIME,
   });
 }
 
@@ -190,6 +208,7 @@ export function useGamificationMeQuery() {
   return useQuery({
     queryKey: studentKeys.gamificationMe(),
     queryFn: studentApi.getGamificationMe,
+    staleTime: PROGRESS_STALE_TIME,
   });
 }
 
@@ -198,6 +217,7 @@ export function useGlossaryQuery(page = 1, pageSize = 12) {
   return useQuery({
     queryKey: studentKeys.glossary(page, pageSize, gradeKey),
     queryFn: () => studentApi.getGlossary({ page, pageSize }),
+    staleTime: CURRICULUM_STALE_TIME,
   });
 }
 
@@ -208,7 +228,13 @@ export function useUpdateProfileMutation() {
     mutationFn: (payload: ProfileUpdatePayload) => studentApi.updateProfile(payload),
     onSuccess: (updated) => {
       updateUser(updated);
-      void qc.invalidateQueries({ queryKey: studentKeys.all });
+      void qc.invalidateQueries({ queryKey: [...studentKeys.all, 'subjects'] });
+      void qc.invalidateQueries({ queryKey: [...studentKeys.all, 'subjectUnits'] });
+      void qc.invalidateQueries({ queryKey: [...studentKeys.all, 'progress'] });
+      void qc.invalidateQueries({ queryKey: [...studentKeys.all, 'weakTopics'] });
+      void qc.invalidateQueries({ queryKey: [...studentKeys.all, 'recommendations'] });
+      void qc.invalidateQueries({ queryKey: [...studentKeys.all, 'leaderboard'] });
+      void qc.invalidateQueries({ queryKey: studentKeys.gamificationMe() });
     },
   });
 }

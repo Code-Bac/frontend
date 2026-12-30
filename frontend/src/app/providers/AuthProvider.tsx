@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
@@ -22,11 +23,38 @@ import type { DevPresetRole } from '../../mocks/devSession';
 
 export type { DevPresetRole };
 
+const PUBLIC_MARKETING_PATHS = new Set(['/', '/privacy', '/terms']);
+
+// eslint-disable-next-line react-refresh/only-export-components
+export function isPublicMarketingPath(
+  pathname: string,
+  baseUrl = import.meta.env.BASE_URL,
+): boolean {
+  const normalizedBase = baseUrl && baseUrl !== '/' ? baseUrl.replace(/\/+$/, '') : '';
+  let stripped = pathname;
+  if (normalizedBase && stripped.startsWith(normalizedBase)) {
+    stripped = stripped.slice(normalizedBase.length) || '/';
+  }
+  const normalized = stripped.length > 1 ? stripped.replace(/\/+$/, '') : stripped;
+  return PUBLIC_MARKETING_PATHS.has(normalized);
+}
+
+function shouldDeferInitialRefresh(): boolean {
+  if (env.useMocks || typeof window === 'undefined') {
+    return false;
+  }
+  return isPublicMarketingPath(window.location.pathname);
+}
+
+type BootstrapState = 'idle' | 'loading' | 'done';
+
 interface AuthContextValue {
   user: UserSummary | null;
   streak: StreakSummary | null;
   isAuthenticated: boolean;
   isBootstrapping: boolean;
+  hasBootstrapped: boolean;
+  ensureAuthBootstrapped: () => void;
   sessionExpiredOpen: boolean;
   coldStartActive: boolean;
   setColdStartOverride: (active: boolean | null) => void;
@@ -46,22 +74,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   const [user, setUser] = useState<UserSummary | null>(null);
   const [streak, setStreak] = useState<StreakSummary | null>(null);
-  const [isBootstrapping, setIsBootstrapping] = useState(true);
+  const [bootstrapState, setBootstrapState] = useState<BootstrapState>(() =>
+    shouldDeferInitialRefresh() ? 'idle' : 'loading',
+  );
   const [sessionExpiredOpen, setSessionExpiredOpen] = useState(false);
   const [networkColdStart, setNetworkColdStart] = useState(false);
   const [coldStartOverride, setColdStartOverride] = useState<boolean | null>(null);
   const [offlineOverride, setOfflineOverride] = useState<boolean | null>(null);
 
+  const sessionVersionRef = useRef(0);
+
   useEffect(() => {
-    let active = true;
-    (async () => {
+    if (bootstrapState !== 'loading') {
+      return undefined;
+    }
+
+    let cancelled = false;
+    const seq = sessionVersionRef.current;
+
+    void (async () => {
       try {
         const token = await refreshAccessToken();
-        if (token && active) {
+        if (token && !cancelled && sessionVersionRef.current === seq) {
           const me = await apiRequest<UserSummary>('/users/me', { skipRefresh: true });
           const meta = getLastRefreshMeta();
           let resolvedStreak = meta?.streak ?? null;
-          if (!resolvedStreak && me.role === 'Student') {
+          if (!resolvedStreak && me.role === 'Student' && !cancelled && sessionVersionRef.current === seq) {
             try {
               const gam = await apiRequest<{ streak: StreakSummary }>('/gamification/me', {
                 skipRefresh: true,
@@ -71,7 +109,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               resolvedStreak = null;
             }
           }
-          if (active) {
+          if (!cancelled && sessionVersionRef.current === seq) {
             setUser({ ...me, isFirstLogin: meta?.isFirstLogin ?? me.isFirstLogin });
             setStreak(resolvedStreak);
           }
@@ -79,19 +117,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       } catch {
         // No valid session on initial load.
       } finally {
-        if (active) {
-          setIsBootstrapping(false);
+        if (!cancelled && sessionVersionRef.current === seq) {
+          setBootstrapState('done');
         }
       }
     })();
 
     return () => {
-      active = false;
+      cancelled = true;
     };
+  }, [bootstrapState]);
+
+  const ensureAuthBootstrapped = useCallback(() => {
+    setBootstrapState((prev) => (prev === 'idle' ? 'loading' : prev));
   }, []);
 
   useEffect(() => {
     return onSessionExpired(() => {
+      sessionVersionRef.current += 1;
       queryClient.clear();
       setUser(null);
       setStreak(null);
@@ -107,6 +150,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const setSessionFromLogin = useCallback(
     (res: LoginResponse) => {
+      sessionVersionRef.current += 1;
+      setBootstrapState('done');
       queryClient.clear();
       setAccessToken(res.accessToken);
       setUser({ ...res.user, isFirstLogin: res.isFirstLogin ?? res.user.isFirstLogin });
@@ -121,6 +166,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const logout = useCallback(async () => {
+    sessionVersionRef.current += 1;
     try {
       await apiRequest<void>('/auth/logout', { method: 'POST', skipRefresh: true });
     } catch {
@@ -142,6 +188,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const triggerSessionExpiredPreview = useCallback(() => {
+    sessionVersionRef.current += 1;
     queryClient.clear();
     setAccessToken(null);
     setUser(null);
@@ -152,6 +199,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const switchDevRole = useCallback(
     async (preset: DevPresetRole) => {
       if (!env.isDev && !env.useMocks) return;
+      sessionVersionRef.current += 1;
+      setBootstrapState('done');
       setSessionExpiredOpen(false);
 
       const { activateDevPresetSession, clearDevPresetSession } =
@@ -178,6 +227,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const coldStartActive = coldStartOverride ?? networkColdStart;
+  const isBootstrapping = bootstrapState === 'loading';
+  const hasBootstrapped = bootstrapState === 'done';
 
   const value = useMemo(
     () => ({
@@ -185,6 +236,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       streak,
       isAuthenticated: Boolean(user),
       isBootstrapping,
+      hasBootstrapped,
+      ensureAuthBootstrapped,
       sessionExpiredOpen,
       coldStartActive,
       setColdStartOverride,
@@ -201,6 +254,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user,
       streak,
       isBootstrapping,
+      hasBootstrapped,
+      ensureAuthBootstrapped,
       sessionExpiredOpen,
       coldStartActive,
       offlineOverride,
