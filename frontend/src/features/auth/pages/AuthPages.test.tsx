@@ -53,7 +53,7 @@ describe('Auth Pages (X1-X4)', () => {
       await i18n.changeLanguage('ar');
 
       // Arabic validation message
-      expect(await screen.findByText('اكتب إيميل مظبوط.')).toBeInTheDocument();
+      expect(await screen.findByText('اكتب إيميل صحيح.')).toBeInTheDocument();
     } finally {
       await i18n.changeLanguage(previousLanguage || 'en');
     }
@@ -84,7 +84,7 @@ describe('Auth Pages (X1-X4)', () => {
 
       await i18n.changeLanguage('ar');
 
-      expect(await screen.findByText('الإيميل أو كلمة السر غلط.')).toBeInTheDocument();
+      expect(await screen.findByText('الإيميل أو كلمة السر مش صح.')).toBeInTheDocument();
     } finally {
       await i18n.changeLanguage(previousLanguage || 'en');
     }
