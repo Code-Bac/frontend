@@ -1,26 +1,66 @@
-import i18n from 'i18next';
+import i18n, { type BackendModule } from 'i18next';
 import { initReactI18next } from 'react-i18next';
 
 import commonEn from './locales/en/common.json';
-import authEn from './locales/en/auth.json';
-import landingEn from './locales/en/landing.json';
-import studentEn from './locales/en/student.json';
-import adminEn from './locales/en/admin.json';
-import reviewerEn from './locales/en/reviewer.json';
-import parentEn from './locales/en/parent.json';
 import errorsEn from './locales/en/errors.json';
-
 import commonAr from './locales/ar/common.json';
-import authAr from './locales/ar/auth.json';
-import landingAr from './locales/ar/landing.json';
-import studentAr from './locales/ar/student.json';
-import adminAr from './locales/ar/admin.json';
-import reviewerAr from './locales/ar/reviewer.json';
-import parentAr from './locales/ar/parent.json';
 import errorsAr from './locales/ar/errors.json';
 
 export type SupportedLang = 'en' | 'ar';
+export type LazyNamespace = 'auth' | 'landing' | 'student' | 'admin' | 'reviewer' | 'parent';
+export type AppNamespace = 'common' | 'errors' | LazyNamespace;
+
 export const LANG_STORAGE_KEY = 'codebac.lang';
+
+const LAZY_NAMESPACES: readonly LazyNamespace[] = [
+  'auth',
+  'landing',
+  'student',
+  'admin',
+  'reviewer',
+  'parent',
+];
+
+const LOCALE_LOADERS: Record<
+  SupportedLang,
+  Record<LazyNamespace, () => Promise<{ default: Record<string, unknown> }>>
+> = {
+  en: {
+    auth: () => import('./locales/en/auth.json'),
+    landing: () => import('./locales/en/landing.json'),
+    student: () => import('./locales/en/student.json'),
+    admin: () => import('./locales/en/admin.json'),
+    reviewer: () => import('./locales/en/reviewer.json'),
+    parent: () => import('./locales/en/parent.json'),
+  },
+  ar: {
+    auth: () => import('./locales/ar/auth.json'),
+    landing: () => import('./locales/ar/landing.json'),
+    student: () => import('./locales/ar/student.json'),
+    admin: () => import('./locales/ar/admin.json'),
+    reviewer: () => import('./locales/ar/reviewer.json'),
+    parent: () => import('./locales/ar/parent.json'),
+  },
+};
+
+function isLazyNamespace(ns: string): ns is LazyNamespace {
+  return (LAZY_NAMESPACES as readonly string[]).includes(ns);
+}
+
+const dynamicLocaleBackend: BackendModule = {
+  type: 'backend',
+  init() {},
+  read(language, namespace, callback) {
+    const lang: SupportedLang = language.startsWith('ar') ? 'ar' : 'en';
+    if (!isLazyNamespace(namespace)) {
+      callback(null, {});
+      return;
+    }
+    LOCALE_LOADERS[lang][namespace]()
+      .then((mod) => callback(null, mod.default))
+      .catch((err: unknown) => callback(err instanceof Error ? err : new Error(String(err)), null));
+  },
+};
 
 export function readStoredLang(): SupportedLang {
   try {
@@ -48,37 +88,34 @@ export function applyLanguageToDocument(lang: SupportedLang): void {
 
 const initialLang = readStoredLang();
 
-void i18n.use(initReactI18next).init({
-  resources: {
-    en: {
-      common: commonEn,
-      auth: authEn,
-      landing: landingEn,
-      student: studentEn,
-      admin: adminEn,
-      reviewer: reviewerEn,
-      parent: parentEn,
-      errors: errorsEn,
+void i18n
+  .use(dynamicLocaleBackend)
+  .use(initReactI18next)
+  .init({
+    resources: {
+      en: {
+        common: commonEn,
+        errors: errorsEn,
+      },
+      ar: {
+        common: commonAr,
+        errors: errorsAr,
+      },
     },
-    ar: {
-      common: commonAr,
-      auth: authAr,
-      landing: landingAr,
-      student: studentAr,
-      admin: adminAr,
-      reviewer: reviewerAr,
-      parent: parentAr,
-      errors: errorsAr,
+    partialBundledLanguages: true,
+    lng: initialLang,
+    fallbackLng: 'en',
+    returnEmptyString: true,
+    defaultNS: 'common',
+    ns: ['common', 'errors'],
+    interpolation: {
+      escapeValue: false,
     },
-  },
-  lng: initialLang,
-  fallbackLng: 'en',
-  returnEmptyString: true,
-  defaultNS: 'common',
-  interpolation: {
-    escapeValue: false,
-  },
-});
+    react: {
+      useSuspense: false,
+      bindI18nStore: 'added',
+    },
+  });
 
 applyLanguageToDocument(initialLang);
 
@@ -87,8 +124,23 @@ i18n.on('languageChanged', (lng) => {
   applyLanguageToDocument(next);
 });
 
+export async function preloadNamespace(ns: LazyNamespace, lng?: SupportedLang): Promise<void> {
+  const targetLang: SupportedLang = lng ?? (i18n.language?.startsWith('ar') ? 'ar' : 'en');
+  if (i18n.hasResourceBundle(targetLang, ns)) {
+    return;
+  }
+  const mod = await LOCALE_LOADERS[targetLang][ns]();
+  i18n.addResourceBundle(targetLang, ns, mod.default, true, true);
+}
+
+export async function preloadAllNamespaces(): Promise<void> {
+  await Promise.all(
+    (['en', 'ar'] as const).flatMap((lng) => LAZY_NAMESPACES.map((ns) => preloadNamespace(ns, lng))),
+  );
+}
+
 if (import.meta.hot) {
-  const hotSpecs: ReadonlyArray<{ lng: SupportedLang; ns: string }> = [
+  const hotSpecs: ReadonlyArray<{ lng: SupportedLang; ns: AppNamespace }> = [
     { lng: 'en', ns: 'common' },
     { lng: 'en', ns: 'auth' },
     { lng: 'en', ns: 'landing' },

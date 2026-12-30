@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -34,8 +34,11 @@ import { MarkdownContent } from '../../../components/ui/MarkdownContent';
 import { getApiErrorMessage } from '../../../lib/api/errorMessages';
 import { cn } from '../../../lib/utils/cn';
 import { getSafeYoutubeEmbedUrl } from '../../../lib/utils/format';
-import { CodoChatDrawer } from '../codo/CodoChatDrawer';
 import { useCodoOptional } from '../codo/codoStore';
+
+const LazyCodoChatDrawer = lazy(() =>
+  import('../codo/CodoChatDrawer').then((m) => ({ default: m.CodoChatDrawer })),
+);
 import { GradeRestrictedState } from '../components/GradeRestrictedState';
 import { ExerciseStatusChip, LessonStatusChip } from '../components/StudentStatusChips';
 import { studentApi } from '../api/studentApi';
@@ -857,12 +860,14 @@ function LessonWorkspace({ lesson }: { lesson: LessonDetail }) {
       </Drawer>
 
       {/* Local Codo Drawer fallback when LessonPage is rendered outside StudentShell */}
-      {!codo && (
-        <CodoChatDrawer
-          open={localTutorOpen}
-          onClose={() => setLocalTutorOpen(false)}
-          lessonId={lessonId}
-        />
+      {!codo && localTutorOpen && (
+        <Suspense fallback={null}>
+          <LazyCodoChatDrawer
+            open={localTutorOpen}
+            onClose={() => setLocalTutorOpen(false)}
+            lessonId={lessonId}
+          />
+        </Suspense>
       )}
     </div>
   );

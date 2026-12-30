@@ -1,6 +1,7 @@
-import { useCallback, useMemo, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useCallback, useMemo, useState, type ReactNode } from 'react';
 import { useMatch } from 'react-router-dom';
-import { CodoChatDrawer, type CodoPromptRequest } from './CodoChatDrawer';
+import { isSaveDataEnabled } from '../../../app/router/prefetchRoutes';
+import type { CodoPromptRequest } from './CodoChatDrawer';
 import {
   CodoContext,
   useIsCodoHiddenRoute,
@@ -8,18 +9,31 @@ import {
   type OpenCodoOptions,
 } from './codoStore';
 
+const loadCodoChatDrawer = () =>
+  import('./CodoChatDrawer').then((m) => ({ default: m.CodoChatDrawer }));
+
+const LazyCodoChatDrawer = lazy(loadCodoChatDrawer);
+
+// eslint-disable-next-line react-refresh/only-export-components
+export function preloadCodoChatDrawer(): void {
+  if (isSaveDataEnabled()) return;
+  void loadCodoChatDrawer().catch(() => {});
+}
+
 export function CodoProvider({ children }: { children: ReactNode }) {
   const lessonMatch = useMatch('/app/lessons/:lessonId');
   const routeLessonId = lessonMatch?.params.lessonId;
   const isHiddenRoute = useIsCodoHiddenRoute();
 
   const [isOpen, setIsOpen] = useState(false);
+  const [hasOpened, setHasOpened] = useState(false);
   const [explicitLessonId, setExplicitLessonId] = useState<string | undefined>(undefined);
   const [promptRequest, setPromptRequest] = useState<CodoPromptRequest | undefined>(undefined);
 
   const openCodo = useCallback(
     (options?: OpenCodoOptions) => {
       if (isHiddenRoute) return;
+      setHasOpened(true);
       setExplicitLessonId(options?.lessonId);
       if (options?.prompt !== undefined) {
         setPromptRequest((prev) => ({
@@ -49,12 +63,16 @@ export function CodoProvider({ children }: { children: ReactNode }) {
   return (
     <CodoContext.Provider value={value}>
       {children}
-      <CodoChatDrawer
-        open={effectiveOpen}
-        onClose={closeCodo}
-        lessonId={activeLessonId}
-        promptRequest={promptRequest}
-      />
+      {(hasOpened || effectiveOpen) && (
+        <Suspense fallback={null}>
+          <LazyCodoChatDrawer
+            open={effectiveOpen}
+            onClose={closeCodo}
+            lessonId={activeLessonId}
+            promptRequest={promptRequest}
+          />
+        </Suspense>
+      )}
     </CodoContext.Provider>
   );
 }
