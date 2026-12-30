@@ -12,13 +12,15 @@ export interface FocusSessionRecord {
   completedAt: string;
 }
 
-export interface StudyFocusContextValue {
-  // Timer state
-  mode: TimerMode;
+export interface StudyFocusTimerValue {
   phase: TimerPhase;
   totalSeconds: number;
   remainingSeconds: number;
   isRunning: boolean;
+}
+
+export interface StudyFocusConfigValue {
+  mode: TimerMode;
   completedRounds: number;
   studyGoal: string;
   autoStartBreak: boolean;
@@ -55,4 +57,7 @@ export interface StudyFocusContextValue {
   setDailyGoalMinutes: (minutes: number) => void;
 }
 
-export const StudyFocusContext = createContext<StudyFocusContextValue | null>(null);
+export type StudyFocusContextValue = StudyFocusTimerValue & StudyFocusConfigValue;
+
+export const StudyFocusTimerContext = createContext<StudyFocusTimerValue | null>(null);
+export const StudyFocusConfigContext = createContext<StudyFocusConfigValue | null>(null);

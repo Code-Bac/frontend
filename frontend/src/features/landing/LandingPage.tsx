@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import {
   BookOpen,
   Code2,
@@ -11,18 +11,22 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
+import { prefetchRoute } from '../../app/router/prefetchRoutes';
 import { LanguageToggle } from '../../components/layout/LanguageToggle';
 import { ThemeToggle } from '../../components/layout/ThemeToggle';
 import { BrandLogo, Button, Chip, Drawer, Modal } from '../../components/ui';
 import { cn } from '../../lib/utils/cn';
 import { HeroSection } from './HeroSection';
-import { LandingSections } from './LandingSections';
+
+const LazyLandingSections = lazy(() =>
+  import('./LandingSections').then((m) => ({ default: m.LandingSections })),
+);
 
 export function LandingPage() {
   const { t, i18n } = useTranslation('landing');
   const isAr = i18n.language.startsWith('ar');
-  const rootRef = useRef<HTMLDivElement>(null);
-  const [scrollPct, setScrollPct] = useState(0);
+  const scrollBarRef = useRef<HTMLDivElement>(null);
+  const ambientOrbsRef = useRef<HTMLDivElement>(null);
   const [scrolled, setScrolled] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
@@ -37,47 +41,39 @@ export function LandingPage() {
   const [scrubPct, setScrubPct] = useState(35);
 
   useEffect(() => {
-    const onScroll = () => {
+    let rafId: number | null = null;
+
+    const updateScrollVisuals = () => {
+      rafId = null;
       const top = window.scrollY;
       const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      setScrollPct(docHeight > 0 ? (top / docHeight) * 100 : 0);
-      setScrolled(top > 24);
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+      const ratio = docHeight > 0 ? Math.max(0, Math.min(1, top / docHeight)) : 0;
 
-  useEffect(() => {
-    const root = rootRef.current;
-    if (!root) return undefined;
-    const targets = Array.from(root.querySelectorAll<HTMLElement>('.reveal, .reveal-scale'));
-    if (targets.length === 0) return undefined;
-
-    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (reducedMotion || typeof window.IntersectionObserver === 'undefined') {
-      targets.forEach((el) => el.classList.add('is-visible'));
-      return undefined;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-visible');
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.12 },
-    );
-
-    targets.forEach((el) => {
-      if (!el.classList.contains('is-visible')) {
-        observer.observe(el);
+      if (scrollBarRef.current) {
+        scrollBarRef.current.style.transform = `scaleX(${ratio.toFixed(4)})`;
       }
-    });
+      if (ambientOrbsRef.current) {
+        ambientOrbsRef.current.style.setProperty('--landing-scroll-pct', (ratio * 100).toFixed(2));
+      }
 
-    return () => observer.disconnect();
+      const nextScrolled = top > 24;
+      setScrolled((prev) => (prev === nextScrolled ? prev : nextScrolled));
+    };
+
+    const onScroll = () => {
+      if (rafId === null) {
+        rafId = window.requestAnimationFrame(updateScrollVisuals);
+      }
+    };
+
+    updateScrollVisuals();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+      }
+    };
   }, []);
 
   useEffect(() => {
@@ -88,7 +84,7 @@ export function LandingPage() {
     return () => window.clearInterval(id);
   }, [modalState.open, modalPlaying]);
 
-  const openModal = (title: string, badge: string, desc: string, snippet?: string) => {
+  const openModal = useCallback((title: string, badge: string, desc: string, snippet?: string) => {
     setModalPlaying(true);
     setScrubPct(0);
     setModalState({
@@ -100,16 +96,17 @@ export function LandingPage() {
         snippet ??
         `for step in range(1, 5):\n    print("Step", step)\n\n# Output: Step 1, Step 2, Step 3, Step 4`,
     });
-  };
+  }, []);
 
   return (
-    <div ref={rootRef} className="relative min-h-dvh bg-[var(--bg)] text-[var(--text)]">
-      {/* Scroll progress bar */}
+    <div className="relative min-h-dvh bg-[var(--bg)] text-[var(--text)]">
+      {/* Scroll progress bar (GPU-composited scaleX, zero React re-renders on scroll) */}
       <div aria-hidden="true" className="fixed top-0 inset-x-0 z-[100] h-[3px]">
         <div
-          className="h-full transition-[width] duration-75"
+          ref={scrollBarRef}
+          className="h-full w-full origin-left rtl:origin-right"
           style={{
-            width: `${scrollPct}%`,
+            transform: 'scaleX(0)',
             background: 'var(--gradient-scroll-progress)',
           }}
         />
@@ -117,20 +114,27 @@ export function LandingPage() {
 
       {/* Subtle sticky ambient parallax shapes on wide viewports */}
       <div
+        ref={ambientOrbsRef}
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 z-[1] hidden overflow-hidden xl:block"
       >
         <div
           className="ambient-orb absolute top-[18vh] start-6 h-48 w-48 rounded-full bg-[var(--ice-halo)]"
-          style={{ transform: `translate3d(0, ${Math.round(scrollPct * 0.45)}px, 0)` }}
+          style={{
+            transform: 'translate3d(0, calc(var(--landing-scroll-pct, 0) * 0.45px), 0)',
+          }}
         />
         <div
           className="ambient-orb absolute top-[52vh] end-8 h-56 w-56 rounded-full bg-[var(--lavender-card)]"
-          style={{ transform: `translate3d(0, ${Math.round(-scrollPct * 0.35)}px, 0)` }}
+          style={{
+            transform: 'translate3d(0, calc(var(--landing-scroll-pct, 0) * -0.35px), 0)',
+          }}
         />
         <div
           className="ambient-orb absolute bottom-[12vh] start-12 h-40 w-40 rounded-full bg-[var(--butter-pill)]"
-          style={{ transform: `translate3d(0, ${Math.round(-scrollPct * 0.25)}px, 0)` }}
+          style={{
+            transform: 'translate3d(0, calc(var(--landing-scroll-pct, 0) * -0.25px), 0)',
+          }}
         />
         <svg
           className="spin-gentle absolute top-[84vh] start-10 h-5 w-5 text-[var(--brand-teal)] opacity-45"
@@ -213,6 +217,8 @@ export function LandingPage() {
               <LanguageToggle variant="bezel" />
               <Link
                 to="/login"
+                onPointerEnter={() => prefetchRoute('/login')}
+                onFocus={() => prefetchRoute('/login')}
                 className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-1.5 py-1 text-[11px] sm:text-xs font-semibold text-[var(--text-muted-on-bezel)] transition-colors hover:bg-white/10 hover:text-[var(--text-on-bezel)] sm:px-3 sm:py-1.5"
               >
                 <LogIn className="hidden sm:inline h-3.5 w-3.5" aria-hidden="true" />
@@ -220,6 +226,8 @@ export function LandingPage() {
               </Link>
               <Link
                 to="/register"
+                onPointerEnter={() => prefetchRoute('/register')}
+                onFocus={() => prefetchRoute('/register')}
                 className="shrink-0 whitespace-nowrap rounded-full bg-[var(--child-of-light)] px-2.5 py-1.5 text-[11px] font-bold text-[var(--vantablack)] transition-transform hover:bg-[var(--ice-halo)] active:scale-95 sm:px-4 sm:py-2 sm:text-sm"
               >
                 {t('startFree')}
@@ -232,7 +240,9 @@ export function LandingPage() {
           <HeroSection onOpenModal={openModal} />
         </div>
         <div className="col-start-1 row-start-2 min-w-0">
-          <LandingSections onOpenModal={openModal} />
+          <Suspense fallback={<div className="min-h-screen" aria-hidden="true" />}>
+            <LazyLandingSections onOpenModal={openModal} />
+          </Suspense>
         </div>
       </div>
 

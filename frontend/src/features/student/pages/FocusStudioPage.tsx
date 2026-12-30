@@ -32,6 +32,7 @@ import {
   type SoundTrackMeta,
 } from '../focus/soundCatalog';
 import type { TimerMode, TimerPhase } from '../focus/studyFocusTypes';
+import { preloadStudyAudioEngine } from '../focus/StudyFocusContext';
 import { useStudyFocus } from '../focus/useStudyFocus';
 
 const SLEEP_PRESET_MINUTES = [15, 30, 45, 60] as const;
@@ -144,6 +145,10 @@ export function FocusStudioPage() {
   const [focusDraft, setFocusDraft] = useState(() => String(customFocusMinutes));
   const [breakDraft, setBreakDraft] = useState(() => String(customBreakMinutes));
   const isSilent = muted || volume === 0;
+
+  useEffect(() => {
+    preloadStudyAudioEngine();
+  }, []);
 
   // Spacebar toggles play/pause when not typing in an input or button
   useEffect(() => {

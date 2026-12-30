@@ -1,6 +1,7 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, vi } from 'vitest';
+import { preloadAllNamespaces } from '../i18n';
 import { setAccessToken } from '../lib/api/client';
 import { resetMockAdminState } from '../mocks/data/adminData';
 import { resetMockParentState } from '../mocks/data/parentData';
@@ -9,7 +10,8 @@ import { resetMockAuthState } from '../mocks/handlers/auth';
 import { resetMockNotificationsState } from '../mocks/proposed/notifications';
 import { server } from '../mocks/server';
 
-beforeAll(() => {
+beforeAll(async () => {
+  await preloadAllNamespaces();
   server.listen({ onUnhandledFrame: 'error' });
 });
 

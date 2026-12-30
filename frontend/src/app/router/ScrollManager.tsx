@@ -68,27 +68,43 @@ export function ScrollManager() {
     currentRouteRef.current = routeKey;
   }, [routeKey]);
 
-  // Continuously track current scrollY and flag full reloads / refreshes
+  // Persist scrollY with a trailing debounce (never writing to sessionStorage on every scroll frame)
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
 
-    let rafId: number | null = null;
+    let debounceTimer: number | null = null;
     const persistCurrent = () => {
-      rafId = null;
+      if (debounceTimer !== null) {
+        window.clearTimeout(debounceTimer);
+        debounceTimer = null;
+      }
       writeSavedScroll(currentRouteRef.current, window.scrollY);
     };
 
     const onScroll = () => {
-      if (rafId === null) {
-        rafId = window.requestAnimationFrame(persistCurrent);
+      if (debounceTimer !== null) {
+        window.clearTimeout(debounceTimer);
+      }
+      debounceTimer = window.setTimeout(persistCurrent, 250);
+    };
+
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') {
+        persistCurrent();
       }
     };
 
     const onUnloadOrReload = () => {
+      if (debounceTimer !== null) {
+        window.clearTimeout(debounceTimer);
+        debounceTimer = null;
+      }
       markPendingRestore(currentRouteRef.current);
     };
 
     window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('scrollend', persistCurrent, { passive: true });
+    document.addEventListener('visibilitychange', onVisibilityChange);
     window.addEventListener('beforeunload', onUnloadOrReload);
     window.addEventListener('pagehide', onUnloadOrReload);
 
@@ -97,8 +113,10 @@ export function ScrollManager() {
     }
 
     return () => {
-      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      if (debounceTimer !== null) window.clearTimeout(debounceTimer);
       window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('scrollend', persistCurrent);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       window.removeEventListener('beforeunload', onUnloadOrReload);
       window.removeEventListener('pagehide', onUnloadOrReload);
     };

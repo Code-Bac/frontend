@@ -1,247 +1,368 @@
-import { lazy, Suspense, type ReactNode } from 'react';
+import { lazy, Suspense, type ComponentType, type ReactNode } from 'react';
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom';
+import { preloadNamespace, type LazyNamespace } from '../../i18n';
 import { env } from '../../lib/env';
 import { GuestOnly, RoleGuard } from './guards';
 import { RootChrome } from './RootChrome';
 import { RouteFallback } from './RouteFallback';
 import { RouteErrorElement } from './RouteErrorElement';
 
-const LandingPage = lazy(() =>
-  import('../../features/landing/LandingPage').then((m) => ({ default: m.LandingPage })),
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function lazyWithNs<T extends ComponentType<any>>(
+  loader: () => Promise<{ default: T }>,
+  ...namespaces: LazyNamespace[]
+) {
+  return lazy(async () => {
+    const [mod] = await Promise.all([loader(), ...namespaces.map((ns) => preloadNamespace(ns))]);
+    return mod;
+  });
+}
+
+const LandingPage = lazyWithNs(
+  () => import('../../features/landing/LandingPage').then((m) => ({ default: m.LandingPage })),
+  'landing',
 );
-const LegalPage = lazy(() =>
-  import('../../features/landing/LegalPage').then((m) => ({ default: m.LegalPage })),
+const LegalPage = lazyWithNs(
+  () => import('../../features/landing/LegalPage').then((m) => ({ default: m.LegalPage })),
+  'landing',
 );
-const LoginPage = lazy(() =>
-  import('../../features/auth/pages/LoginPage').then((m) => ({ default: m.LoginPage })),
+const LoginPage = lazyWithNs(
+  () => import('../../features/auth/pages/LoginPage').then((m) => ({ default: m.LoginPage })),
+  'auth',
 );
-const RegisterPage = lazy(() =>
-  import('../../features/auth/pages/RegisterPage').then((m) => ({ default: m.RegisterPage })),
+const RegisterPage = lazyWithNs(
+  () => import('../../features/auth/pages/RegisterPage').then((m) => ({ default: m.RegisterPage })),
+  'auth',
 );
-const VerifyEmailPage = lazy(() =>
-  import('../../features/auth/pages/VerifyEmailPage').then((m) => ({ default: m.VerifyEmailPage })),
+const VerifyEmailPage = lazyWithNs(
+  () =>
+    import('../../features/auth/pages/VerifyEmailPage').then((m) => ({
+      default: m.VerifyEmailPage,
+    })),
+  'auth',
 );
-const ForgotPasswordPage = lazy(() =>
-  import('../../features/auth/pages/ForgotPasswordPage').then((m) => ({
-    default: m.ForgotPasswordPage,
-  })),
+const ForgotPasswordPage = lazyWithNs(
+  () =>
+    import('../../features/auth/pages/ForgotPasswordPage').then((m) => ({
+      default: m.ForgotPasswordPage,
+    })),
+  'auth',
 );
-const ResetPasswordPage = lazy(() =>
-  import('../../features/auth/pages/ResetPasswordPage').then((m) => ({
-    default: m.ResetPasswordPage,
-  })),
+const ResetPasswordPage = lazyWithNs(
+  () =>
+    import('../../features/auth/pages/ResetPasswordPage').then((m) => ({
+      default: m.ResetPasswordPage,
+    })),
+  'auth',
 );
-const SystemErrorPage = lazy(() =>
-  import('../../features/auth/pages/SystemErrorPage').then((m) => ({ default: m.SystemErrorPage })),
+const SystemErrorPage = lazyWithNs(
+  () =>
+    import('../../features/auth/pages/SystemErrorPage').then((m) => ({
+      default: m.SystemErrorPage,
+    })),
+  'auth',
 );
-const ComponentsShowcasePage = lazy(() =>
-  import('../../features/dev/ComponentsShowcasePage').then((m) => ({
-    default: m.ComponentsShowcasePage,
-  })),
+const ComponentsShowcasePage = lazyWithNs(
+  () =>
+    import('../../features/dev/ComponentsShowcasePage').then((m) => ({
+      default: m.ComponentsShowcasePage,
+    })),
+  'student',
 );
-const StudentShell = lazy(() =>
-  import('../../components/layout/StudentShell').then((m) => ({ default: m.StudentShell })),
+const StudentShell = lazyWithNs(
+  () => import('../../components/layout/StudentShell').then((m) => ({ default: m.StudentShell })),
+  'student',
 );
-const AdminShell = lazy(() =>
-  import('../../components/layout/AdminShell').then((m) => ({ default: m.AdminShell })),
+const AdminShell = lazyWithNs(
+  () => import('../../components/layout/AdminShell').then((m) => ({ default: m.AdminShell })),
+  'admin',
 );
-const ExamShell = lazy(() =>
-  import('../../components/layout/ExamShell').then((m) => ({ default: m.ExamShell })),
+const ExamShell = lazyWithNs(
+  () => import('../../components/layout/ExamShell').then((m) => ({ default: m.ExamShell })),
+  'student',
 );
-const AdminDashboardPage = lazy(() =>
-  import('../../features/admin/pages/AdminDashboardPage').then((m) => ({
-    default: m.AdminDashboardPage,
-  })),
+const AdminDashboardPage = lazyWithNs(
+  () =>
+    import('../../features/admin/pages/AdminDashboardPage').then((m) => ({
+      default: m.AdminDashboardPage,
+    })),
+  'admin',
 );
-const AdminUsersPage = lazy(() =>
-  import('../../features/admin/pages/AdminUsersPage').then((m) => ({
-    default: m.AdminUsersPage,
-  })),
+const AdminUsersPage = lazyWithNs(
+  () =>
+    import('../../features/admin/pages/AdminUsersPage').then((m) => ({
+      default: m.AdminUsersPage,
+    })),
+  'admin',
 );
-const AdminContentManagerPage = lazy(() =>
-  import('../../features/admin/pages/AdminContentManagerPage').then((m) => ({
-    default: m.AdminContentManagerPage,
-  })),
+const AdminContentManagerPage = lazyWithNs(
+  () =>
+    import('../../features/admin/pages/AdminContentManagerPage').then((m) => ({
+      default: m.AdminContentManagerPage,
+    })),
+  'admin',
 );
-const AdminContentEditorPage = lazy(() =>
-  import('../../features/admin/pages/AdminContentEditorPage').then((m) => ({
-    default: m.AdminContentEditorPage,
-  })),
+const AdminContentEditorPage = lazyWithNs(
+  () =>
+    import('../../features/admin/pages/AdminContentEditorPage').then((m) => ({
+      default: m.AdminContentEditorPage,
+    })),
+  'admin',
 );
-const AdminRevisionPage = lazy(() =>
-  import('../../features/admin/pages/AdminRevisionPage').then((m) => ({
-    default: m.AdminRevisionPage,
-  })),
+const AdminRevisionPage = lazyWithNs(
+  () =>
+    import('../../features/admin/pages/AdminRevisionPage').then((m) => ({
+      default: m.AdminRevisionPage,
+    })),
+  'admin',
 );
-const AdminRevisionsQueuePage = lazy(() =>
-  import('../../features/admin/pages/AdminRevisionsQueuePage').then((m) => ({
-    default: m.AdminRevisionsQueuePage,
-  })),
+const AdminRevisionsQueuePage = lazyWithNs(
+  () =>
+    import('../../features/admin/pages/AdminRevisionsQueuePage').then((m) => ({
+      default: m.AdminRevisionsQueuePage,
+    })),
+  'admin',
 );
-const AdminAiQuestionsPage = lazy(() =>
-  import('../../features/admin/pages/AdminAiQuestionsPage').then((m) => ({
-    default: m.AdminAiQuestionsPage,
-  })),
+const AdminAiQuestionsPage = lazyWithNs(
+  () =>
+    import('../../features/admin/pages/AdminAiQuestionsPage').then((m) => ({
+      default: m.AdminAiQuestionsPage,
+    })),
+  'admin',
 );
-const AdminCommunityPage = lazy(() =>
-  import('../../features/admin/pages/AdminCommunityPage').then((m) => ({
-    default: m.AdminCommunityPage,
-  })),
+const AdminCommunityPage = lazyWithNs(
+  () =>
+    import('../../features/admin/pages/AdminCommunityPage').then((m) => ({
+      default: m.AdminCommunityPage,
+    })),
+  'admin',
 );
-const AdminAuditLogPage = lazy(() =>
-  import('../../features/admin/pages/AdminAuditLogPage').then((m) => ({
-    default: m.AdminAuditLogPage,
-  })),
+const AdminAuditLogPage = lazyWithNs(
+  () =>
+    import('../../features/admin/pages/AdminAuditLogPage').then((m) => ({
+      default: m.AdminAuditLogPage,
+    })),
+  'admin',
 );
-const AdminAiSourcesPage = lazy(() =>
-  import('../../features/admin/pages/AdminAiSourcesPage').then((m) => ({
-    default: m.AdminAiSourcesPage,
-  })),
+const AdminAiSourcesPage = lazyWithNs(
+  () =>
+    import('../../features/admin/pages/AdminAiSourcesPage').then((m) => ({
+      default: m.AdminAiSourcesPage,
+    })),
+  'admin',
 );
-const AdminProfilePage = lazy(() =>
-  import('../../features/admin/pages/AdminProfilePage').then((m) => ({
-    default: m.AdminProfilePage,
-  })),
+const AdminProfilePage = lazyWithNs(
+  () =>
+    import('../../features/admin/pages/AdminProfilePage').then((m) => ({
+      default: m.AdminProfilePage,
+    })),
+  'admin',
+  'auth',
 );
-const ParentShell = lazy(() =>
-  import('../../components/layout/ParentShell').then((m) => ({ default: m.ParentShell })),
+const ParentShell = lazyWithNs(
+  () => import('../../components/layout/ParentShell').then((m) => ({ default: m.ParentShell })),
+  'parent',
 );
-const ParentDashboardPage = lazy(() =>
-  import('../../features/parent/pages/ParentDashboardPage').then((m) => ({
-    default: m.ParentDashboardPage,
-  })),
+const ParentDashboardPage = lazyWithNs(
+  () =>
+    import('../../features/parent/pages/ParentDashboardPage').then((m) => ({
+      default: m.ParentDashboardPage,
+    })),
+  'parent',
+  'student',
 );
-const ParentProfilePage = lazy(() =>
-  import('../../features/parent/pages/ParentProfilePage').then((m) => ({
-    default: m.ParentProfilePage,
-  })),
+const ParentProfilePage = lazyWithNs(
+  () =>
+    import('../../features/parent/pages/ParentProfilePage').then((m) => ({
+      default: m.ParentProfilePage,
+    })),
+  'parent',
+  'auth',
 );
-const ParentReportsPage = lazy(() =>
-  import('../../features/parent/pages/ParentReportsPage').then((m) => ({
-    default: m.ParentReportsPage,
-  })),
+const ParentReportsPage = lazyWithNs(
+  () =>
+    import('../../features/parent/pages/ParentReportsPage').then((m) => ({
+      default: m.ParentReportsPage,
+    })),
+  'parent',
 );
-const ReviewerShell = lazy(() =>
-  import('../../components/layout/ReviewerShell').then((m) => ({ default: m.ReviewerShell })),
+const ReviewerShell = lazyWithNs(
+  () => import('../../components/layout/ReviewerShell').then((m) => ({ default: m.ReviewerShell })),
+  'reviewer',
 );
-const ReviewerQueuePage = lazy(() =>
-  import('../../features/reviewer/pages/ReviewerQueuePage').then((m) => ({
-    default: m.ReviewerQueuePage,
-  })),
+const ReviewerQueuePage = lazyWithNs(
+  () =>
+    import('../../features/reviewer/pages/ReviewerQueuePage').then((m) => ({
+      default: m.ReviewerQueuePage,
+    })),
+  'reviewer',
+  'admin',
 );
-const ReviewerHistoryPage = lazy(() =>
-  import('../../features/reviewer/pages/ReviewerHistoryPage').then((m) => ({
-    default: m.ReviewerHistoryPage,
-  })),
+const ReviewerHistoryPage = lazyWithNs(
+  () =>
+    import('../../features/reviewer/pages/ReviewerHistoryPage').then((m) => ({
+      default: m.ReviewerHistoryPage,
+    })),
+  'reviewer',
+  'admin',
 );
-const ReviewerRevisionDetailPage = lazy(() =>
-  import('../../features/reviewer/pages/ReviewerRevisionDetailPage').then((m) => ({
-    default: m.ReviewerRevisionDetailPage,
-  })),
+const ReviewerRevisionDetailPage = lazyWithNs(
+  () =>
+    import('../../features/reviewer/pages/ReviewerRevisionDetailPage').then((m) => ({
+      default: m.ReviewerRevisionDetailPage,
+    })),
+  'reviewer',
+  'admin',
 );
-const ReviewerProfilePage = lazy(() =>
-  import('../../features/reviewer/pages/ReviewerProfilePage').then((m) => ({
-    default: m.ReviewerProfilePage,
-  })),
+const ReviewerProfilePage = lazyWithNs(
+  () =>
+    import('../../features/reviewer/pages/ReviewerProfilePage').then((m) => ({
+      default: m.ReviewerProfilePage,
+    })),
+  'reviewer',
+  'auth',
 );
-const WelcomePage = lazy(() =>
-  import('../../features/student/pages/WelcomePage').then((m) => ({ default: m.WelcomePage })),
+const WelcomePage = lazyWithNs(
+  () => import('../../features/student/pages/WelcomePage').then((m) => ({ default: m.WelcomePage })),
+  'student',
 );
-const DashboardPage = lazy(() =>
-  import('../../features/student/pages/DashboardPage').then((m) => ({ default: m.DashboardPage })),
+const DashboardPage = lazyWithNs(
+  () =>
+    import('../../features/student/pages/DashboardPage').then((m) => ({
+      default: m.DashboardPage,
+    })),
+  'student',
 );
-const CurriculumPage = lazy(() =>
-  import('../../features/student/pages/CurriculumPage').then((m) => ({
-    default: m.CurriculumPage,
-  })),
+const CurriculumPage = lazyWithNs(
+  () =>
+    import('../../features/student/pages/CurriculumPage').then((m) => ({
+      default: m.CurriculumPage,
+    })),
+  'student',
 );
-const LessonPage = lazy(() =>
-  import('../../features/student/pages/LessonPage').then((m) => ({ default: m.LessonPage })),
+const LessonPage = lazyWithNs(
+  () => import('../../features/student/pages/LessonPage').then((m) => ({ default: m.LessonPage })),
+  'student',
 );
-const ExercisePage = lazy(() =>
-  import('../../features/student/pages/ExercisePage').then((m) => ({ default: m.ExercisePage })),
+const ExercisePage = lazyWithNs(
+  () =>
+    import('../../features/student/pages/ExercisePage').then((m) => ({ default: m.ExercisePage })),
+  'student',
 );
-const QuizzesPage = lazy(() =>
-  import('../../features/student/pages/QuizzesPage').then((m) => ({ default: m.QuizzesPage })),
+const QuizzesPage = lazyWithNs(
+  () => import('../../features/student/pages/QuizzesPage').then((m) => ({ default: m.QuizzesPage })),
+  'student',
 );
-const QuizTakingPage = lazy(() =>
-  import('../../features/student/pages/QuizTakingPage').then((m) => ({
-    default: m.QuizTakingPage,
-  })),
+const QuizTakingPage = lazyWithNs(
+  () =>
+    import('../../features/student/pages/QuizTakingPage').then((m) => ({
+      default: m.QuizTakingPage,
+    })),
+  'student',
 );
-const QuizResultPage = lazy(() =>
-  import('../../features/student/pages/AssessmentResultView').then((m) => ({
-    default: m.QuizResultPage,
-  })),
+const QuizResultPage = lazyWithNs(
+  () =>
+    import('../../features/student/pages/AssessmentResultView').then((m) => ({
+      default: m.QuizResultPage,
+    })),
+  'student',
 );
-const MockExamsListPage = lazy(() =>
-  import('../../features/student/pages/MockExamsPages').then((m) => ({
-    default: m.MockExamsListPage,
-  })),
+const MockExamsListPage = lazyWithNs(
+  () =>
+    import('../../features/student/pages/MockExamsPages').then((m) => ({
+      default: m.MockExamsListPage,
+    })),
+  'student',
 );
-const MockExamStartPage = lazy(() =>
-  import('../../features/student/pages/MockExamsPages').then((m) => ({
-    default: m.MockExamStartPage,
-  })),
+const MockExamStartPage = lazyWithNs(
+  () =>
+    import('../../features/student/pages/MockExamsPages').then((m) => ({
+      default: m.MockExamStartPage,
+    })),
+  'student',
 );
-const MockExamLivePage = lazy(() =>
-  import('../../features/student/pages/MockExamsPages').then((m) => ({
-    default: m.MockExamLivePage,
-  })),
+const MockExamLivePage = lazyWithNs(
+  () =>
+    import('../../features/student/pages/MockExamsPages').then((m) => ({
+      default: m.MockExamLivePage,
+    })),
+  'student',
 );
-const MockExamResultPage = lazy(() =>
-  import('../../features/student/pages/AssessmentResultView').then((m) => ({
-    default: m.MockExamResultPage,
-  })),
+const MockExamResultPage = lazyWithNs(
+  () =>
+    import('../../features/student/pages/AssessmentResultView').then((m) => ({
+      default: m.MockExamResultPage,
+    })),
+  'student',
 );
-const QuestionBankPage = lazy(() =>
-  import('../../features/student/pages/QuestionBankPage').then((m) => ({
-    default: m.QuestionBankPage,
-  })),
+const QuestionBankPage = lazyWithNs(
+  () =>
+    import('../../features/student/pages/QuestionBankPage').then((m) => ({
+      default: m.QuestionBankPage,
+    })),
+  'student',
 );
-const ProgressPage = lazy(() =>
-  import('../../features/student/pages/ProgressPage').then((m) => ({ default: m.ProgressPage })),
+const ProgressPage = lazyWithNs(
+  () =>
+    import('../../features/student/pages/ProgressPage').then((m) => ({ default: m.ProgressPage })),
+  'student',
 );
-const AchievementsPage = lazy(() =>
-  import('../../features/student/pages/AchievementsPage').then((m) => ({
-    default: m.AchievementsPage,
-  })),
+const AchievementsPage = lazyWithNs(
+  () =>
+    import('../../features/student/pages/AchievementsPage').then((m) => ({
+      default: m.AchievementsPage,
+    })),
+  'student',
 );
-const LeaderboardPage = lazy(() =>
-  import('../../features/student/pages/LeaderboardPage').then((m) => ({
-    default: m.LeaderboardPage,
-  })),
+const LeaderboardPage = lazyWithNs(
+  () =>
+    import('../../features/student/pages/LeaderboardPage').then((m) => ({
+      default: m.LeaderboardPage,
+    })),
+  'student',
 );
-const CommunityListPage = lazy(() =>
-  import('../../features/student/pages/CommunityPages').then((m) => ({
-    default: m.CommunityListPage,
-  })),
+const CommunityListPage = lazyWithNs(
+  () =>
+    import('../../features/student/pages/CommunityPages').then((m) => ({
+      default: m.CommunityListPage,
+    })),
+  'student',
 );
-const CommunityNewPostPage = lazy(() =>
-  import('../../features/student/pages/CommunityPages').then((m) => ({
-    default: m.CommunityNewPostPage,
-  })),
+const CommunityNewPostPage = lazyWithNs(
+  () =>
+    import('../../features/student/pages/CommunityPages').then((m) => ({
+      default: m.CommunityNewPostPage,
+    })),
+  'student',
 );
-const CommunityPostDetailPage = lazy(() =>
-  import('../../features/student/pages/CommunityPages').then((m) => ({
-    default: m.CommunityPostDetailPage,
-  })),
+const CommunityPostDetailPage = lazyWithNs(
+  () =>
+    import('../../features/student/pages/CommunityPages').then((m) => ({
+      default: m.CommunityPostDetailPage,
+    })),
+  'student',
 );
-const ProfilePage = lazy(() =>
-  import('../../features/student/pages/ProfilePage').then((m) => ({ default: m.ProfilePage })),
+const ProfilePage = lazyWithNs(
+  () => import('../../features/student/pages/ProfilePage').then((m) => ({ default: m.ProfilePage })),
+  'student',
+  'auth',
 );
-const GlossaryPage = lazy(() =>
-  import('../../features/student/pages/GlossaryPage').then((m) => ({ default: m.GlossaryPage })),
+const GlossaryPage = lazyWithNs(
+  () =>
+    import('../../features/student/pages/GlossaryPage').then((m) => ({ default: m.GlossaryPage })),
+  'student',
 );
 const NotificationsPage = lazy(() =>
   import('../../features/notifications/pages/NotificationsPage').then((m) => ({
     default: m.NotificationsPage,
   })),
 );
-const FocusStudioPage = lazy(() =>
-  import('../../features/student/pages/FocusStudioPage').then((m) => ({
-    default: m.FocusStudioPage,
-  })),
+const FocusStudioPage = lazyWithNs(
+  () =>
+    import('../../features/student/pages/FocusStudioPage').then((m) => ({
+      default: m.FocusStudioPage,
+    })),
+  'student',
 );
 
 function withSuspense(node: ReactNode) {

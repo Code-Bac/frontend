@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useMatch } from 'react-router-dom';
 import { Codo, type CodoReaction } from '../../../components/codo';
 import { cn } from '../../../lib/utils/cn';
+import { preloadCodoChatDrawer } from './CodoContext';
 import { useCodo, useIsCodoHiddenRoute } from './codoStore';
 
 const GREETING_STORAGE_KEY = 'codebac.codoGreeted';
@@ -57,6 +58,7 @@ export function CodoLauncher() {
     hovered && !isOpen ? (LAUNCHER_REACTIONS[hoverIdx % LAUNCHER_REACTIONS.length] ?? 'greet') : null;
 
   const handleEnter = () => {
+    preloadCodoChatDrawer();
     if (isOpen) return;
     if (!hovered) {
       if (!showGreeting) {

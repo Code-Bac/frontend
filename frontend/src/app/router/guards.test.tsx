@@ -1,13 +1,17 @@
 import { useEffect } from 'react';
-import { render, screen } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { describe, expect, it } from 'vitest';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
+import { Link, MemoryRouter, Route, Routes } from 'react-router-dom';
+import { describe, expect, it, vi } from 'vitest';
 import { AppProviders as RealAppProviders } from '../providers/AppProviders';
-import { useAuth } from '../providers/AuthProvider';
+import { isPublicMarketingPath, useAuth } from '../providers/AuthProvider';
 import { GuestOnly, RoleGuard } from './guards';
 import { getDefaultRouteForUser } from './defaultRoute';
 import { SystemErrorPage } from '../../features/auth/pages/SystemErrorPage';
+import { env } from '../../lib/env';
 import type { UserSummary } from '../../lib/api/types';
+import { server } from '../../mocks/server';
 
 function WithDevSession({
   role,
@@ -188,5 +192,77 @@ describe('RoleGuard & GuestOnly routing', () => {
     expect(
       getDefaultRouteForUser({ id: '5', fullName: 'R', email: 'r@codebac.eg', role: 'Reviewer' }),
     ).toBe('/reviewer');
+  });
+
+  it('identifies public marketing paths across root and sub-path deployments', () => {
+    expect(isPublicMarketingPath('/', '/')).toBe(true);
+    expect(isPublicMarketingPath('/privacy/', '/')).toBe(true);
+    expect(isPublicMarketingPath('/terms', '/')).toBe(true);
+    expect(isPublicMarketingPath('/codebac/', '/codebac/')).toBe(true);
+    expect(isPublicMarketingPath('/codebac/privacy', '/codebac/')).toBe(true);
+    expect(isPublicMarketingPath('/login', '/')).toBe(false);
+    expect(isPublicMarketingPath('/app/dashboard', '/')).toBe(false);
+    expect(isPublicMarketingPath('/codebac/app/dashboard', '/codebac/')).toBe(false);
+  });
+
+  it('defers /auth/refresh on / when mocks are off, then bootstraps exactly once on entering RoleGuard without premature redirect', async () => {
+    const user = userEvent.setup();
+    const useMocksSpy = vi.spyOn(env, 'useMocks', 'get').mockReturnValue(false);
+    let refreshCalls = 0;
+    let meCalls = 0;
+
+    server.use(
+      http.post('*/api/v1/auth/refresh', () => {
+        refreshCalls += 1;
+        return HttpResponse.json({
+          accessToken: 'cookie-restored-token',
+          expiresIn: 1800,
+          streak: { current: 4, longest: 7 },
+          isFirstLogin: false,
+        });
+      }),
+      http.get('*/api/v1/users/me', () => {
+        meCalls += 1;
+        return HttpResponse.json({
+          id: 'u-stu',
+          fullName: 'Youssef Adel',
+          email: 'youssef@codebac.eg',
+          role: 'Student',
+          isFirstLogin: false,
+        });
+      }),
+    );
+
+    try {
+      render(
+        <RealAppProviders>
+          <MemoryRouter initialEntries={['/']}>
+            <Routes>
+              <Route path="/" element={<Link to="/app/dashboard">Go Dashboard</Link>} />
+              <Route path="/login" element={<div>Login Screen</div>} />
+              <Route element={<RoleGuard allowedRoles={['Student']} />}>
+                <Route path="/app/dashboard" element={<div>Protected Student</div>} />
+              </Route>
+            </Routes>
+          </MemoryRouter>
+        </RealAppProviders>,
+      );
+
+      expect(screen.getByRole('link', { name: 'Go Dashboard' })).toBeInTheDocument();
+      await new Promise((r) => setTimeout(r, 30));
+      expect(refreshCalls).toBe(0);
+      expect(meCalls).toBe(0);
+
+      await user.click(screen.getByRole('link', { name: 'Go Dashboard' }));
+      expect(await screen.findByText('Protected Student')).toBeInTheDocument();
+      expect(screen.queryByText('Login Screen')).not.toBeInTheDocument();
+
+      await waitFor(() => {
+        expect(refreshCalls).toBe(1);
+        expect(meCalls).toBe(1);
+      });
+    } finally {
+      useMocksSpy.mockRestore();
+    }
   });
 });

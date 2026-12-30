@@ -21,6 +21,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Codo, type CodoMood, type CodoReaction } from '../../components/codo';
+import { useOffscreenPause } from '../../hooks/useOffscreenPause';
 import { cn } from '../../lib/utils/cn';
 import { InlineCodeText } from './InlineCodeText';
 
@@ -246,6 +247,8 @@ export function CodoBentoSection() {
     topic: CustomTopicKey;
   } | null>(null);
 
+  const sectionRef = useRef<HTMLElement>(null);
+  useOffscreenPause(sectionRef);
   const tiltRef = useRef<HTMLDivElement>(null);
   const tiltRafRef = useRef<number | null>(null);
   const thinkTimerRef = useRef<number | null>(null);
@@ -481,9 +484,10 @@ export function CodoBentoSection() {
 
   return (
     <section
+      ref={sectionRef}
       id="codo-tutor"
       aria-labelledby="codo-bento-heading"
-      className="px-4 py-16 sm:px-6 sm:py-24"
+      className="cv-auto cv-auto--tall px-4 py-16 sm:px-6 sm:py-24"
     >
       <div className="mx-auto max-w-7xl">
         {/* Section Header */}
@@ -604,6 +608,7 @@ export function CodoBentoSection() {
                     reaction={activeReaction}
                     showGlyphs
                     interactive
+                    loading="lazy"
                     className="codo-bento-mascot"
                   />
                 </button>
