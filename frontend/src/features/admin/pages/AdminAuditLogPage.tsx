@@ -14,6 +14,7 @@ import {
 } from '../../../components/ui';
 import { useDebouncedUrlSearch } from '../../../hooks/useDebouncedUrlSearch';
 import { getApiErrorMessage } from '../../../lib/api/errorMessages';
+import { escapeCsvCell } from '../../../lib/security/csv';
 import { formatDateTime, pickLocalized } from '../../../lib/utils/format';
 import { adminApi } from '../api/adminApi';
 import { useAdminAuditLogsQuery } from '../hooks/useAdminQueries';
@@ -23,11 +24,6 @@ import {
   getAuditActionDisplay,
   getAuditEntityLabel,
 } from '../utils/auditLabels';
-
-function escapeCsvCell(raw: string): string {
-  const safe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
-  return `"${safe.replace(/"/g, '""')}"`;
-}
 
 function triggerFileDownload(content: string, mimeType: string, filename: string) {
   if (typeof URL.createObjectURL !== 'function') return;

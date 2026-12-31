@@ -9,6 +9,7 @@ import {
 } from 'react';
 import Markdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import { getSafeExternalUrl } from '../../lib/security/urls';
 import { cn } from '../../lib/utils/cn';
 import { GlossaryTermPopover } from './Tooltip';
 
@@ -130,11 +131,16 @@ function MarkdownCode({
 }
 
 function MarkdownAnchor({ href, children }: { href?: string; children?: ReactNode }) {
+  const safeHref = getSafeExternalUrl(href, { allowHashOnly: true });
+  if (!safeHref) {
+    return <span className="font-semibold text-[var(--text)]">{children}</span>;
+  }
+  const isHashOnly = safeHref.startsWith('#');
   return (
     <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
+      href={safeHref}
+      target={isHashOnly ? undefined : '_blank'}
+      rel={isHashOnly ? undefined : 'noopener noreferrer'}
       className="font-bold text-[var(--brand-teal)] underline underline-offset-4 hover:opacity-80"
     >
       {children}
@@ -185,6 +191,11 @@ export interface MarkdownContentProps {
   content: string;
   glossaryTerms?: GlossaryMatchTerm[];
   className?: string;
+  /**
+   * Blocks external third-party Markdown images by default to prevent
+   * LLM prompt-injection exfiltration beacons and student IP tracking.
+   */
+  allowExternalImages?: boolean;
 }
 
 const EMPTY_TERMS: GlossaryMatchTerm[] = [];
@@ -193,6 +204,7 @@ export const MarkdownContent = memo(function MarkdownContent({
   content,
   glossaryTerms = EMPTY_TERMS,
   className,
+  allowExternalImages = false,
 }: MarkdownContentProps) {
   const matcher = useMemo(() => compileGlossaryMatcher(glossaryTerms), [glossaryTerms]);
 
@@ -219,6 +231,23 @@ export const MarkdownContent = memo(function MarkdownContent({
       pre: MarkdownPre,
       code: MarkdownCode,
       a: MarkdownAnchor,
+      img: ({ src, alt }) => {
+        const safeSrc = getSafeExternalUrl(src);
+        if (!safeSrc) return null;
+        const isSameOriginRelative = safeSrc.startsWith('/');
+        if (!isSameOriginRelative && !allowExternalImages) {
+          return alt ? <span className="text-xs text-[var(--text-muted)]">[{alt}]</span> : null;
+        }
+        return (
+          <img
+            src={safeSrc}
+            alt={alt ?? ''}
+            loading="lazy"
+            referrerPolicy="no-referrer"
+            className="max-w-full rounded-xl border border-[var(--border-subtle)]"
+          />
+        );
+      },
       table: ({ children }) => (
         <div className="overflow-x-auto rounded-2xl border border-[var(--border-subtle)]">
           <table className="w-full border-collapse text-start text-xs sm:text-sm">
@@ -237,7 +266,7 @@ export const MarkdownContent = memo(function MarkdownContent({
         </td>
       ),
     }),
-    [matcher],
+    [allowExternalImages, matcher],
   );
 
   return (

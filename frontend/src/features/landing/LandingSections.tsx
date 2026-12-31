@@ -413,8 +413,9 @@ export const LandingSections = memo(function LandingSections({
                   {isHtmlPreset ? (
                     <iframe
                       sandbox=""
+                      referrerPolicy="no-referrer"
                       title={t('livePreview')}
-                      srcDoc={`<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;padding:16px;font-family:system-ui,-apple-system,sans-serif;background:#ffffff;color:#0f172a;}</style></head><body>${codeValue}</body></html>`}
+                      srcDoc={`<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:;"><style>body{margin:0;padding:16px;font-family:system-ui,-apple-system,sans-serif;background:#ffffff;color:#0f172a;}</style></head><body>${codeValue.slice(0, 8000)}</body></html>`}
                       className="h-[280px] w-full rounded-xl border border-white/15 bg-white sm:h-[320px]"
                     />
                   ) : consoleLines === null ? (

@@ -9,7 +9,7 @@ import {
   onSessionExpired,
   setAccessToken,
 } from './client';
-import { getApiErrorMessage } from './errorMessages';
+import { getApiErrorMessage, getApiErrorMessageDescriptor } from './errorMessages';
 import { ApiError } from './types';
 
 describe('API client & error handling', () => {
@@ -187,6 +187,18 @@ describe('API client & error handling', () => {
         new ApiError({ status: 400, code: 'UNMAPPED_CODE_XYZ', detail: 'Custom server detail' }),
       );
       expect(fallback).toBe('Custom server detail');
+
+      const longDetail = getApiErrorMessage(
+        new ApiError({ status: 400, code: 'UNMAPPED_CODE_XYZ', detail: 'x'.repeat(500) }),
+      );
+      expect(longDetail.length).toBeLessThanOrEqual(300);
+
+      const runtimeErrMsg = getApiErrorMessage(new TypeError('Cannot read properties of undefined'));
+      expect(runtimeErrMsg).not.toContain('Cannot read properties');
+      expect(getApiErrorMessageDescriptor(new TypeError('Internal boom'))).toEqual({
+        type: 'translation',
+        key: 'errors:UNKNOWN_ERROR',
+      });
     } finally {
       await i18n.changeLanguage(prevLang || 'en');
     }
