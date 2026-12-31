@@ -15,7 +15,13 @@ function hasControlChars(value: string): boolean {
 }
 
 function hasPathTraversal(path: string): boolean {
-  return /(?:^|\/)\.\.(?:\/|\?|#|$)/.test(path);
+  const candidates = [path];
+  try {
+    candidates.push(decodeURIComponent(path));
+  } catch {
+    return true;
+  }
+  return candidates.some((candidate) => /(?:^|\/|\\)\.\.(?:\/|\\|\?|#|$)/.test(candidate));
 }
 
 export interface SafeExternalUrlOptions {

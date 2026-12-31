@@ -3,7 +3,7 @@ import { env } from '../env';
 import { ApiError, type LoginResponse, type ProblemDetails } from './types';
 
 const DEFAULT_REQUEST_TIMEOUT_MS = 30_000;
-const REFRESH_TIMEOUT_MS = 15_000;
+const REFRESH_TIMEOUT_MS = 30_000;
 const STATE_CHANGING_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 
 function hasControlChars(value: string): boolean {

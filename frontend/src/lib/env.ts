@@ -20,6 +20,9 @@ export function resolveSafeApiBaseUrl(raw: string | undefined, isDev: boolean): 
   if (hasControlChars(trimmed)) {
     throw new Error('Invalid VITE_API_BASE_URL: contains control characters.');
   }
+  if (trimmed.includes('?') || trimmed.includes('#')) {
+    throw new Error('Invalid VITE_API_BASE_URL: query strings and fragments are forbidden.');
+  }
 
   if (trimmed.startsWith('/')) {
     if (trimmed.startsWith('//') || trimmed.startsWith('/\\') || trimmed.includes('\\')) {
@@ -28,8 +31,8 @@ export function resolveSafeApiBaseUrl(raw: string | undefined, isDev: boolean): 
     if (/(?:^|\/)\.\.(?:\/|$)/.test(trimmed)) {
       throw new Error('Invalid VITE_API_BASE_URL: path traversal segments are forbidden.');
     }
-    const normalized = trimmed.replace(/\/+$/, '');
-    return normalized || '/';
+    // Strip trailing slashes so bare "/" becomes "" (preventing "//path" protocol-relative URLs).
+    return trimmed.replace(/\/+$/, '');
   }
 
   let parsed: URL;

@@ -167,6 +167,30 @@ if (verifyProdDist) {
     // Verify hash-based CSP meta tag matches the inline bootstrap script exactly
     const cspMatch = html.match(/<meta\s+http-equiv="Content-Security-Policy"\s+content="([^"]+)"/i);
     const bootstrapMatch = html.match(/<script id="cb-bootstrap">([\s\S]*?)<\/script>/);
+    let expectedHash = null;
+
+    if (!bootstrapMatch) {
+      errors.push('Production dist/index.html is missing the expected <script id="cb-bootstrap"> block.');
+    } else {
+      const normalizedScript = bootstrapMatch[1].replace(/\r\n?/g, '\n');
+      expectedHash = `sha256-${crypto
+        .createHash('sha256')
+        .update(normalizedScript, 'utf8')
+        .digest('base64')}`;
+    }
+
+    // Ensure no unhashed inline <script> tags exist besides #cb-bootstrap
+    const scriptTagRegex = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
+    for (const match of html.matchAll(scriptTagRegex)) {
+      const attrs = match[1] ?? '';
+      const body = (match[2] ?? '').trim();
+      const hasSrc = /\bsrc\s*=/i.test(attrs);
+      const isBootstrap = /\bid\s*=\s*["']cb-bootstrap["']/i.test(attrs);
+      if (!hasSrc && !isBootstrap && body.length > 0) {
+        errors.push('Production dist/index.html contains an unexpected inline <script> outside #cb-bootstrap.');
+      }
+    }
+
     if (!cspMatch) {
       errors.push('Production dist/index.html is missing a Content-Security-Policy meta tag.');
     } else {
@@ -179,15 +203,8 @@ if (verifyProdDist) {
         if (scriptSrc.includes("'unsafe-inline'") || scriptSrc.includes("'unsafe-eval'")) {
           errors.push(`Production CSP script-src must not allow unsafe-inline or unsafe-eval: ${scriptSrc}`);
         }
-        if (bootstrapMatch) {
-          const normalizedScript = bootstrapMatch[1].replace(/\r\n?/g, '\n');
-          const expectedHash = `sha256-${crypto
-            .createHash('sha256')
-            .update(normalizedScript, 'utf8')
-            .digest('base64')}`;
-          if (!scriptSrc.includes(`'${expectedHash}'`)) {
-            errors.push(`Production CSP script-src hash mismatch (expected '${expectedHash}').`);
-          }
+        if (expectedHash && !scriptSrc.includes(`'${expectedHash}'`)) {
+          errors.push(`Production CSP script-src hash mismatch (expected '${expectedHash}').`);
         }
       }
     }
@@ -195,19 +212,49 @@ if (verifyProdDist) {
     if (!fs.existsSync(distHeaders)) {
       errors.push('Production dist/_headers file is missing.');
     } else {
-      const headersContent = fs.readFileSync(distHeaders, 'utf8');
-      if (headersContent.includes('__CSP_HEADER__')) {
-        errors.push('Production dist/_headers still contains unreplaced __CSP_HEADER__ placeholder.');
+      const headersContent = fs.readFileSync(distHeaders, 'utf8').trim();
+      if (!headersContent) {
+        errors.push('Production dist/_headers file is empty.');
+      } else {
+        if (headersContent.includes('__CSP_HEADER__')) {
+          errors.push('Production dist/_headers still contains unreplaced __CSP_HEADER__ placeholder.');
+        }
+        const requiredHeaders = [
+          'X-Content-Type-Options: nosniff',
+          'X-Frame-Options: DENY',
+          'Referrer-Policy: strict-origin-when-cross-origin',
+          'Permissions-Policy:',
+          'Cross-Origin-Opener-Policy: same-origin',
+          'Strict-Transport-Security:',
+          'Content-Security-Policy:',
+          "frame-ancestors 'none'",
+        ];
+        for (const reqHeader of requiredHeaders) {
+          if (!headersContent.includes(reqHeader)) {
+            errors.push(`Production dist/_headers is missing required security header directive: ${reqHeader}`);
+          }
+        }
+        if (expectedHash && !headersContent.includes(`'${expectedHash}'`)) {
+          errors.push(`Production dist/_headers CSP is missing expected script hash '${expectedHash}'.`);
+        }
       }
     }
 
+    const FORBIDDEN_PROD_MOCK_MARKERS = [
+      'mockServiceWorker.js',
+      'setupWorker',
+      'codebac.mockRefreshAccountId',
+      'BacStudent@2026',
+      'BacAdmin@2026',
+    ];
     const assetsDir = path.join(distDir, 'assets');
     for (const assetPath of walkFiles(assetsDir)) {
       if (!assetPath.endsWith('.js')) continue;
       const chunkContent = fs.readFileSync(assetPath, 'utf8');
-      if (chunkContent.includes('mockServiceWorker.js') || chunkContent.includes('setupWorker')) {
+      const matchedMarker = FORBIDDEN_PROD_MOCK_MARKERS.find((m) => chunkContent.includes(m));
+      if (matchedMarker) {
         const relAsset = path.relative(FRONTEND_DIR, assetPath).replace(/\\/g, '/');
-        errors.push(`Production JS bundle appears to include MSW mock code: ${relAsset}`);
+        errors.push(`Production JS bundle appears to include MSW/mock code (${matchedMarker}): ${relAsset}`);
       }
     }
   }

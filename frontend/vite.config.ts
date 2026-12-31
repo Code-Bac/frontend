@@ -7,7 +7,7 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
 const FORBIDDEN_PUBLIC_ENV_PATTERN =
-  /(SECRET|PRIVATE|PASSWORD|PASSWD|API_KEY|ACCESS_KEY|CLIENT_SECRET|DATABASE_URL|CONN_STRING|JWT)/i;
+  /(SECRET|PRIVATE|PASSWORD|PASSWD|API_KEY|ACCESS_KEY|CLIENT_SECRET|DATABASE_URL|CONN_STRING|JWT|TOKEN|CREDENTIAL)/i;
 
 const BOOTSTRAP_SCRIPT_REGEX = /(<script id="cb-bootstrap">)([\s\S]*?)(<\/script>)/;
 
@@ -25,18 +25,33 @@ function assertNoSensitivePublicEnvVars(envMap: Record<string, string | undefine
 
 function resolveCspConnectOrigins(rawApiBaseUrl: string | undefined): string[] {
   const trimmed = (rawApiBaseUrl ?? '').trim();
-  if (!trimmed || trimmed.startsWith('/')) {
+  if (!trimmed) {
     return [];
   }
-  try {
-    const parsed = new URL(trimmed);
-    if (parsed.protocol === 'https:') {
-      return [parsed.origin];
-    }
-  } catch {
-    // Runtime env validation will surface invalid URLs cleanly.
+  if (trimmed.includes('?') || trimmed.includes('#')) {
+    throw new Error('Security error: VITE_API_BASE_URL must not contain query strings or fragments.');
   }
-  return [];
+  if (trimmed.startsWith('/')) {
+    if (trimmed.startsWith('//') || trimmed.startsWith('/\\') || trimmed.includes('\\')) {
+      throw new Error('Security error: VITE_API_BASE_URL must not be a protocol-relative path.');
+    }
+    return [];
+  }
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    throw new Error(`Security error: Invalid VITE_API_BASE_URL "${trimmed}".`);
+  }
+  if (parsed.username || parsed.password) {
+    throw new Error('Security error: VITE_API_BASE_URL must not embed credentials.');
+  }
+  if (parsed.protocol !== 'https:') {
+    throw new Error(
+      `Security error: Production build VITE_API_BASE_URL must use https:// (got "${parsed.protocol}").`,
+    );
+  }
+  return [parsed.origin];
 }
 
 function buildCspPolicy({
@@ -71,13 +86,14 @@ function buildCspPolicy({
 function cspAndSecurityHeadersPlugin(rawApiBaseUrl: string | undefined): Plugin {
   let outDir = 'dist';
   let resolvedHttpCsp = '';
-  const connectOrigins = resolveCspConnectOrigins(rawApiBaseUrl);
+  let connectOrigins: string[] = [];
 
   return {
     name: 'codebac-csp-security-headers',
     apply: 'build',
     configResolved(config) {
       outDir = config.build.outDir;
+      connectOrigins = resolveCspConnectOrigins(rawApiBaseUrl);
     },
     transformIndexHtml: {
       order: 'post',
@@ -108,23 +124,35 @@ function cspAndSecurityHeadersPlugin(rawApiBaseUrl: string | undefined): Plugin 
 
         const htmlWithNormalizedScript = html.replace(
           BOOTSTRAP_SCRIPT_REGEX,
-          `${match[1]}${normalizedBody}${match[3]}`,
+          () => `${match[1]}${normalizedBody}${match[3]}`,
         );
 
         const metaTag = `    <meta http-equiv="Content-Security-Policy" content="${metaCsp}" />`;
         return htmlWithNormalizedScript.replace(
           '<meta charset="UTF-8" />',
-          `<meta charset="UTF-8" />\n${metaTag}`,
+          () => `<meta charset="UTF-8" />\n${metaTag}`,
         );
       },
     },
     closeBundle() {
-      if (!resolvedHttpCsp) return;
-      const headersPath = path.resolve(process.cwd(), outDir, '_headers');
-      if (fs.existsSync(headersPath)) {
-        const template = fs.readFileSync(headersPath, 'utf8');
-        fs.writeFileSync(headersPath, template.replace('__CSP_HEADER__', resolvedHttpCsp), 'utf8');
+      if (!resolvedHttpCsp) {
+        throw new Error('Security error: CSP header was not computed during build.');
       }
+      const headersPath = path.resolve(process.cwd(), outDir, '_headers');
+      if (!fs.existsSync(headersPath)) {
+        throw new Error(`Security error: Expected ${headersPath} to be emitted from public/_headers.`);
+      }
+      const template = fs.readFileSync(headersPath, 'utf8');
+      if (!template.includes('__CSP_HEADER__')) {
+        throw new Error(
+          'Security error: public/_headers is empty or missing the __CSP_HEADER__ placeholder.',
+        );
+      }
+      fs.writeFileSync(
+        headersPath,
+        template.replaceAll('__CSP_HEADER__', () => resolvedHttpCsp),
+        'utf8',
+      );
     },
   };
 }

@@ -88,6 +88,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [offlineOverride, setOfflineOverride] = useState<boolean | null>(null);
 
   const sessionVersionRef = useRef(0);
+  const authChannelRef = useRef<BroadcastChannel | null>(null);
 
   useEffect(() => {
     if (bootstrapState !== 'loading') {
@@ -153,6 +154,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let channel: BroadcastChannel | null = null;
     try {
       channel = new BroadcastChannel(AUTH_BROADCAST_CHANNEL);
+      authChannelRef.current = channel;
       channel.onmessage = (event: MessageEvent<{ type?: string }>) => {
         if (event.data?.type === 'LOGOUT') {
           sessionVersionRef.current += 1;
@@ -168,6 +170,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return undefined;
     }
     return () => {
+      if (authChannelRef.current === channel) {
+        authChannelRef.current = null;
+      }
       channel?.close();
     };
   }, [queryClient]);
@@ -207,7 +212,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setStreak(null);
       queryClient.clear();
       purgeSensitiveClientStorage();
-      broadcastAuthLogout();
+      if (authChannelRef.current) {
+        try {
+          authChannelRef.current.postMessage({ type: 'LOGOUT' });
+        } catch {
+          broadcastAuthLogout();
+        }
+      } else {
+        broadcastAuthLogout();
+      }
       if (__ENABLE_MOCKS__ && env.useMocks) {
         const { clearDevPresetSession } = await import('../../mocks/devSession');
         await clearDevPresetSession();

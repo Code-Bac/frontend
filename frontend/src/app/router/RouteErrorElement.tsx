@@ -1,11 +1,13 @@
 import { Link, useRouteError } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ErrorState } from '../../components/ui';
+import { getApiErrorMessage } from '../../lib/api/errorMessages';
+import { ApiError } from '../../lib/api/types';
 
 export function RouteErrorElement() {
   const { t } = useTranslation('common');
   const err = useRouteError();
-  const message = err instanceof Error ? err.message : t('somethingWentWrong');
+  const message = err instanceof ApiError ? getApiErrorMessage(err) : t('somethingWentWrong');
 
   return (
     <div className="min-h-dvh flex items-center justify-center bg-[var(--bg)] p-6">

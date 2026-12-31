@@ -29,6 +29,7 @@ describe('getSafeExternalUrl', () => {
     expect(getSafeExternalUrl('//evil.com/phish')).toBeNull();
     expect(getSafeExternalUrl('/\\evil.com/phish')).toBeNull();
     expect(getSafeExternalUrl('/assets/../../secret')).toBeNull();
+    expect(getSafeExternalUrl('/assets/%2e%2e/secret')).toBeNull();
     expect(getSafeExternalUrl('https://user:pass@example.com/file.pdf')).toBeNull();
     expect(getSafeExternalUrl('http://remote-site.com/file.pdf')).toBeNull();
   });
@@ -68,6 +69,7 @@ describe('getSafeInternalPath', () => {
     expect(getSafeInternalPath('/\\evil.com/app')).toBeNull();
     expect(getSafeInternalPath('javascript:alert(1)')).toBeNull();
     expect(getSafeInternalPath('/app/../login')).toBeNull();
+    expect(getSafeInternalPath('/app/%2e%2e/login')).toBeNull();
     expect(getSafeInternalPath('/app-evil/phish')).toBeNull();
     expect(getSafeInternalPath('/login')).toBeNull();
     expect(getSafeInternalPath('')).toBeNull();
