@@ -1,5 +1,7 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { defineConfig } from 'vitest/config';
-import { loadEnv } from 'vite';
+import { loadEnv, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
@@ -18,13 +20,38 @@ function assertNoSensitivePublicEnvVars(envMap: Record<string, string | undefine
   }
 }
 
-export default defineConfig(({ mode }) => {
+function stripMockServiceWorkerPlugin(enableMocks: boolean): Plugin {
+  let outDir = 'dist';
+  return {
+    name: 'codebac-strip-mock-service-worker',
+    apply: 'build',
+    configResolved(config) {
+      outDir = config.build.outDir;
+    },
+    closeBundle() {
+      if (enableMocks) return;
+      const workerPath = path.resolve(process.cwd(), outDir, 'mockServiceWorker.js');
+      if (fs.existsSync(workerPath)) {
+        fs.unlinkSync(workerPath);
+      }
+    },
+  };
+}
+
+export default defineConfig(({ command, mode }) => {
   const fileEnv = loadEnv(mode, process.cwd(), 'VITE_');
-  assertNoSensitivePublicEnvVars({ ...fileEnv, ...process.env });
+  const mergedEnv = { ...fileEnv, ...process.env };
+  assertNoSensitivePublicEnvVars(mergedEnv);
+
+  const enableMocks =
+    command === 'serve' || mode === 'test' || mergedEnv.VITE_USE_MOCKS === 'true';
 
   return {
     base: process.env.VITE_BASE_PATH || '/',
-    plugins: [react(), tailwindcss()],
+    define: {
+      __ENABLE_MOCKS__: JSON.stringify(enableMocks),
+    },
+    plugins: [react(), tailwindcss(), stripMockServiceWorkerPlugin(enableMocks)],
     build: {
       rolldownOptions: {
         output: {

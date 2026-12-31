@@ -62,13 +62,15 @@ const SystemErrorPage = lazyWithNs(
     })),
   'auth',
 );
-const ComponentsShowcasePage = lazyWithNs(
-  () =>
-    import('../../features/dev/ComponentsShowcasePage').then((m) => ({
-      default: m.ComponentsShowcasePage,
-    })),
-  'student',
-);
+const ComponentsShowcasePage = __ENABLE_MOCKS__
+  ? lazyWithNs(
+      () =>
+        import('../../features/dev/ComponentsShowcasePage').then((m) => ({
+          default: m.ComponentsShowcasePage,
+        })),
+      'student',
+    )
+  : null;
 const StudentShell = lazyWithNs(
   () => import('../../components/layout/StudentShell').then((m) => ({ default: m.StudentShell })),
   'student',
@@ -390,7 +392,7 @@ const appRouter = createBrowserRouter([
       { path: '/403', element: withSuspense(<SystemErrorPage code="403" />) },
       { path: '/503', element: withSuspense(<SystemErrorPage code="503" />) },
 
-      ...(env.isDev || env.useMocks
+      ...(__ENABLE_MOCKS__ && (env.isDev || env.useMocks) && ComponentsShowcasePage
         ? [
             {
               path: '/dev/components',

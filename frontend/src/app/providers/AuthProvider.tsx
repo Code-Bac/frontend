@@ -208,7 +208,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       queryClient.clear();
       purgeSensitiveClientStorage();
       broadcastAuthLogout();
-      if (env.useMocks) {
+      if (__ENABLE_MOCKS__ && env.useMocks) {
         const { clearDevPresetSession } = await import('../../mocks/devSession');
         await clearDevPresetSession();
       }
@@ -230,7 +230,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const switchDevRole = useCallback(
     async (preset: DevPresetRole) => {
-      if (!env.isDev && !env.useMocks) return;
+      if (!__ENABLE_MOCKS__ || (!env.isDev && !env.useMocks)) return;
       sessionVersionRef.current += 1;
       setBootstrapState('done');
       setSessionExpiredOpen(false);

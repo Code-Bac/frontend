@@ -62,3 +62,6 @@ jobs:
         env:
           VITE_USE_MOCKS: 'false'
         run: npm run build
+
+      - name: Verify production bundle security
+        run: node ./scripts/security-check.mjs --verify-prod-dist

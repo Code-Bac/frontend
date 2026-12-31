@@ -6,7 +6,7 @@ import App from './App';
 import { env } from './lib/env';
 
 async function enableMocking(): Promise<void> {
-  if (!env.useMocks) {
+  if (!__ENABLE_MOCKS__ || !env.useMocks) {
     return;
   }
   const { worker } = await import('./mocks/browser');
