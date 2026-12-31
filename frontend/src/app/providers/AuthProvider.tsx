@@ -19,6 +19,11 @@ import {
 } from '../../lib/api/client';
 import type { LoginResponse, StreakSummary, UserSummary } from '../../lib/api/types';
 import { env } from '../../lib/env';
+import {
+  AUTH_BROADCAST_CHANNEL,
+  broadcastAuthLogout,
+  purgeSensitiveClientStorage,
+} from '../../lib/security/storage';
 import type { DevPresetRole } from '../../mocks/devSession';
 
 export type { DevPresetRole };
@@ -135,11 +140,36 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     return onSessionExpired(() => {
       sessionVersionRef.current += 1;
+      purgeSensitiveClientStorage();
       queryClient.clear();
       setUser(null);
       setStreak(null);
       setSessionExpiredOpen(true);
     });
+  }, [queryClient]);
+
+  useEffect(() => {
+    if (typeof BroadcastChannel !== 'function') return undefined;
+    let channel: BroadcastChannel | null = null;
+    try {
+      channel = new BroadcastChannel(AUTH_BROADCAST_CHANNEL);
+      channel.onmessage = (event: MessageEvent<{ type?: string }>) => {
+        if (event.data?.type === 'LOGOUT') {
+          sessionVersionRef.current += 1;
+          setAccessToken(null);
+          purgeSensitiveClientStorage();
+          queryClient.clear();
+          setUser(null);
+          setStreak(null);
+          setSessionExpiredOpen(false);
+        }
+      };
+    } catch {
+      return undefined;
+    }
+    return () => {
+      channel?.close();
+    };
   }, [queryClient]);
 
   useEffect(() => {
@@ -176,6 +206,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(null);
       setStreak(null);
       queryClient.clear();
+      purgeSensitiveClientStorage();
+      broadcastAuthLogout();
       if (env.useMocks) {
         const { clearDevPresetSession } = await import('../../mocks/devSession');
         await clearDevPresetSession();

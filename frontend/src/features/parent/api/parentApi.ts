@@ -1,11 +1,13 @@
-import { apiRequest } from '../../../lib/api/client';
+import { apiRequest, encodePathSegment } from '../../../lib/api/client';
 import type { LinkedStudentSummary, ParentStudentDashboard } from '../types';
 
 export const parentApi = {
   getStudents: () => apiRequest<LinkedStudentSummary[]>('/parent/students'),
 
   getStudentDashboard: (studentId: string) =>
-    apiRequest<ParentStudentDashboard>(`/parent/students/${studentId}/dashboard`),
+    apiRequest<ParentStudentDashboard>(
+      `/parent/students/${encodePathSegment(studentId, 'studentId')}/dashboard`,
+    ),
 
   linkStudent: (linkingCode: string) =>
     apiRequest<LinkedStudentSummary>('/parent/students/link', {
@@ -14,7 +16,7 @@ export const parentApi = {
     }),
 
   unlinkStudent: (studentId: string) =>
-    apiRequest<void>(`/parent/students/${encodeURIComponent(studentId)}`, {
+    apiRequest<void>(`/parent/students/${encodePathSegment(studentId, 'studentId')}`, {
       method: 'DELETE',
     }),
 };

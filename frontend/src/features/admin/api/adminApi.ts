@@ -1,4 +1,4 @@
-import { apiRequest } from '../../../lib/api/client';
+import { apiRequest, encodePathSegment } from '../../../lib/api/client';
 import type { UserSummary } from '../../../lib/api/types';
 import type {
   AdminCommunityAnswerItem,
@@ -49,24 +49,37 @@ export const adminApi = {
     pageSize?: number;
   }) => apiRequest<PagedAdminUsers>(`/admin/users${qs(params)}`),
 
-  getUserDetail: (userId: string) => apiRequest<AdminUserDetail>(`/admin/users/${userId}`),
+  getUserDetail: (userId: string) =>
+    apiRequest<AdminUserDetail>(`/admin/users/${encodePathSegment(userId, 'userId')}`),
 
   triggerUserPasswordReset: (userId: string) =>
-    apiRequest<{ sent: boolean; email: string }>(`/admin/users/${userId}/reset-password`, {
+    apiRequest<{ sent: boolean; email: string }>(
+      `/admin/users/${encodePathSegment(userId, 'userId')}/reset-password`,
+      {
+        method: 'POST',
+      },
+    ),
+
+  suspendUser: (userId: string) =>
+    apiRequest<AdminUserItem>(`/admin/users/${encodePathSegment(userId, 'userId')}/suspend`, {
       method: 'POST',
     }),
 
-  suspendUser: (userId: string) =>
-    apiRequest<AdminUserItem>(`/admin/users/${userId}/suspend`, { method: 'POST' }),
-
   banUser: (userId: string) =>
-    apiRequest<AdminUserItem>(`/admin/users/${userId}/ban`, { method: 'POST' }),
+    apiRequest<AdminUserItem>(`/admin/users/${encodePathSegment(userId, 'userId')}/ban`, {
+      method: 'POST',
+    }),
 
   reactivateUser: (userId: string) =>
-    apiRequest<AdminUserItem>(`/admin/users/${userId}/reactivate`, { method: 'POST' }),
+    apiRequest<AdminUserItem>(`/admin/users/${encodePathSegment(userId, 'userId')}/reactivate`, {
+      method: 'POST',
+    }),
 
   promoteReviewer: (userId: string) =>
-    apiRequest<AdminUserItem>(`/admin/users/${userId}/promote-reviewer`, { method: 'POST' }),
+    apiRequest<AdminUserItem>(
+      `/admin/users/${encodePathSegment(userId, 'userId')}/promote-reviewer`,
+      { method: 'POST' },
+    ),
 
   createReviewer: (payload: CreateReviewerPayload) =>
     apiRequest<AdminUserItem>('/admin/reviewers', { method: 'POST', body: payload }),
@@ -85,42 +98,62 @@ export const adminApi = {
   getContentList: (
     type: AdminContentType,
     params: { status?: string; search?: string; page?: number; pageSize?: number },
-  ) => apiRequest<PagedAdminContent>(`/admin/content/${type}${qs(params)}`),
+  ) =>
+    apiRequest<PagedAdminContent>(`/admin/content/${encodePathSegment(type, 'type')}${qs(params)}`),
 
   getContentItem: <T extends AdminContentType>(type: T, id: string) =>
-    apiRequest<AdminContentRecord<T>>(`/admin/content/${type}/${id}`),
+    apiRequest<AdminContentRecord<T>>(
+      `/admin/content/${encodePathSegment(type, 'type')}/${encodePathSegment(id, 'id')}`,
+    ),
 
   createContent: <T extends AdminContentType>(type: T, data: AdminContentDataMap[T]) =>
-    apiRequest<AdminRevisionMutationResult>(`/admin/content/${type}`, {
+    apiRequest<AdminRevisionMutationResult>(`/admin/content/${encodePathSegment(type, 'type')}`, {
       method: 'POST',
       body: data,
     }),
 
   updateContent: <T extends AdminContentType>(type: T, id: string, data: AdminContentDataMap[T]) =>
-    apiRequest<AdminRevisionMutationResult>(`/admin/content/${type}/${id}`, {
-      method: 'PUT',
-      body: data,
-    }),
+    apiRequest<AdminRevisionMutationResult>(
+      `/admin/content/${encodePathSegment(type, 'type')}/${encodePathSegment(id, 'id')}`,
+      {
+        method: 'PUT',
+        body: data,
+      },
+    ),
 
   submitRevision: (revisionId: string) =>
-    apiRequest<AdminRevisionMutationResult>(`/admin/revisions/${revisionId}/submit`, {
-      method: 'POST',
-    }),
+    apiRequest<AdminRevisionMutationResult>(
+      `/admin/revisions/${encodePathSegment(revisionId, 'revisionId')}/submit`,
+      {
+        method: 'POST',
+      },
+    ),
 
   getRevision: (revisionId: string) =>
-    apiRequest<AdminRevisionDetail>(`/admin/revisions/${revisionId}`),
+    apiRequest<AdminRevisionDetail>(
+      `/admin/revisions/${encodePathSegment(revisionId, 'revisionId')}`,
+    ),
 
   updateRevision: (revisionId: string, contentData: AdminContentDataMap[AdminContentType]) =>
-    apiRequest<AdminRevisionDetail>(`/admin/revisions/${revisionId}`, {
-      method: 'PUT',
-      body: contentData,
-    }),
+    apiRequest<AdminRevisionDetail>(
+      `/admin/revisions/${encodePathSegment(revisionId, 'revisionId')}`,
+      {
+        method: 'PUT',
+        body: contentData,
+      },
+    ),
 
   deleteContent: (type: AdminContentType, id: string) =>
-    apiRequest<void>(`/admin/content/${type}/${id}`, { method: 'DELETE' }),
+    apiRequest<void>(
+      `/admin/content/${encodePathSegment(type, 'type')}/${encodePathSegment(id, 'id')}`,
+      { method: 'DELETE' },
+    ),
 
   restoreContent: (type: AdminContentType, id: string) =>
-    apiRequest<void>(`/admin/content/${type}/${id}/restore`, { method: 'POST' }),
+    apiRequest<void>(
+      `/admin/content/${encodePathSegment(type, 'type')}/${encodePathSegment(id, 'id')}/restore`,
+      { method: 'POST' },
+    ),
 
   // A6: AI Draft Questions
   getAiDrafts: () => apiRequest<AiDraftQuestionItem[]>('/admin/ai-questions'),
@@ -141,12 +174,14 @@ export const adminApi = {
     }>,
   ) =>
     apiRequest<{ draft: AiDraftQuestionItem; revision: AdminRevisionMutationResult }>(
-      `/admin/ai-questions/${draftId}/submit`,
+      `/admin/ai-questions/${encodePathSegment(draftId, 'draftId')}/submit`,
       { method: 'POST', body: payload ?? {} },
     ),
 
   discardAiDraft: (draftId: string) =>
-    apiRequest<void>(`/admin/ai-questions/${draftId}`, { method: 'DELETE' }),
+    apiRequest<void>(`/admin/ai-questions/${encodePathSegment(draftId, 'draftId')}`, {
+      method: 'DELETE',
+    }),
 
   // A7: Community Moderation
   getCommunityPosts: (params: {
@@ -158,21 +193,31 @@ export const adminApi = {
   }) => apiRequest<PagedAdminCommunityPosts>(`/admin/community/posts${qs(params)}`),
 
   replyToCommunityPost: (postId: string, content: string) =>
-    apiRequest<AdminCommunityAnswerItem>(`/admin/community/posts/${postId}/reply`, {
-      method: 'POST',
-      body: { content },
-    }),
+    apiRequest<AdminCommunityAnswerItem>(
+      `/admin/community/posts/${encodePathSegment(postId, 'postId')}/reply`,
+      {
+        method: 'POST',
+        body: { content },
+      },
+    ),
 
   dismissCommunityReports: (postId: string) =>
-    apiRequest<{ dismissed: boolean }>(`/admin/community/posts/${postId}/reports/dismiss`, {
-      method: 'POST',
-    }),
+    apiRequest<{ dismissed: boolean }>(
+      `/admin/community/posts/${encodePathSegment(postId, 'postId')}/reports/dismiss`,
+      {
+        method: 'POST',
+      },
+    ),
 
   deleteCommunityPost: (postId: string) =>
-    apiRequest<void>(`/community/posts/${postId}`, { method: 'DELETE' }),
+    apiRequest<void>(`/community/posts/${encodePathSegment(postId, 'postId')}`, {
+      method: 'DELETE',
+    }),
 
   deleteCommunityAnswer: (answerId: string) =>
-    apiRequest<void>(`/community/answers/${answerId}`, { method: 'DELETE' }),
+    apiRequest<void>(`/community/answers/${encodePathSegment(answerId, 'answerId')}`, {
+      method: 'DELETE',
+    }),
 
   // A8: Audit Log
   getAuditLogs: (params: {
@@ -193,10 +238,15 @@ export const adminApi = {
     apiRequest<AiKnowledgeSourceItem>('/admin/ai-sources', { method: 'POST', body: payload }),
 
   reindexAiSource: (sourceId: string) =>
-    apiRequest<AiKnowledgeSourceItem>(`/admin/ai-sources/${sourceId}/reindex`, { method: 'POST' }),
+    apiRequest<AiKnowledgeSourceItem>(
+      `/admin/ai-sources/${encodePathSegment(sourceId, 'sourceId')}/reindex`,
+      { method: 'POST' },
+    ),
 
   deleteAiSource: (sourceId: string) =>
-    apiRequest<void>(`/admin/ai-sources/${sourceId}`, { method: 'DELETE' }),
+    apiRequest<void>(`/admin/ai-sources/${encodePathSegment(sourceId, 'sourceId')}`, {
+      method: 'DELETE',
+    }),
 
   // A10: Profile
   updateProfile: (payload: AdminProfileUpdatePayload) =>

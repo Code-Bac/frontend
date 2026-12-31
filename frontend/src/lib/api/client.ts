@@ -2,6 +2,80 @@ import i18n from '../../i18n';
 import { env } from '../env';
 import { ApiError, type LoginResponse, type ProblemDetails } from './types';
 
+const DEFAULT_REQUEST_TIMEOUT_MS = 30_000;
+const REFRESH_TIMEOUT_MS = 15_000;
+const STATE_CHANGING_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
+
+function hasControlChars(value: string): boolean {
+  for (let i = 0; i < value.length; i += 1) {
+    const code = value.charCodeAt(i);
+    if (code <= 0x1f || code === 0x7f) return true;
+  }
+  return false;
+}
+
+/**
+ * Validates and percent-encodes a single REST path segment so untrusted route params
+ * cannot perform client-side path traversal (`..`, `/`, `\`) or alter the target endpoint.
+ */
+export function encodePathSegment(value: string, label = 'id'): string {
+  const trimmed = typeof value === 'string' ? value.trim() : '';
+  if (
+    !trimmed ||
+    trimmed === '.' ||
+    trimmed === '..' ||
+    trimmed.includes('/') ||
+    trimmed.includes('\\') ||
+    hasControlChars(trimmed)
+  ) {
+    throw new Error(`Invalid API path segment for "${label}".`);
+  }
+  return encodeURIComponent(trimmed);
+}
+
+function assertSafeApiPath(rawPath: string): string {
+  if (
+    typeof rawPath !== 'string' ||
+    !rawPath ||
+    hasControlChars(rawPath) ||
+    rawPath.startsWith('//') ||
+    rawPath.includes('://') ||
+    rawPath.includes('\\') ||
+    /(?:^|\/)\.\.(?:\/|\?|#|$)/.test(rawPath)
+  ) {
+    throw new Error('Invalid API path: must be a relative endpoint path.');
+  }
+  return rawPath.startsWith('/') ? rawPath : `/${rawPath}`;
+}
+
+async function fetchWithTimeout(
+  url: string,
+  init: RequestInit,
+  timeoutMs: number,
+): Promise<Response> {
+  const controller = new AbortController();
+  const callerSignal = init.signal;
+
+  const onCallerAbort = () => controller.abort();
+  if (callerSignal) {
+    if (callerSignal.aborted) {
+      controller.abort();
+    } else {
+      callerSignal.addEventListener('abort', onCallerAbort, { once: true });
+    }
+  }
+
+  const timerId = window.setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...init, signal: controller.signal });
+  } finally {
+    window.clearTimeout(timerId);
+    if (callerSignal) {
+      callerSignal.removeEventListener('abort', onCallerAbort);
+    }
+  }
+}
+
 let inMemoryAccessToken: string | null = null;
 let pendingRefresh: Promise<string | null> | null = null;
 let lastRefreshMeta: Pick<Partial<LoginResponse>, 'streak' | 'isFirstLogin'> | null = null;
@@ -72,6 +146,7 @@ interface RequestOptions extends Omit<RequestInit, 'body'> {
   skipAuth?: boolean;
   skipRefresh?: boolean;
   idempotencyKey?: string;
+  timeoutMs?: number;
 }
 
 async function parseProblemDetails(res: Response): Promise<ProblemDetails | null> {
@@ -92,13 +167,18 @@ export async function refreshAccessToken(): Promise<string | null> {
   }
   pendingRefresh = (async () => {
     try {
-      const res = await fetch(`${env.apiBaseUrl}/auth/refresh`, {
-        method: 'POST',
-        credentials: 'include',
-        headers: {
-          'Accept-Language': i18n.language === 'ar' ? 'ar' : 'en',
+      const res = await fetchWithTimeout(
+        `${env.apiBaseUrl}/auth/refresh`,
+        {
+          method: 'POST',
+          credentials: 'include',
+          headers: {
+            'Accept-Language': i18n.language === 'ar' ? 'ar' : 'en',
+            'X-Requested-With': 'XMLHttpRequest',
+          },
         },
-      });
+        REFRESH_TIMEOUT_MS,
+      );
       if (!res.ok) {
         setAccessToken(null);
         lastRefreshMeta = null;
@@ -127,14 +207,26 @@ export async function refreshAccessToken(): Promise<string | null> {
 }
 
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const { body, skipAuth = false, skipRefresh = false, idempotencyKey, headers, ...rest } = options;
+  const {
+    body,
+    skipAuth = false,
+    skipRefresh = false,
+    idempotencyKey,
+    timeoutMs = DEFAULT_REQUEST_TIMEOUT_MS,
+    headers,
+    ...rest
+  } = options;
 
-  const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+  const normalizedPath = assertSafeApiPath(path);
   const url = `${env.apiBaseUrl}${normalizedPath}`;
+  const method = (rest.method ?? 'GET').toUpperCase();
 
   const makeHeaders = (token: string | null): Headers => {
     const h = new Headers(headers);
     h.set('Accept-Language', i18n.language === 'ar' ? 'ar' : 'en');
+    if (STATE_CHANGING_METHODS.has(method)) {
+      h.set('X-Requested-With', 'XMLHttpRequest');
+    }
     if (body !== undefined && !(body instanceof FormData)) {
       h.set('Content-Type', 'application/json');
     }
@@ -157,12 +249,17 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
   }, 2500);
 
   const execute = async (token: string | null): Promise<Response> => {
-    return fetch(url, {
-      ...rest,
-      credentials: 'include',
-      headers: makeHeaders(token),
-      body: body === undefined ? undefined : body instanceof FormData ? body : JSON.stringify(body),
-    });
+    return fetchWithTimeout(
+      url,
+      {
+        ...rest,
+        credentials: 'include',
+        headers: makeHeaders(token),
+        body:
+          body === undefined ? undefined : body instanceof FormData ? body : JSON.stringify(body),
+      },
+      timeoutMs,
+    );
   };
 
   try {
