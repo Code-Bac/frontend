@@ -8,3 +8,17 @@ frontend/src/assets/fonts/
 *.otf
 *.eot
 
+# Environment files and local secrets
+.env
+.env.*
+!.env.example
+
+# Keys, certificates, and cloud credentials
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*credentials*.json
+
+

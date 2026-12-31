@@ -1,0 +1,176 @@
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const FRONTEND_DIR = path.resolve(__dirname, '..');
+const REPO_ROOT = path.resolve(FRONTEND_DIR, '..');
+const args = new Set(process.argv.slice(2));
+const verifyProdDist = args.has('--verify-prod-dist');
+
+const errors = [];
+
+const FORBIDDEN_TRACKED_FILE_PATTERNS = [
+  { label: 'Environment file (.env)', regex: /(?:^|\/)\.env(?:\..+)?$/i, allow: /(?:^|\/)\.env\.(?:example|sample|template)$/i },
+  { label: 'Private key or certificate', regex: /\.(?:pem|key|p12|pfx|jks)$/i },
+  { label: 'Credentials JSON file', regex: /(?:^|\/)[^/]*credentials[^/]*\.json$/i },
+];
+
+const BINARY_EXTENSIONS = new Set([
+  '.png',
+  '.jpg',
+  '.jpeg',
+  '.gif',
+  '.webp',
+  '.ico',
+  '.svg',
+  '.woff',
+  '.woff2',
+  '.ttf',
+  '.otf',
+  '.eot',
+  '.pdf',
+  '.zip',
+  '.mp4',
+  '.webm',
+  '.mp3',
+]);
+
+const SECRET_PATTERNS = [
+  { label: 'AWS Access Key ID', regex: /\bAKIA[0-9A-Z]{16}\b/ },
+  { label: 'Google API Key', regex: /\bAIza[0-9A-Za-z_-]{35}\b/ },
+  { label: 'GitHub Token', regex: /\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{36,}\b|\bgithub_pat_[A-Za-z0-9_]{22,}\b/ },
+  { label: 'OpenAI/Stripe Secret Key', regex: /\bsk-(?:live|test|proj)-[A-Za-z0-9_-]{20,}\b|\bsk-[A-Za-z0-9]{48}\b/ },
+  { label: 'Slack Token', regex: /\bxox[baprs]-[0-9A-Za-z-]{10,}\b/ },
+  { label: 'PEM Private Key', regex: /-----BEGIN (?:RSA |EC |DSA |OPENSSH )?PRIVATE KEY-----/ },
+  { label: 'Hardcoded Bearer JWT', regex: /\bBearer\s+eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/ },
+  {
+    label: 'Database URI with embedded credentials',
+    regex: /\b(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?|redis):\/\/[^/\s:@]+:[^/\s@]+@[^/\s]+/i,
+  },
+];
+
+const FORBIDDEN_DOM_SINKS = [
+  { label: 'dangerouslySetInnerHTML', regex: /\bdangerouslySetInnerHTML\b/ },
+  { label: 'eval()', regex: /\beval\s*\(/ },
+  { label: 'new Function()', regex: /\bnew\s+Function\s*\(/ },
+  { label: 'innerHTML assignment', regex: /\.innerHTML\s*=/ },
+  { label: 'outerHTML assignment', regex: /\.outerHTML\s*=/ },
+  { label: 'document.write()', regex: /\bdocument\.write\s*\(/ },
+  { label: 'skipHtml={false}', regex: /\bskipHtml\s*=\s*\{\s*false\s*\}/ },
+];
+
+function listTrackedFiles() {
+  try {
+    const out = execFileSync('git', ['ls-files', '-z'], {
+      cwd: REPO_ROOT,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    return out.split('\0').filter(Boolean);
+  } catch (err) {
+    errors.push(`Unable to enumerate tracked git files: ${err.message}`);
+    return [];
+  }
+}
+
+function walkFiles(dir) {
+  const results = [];
+  if (!fs.existsSync(dir)) return results;
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      results.push(...walkFiles(full));
+    } else if (entry.isFile()) {
+      results.push(full);
+    }
+  }
+  return results;
+}
+
+// 1 & 2. Check tracked files for sensitive filenames and hardcoded secrets
+const trackedFiles = listTrackedFiles();
+for (const relPath of trackedFiles) {
+  const normalized = relPath.replace(/\\/g, '/');
+
+  for (const rule of FORBIDDEN_TRACKED_FILE_PATTERNS) {
+    if (rule.regex.test(normalized) && !(rule.allow && rule.allow.test(normalized))) {
+      errors.push(`Forbidden tracked file (${rule.label}): ${normalized}`);
+    }
+  }
+
+  if (
+    normalized === 'frontend/scripts/security-check.mjs' ||
+    normalized.endsWith('package-lock.json') ||
+    normalized.endsWith('mockServiceWorker.js')
+  ) {
+    continue;
+  }
+
+  const ext = path.extname(normalized).toLowerCase();
+  if (BINARY_EXTENSIONS.has(ext)) continue;
+
+  const absPath = path.join(REPO_ROOT, relPath);
+  if (!fs.existsSync(absPath)) continue;
+
+  const content = fs.readFileSync(absPath, 'utf8');
+  for (const rule of SECRET_PATTERNS) {
+    if (rule.regex.test(content)) {
+      errors.push(`Potential secret detected (${rule.label}) in ${normalized}`);
+    }
+  }
+}
+
+// 3. Scan frontend/src for forbidden unsafe DOM/JS sinks
+const srcFiles = walkFiles(path.join(FRONTEND_DIR, 'src'));
+for (const absPath of srcFiles) {
+  const relPath = path.relative(REPO_ROOT, absPath).replace(/\\/g, '/');
+  if (!/\.(?:ts|tsx|js|jsx)$/.test(relPath)) continue;
+  if (/\.(?:test|spec)\.(?:ts|tsx|js|jsx)$/.test(relPath)) continue;
+
+  const content = fs.readFileSync(absPath, 'utf8');
+  for (const sink of FORBIDDEN_DOM_SINKS) {
+    if (sink.regex.test(content)) {
+      errors.push(`Forbidden DOM/JS sink (${sink.label}) in ${relPath}`);
+    }
+  }
+}
+
+// 4. Optional verification of production dist/ (VITE_USE_MOCKS=false)
+if (verifyProdDist) {
+  const distDir = path.join(FRONTEND_DIR, 'dist');
+  const distIndex = path.join(distDir, 'index.html');
+  const distWorker = path.join(distDir, 'mockServiceWorker.js');
+
+  if (!fs.existsSync(distIndex)) {
+    errors.push('Production dist/index.html not found. Run VITE_USE_MOCKS=false npm run build first.');
+  } else {
+    if (fs.existsSync(distWorker)) {
+      errors.push('Production dist/ contains mockServiceWorker.js — mocks must be stripped when VITE_USE_MOCKS=false.');
+    }
+
+    const assetsDir = path.join(distDir, 'assets');
+    for (const assetPath of walkFiles(assetsDir)) {
+      if (!assetPath.endsWith('.js')) continue;
+      const chunkContent = fs.readFileSync(assetPath, 'utf8');
+      if (chunkContent.includes('mockServiceWorker.js') || chunkContent.includes('setupWorker')) {
+        const relAsset = path.relative(FRONTEND_DIR, assetPath).replace(/\\/g, '/');
+        errors.push(`Production JS bundle appears to include MSW mock code: ${relAsset}`);
+      }
+    }
+  }
+}
+
+if (errors.length > 0) {
+  console.error('\n[security:check] FAILED with the following findings:');
+  for (const err of errors) {
+    console.error(`  - ${err}`);
+  }
+  process.exit(1);
+}
+
+console.log(
+  `[security:check] PASSED (${trackedFiles.length} tracked files scanned, ${srcFiles.length} src files verified${verifyProdDist ? ', prod dist verified' : ''}).`,
+);
+

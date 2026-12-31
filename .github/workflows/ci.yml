@@ -44,6 +44,12 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: Dependency vulnerability audit
+        run: npm audit --audit-level=moderate
+
+      - name: Static security & secret scan
+        run: npm run security:check
+
       # Non-blocking until existing unformatted files on main are formatted.
       - name: Check formatting
         continue-on-error: true
@@ -52,5 +58,7 @@ jobs:
       - name: Run tests
         run: npm test
 
-      - name: Build
+      - name: Build (production mode)
+        env:
+          VITE_USE_MOCKS: 'false'
         run: npm run build
