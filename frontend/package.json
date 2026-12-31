@@ -19,7 +19,7 @@
     "@codemirror/lang-python": "^6.2.1",
     "@codemirror/language": "^6.13.1",
     "@codemirror/state": "^6.7.6",
-    "@codemirror/view": "^6.44.2",
+    "@codemirror/view": "^6.44.5",
     "@hookform/resolvers": "^7.0.12",
     "@tanstack/react-query": "^5.108.6",
     "i18next": "^27.2.11",
