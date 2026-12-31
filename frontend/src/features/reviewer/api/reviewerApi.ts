@@ -1,4 +1,4 @@
-import { apiRequest } from '../../../lib/api/client';
+import { apiRequest, encodePathSegment } from '../../../lib/api/client';
 import type {
   ReviewerQueueResponse,
   ReviewerRevisionDetail,
@@ -26,16 +26,24 @@ export const reviewerApi = {
   }) => apiRequest<ReviewerQueueResponse>(`/review/revisions${qs(params)}`),
 
   getRevisionDetail: (revisionId: string) =>
-    apiRequest<ReviewerRevisionDetail>(`/review/revisions/${revisionId}`),
+    apiRequest<ReviewerRevisionDetail>(
+      `/review/revisions/${encodePathSegment(revisionId, 'revisionId')}`,
+    ),
 
   approveRevision: (revisionId: string) =>
-    apiRequest<ReviewerRevisionQueueItem>(`/review/revisions/${revisionId}/approve`, {
-      method: 'POST',
-    }),
+    apiRequest<ReviewerRevisionQueueItem>(
+      `/review/revisions/${encodePathSegment(revisionId, 'revisionId')}/approve`,
+      {
+        method: 'POST',
+      },
+    ),
 
   requestChanges: (revisionId: string, comment: string) =>
-    apiRequest<ReviewerRevisionQueueItem>(`/review/revisions/${revisionId}/request-changes`, {
-      method: 'POST',
-      body: { comment },
-    }),
+    apiRequest<ReviewerRevisionQueueItem>(
+      `/review/revisions/${encodePathSegment(revisionId, 'revisionId')}/request-changes`,
+      {
+        method: 'POST',
+        body: { comment },
+      },
+    ),
 };

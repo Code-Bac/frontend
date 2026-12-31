@@ -1,4 +1,4 @@
-import { apiRequest } from '../../../lib/api/client';
+import { apiRequest, encodePathSegment } from '../../../lib/api/client';
 import type { NotificationCategory, NotificationsResponse } from '../types';
 
 export const notificationsApi = {
@@ -19,7 +19,7 @@ export const notificationsApi = {
 
   markAsRead: (notificationId: string) =>
     apiRequest<{ id: string; isRead: boolean }>(
-      `/notifications/${encodeURIComponent(notificationId)}/read`,
+      `/notifications/${encodePathSegment(notificationId, 'notificationId')}/read`,
       {
         method: 'POST',
       },

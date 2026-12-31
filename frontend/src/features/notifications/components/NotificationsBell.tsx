@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { getSafeInternalPath } from '../../../lib/security/urls';
 import { cn } from '../../../lib/utils/cn';
 import { formatDateTime, pickLocalized } from '../../../lib/utils/format';
 import { Button, Chip, Skeleton } from '../../../components/ui';
@@ -97,8 +98,9 @@ export function NotificationsBell({ className }: NotificationsBellProps) {
       markReadMutation.mutate(item.id);
     }
     setOpen(false);
-    if (item.actionUrl) {
-      navigate(item.actionUrl);
+    const safeActionUrl = getSafeInternalPath(item.actionUrl);
+    if (safeActionUrl) {
+      navigate(safeActionUrl);
     }
   };
 

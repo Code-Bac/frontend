@@ -1,3 +1,4 @@
+import { getSafeExternalUrl } from '../../../lib/security/urls';
 import { getSafeYoutubeEmbedUrl } from '../../../lib/utils/format';
 import type {
   AdminContentDataMap,
@@ -16,12 +17,8 @@ import type {
 } from '../types';
 
 export function isValidHttpUrl(rawUrl: string): boolean {
-  try {
-    const parsed = new URL(rawUrl.trim());
-    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
-  } catch {
-    return false;
-  }
+  const safe = getSafeExternalUrl(rawUrl);
+  return Boolean(safe && (safe.startsWith('https://') || safe.startsWith('http://')));
 }
 
 export function createDefaultContentData<T extends AdminContentType>(

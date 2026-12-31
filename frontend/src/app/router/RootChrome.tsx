@@ -7,7 +7,7 @@ import { RouteTitleSync } from './RouteTitleSync';
 import { ScrollManager } from './ScrollManager';
 
 const DevRoleSwitcher =
-  env.isDev || env.useMocks
+  __ENABLE_MOCKS__ && (env.isDev || env.useMocks)
     ? lazy(() =>
         import('../../components/layout/DevRoleSwitcher').then((m) => ({
           default: m.DevRoleSwitcher,

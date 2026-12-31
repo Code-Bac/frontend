@@ -21,6 +21,7 @@ import {
   Pagination,
   Skeleton,
 } from '../../../components/ui';
+import { getSafeInternalPath } from '../../../lib/security/urls';
 import { cn } from '../../../lib/utils/cn';
 import { formatDateTime, pickLocalized } from '../../../lib/utils/format';
 import { notificationsApi } from '../api/notificationsApi';
@@ -105,8 +106,9 @@ export function NotificationsPage() {
     if (!item.isRead) {
       markRead.mutate(item.id);
     }
-    if (item.actionUrl) {
-      navigate(item.actionUrl);
+    const safeActionUrl = getSafeInternalPath(item.actionUrl);
+    if (safeActionUrl) {
+      navigate(safeActionUrl);
     }
   };
 

@@ -33,6 +33,7 @@ import {
 import { MarkdownContent } from '../../../components/ui/MarkdownContent';
 import { getApiErrorMessage } from '../../../lib/api/errorMessages';
 import { cn } from '../../../lib/utils/cn';
+import { getSafeExternalUrl } from '../../../lib/security/urls';
 import { getSafeYoutubeEmbedUrl } from '../../../lib/utils/format';
 import { useCodoOptional } from '../codo/codoStore';
 
@@ -289,9 +290,18 @@ function LessonSvgDiagram({ diagram }: { diagram: LessonResource }) {
     );
   }
 
+  const safeDiagramUrl = getSafeExternalUrl(diagram.url);
+  if (!safeDiagramUrl) {
+    return (
+      <span className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--text-muted)]">
+        {diagram.title}
+      </span>
+    );
+  }
+
   return (
     <a
-      href={diagram.url}
+      href={safeDiagramUrl}
       target="_blank"
       rel="noopener noreferrer"
       className="inline-flex items-center gap-2 text-xs font-bold text-[var(--brand-teal)] underline underline-offset-4"
@@ -526,7 +536,10 @@ function LessonWorkspace({ lesson }: { lesson: LessonDetail }) {
                             src={safeSrc}
                             title={vid.title}
                             className="h-full w-full"
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                            loading="lazy"
+                            referrerPolicy="strict-origin-when-cross-origin"
+                            sandbox="allow-scripts allow-same-origin allow-presentation"
+                            allow="encrypted-media; picture-in-picture; fullscreen"
                             allowFullScreen
                           />
                         </div>
@@ -551,24 +564,43 @@ function LessonWorkspace({ lesson }: { lesson: LessonDetail }) {
                   {t('lesson.filesTitle')}
                 </h2>
                 <div className="space-y-2">
-                  {fileResources.map((file) => (
-                    <a
-                      key={file.id}
-                      href={file.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface-subtle)] p-3 text-xs font-bold text-[var(--text)] hover:border-[var(--brand-teal)]"
-                    >
-                      <span className="flex items-center gap-2">
-                        <FileDown className="h-4 w-4 text-[var(--brand-teal)]" aria-hidden="true" />
-                        <span>{file.title}</span>
-                      </span>
-                      <ExternalLink
-                        className="h-3.5 w-3.5 text-[var(--text-muted)]"
-                        aria-hidden="true"
-                      />
-                    </a>
-                  ))}
+                  {fileResources.map((file) => {
+                    const safeFileUrl = getSafeExternalUrl(file.url);
+                    if (!safeFileUrl) {
+                      return (
+                        <div
+                          key={file.id}
+                          className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface-subtle)] p-3 text-xs font-semibold text-[var(--text-muted)]"
+                        >
+                          <span className="flex items-center gap-2">
+                            <FileDown className="h-4 w-4" aria-hidden="true" />
+                            <span>{file.title}</span>
+                          </span>
+                        </div>
+                      );
+                    }
+                    return (
+                      <a
+                        key={file.id}
+                        href={safeFileUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface-subtle)] p-3 text-xs font-bold text-[var(--text)] hover:border-[var(--brand-teal)]"
+                      >
+                        <span className="flex items-center gap-2">
+                          <FileDown
+                            className="h-4 w-4 text-[var(--brand-teal)]"
+                            aria-hidden="true"
+                          />
+                          <span>{file.title}</span>
+                        </span>
+                        <ExternalLink
+                          className="h-3.5 w-3.5 text-[var(--text-muted)]"
+                          aria-hidden="true"
+                        />
+                      </a>
+                    );
+                  })}
                 </div>
               </div>
             )}

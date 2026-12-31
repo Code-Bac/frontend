@@ -1,4 +1,4 @@
-import { apiRequest } from '../../../lib/api/client';
+import { apiRequest, encodePathSegment } from '../../../lib/api/client';
 import type { UserSummary } from '../../../lib/api/types';
 import type {
   AiCodeReviewResponse,
@@ -65,21 +65,27 @@ export const studentApi = {
   getSubjects: () => apiRequest<SubjectSummary[]>('/subjects'),
 
   getSubjectUnits: (subjectId: string) =>
-    apiRequest<UnitWithLessons[]>(`/subjects/${subjectId}/units`),
+    apiRequest<UnitWithLessons[]>(`/subjects/${encodePathSegment(subjectId, 'subjectId')}/units`),
 
-  getLesson: (lessonId: string) => apiRequest<LessonDetail>(`/lessons/${lessonId}`),
+  getLesson: (lessonId: string) =>
+    apiRequest<LessonDetail>(`/lessons/${encodePathSegment(lessonId, 'lessonId')}`),
 
   patchLessonProgress: (
     lessonId: string,
     payload: { status: LessonStatus; completionPercent: number },
   ) =>
-    apiRequest<LessonProgressPatchResponse>(`/lessons/${lessonId}/progress`, {
-      method: 'PATCH',
-      body: payload,
-    }),
+    apiRequest<LessonProgressPatchResponse>(
+      `/lessons/${encodePathSegment(lessonId, 'lessonId')}/progress`,
+      {
+        method: 'PATCH',
+        body: payload,
+      },
+    ),
 
   getLessonSummary: (lessonId: string) =>
-    apiRequest<LessonSummaryResponse>(`/lessons/${lessonId}/summary`),
+    apiRequest<LessonSummaryResponse>(
+      `/lessons/${encodePathSegment(lessonId, 'lessonId')}/summary`,
+    ),
 
   getTutorHistory: (lessonId?: string) =>
     apiRequest<AiTutorMessage[]>(`/ai/tutor/history${qs({ lessonId })}`),
@@ -94,86 +100,121 @@ export const studentApi = {
       body: payload,
     }),
 
-  getExercise: (exerciseId: string) => apiRequest<ExerciseDetail>(`/exercises/${exerciseId}`),
+  getExercise: (exerciseId: string) =>
+    apiRequest<ExerciseDetail>(`/exercises/${encodePathSegment(exerciseId, 'exerciseId')}`),
 
   runCode: (payload: { language: string; sourceCode: string; stdin: string }) =>
     apiRequest<CodeRunResponse>('/code/run', { method: 'POST', body: payload }),
 
   submitExercise: (exerciseId: string, payload: { language: string; sourceCode: string }) =>
-    apiRequest<ExerciseSubmissionResult>(`/exercises/${exerciseId}/submit`, {
-      method: 'POST',
-      body: payload,
-    }),
+    apiRequest<ExerciseSubmissionResult>(
+      `/exercises/${encodePathSegment(exerciseId, 'exerciseId')}/submit`,
+      {
+        method: 'POST',
+        body: payload,
+      },
+    ),
 
   requestHint: (exerciseId: string) =>
-    apiRequest<ExerciseHintResponse>(`/exercises/${exerciseId}/hints`, { method: 'POST' }),
+    apiRequest<ExerciseHintResponse>(
+      `/exercises/${encodePathSegment(exerciseId, 'exerciseId')}/hints`,
+      { method: 'POST' },
+    ),
 
   getSubmissions: (exerciseId: string) =>
-    apiRequest<ExerciseSubmissionRecord[]>(`/exercises/${exerciseId}/submissions`),
+    apiRequest<ExerciseSubmissionRecord[]>(
+      `/exercises/${encodePathSegment(exerciseId, 'exerciseId')}/submissions`,
+    ),
 
   getSubmissionReview: (exerciseId: string, submissionId: string) =>
-    apiRequest<AiCodeReviewResponse>(`/exercises/${exerciseId}/submissions/${submissionId}/review`),
+    apiRequest<AiCodeReviewResponse>(
+      `/exercises/${encodePathSegment(exerciseId, 'exerciseId')}/submissions/${encodePathSegment(submissionId, 'submissionId')}/review`,
+    ),
 
   getQuizzes: (filters?: { unitId?: string; lessonId?: string }) =>
     apiRequest<AssessmentListItem[]>(`/quizzes${qs(filters ?? {})}`),
 
-  getQuizDetail: (quizId: string) => apiRequest<AssessmentDetail>(`/quizzes/${quizId}`),
+  getQuizDetail: (quizId: string) =>
+    apiRequest<AssessmentDetail>(`/quizzes/${encodePathSegment(quizId, 'quizId')}`),
 
   startQuizAttempt: (quizId: string) =>
-    apiRequest<StartedAssessmentAttempt>(`/quizzes/${quizId}/attempts`, { method: 'POST' }),
+    apiRequest<StartedAssessmentAttempt>(
+      `/quizzes/${encodePathSegment(quizId, 'quizId')}/attempts`,
+      { method: 'POST' },
+    ),
 
   saveQuizAnswers: (
     quizId: string,
     attemptId: string,
     answers: Array<{ questionId: string; selectedOptionId: string }>,
   ) =>
-    apiRequest<void>(`/quizzes/${quizId}/attempts/${attemptId}/answers`, {
-      method: 'PUT',
-      body: { answers },
-    }),
+    apiRequest<void>(
+      `/quizzes/${encodePathSegment(quizId, 'quizId')}/attempts/${encodePathSegment(attemptId, 'attemptId')}/answers`,
+      {
+        method: 'PUT',
+        body: { answers },
+      },
+    ),
 
   submitQuizAttempt: (
     quizId: string,
     attemptId: string,
     answers: Array<{ questionId: string; selectedOptionId: string }>,
   ) =>
-    apiRequest<AssessmentAttemptResult>(`/quizzes/${quizId}/attempts/${attemptId}/submit`, {
-      method: 'POST',
-      body: { answers },
-    }),
+    apiRequest<AssessmentAttemptResult>(
+      `/quizzes/${encodePathSegment(quizId, 'quizId')}/attempts/${encodePathSegment(attemptId, 'attemptId')}/submit`,
+      {
+        method: 'POST',
+        body: { answers },
+      },
+    ),
 
   getQuizAttemptResult: (quizId: string, attemptId: string) =>
-    apiRequest<AssessmentAttemptResult>(`/quizzes/${quizId}/attempts/${attemptId}`),
+    apiRequest<AssessmentAttemptResult>(
+      `/quizzes/${encodePathSegment(quizId, 'quizId')}/attempts/${encodePathSegment(attemptId, 'attemptId')}`,
+    ),
 
   getMockExams: () => apiRequest<AssessmentListItem[]>('/mock-exams'),
 
-  getMockExamDetail: (examId: string) => apiRequest<AssessmentDetail>(`/mock-exams/${examId}`),
+  getMockExamDetail: (examId: string) =>
+    apiRequest<AssessmentDetail>(`/mock-exams/${encodePathSegment(examId, 'examId')}`),
 
   startMockExamAttempt: (examId: string) =>
-    apiRequest<StartedAssessmentAttempt>(`/mock-exams/${examId}/attempts`, { method: 'POST' }),
+    apiRequest<StartedAssessmentAttempt>(
+      `/mock-exams/${encodePathSegment(examId, 'examId')}/attempts`,
+      { method: 'POST' },
+    ),
 
   saveMockExamAnswers: (
     examId: string,
     attemptId: string,
     answers: Array<{ questionId: string; selectedOptionId: string }>,
   ) =>
-    apiRequest<void>(`/mock-exams/${examId}/attempts/${attemptId}/answers`, {
-      method: 'PUT',
-      body: { answers },
-    }),
+    apiRequest<void>(
+      `/mock-exams/${encodePathSegment(examId, 'examId')}/attempts/${encodePathSegment(attemptId, 'attemptId')}/answers`,
+      {
+        method: 'PUT',
+        body: { answers },
+      },
+    ),
 
   submitMockExamAttempt: (
     examId: string,
     attemptId: string,
     answers: Array<{ questionId: string; selectedOptionId: string }>,
   ) =>
-    apiRequest<AssessmentAttemptResult>(`/mock-exams/${examId}/attempts/${attemptId}/submit`, {
-      method: 'POST',
-      body: { answers },
-    }),
+    apiRequest<AssessmentAttemptResult>(
+      `/mock-exams/${encodePathSegment(examId, 'examId')}/attempts/${encodePathSegment(attemptId, 'attemptId')}/submit`,
+      {
+        method: 'POST',
+        body: { answers },
+      },
+    ),
 
   getMockExamAttemptResult: (examId: string, attemptId: string) =>
-    apiRequest<AssessmentAttemptResult>(`/mock-exams/${examId}/attempts/${attemptId}`),
+    apiRequest<AssessmentAttemptResult>(
+      `/mock-exams/${encodePathSegment(examId, 'examId')}/attempts/${encodePathSegment(attemptId, 'attemptId')}`,
+    ),
 
   getQuestionBank: (params: {
     search?: string;
@@ -186,10 +227,13 @@ export const studentApi = {
   }) => apiRequest<PagedQuestions>(`/questions${qs(params)}`),
 
   checkQuestionAnswer: (questionId: string, selectedOptionId: string) =>
-    apiRequest<QuestionBankCheckResponse>(`/questions/${questionId}/check`, {
-      method: 'POST',
-      body: { selectedOptionId },
-    }),
+    apiRequest<QuestionBankCheckResponse>(
+      `/questions/${encodePathSegment(questionId, 'questionId')}/check`,
+      {
+        method: 'POST',
+        body: { selectedOptionId },
+      },
+    ),
 
   getProgressOverview: () => apiRequest<ProgressOverview>('/progress/overview'),
 
@@ -220,38 +264,49 @@ export const studentApi = {
     apiRequest<CommunityPostDetail>('/community/posts', { method: 'POST', body: payload }),
 
   getCommunityPostDetail: (postId: string) =>
-    apiRequest<CommunityPostDetail>(`/community/posts/${postId}`),
+    apiRequest<CommunityPostDetail>(`/community/posts/${encodePathSegment(postId, 'postId')}`),
 
   updateCommunityPost: (
     postId: string,
     payload: { title: string; content: string; lessonId?: string | null },
   ) =>
-    apiRequest<CommunityPostDetail>(`/community/posts/${postId}`, {
+    apiRequest<CommunityPostDetail>(`/community/posts/${encodePathSegment(postId, 'postId')}`, {
       method: 'PUT',
       body: payload,
     }),
 
   deleteCommunityPost: (postId: string) =>
-    apiRequest<void>(`/community/posts/${postId}`, { method: 'DELETE' }),
+    apiRequest<void>(`/community/posts/${encodePathSegment(postId, 'postId')}`, {
+      method: 'DELETE',
+    }),
 
   deleteCommunityAnswer: (postId: string, answerId: string) =>
-    apiRequest<void>(`/community/posts/${postId}/answers/${answerId}`, { method: 'DELETE' }),
+    apiRequest<void>(
+      `/community/posts/${encodePathSegment(postId, 'postId')}/answers/${encodePathSegment(answerId, 'answerId')}`,
+      { method: 'DELETE' },
+    ),
 
   reportCommunityContent: (postId: string, payload: { reason: string; answerId?: string }) =>
-    apiRequest<{ reported: boolean }>(`/community/posts/${postId}/report`, {
-      method: 'POST',
-      body: payload,
-    }),
+    apiRequest<{ reported: boolean }>(
+      `/community/posts/${encodePathSegment(postId, 'postId')}/report`,
+      {
+        method: 'POST',
+        body: payload,
+      },
+    ),
 
   createCommunityAnswer: (postId: string, content: string) =>
-    apiRequest<CommunityAnswer>(`/community/posts/${postId}/answers`, {
-      method: 'POST',
-      body: { content },
-    }),
+    apiRequest<CommunityAnswer>(
+      `/community/posts/${encodePathSegment(postId, 'postId')}/answers`,
+      {
+        method: 'POST',
+        body: { content },
+      },
+    ),
 
   markBestAnswer: (postId: string, answerId: string) =>
     apiRequest<{ postId: string; bestAnswerId: string }>(
-      `/community/posts/${postId}/answers/${answerId}/best`,
+      `/community/posts/${encodePathSegment(postId, 'postId')}/answers/${encodePathSegment(answerId, 'answerId')}/best`,
       {
         method: 'POST',
       },
@@ -259,13 +314,13 @@ export const studentApi = {
 
   togglePostLike: (postId: string) =>
     apiRequest<{ postId: string; likedByMe: boolean; likesCount: number }>(
-      `/community/posts/${postId}/like`,
+      `/community/posts/${encodePathSegment(postId, 'postId')}/like`,
       { method: 'POST' },
     ),
 
   toggleAnswerLike: (postId: string, answerId: string) =>
     apiRequest<{ answerId: string; likedByMe: boolean; likesCount: number }>(
-      `/community/posts/${postId}/answers/${answerId}/like`,
+      `/community/posts/${encodePathSegment(postId, 'postId')}/answers/${encodePathSegment(answerId, 'answerId')}/like`,
       { method: 'POST' },
     ),
 

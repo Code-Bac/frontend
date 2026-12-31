@@ -4,12 +4,15 @@ import i18n from '../../i18n';
 import { server } from '../../mocks/server';
 import {
   apiRequest,
+  encodePathSegment,
   getAccessToken,
   onRateLimit,
   onSessionExpired,
   setAccessToken,
 } from './client';
-import { getApiErrorMessage } from './errorMessages';
+import { parentApi } from '../../features/parent/api/parentApi';
+import { studentApi } from '../../features/student/api/studentApi';
+import { getApiErrorMessage, getApiErrorMessageDescriptor } from './errorMessages';
 import { ApiError } from './types';
 
 describe('API client & error handling', () => {
@@ -187,8 +190,83 @@ describe('API client & error handling', () => {
         new ApiError({ status: 400, code: 'UNMAPPED_CODE_XYZ', detail: 'Custom server detail' }),
       );
       expect(fallback).toBe('Custom server detail');
+
+      const longDetail = getApiErrorMessage(
+        new ApiError({ status: 400, code: 'UNMAPPED_CODE_XYZ', detail: 'x'.repeat(500) }),
+      );
+      expect(longDetail.length).toBeLessThanOrEqual(300);
+
+      const runtimeErrMsg = getApiErrorMessage(new TypeError('Cannot read properties of undefined'));
+      expect(runtimeErrMsg).not.toContain('Cannot read properties');
+      expect(getApiErrorMessageDescriptor(new TypeError('Internal boom'))).toEqual({
+        type: 'translation',
+        key: 'errors:UNKNOWN_ERROR',
+      });
     } finally {
       await i18n.changeLanguage(prevLang || 'en');
     }
+  });
+
+  it('encodes valid path segments and rejects path traversal or delimiter injection', () => {
+    expect(encodePathSegment('lesson-123')).toBe('lesson-123');
+    expect(encodePathSegment('id with space')).toBe('id%20with%20space');
+    expect(() => encodePathSegment('')).toThrow();
+    expect(() => encodePathSegment('   ')).toThrow();
+    expect(() => encodePathSegment('.')).toThrow();
+    expect(() => encodePathSegment('..')).toThrow();
+    expect(() => encodePathSegment('../admin/users')).toThrow();
+    expect(() => encodePathSegment('a/b')).toThrow();
+    expect(() => encodePathSegment('a\\b')).toThrow();
+    expect(() => encodePathSegment('abc\u0000def')).toThrow();
+    expect(() => studentApi.getLesson('../admin/users')).toThrow();
+    expect(() => parentApi.getStudentDashboard('1/../2')).toThrow();
+  });
+
+  it('rejects protocol-relative and absolute URLs passed to apiRequest', async () => {
+    await expect(apiRequest('//evil.com/steal')).rejects.toThrow(/Invalid API path/i);
+    await expect(apiRequest('https://evil.com/steal')).rejects.toThrow(/Invalid API path/i);
+  });
+
+  it('attaches X-Requested-With on state-changing requests and token refresh', async () => {
+    let seenPostHeader: string | null = null;
+    let seenRefreshHeader: string | null = null;
+
+    server.use(
+      http.post('*/api/v1/csrf-test', ({ request }) => {
+        seenPostHeader = request.headers.get('X-Requested-With');
+        return HttpResponse.json({ ok: true });
+      }),
+      http.get('*/api/v1/csrf-refresh-trigger', ({ request }) => {
+        if (request.headers.get('Authorization') === 'Bearer next-tok') {
+          return HttpResponse.json({ ok: true });
+        }
+        return HttpResponse.json({ code: 'INVALID_CREDENTIALS' }, { status: 401 });
+      }),
+      http.post('*/api/v1/auth/refresh', ({ request }) => {
+        seenRefreshHeader = request.headers.get('X-Requested-With');
+        return HttpResponse.json({ accessToken: 'next-tok' });
+      }),
+    );
+
+    await apiRequest('/csrf-test', { method: 'POST', body: { a: 1 } });
+    expect(seenPostHeader).toBe('XMLHttpRequest');
+
+    setAccessToken('old-tok');
+    await apiRequest('/csrf-refresh-trigger');
+    expect(seenRefreshHeader).toBe('XMLHttpRequest');
+  });
+
+  it('aborts hung requests when timeoutMs elapses', async () => {
+    server.use(
+      http.get('*/api/v1/very-slow', async () => {
+        await new Promise((resolve) => setTimeout(resolve, 250));
+        return HttpResponse.json({ ok: true });
+      }),
+    );
+
+    await expect(apiRequest('/very-slow', { timeoutMs: 30 })).rejects.toMatchObject({
+      status: 0,
+      code: 'NETWORK_ERROR',
+    });
   });
 });
