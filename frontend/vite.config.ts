@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { defineConfig } from 'vitest/config';
@@ -7,6 +8,8 @@ import tailwindcss from '@tailwindcss/vite';
 
 const FORBIDDEN_PUBLIC_ENV_PATTERN =
   /(SECRET|PRIVATE|PASSWORD|PASSWD|API_KEY|ACCESS_KEY|CLIENT_SECRET|DATABASE_URL|CONN_STRING|JWT)/i;
+
+const BOOTSTRAP_SCRIPT_REGEX = /(<script id="cb-bootstrap">)([\s\S]*?)(<\/script>)/;
 
 function assertNoSensitivePublicEnvVars(envMap: Record<string, string | undefined>): void {
   const offendingKeys = Object.keys(envMap).filter(
@@ -18,6 +21,112 @@ function assertNoSensitivePublicEnvVars(envMap: Record<string, string | undefine
         'VITE_* variables are embedded publicly in client JS bundles and must never hold secrets.',
     );
   }
+}
+
+function resolveCspConnectOrigins(rawApiBaseUrl: string | undefined): string[] {
+  const trimmed = (rawApiBaseUrl ?? '').trim();
+  if (!trimmed || trimmed.startsWith('/')) {
+    return [];
+  }
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'https:') {
+      return [parsed.origin];
+    }
+  } catch {
+    // Runtime env validation will surface invalid URLs cleanly.
+  }
+  return [];
+}
+
+function buildCspPolicy({
+  scriptHash,
+  connectOrigins,
+  includeHttpOnlyDirectives,
+}: {
+  scriptHash: string;
+  connectOrigins: string[];
+  includeHttpOnlyDirectives: boolean;
+}): string {
+  const connectSources = ["'self'", ...connectOrigins].join(' ');
+  const directives = [
+    "default-src 'self'",
+    `script-src 'self' '${scriptHash}'`,
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "font-src 'self' https://fonts.gstatic.com data:",
+    "img-src 'self' data: blob:",
+    `connect-src ${connectSources}`,
+    'frame-src https://www.youtube-nocookie.com',
+    "worker-src 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+  ];
+  if (includeHttpOnlyDirectives) {
+    directives.push("frame-ancestors 'none'", 'upgrade-insecure-requests');
+  }
+  return `${directives.join('; ')};`;
+}
+
+function cspAndSecurityHeadersPlugin(rawApiBaseUrl: string | undefined): Plugin {
+  let outDir = 'dist';
+  let resolvedHttpCsp = '';
+  const connectOrigins = resolveCspConnectOrigins(rawApiBaseUrl);
+
+  return {
+    name: 'codebac-csp-security-headers',
+    apply: 'build',
+    configResolved(config) {
+      outDir = config.build.outDir;
+    },
+    transformIndexHtml: {
+      order: 'post',
+      handler(html) {
+        const match = html.match(BOOTSTRAP_SCRIPT_REGEX);
+        if (!match) {
+          throw new Error(
+            'Security error: Missing <script id="cb-bootstrap"> in index.html; cannot compute CSP SHA-256 hash.',
+          );
+        }
+
+        const normalizedBody = match[2].replace(/\r\n?/g, '\n');
+        const scriptHash = `sha256-${crypto
+          .createHash('sha256')
+          .update(normalizedBody, 'utf8')
+          .digest('base64')}`;
+
+        const metaCsp = buildCspPolicy({
+          scriptHash,
+          connectOrigins,
+          includeHttpOnlyDirectives: false,
+        });
+        resolvedHttpCsp = buildCspPolicy({
+          scriptHash,
+          connectOrigins,
+          includeHttpOnlyDirectives: true,
+        });
+
+        const htmlWithNormalizedScript = html.replace(
+          BOOTSTRAP_SCRIPT_REGEX,
+          `${match[1]}${normalizedBody}${match[3]}`,
+        );
+
+        const metaTag = `    <meta http-equiv="Content-Security-Policy" content="${metaCsp}" />`;
+        return htmlWithNormalizedScript.replace(
+          '<meta charset="UTF-8" />',
+          `<meta charset="UTF-8" />\n${metaTag}`,
+        );
+      },
+    },
+    closeBundle() {
+      if (!resolvedHttpCsp) return;
+      const headersPath = path.resolve(process.cwd(), outDir, '_headers');
+      if (fs.existsSync(headersPath)) {
+        const template = fs.readFileSync(headersPath, 'utf8');
+        fs.writeFileSync(headersPath, template.replace('__CSP_HEADER__', resolvedHttpCsp), 'utf8');
+      }
+    },
+  };
 }
 
 function stripMockServiceWorkerPlugin(enableMocks: boolean): Plugin {
@@ -51,7 +160,22 @@ export default defineConfig(({ command, mode }) => {
     define: {
       __ENABLE_MOCKS__: JSON.stringify(enableMocks),
     },
-    plugins: [react(), tailwindcss(), stripMockServiceWorkerPlugin(enableMocks)],
+    plugins: [
+      react(),
+      tailwindcss(),
+      stripMockServiceWorkerPlugin(enableMocks),
+      cspAndSecurityHeadersPlugin(mergedEnv.VITE_API_BASE_URL),
+    ],
+    preview: {
+      headers: {
+        'X-Content-Type-Options': 'nosniff',
+        'X-Frame-Options': 'DENY',
+        'Referrer-Policy': 'strict-origin-when-cross-origin',
+        'Permissions-Policy':
+          'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()',
+        'Cross-Origin-Opener-Policy': 'same-origin',
+      },
+    },
     build: {
       rolldownOptions: {
         output: {

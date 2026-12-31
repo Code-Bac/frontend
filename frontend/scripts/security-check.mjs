@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -142,12 +143,62 @@ if (verifyProdDist) {
   const distDir = path.join(FRONTEND_DIR, 'dist');
   const distIndex = path.join(distDir, 'index.html');
   const distWorker = path.join(distDir, 'mockServiceWorker.js');
+  const distHeaders = path.join(distDir, '_headers');
 
   if (!fs.existsSync(distIndex)) {
     errors.push('Production dist/index.html not found. Run VITE_USE_MOCKS=false npm run build first.');
   } else {
     if (fs.existsSync(distWorker)) {
       errors.push('Production dist/ contains mockServiceWorker.js — mocks must be stripped when VITE_USE_MOCKS=false.');
+    }
+
+    const html = fs.readFileSync(distIndex, 'utf8');
+
+    // Verify zero inline event handlers (onload=, onclick=, onerror=, etc.)
+    if (/\son[a-z]+\s*=/i.test(html)) {
+      errors.push('Production dist/index.html contains an inline event handler attribute (on*=), breaking strict CSP.');
+    }
+
+    // Verify strict referrer policy
+    if (!/<meta\s+name="referrer"\s+content="strict-origin-when-cross-origin"/i.test(html)) {
+      errors.push('Production dist/index.html is missing <meta name="referrer" content="strict-origin-when-cross-origin" />.');
+    }
+
+    // Verify hash-based CSP meta tag matches the inline bootstrap script exactly
+    const cspMatch = html.match(/<meta\s+http-equiv="Content-Security-Policy"\s+content="([^"]+)"/i);
+    const bootstrapMatch = html.match(/<script id="cb-bootstrap">([\s\S]*?)<\/script>/);
+    if (!cspMatch) {
+      errors.push('Production dist/index.html is missing a Content-Security-Policy meta tag.');
+    } else {
+      const cspContent = cspMatch[1];
+      const scriptSrcMatch = cspContent.match(/script-src\s+([^;]+)/i);
+      if (!scriptSrcMatch) {
+        errors.push('Production CSP is missing a script-src directive.');
+      } else {
+        const scriptSrc = scriptSrcMatch[1];
+        if (scriptSrc.includes("'unsafe-inline'") || scriptSrc.includes("'unsafe-eval'")) {
+          errors.push(`Production CSP script-src must not allow unsafe-inline or unsafe-eval: ${scriptSrc}`);
+        }
+        if (bootstrapMatch) {
+          const normalizedScript = bootstrapMatch[1].replace(/\r\n?/g, '\n');
+          const expectedHash = `sha256-${crypto
+            .createHash('sha256')
+            .update(normalizedScript, 'utf8')
+            .digest('base64')}`;
+          if (!scriptSrc.includes(`'${expectedHash}'`)) {
+            errors.push(`Production CSP script-src hash mismatch (expected '${expectedHash}').`);
+          }
+        }
+      }
+    }
+
+    if (!fs.existsSync(distHeaders)) {
+      errors.push('Production dist/_headers file is missing.');
+    } else {
+      const headersContent = fs.readFileSync(distHeaders, 'utf8');
+      if (headersContent.includes('__CSP_HEADER__')) {
+        errors.push('Production dist/_headers still contains unreplaced __CSP_HEADER__ placeholder.');
+      }
     }
 
     const assetsDir = path.join(distDir, 'assets');
