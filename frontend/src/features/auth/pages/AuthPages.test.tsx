@@ -4,6 +4,7 @@ import { http, HttpResponse } from 'msw';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import { AppProviders } from '../../../app/providers/AppProviders';
+import i18n from '../../../i18n';
 import { server } from '../../../mocks/server';
 import { ForgotPasswordPage } from './ForgotPasswordPage';
 import { LoginPage } from './LoginPage';
@@ -33,6 +34,98 @@ function renderAt(initialEntry: string) {
 }
 
 describe('Auth Pages (X1-X4)', () => {
+  it('updates validation errors immediately when language changes', async () => {
+    const previousLanguage = i18n.language;
+
+    try {
+      await i18n.changeLanguage('en');
+
+      const user = userEvent.setup();
+      renderAt('/login');
+
+      await user.type(screen.getByLabelText(/email/i), 'invalid-email');
+      await user.click(screen.getByRole('button', { name: /log in/i }));
+
+      // English validation message
+      expect(await screen.findByText('Enter a valid email address.')).toBeInTheDocument();
+
+      // Change language without submitting again
+      await i18n.changeLanguage('ar');
+
+      // Arabic validation message
+      expect(await screen.findByText('اكتب إيميل صحيح.')).toBeInTheDocument();
+    } finally {
+      await i18n.changeLanguage(previousLanguage || 'en');
+    }
+  });
+  it('updates API errors immediately when language changes', async () => {
+    const previousLanguage = i18n.language;
+
+    try {
+      await i18n.changeLanguage('en');
+
+      server.use(
+        http.post('*/api/v1/auth/login', () =>
+          HttpResponse.json({ code: 'INVALID_CREDENTIALS' }, { status: 401 }),
+        ),
+      );
+
+      const user = userEvent.setup();
+      renderAt('/login');
+
+      await user.type(screen.getByLabelText(/email/i), 'test@codebac.eg');
+      await user.type(
+        screen.getByLabelText(/^password/i, { selector: 'input' }),
+        'WrongPassword@123',
+      );
+      await user.click(screen.getByRole('button', { name: /log in/i }));
+
+      expect(await screen.findByText('Incorrect email or password.')).toBeInTheDocument();
+
+      await i18n.changeLanguage('ar');
+
+      expect(await screen.findByText('الإيميل أو كلمة السر مش صح.')).toBeInTheDocument();
+    } finally {
+      await i18n.changeLanguage(previousLanguage || 'en');
+    }
+  });
+  it('shows UNKNOWN_ERROR for an unmapped registration API error', async () => {
+    const previousLanguage = i18n.language;
+
+    try {
+      await i18n.changeLanguage('en');
+
+      server.use(
+        http.post('*/api/v1/auth/register/student', () =>
+          HttpResponse.json({ code: 'INTERNAL_ERROR' }, { status: 500 }),
+        ),
+      );
+
+      const user = userEvent.setup();
+      renderAt('/register');
+
+      await user.type(screen.getByLabelText(/full name/i), 'Test User');
+      await user.type(screen.getByLabelText(/email/i), 'test@codebac.eg');
+      await user.type(
+        screen.getByLabelText(/^password/i, { selector: 'input' }),
+        'StrongPass@2026',
+      );
+      await user.type(
+        screen.getByLabelText(/confirm password/i, { selector: 'input' }),
+        'StrongPass@2026',
+      );
+      await user.click(screen.getByRole('checkbox'));
+      await user.click(screen.getByRole('button', { name: /create account/i }));
+
+      expect(
+        await screen.findByText('Something went wrong. Please try again.'),
+      ).toBeInTheDocument();
+
+      expect(screen.queryByText('INTERNAL_ERROR')).not.toBeInTheDocument();
+    } finally {
+      await i18n.changeLanguage(previousLanguage || 'en');
+    }
+  });
   it('X1 Login redirects returning Student to /app/dashboard', async () => {
     const user = userEvent.setup();
     renderAt('/login');

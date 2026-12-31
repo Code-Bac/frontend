@@ -16,7 +16,7 @@ export function ForgotPasswordPage() {
   const [submitted, setSubmitted] = useState(false);
 
   const schema = z.object({
-    email: z.string().trim().email(t('validation.emailInvalid')),
+    email: z.string().trim().email('validation.emailInvalid'),
   });
 
   const {
@@ -78,7 +78,7 @@ export function ForgotPasswordPage() {
             required
             startIcon={<Mail className="h-4 w-4" />}
             placeholder={t('emailPlaceholder')}
-            error={errors.email?.message}
+            error={errors.email?.message ? t(errors.email.message) : undefined}
             {...register('email')}
           />
 

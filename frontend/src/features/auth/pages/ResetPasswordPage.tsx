@@ -7,7 +7,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { z } from 'zod';
 import { AuthLayout } from '../../../components/layout/AuthLayout';
 import { Button, Input } from '../../../components/ui';
-import { getApiErrorMessage } from '../../../lib/api/errorMessages';
+import { getApiErrorMessageDescriptor } from '../../../lib/api/errorMessages';
 import { ApiError } from '../../../lib/api/types';
 import { isStrongPassword } from '../../../lib/validation/password';
 import { authApi } from '../api/authApi';
@@ -27,16 +27,18 @@ export function ResetPasswordPage() {
     !token || token === 'expired' || token === 'invalid',
   );
   const [done, setDone] = useState(false);
-  const [serverError, setServerError] = useState<string | null>(null);
+  const [serverError, setServerError] = useState<ReturnType<
+    typeof getApiErrorMessageDescriptor
+  > | null>(null);
 
   const schema = z
     .object({
-      password: z.string().refine(isStrongPassword, t('validation.passwordWeak')),
-      confirmPassword: z.string().min(1, t('validation.passwordsMismatch')),
+      password: z.string().refine(isStrongPassword, 'validation.passwordWeak'),
+      confirmPassword: z.string().min(1, 'validation.passwordsMismatch'),
     })
     .refine((data) => data.password === data.confirmPassword, {
       path: ['confirmPassword'],
-      message: t('validation.passwordsMismatch'),
+      message: 'validation.passwordsMismatch',
     });
 
   const {
@@ -65,7 +67,7 @@ export function ResetPasswordPage() {
         setTokenInvalid(true);
         return;
       }
-      setServerError(getApiErrorMessage(err));
+      setServerError(getApiErrorMessageDescriptor(err));
     }
   };
 
@@ -131,9 +133,10 @@ export function ResetPasswordPage() {
         {serverError && (
           <div
             role="alert"
-            className="rounded-2xl border border-[var(--danger-border)] bg-[var(--danger-surface)] p-3.5 text-xs font-bold text-[var(--danger-ink)]"
+            className="rounded-2xl border border-[var(--danger-border)]
+              bg-[var(--danger-surface)] p-3.5 text-xs font-bold text-[var(--danger-ink)]"
           >
-            {serverError}
+            {serverError.type === 'translation' ? t(serverError.key) : serverError.message}
           </div>
         )}
 
@@ -144,7 +147,7 @@ export function ResetPasswordPage() {
             autoComplete="new-password"
             required
             startIcon={<Lock className="h-4 w-4" />}
-            error={errors.password?.message}
+            error={errors.password?.message ? t(errors.password.message) : undefined}
             {...register('password')}
           />
 
@@ -156,7 +159,7 @@ export function ResetPasswordPage() {
             autoComplete="new-password"
             required
             startIcon={<Lock className="h-4 w-4" />}
-            error={errors.confirmPassword?.message}
+            error={errors.confirmPassword?.message ? t(errors.confirmPassword.message) : undefined}
             {...register('confirmPassword')}
           />
 

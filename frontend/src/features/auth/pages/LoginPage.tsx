@@ -9,7 +9,7 @@ import { useAuth } from '../../../app/providers/AuthProvider';
 import { getDefaultRouteForUser } from '../../../app/router/defaultRoute';
 import { AuthLayout } from '../../../components/layout/AuthLayout';
 import { Button, Chip, Input } from '../../../components/ui';
-import { getApiErrorMessage } from '../../../lib/api/errorMessages';
+import { getApiErrorMessageDescriptor } from '../../../lib/api/errorMessages';
 import { ApiError } from '../../../lib/api/types';
 import { authApi } from '../api/authApi';
 import { useResendVerification } from '../hooks/useResendVerification';
@@ -23,17 +23,17 @@ export function LoginPage() {
   const { t } = useTranslation('auth');
   const { setSessionFromLogin } = useAuth();
   const navigate = useNavigate();
-
   const [authBanner, setAuthBanner] = useState<{
     code: string;
-    message: string;
+    message: ReturnType<typeof getApiErrorMessageDescriptor>;
   } | null>(null);
+
   const [lockedCountdown, setLockedCountdown] = useState(0);
   const { cooldown: resendCooldown, resending, resend } = useResendVerification();
 
   const schema = z.object({
-    email: z.string().trim().email(t('validation.emailInvalid')),
-    password: z.string().min(1, t('validation.passwordRequired')),
+    email: z.string().trim().email('validation.emailInvalid'),
+    password: z.string().min(1, 'validation.passwordRequired'),
   });
 
   const {
@@ -70,13 +70,15 @@ export function LoginPage() {
       );
     } catch (err) {
       const apiErr = err instanceof ApiError ? err : null;
+
       const code = apiErr?.code ?? 'UNKNOWN_ERROR';
       if (code === 'ACCOUNT_LOCKED') {
         setLockedCountdown(apiErr?.retryAfterSeconds || 45);
       }
+
       setAuthBanner({
         code,
-        message: getApiErrorMessage(err),
+        message: getApiErrorMessageDescriptor(err),
       });
     }
   };
@@ -107,7 +109,9 @@ export function LoginPage() {
               <span>
                 {authBanner.code === 'ACCOUNT_LOCKED' && lockedCountdown > 0
                   ? t('accountLockedCountdown', { count: lockedCountdown })
-                  : authBanner.message}
+                  : authBanner.message.type === 'translation'
+                    ? t(authBanner.message.key)
+                    : authBanner.message.message}
               </span>
             </div>
 
@@ -138,7 +142,7 @@ export function LoginPage() {
             required
             startIcon={<Mail className="h-4 w-4" />}
             placeholder={t('emailPlaceholder')}
-            error={errors.email?.message}
+            error={errors.email?.message ? t(errors.email.message) : undefined}
             {...register('email')}
           />
 
@@ -151,7 +155,7 @@ export function LoginPage() {
               required
               startIcon={<Lock className="h-4 w-4" />}
               placeholder={t('passwordPlaceholder')}
-              error={errors.password?.message}
+              error={errors.password?.message ? t(errors.password.message) : undefined}
               {...register('password')}
             />
             <div className="flex justify-end">
