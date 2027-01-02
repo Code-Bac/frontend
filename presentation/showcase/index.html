@@ -1,0 +1,908 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>&lt;CodeBac/&gt; — Bilingual UI/UX Showreel</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="top-nav">
+      <div class="wrap nav-inner">
+        <a class="nav-brand" href="#top">
+          <img src="../assets/favicon.svg" alt="CodeBac Logo" />
+          <span class="mono">&lt;CodeBac/&gt;</span>
+        </a>
+
+        <nav class="nav-links" aria-label="Showreel chapters">
+          <a href="#story" data-i18n="nav.story">UX Story</a>
+          <a href="#personas" data-i18n="nav.personas">Personas</a>
+          <a href="#flow" data-i18n="nav.flow">User Flow</a>
+          <a href="#system" data-i18n="nav.system">Design System</a>
+          <a href="#compare" data-i18n="nav.compare">Compare</a>
+          <a href="#screens" data-i18n="nav.screens">UI Screens</a>
+          <a href="#portals" data-i18n="nav.portals">Portals</a>
+          <a href="#responsive" data-i18n="nav.responsive">Tablet &amp; Mobile</a>
+          <a href="#gallery" data-i18n="nav.gallery">96-Screen Gallery</a>
+        </nav>
+
+        <div class="nav-actions">
+          <div class="lang-toggle" role="group" aria-label="Language switch">
+            <button type="button" class="lang-btn is-active" data-set-lang="en">EN</button>
+            <button type="button" class="lang-btn" data-set-lang="ar">عربي</button>
+          </div>
+          <a class="btn btn--sm" href="../index.html" data-i18n="nav.hub">Hub ↗</a>
+          <button type="button" class="btn btn--ice btn--sm" id="printBtn" data-i18n="nav.print">Print / PDF</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="scroll-progress" aria-hidden="true">
+      <div class="scroll-progress-bar" id="scrollProgressBar"></div>
+    </div>
+
+    <main id="top">
+      <!-- 01: HERO POSTER -->
+      <section class="band band--hero">
+        <div class="wrap">
+          <div class="hero-inner reveal">
+            <div class="kicker-row">
+              <span class="pill pill--butter" data-i18n="hero.kicker1">UI/UX Showreel</span>
+              <span class="pill pill--ice" data-i18n="hero.kicker2">Egyptian Baccalaureate</span>
+              <span class="pill pill--glass" data-i18n="hero.kicker3">Full Screens + UX Story</span>
+            </div>
+
+            <h1 class="hero-title">
+              <span data-i18n="hero.titleStart">Reimagining</span>
+              <span class="accent" data-i18n="hero.titleHighlight">CS &amp; Python Learning</span>
+              <br />
+              <span data-i18n="hero.titleEnd">for a New Generation</span>
+            </h1>
+
+            <p class="hero-lead" data-i18n="hero.lead">
+              A full-screen interactive UI/UX showcase combining 96 live Retina captures with UX research rationale, user personas, end-to-end journeys, and bilingual RTL/LTR craft across Student, Parent, Reviewer, and Admin portals.
+            </p>
+
+            <div class="hero-cta">
+              <a class="btn btn--ice" href="#gallery" data-i18n="hero.ctaPrimary">Explore All 96 Screens</a>
+              <a class="btn" href="#story" data-i18n="hero.ctaSecondary">Read UX Story</a>
+            </div>
+
+            <div class="stats-strip">
+              <div class="stat-tile"><strong data-i18n="hero.stat1Num">40+</strong><span data-i18n="hero.stat1Label">Live Routes &amp; States</span></div>
+              <div class="stat-tile"><strong data-i18n="hero.stat2Num">4</strong><span data-i18n="hero.stat2Label">Role-Based Portals</span></div>
+              <div class="stat-tile"><strong data-i18n="hero.stat3Num">96</strong><span data-i18n="hero.stat3Label">Retina Captures</span></div>
+              <div class="stat-tile"><strong data-i18n="hero.stat4Num">AR / EN</strong><span data-i18n="hero.stat4Label">Native RTL + LTR</span></div>
+              <div class="stat-tile"><strong data-i18n="hero.stat5Num">L / D</strong><span data-i18n="hero.stat5Label">Light &amp; Dark Modes</span></div>
+            </div>
+          </div>
+
+          <div class="hero-stage reveal">
+            <div class="hero-main-frame" data-lightbox-src="../assets/screenshots/01-landing/landing-hero-en-light.png" data-lightbox-title="Landing Hero (EN · Light)" data-lightbox-route="/" data-lightbox-role="guest">
+              <div class="frame-bar">
+                <span class="frame-dots"><i></i><i></i><i></i></span>
+                <span class="mono">codebac.eg</span>
+                <span class="mono">AR / EN · Light / Dark</span>
+              </div>
+              <img src="../assets/screenshots/01-landing/landing-hero-en-light.png" alt="CodeBac landing hero screen" data-swap-ar="../assets/screenshots/01-landing/landing-hero-ar-light.png" data-swap-en="../assets/screenshots/01-landing/landing-hero-en-light.png" />
+            </div>
+
+            <div class="hero-float hero-float--tablet" data-lightbox-src="../assets/screenshots/03-student/student-dashboard-ar-dark.png" data-lightbox-title="Student Dashboard (Dark)" data-lightbox-route="/app/dashboard" data-lightbox-role="student">
+              <img src="../assets/screenshots/03-student/student-dashboard-ar-dark.png" alt="Student dashboard dark mode" />
+            </div>
+
+            <div class="hero-float hero-float--phone" data-lightbox-src="../assets/screenshots/08-mobile/mobile-dashboard-ar-light.png" data-lightbox-title="Student Dashboard (Mobile)" data-lightbox-route="/app/dashboard" data-lightbox-role="student">
+              <img src="../assets/screenshots/08-mobile/mobile-dashboard-ar-light.png" alt="Student dashboard on mobile" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 02: UX CHALLENGE & PRINCIPLES -->
+      <section id="story" class="band band--white">
+        <div class="wrap">
+          <div class="section-head reveal">
+            <span class="pill pill--butter" data-i18n="story.pill">01 · UX Challenge &amp; Principles</span>
+            <h2 data-i18n="story.title">Turning heavy exam prep into a calm, daily study studio</h2>
+            <p data-i18n="story.lead">
+              Traditional EdTech portals overwhelm students with dense tables and rigid LMS forms. CodeBac balances academic rigor with tactile pastel clarity so students actually enjoy opening their Python curriculum every day.
+            </p>
+          </div>
+
+          <div class="ps-grid reveal">
+            <article class="ps-card ps-card--problem">
+              <span class="pill" data-i18n="story.problemLabel">The Problem</span>
+              <h3 data-i18n="story.problemTitle">Fragmented, intimidating learning tools</h3>
+              <ul>
+                <li data-i18n="story.problem1">Arabic-first students forced into broken LTR code layouts and robotic translations.</li>
+                <li data-i18n="story.problem2">Dry PDFs disconnected from live Python practice, quizzes, and mock exams.</li>
+                <li data-i18n="story.problem3">Zero visibility for parents and slow, error-prone content QA for reviewers.</li>
+              </ul>
+            </article>
+
+            <article class="ps-card ps-card--solution">
+              <span class="pill pill--dark" data-i18n="story.solutionLabel">The UX Solution</span>
+              <h3 data-i18n="story.solutionTitle">One cohesive, tactile learning ecosystem</h3>
+              <ul>
+                <li data-i18n="story.solution1">True bidirectional UI mirroring (RTL/LTR) while keeping code editors strictly LTR.</li>
+                <li data-i18n="story.solution2">Single-workspace progression from visual lesson → live Python IDE → timed mock exam.</li>
+                <li data-i18n="story.solution3">Dedicated, calm portals for parents, content reviewers, and AI-assisted admins.</li>
+              </ul>
+            </article>
+          </div>
+
+          <div class="bento-4 reveal">
+            <article class="principle-card principle-card--ice">
+              <span class="pill pill--dark" data-i18n="story.p1Tag">Principle 01</span>
+              <h3 data-i18n="story.p1Title">Clarity Before Density</h3>
+              <p data-i18n="story.p1Body">Every dashboard surfaces one primary next action first, keeping secondary analytics tucked into scannable bento cards.</p>
+            </article>
+            <article class="principle-card principle-card--butter">
+              <span class="pill pill--dark" data-i18n="story.p2Tag">Principle 02</span>
+              <h3 data-i18n="story.p2Title">Bidirectional by Architecture</h3>
+              <p data-i18n="story.p2Body">Arabic and English share semantic spacing tokens, logical CSS properties, and crisp font pairing without layout breakage.</p>
+            </article>
+            <article class="principle-card principle-card--lavender">
+              <span class="pill pill--dark" data-i18n="story.p3Tag">Principle 03</span>
+              <h3 data-i18n="story.p3Title">Playful Academic Warmth</h3>
+              <p data-i18n="story.p3Body">Ice Halo, Butter Pill, and Lavender surfaces soften high-contrast Vantablack bezels—friendly without feeling childish.</p>
+            </article>
+            <article class="principle-card principle-card--light">
+              <span class="pill pill--dark" data-i18n="story.p4Tag">Principle 04</span>
+              <h3 data-i18n="story.p4Title">School-Tablet First</h3>
+              <p data-i18n="story.p4Body">Generous touch targets, responsive split panes, and distraction-free ExamShell tailored for Egyptian school tablets.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 03: PERSONAS -->
+      <section id="personas" class="band band--ice">
+        <div class="wrap">
+          <div class="section-head reveal">
+            <span class="pill pill--dark" data-i18n="personas.pill">02 · User Personas</span>
+            <h2 data-i18n="personas.title">Four roles, one coherent design language</h2>
+            <p data-i18n="personas.lead">Each portal adapts information density, navigation chrome, and actions to its user’s exact mental model.</p>
+          </div>
+
+          <div class="bento-4 reveal">
+            <article class="persona-card">
+              <span class="pill pill--ice" data-i18n="personas.p1Role">Student Portal</span>
+              <div class="persona-top">
+                <h3 data-i18n="personas.p1Name">Youssef, 17</h3>
+                <span class="persona-sub" data-i18n="personas.p1Sub">Baccalaureate CS Student</span>
+              </div>
+              <div class="persona-shot" data-lightbox-src="../assets/screenshots/03-student/student-dashboard-en-light.png" data-lightbox-title="Student Dashboard" data-lightbox-route="/app/dashboard" data-lightbox-role="student">
+                <img src="../assets/screenshots/03-student/student-dashboard-en-light.png" alt="Student portal preview" loading="lazy" data-swap-ar="../assets/screenshots/03-student/student-dashboard-ar-light.png" data-swap-en="../assets/screenshots/03-student/student-dashboard-en-light.png" />
+              </div>
+              <div class="persona-meta">
+                <div><strong data-i18n="personas.goalLabel">Core Goal</strong><span data-i18n="personas.p1Goal">Master Python and ace national exams without getting lost across apps.</span></div>
+                <div><strong data-i18n="personas.painLabel">Key Friction Solved</strong><span data-i18n="personas.p1Pain">Combines structured lessons, instant code grading, focus timers, and peer help in one calm shell.</span></div>
+              </div>
+            </article>
+
+            <article class="persona-card">
+              <span class="pill pill--butter" data-i18n="personas.p2Role">Parent Portal</span>
+              <div class="persona-top">
+                <h3 data-i18n="personas.p2Name">Mona, 44</h3>
+                <span class="persona-sub" data-i18n="personas.p2Sub">Guardian Tracking Progress</span>
+              </div>
+              <div class="persona-shot" data-lightbox-src="../assets/screenshots/04-parent/parent-dashboard-en-light.png" data-lightbox-title="Parent Dashboard" data-lightbox-route="/parent" data-lightbox-role="parent">
+                <img src="../assets/screenshots/04-parent/parent-dashboard-en-light.png" alt="Parent portal preview" loading="lazy" data-swap-ar="../assets/screenshots/04-parent/parent-dashboard-ar-light.png" data-swap-en="../assets/screenshots/04-parent/parent-dashboard-en-light.png" />
+              </div>
+              <div class="persona-meta">
+                <div><strong data-i18n="personas.goalLabel">Core Goal</strong><span data-i18n="personas.p2Goal">Reassurance that her child is studying consistently and improving before exams.</span></div>
+                <div><strong data-i18n="personas.painLabel">Key Friction Solved</strong><span data-i18n="personas.p2Pain">Replaces raw technical grades with plain-language streaks, readiness signals, and weekly snapshots.</span></div>
+              </div>
+            </article>
+
+            <article class="persona-card">
+              <span class="pill pill--lavender" data-i18n="personas.p3Role">Reviewer Portal</span>
+              <div class="persona-top">
+                <h3 data-i18n="personas.p3Name">Karim, 31</h3>
+                <span class="persona-sub" data-i18n="personas.p3Sub">Curriculum QA Specialist</span>
+              </div>
+              <div class="persona-shot" data-lightbox-src="../assets/screenshots/05-reviewer/reviewer-queue-en-light.png" data-lightbox-title="Reviewer Queue" data-lightbox-route="/reviewer" data-lightbox-role="reviewer">
+                <img src="../assets/screenshots/05-reviewer/reviewer-queue-en-light.png" alt="Reviewer portal preview" loading="lazy" data-swap-ar="../assets/screenshots/05-reviewer/reviewer-queue-ar-light.png" data-swap-en="../assets/screenshots/05-reviewer/reviewer-queue-en-light.png" />
+              </div>
+              <div class="persona-meta">
+                <div><strong data-i18n="personas.goalLabel">Core Goal</strong><span data-i18n="personas.p3Goal">Verify edited lessons and questions quickly with zero ambiguity.</span></div>
+                <div><strong data-i18n="personas.painLabel">Key Friction Solved</strong><span data-i18n="personas.p3Pain">Side-by-side revision diff views make approving or returning changes fast and auditable.</span></div>
+              </div>
+            </article>
+
+            <article class="persona-card">
+              <span class="pill pill--dark" data-i18n="personas.p4Role">Admin &amp; AI Suite</span>
+              <div class="persona-top">
+                <h3 data-i18n="personas.p4Name">Nadia, 35</h3>
+                <span class="persona-sub" data-i18n="personas.p4Sub">Platform Operations Lead</span>
+              </div>
+              <div class="persona-shot" data-lightbox-src="../assets/screenshots/06-admin/admin-dashboard-en-light.png" data-lightbox-title="Admin Dashboard" data-lightbox-route="/admin" data-lightbox-role="admin">
+                <img src="../assets/screenshots/06-admin/admin-dashboard-en-light.png" alt="Admin portal preview" loading="lazy" data-swap-ar="../assets/screenshots/06-admin/admin-dashboard-ar-light.png" data-swap-en="../assets/screenshots/06-admin/admin-dashboard-en-light.png" />
+              </div>
+              <div class="persona-meta">
+                <div><strong data-i18n="personas.goalLabel">Core Goal</strong><span data-i18n="personas.p4Goal">Publish quality content, manage users, and oversee AI-generated question pipelines.</span></div>
+                <div><strong data-i18n="personas.painLabel">Key Friction Solved</strong><span data-i18n="personas.p4Pain">Centralizes CMS authoring, RAG source curation, moderation, and audit logging in one workspace.</span></div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 04: END-TO-END USER FLOW -->
+      <section id="flow" class="band band--white">
+        <div class="wrap">
+          <div class="section-head reveal">
+            <span class="pill pill--lavender" data-i18n="flow.pill">03 · End-to-End Student Journey</span>
+            <h2 data-i18n="flow.title">From first landing visit to exam-day confidence</h2>
+            <p data-i18n="flow.lead">Every transition minimizes cognitive load—guiding students through a repeatable loop of discovery, practice, assessment, and reward.</p>
+          </div>
+
+          <div class="flow-grid reveal">
+            <article class="flow-step">
+              <div class="flow-step-head"><span class="pill pill--ice" data-i18n="flow.s1Num">Step 01</span><h3 data-i18n="flow.s1Title">Discover</h3></div>
+              <div class="flow-shot" data-lightbox-src="../assets/screenshots/01-landing/landing-hero-en-light.png" data-lightbox-title="Discover — Landing Hero" data-lightbox-route="/" data-lightbox-role="guest">
+                <img src="../assets/screenshots/01-landing/landing-hero-en-light.png" alt="Landing discovery step" loading="lazy" data-swap-ar="../assets/screenshots/01-landing/landing-hero-ar-light.png" data-swap-en="../assets/screenshots/01-landing/landing-hero-en-light.png" />
+              </div>
+              <p data-i18n="flow.s1Ux">Clear value proposition &amp; instant interactive preview before asking for sign-up.</p>
+            </article>
+
+            <article class="flow-step">
+              <div class="flow-step-head"><span class="pill pill--butter" data-i18n="flow.s2Num">Step 02</span><h3 data-i18n="flow.s2Title">Onboard</h3></div>
+              <div class="flow-shot" data-lightbox-src="../assets/screenshots/03-student/student-welcome-ar-light.png" data-lightbox-title="Onboard — Student Welcome" data-lightbox-route="/app/welcome" data-lightbox-role="student">
+                <img src="../assets/screenshots/03-student/student-welcome-ar-light.png" alt="Welcome onboarding step" loading="lazy" />
+              </div>
+              <p data-i18n="flow.s2Ux">Friendly guided welcome flow personalizes grade track and sets daily momentum.</p>
+            </article>
+
+            <article class="flow-step">
+              <div class="flow-step-head"><span class="pill pill--lavender" data-i18n="flow.s3Num">Step 03</span><h3 data-i18n="flow.s3Title">Learn</h3></div>
+              <div class="flow-shot" data-lightbox-src="../assets/screenshots/03-student/student-lesson-ar-light.png" data-lightbox-title="Learn — Interactive Lesson" data-lightbox-route="/app/lessons/l-py-vars" data-lightbox-role="student">
+                <img src="../assets/screenshots/03-student/student-lesson-ar-light.png" alt="Interactive lesson step" loading="lazy" />
+              </div>
+              <p data-i18n="flow.s3Ux">Visual curriculum map leads into structured, readable bilingual lesson blocks.</p>
+            </article>
+
+            <article class="flow-step">
+              <div class="flow-step-head"><span class="pill pill--ice" data-i18n="flow.s4Num">Step 04</span><h3 data-i18n="flow.s4Title">Code</h3></div>
+              <div class="flow-shot" data-lightbox-src="../assets/screenshots/03-student/student-exercise-en-light.png" data-lightbox-title="Code — Python IDE" data-lightbox-route="/app/exercises/ex-grade" data-lightbox-role="student">
+                <img src="../assets/screenshots/03-student/student-exercise-en-light.png" alt="Python coding IDE step" loading="lazy" data-swap-ar="../assets/screenshots/03-student/student-exercise-ar-light.png" data-swap-en="../assets/screenshots/03-student/student-exercise-en-light.png" />
+              </div>
+              <p data-i18n="flow.s4Ux">In-browser Python IDE keeps code strictly LTR inside an RTL-aware learning frame.</p>
+            </article>
+
+            <article class="flow-step">
+              <div class="flow-step-head"><span class="pill pill--dark" data-i18n="flow.s5Num">Step 05</span><h3 data-i18n="flow.s5Title">Test</h3></div>
+              <div class="flow-shot" data-lightbox-src="../assets/screenshots/03-student/student-mock-live-ar-light.png" data-lightbox-title="Test — Live Mock Exam" data-lightbox-route="/app/mock-exams/mock-1/live" data-lightbox-role="student">
+                <img src="../assets/screenshots/03-student/student-mock-live-ar-light.png" alt="Mock exam live step" loading="lazy" />
+              </div>
+              <p data-i18n="flow.s5Ux">Distraction-free ExamShell mirrors real exam pacing with clear timer and question nav.</p>
+            </article>
+
+            <article class="flow-step">
+              <div class="flow-step-head"><span class="pill pill--butter" data-i18n="flow.s6Num">Step 06</span><h3 data-i18n="flow.s6Title">Celebrate</h3></div>
+              <div class="flow-shot" data-lightbox-src="../assets/screenshots/03-student/student-mock-result-ar-light.png" data-lightbox-title="Celebrate — Exam Results" data-lightbox-route="/app/mock-exams/mock-1/attempts/att-m1-seed" data-lightbox-role="student">
+                <img src="../assets/screenshots/03-student/student-mock-result-ar-light.png" alt="Exam result step" loading="lazy" />
+              </div>
+              <p data-i18n="flow.s6Ux">Actionable score breakdowns, streaks, and leaderboard progress reinforce daily habits.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 05: DESIGN SYSTEM & TOKENS -->
+      <section id="system" class="band band--butter">
+        <div class="wrap">
+          <div class="section-head reveal">
+            <span class="pill pill--dark" data-i18n="system.pill">04 · Design System &amp; Brand Tokens</span>
+            <h2 data-i18n="system.title">Built on semantic tokens, ready for instant theming</h2>
+            <p data-i18n="system.lead">Click any swatch to copy its exact HEX token. All surfaces, borders, and inks are engineered for WCAG legibility in both Light and Dark themes.</p>
+          </div>
+
+          <div class="swatch-grid reveal">
+            <button type="button" class="swatch" data-copy="#020101">
+              <span class="swatch-chip" style="background:#020101"><span class="swatch-copy-tag" data-i18n="system.copyHint">Click to copy</span></span>
+              <span class="swatch-meta"><strong data-i18n="system.sw1Name">Vantablack Bezel</strong><code>#020101</code><span data-i18n="system.sw1Use">Primary dark frame &amp; CTAs</span></span>
+            </button>
+            <button type="button" class="swatch" data-copy="#273e41">
+              <span class="swatch-chip" style="background:#273e41"><span class="swatch-copy-tag" data-i18n="system.copyHint">Click to copy</span></span>
+              <span class="swatch-meta"><strong data-i18n="system.sw2Name">Cascades Teal</strong><code>#273E41</code><span data-i18n="system.sw2Use">Brand anchor &amp; active accents</span></span>
+            </button>
+            <button type="button" class="swatch" data-copy="#dff3f7">
+              <span class="swatch-chip" style="background:#dff3f7"><span class="swatch-copy-tag" data-i18n="system.copyHint">Click to copy</span></span>
+              <span class="swatch-meta"><strong data-i18n="system.sw3Name">Ice Halo</strong><code>#DFF3F7</code><span data-i18n="system.sw3Use">Hero wash &amp; student calm tints</span></span>
+            </button>
+            <button type="button" class="swatch" data-copy="#fff0a8">
+              <span class="swatch-chip" style="background:#fff0a8"><span class="swatch-copy-tag" data-i18n="system.copyHint">Click to copy</span></span>
+              <span class="swatch-meta"><strong data-i18n="system.sw4Name">Butter Pill</strong><code>#FFF0A8</code><span data-i18n="system.sw4Use">Highlights, streaks &amp; badges</span></span>
+            </button>
+            <button type="button" class="swatch" data-copy="#f3d4fe">
+              <span class="swatch-chip" style="background:#f3d4fe"><span class="swatch-copy-tag" data-i18n="system.copyHint">Click to copy</span></span>
+              <span class="swatch-meta"><strong data-i18n="system.sw5Name">Lavender Card</strong><code>#F3D4FE</code><span data-i18n="system.sw5Use">Feature highlights &amp; community</span></span>
+            </button>
+            <button type="button" class="swatch" data-copy="#eff4f8">
+              <span class="swatch-chip" style="background:#eff4f8"><span class="swatch-copy-tag" data-i18n="system.copyHint">Click to copy</span></span>
+              <span class="swatch-meta"><strong data-i18n="system.sw6Name">Child of Light</strong><code>#EFF4F8</code><span data-i18n="system.sw6Use">Canvas background (Light)</span></span>
+            </button>
+            <button type="button" class="swatch" data-copy="#d6f5e3">
+              <span class="swatch-chip" style="background:#d6f5e3"><span class="swatch-copy-tag" data-i18n="system.copyHint">Click to copy</span></span>
+              <span class="swatch-meta"><strong data-i18n="system.sw7Name">Mint Success</strong><code>#D6F5E3</code><span data-i18n="system.sw7Use">Passed tests &amp; confirmations</span></span>
+            </button>
+            <button type="button" class="swatch" data-copy="#fde2e4">
+              <span class="swatch-chip" style="background:#fde2e4"><span class="swatch-copy-tag" data-i18n="system.copyHint">Click to copy</span></span>
+              <span class="swatch-meta"><strong data-i18n="system.sw8Name">Rose Alert</strong><code>#FDE2E4</code><span data-i18n="system.sw8Use">Errors &amp; destructive states</span></span>
+            </button>
+          </div>
+
+          <div class="type-and-ds reveal">
+            <div class="type-card">
+              <h3 data-i18n="system.typeTitle">Typography Pairing</h3>
+              <p data-i18n="system.typeLead">Three carefully matched typefaces keep Arabic prose, English UI, and Python code harmonious.</p>
+              <div class="type-specimen">
+                <small data-i18n="system.typeArLabel">Arabic &amp; Bilingual Display</small>
+                <div class="sample-ar">تعلّم البرمجة بثقة · Thmanyah Sans</div>
+              </div>
+              <div class="type-specimen">
+                <small data-i18n="system.typeEnLabel">Latin UI &amp; Numbers</small>
+                <div class="sample-en">Plus Jakarta Sans · 0123456789</div>
+              </div>
+              <div class="type-specimen">
+                <small data-i18n="system.typeMonoLabel">Code &amp; Route Tokens</small>
+                <div class="sample-mono">def greet(student): return f"&lt;CodeBac/&gt; {student}"</div>
+              </div>
+            </div>
+
+            <div class="ds-preview-card">
+              <div>
+                <h3 data-i18n="system.dsPreviewTitle">Live Component Showcase (/dev/components)</h3>
+                <p data-i18n="system.dsPreviewSub">Buttons, bento cards, chips, inputs, modals, progress bars, tables, and 3D clay avatars documented in-app.</p>
+              </div>
+              <div class="ds-preview-shot" data-lightbox-src="../assets/screenshots/07-design-system/ds-components-en-light.png" data-lightbox-title="Design System Components" data-lightbox-route="/dev/components" data-lightbox-role="design-system">
+                <img src="../assets/screenshots/07-design-system/ds-components-en-light.png" alt="CodeBac design system component showcase" loading="lazy" data-swap-ar="../assets/screenshots/07-design-system/ds-components-ar-light.png" data-swap-en="../assets/screenshots/07-design-system/ds-components-en-light.png" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 06: INTERACTIVE COMPARISON SLIDERS -->
+      <section id="compare" class="band band--dark">
+        <div class="wrap">
+          <div class="section-head reveal">
+            <span class="pill pill--glass" data-i18n="compare.pill">05 · Interactive Comparisons</span>
+            <h2 data-i18n="compare.title">Drag to inspect Light ↔ Dark &amp; AR ↔ EN parity</h2>
+            <p data-i18n="compare.lead">Real Retina captures stacked identically so you can verify spatial alignment, contrast, and bidirectional mirroring pixel by pixel.</p>
+          </div>
+
+          <div class="compare-grid reveal">
+            <article class="compare-card">
+              <div class="compare-head">
+                <h3 data-i18n="compare.c1Title">Student Dashboard — Theme Parity</h3>
+                <span class="pill pill--glass mono">L ↔ D</span>
+              </div>
+              <div class="compare-stage">
+                <img src="../assets/screenshots/03-student/student-dashboard-ar-light.png" alt="Student dashboard light" loading="lazy" />
+                <img class="compare-after" src="../assets/screenshots/03-student/student-dashboard-ar-dark.png" alt="Student dashboard dark" loading="lazy" />
+                <span class="compare-divider" aria-hidden="true"></span>
+                <span class="compare-handle" aria-hidden="true">⇄</span>
+                <span class="compare-badge compare-badge--left" data-i18n="compare.c1Left">Light Mode</span>
+                <span class="compare-badge compare-badge--right" data-i18n="compare.c1Right">Dark Mode</span>
+                <input class="compare-range" type="range" min="0" max="100" value="50" aria-label="Compare student dashboard light and dark" />
+              </div>
+            </article>
+
+            <article class="compare-card">
+              <div class="compare-head">
+                <h3 data-i18n="compare.c2Title">Landing Hero — Bidirectional Mirroring</h3>
+                <span class="pill pill--glass mono">RTL ↔ LTR</span>
+              </div>
+              <div class="compare-stage">
+                <img src="../assets/screenshots/01-landing/landing-hero-ar-light.png" alt="Landing hero Arabic RTL" loading="lazy" />
+                <img class="compare-after" src="../assets/screenshots/01-landing/landing-hero-en-light.png" alt="Landing hero English LTR" loading="lazy" />
+                <span class="compare-divider" aria-hidden="true"></span>
+                <span class="compare-handle" aria-hidden="true">⇄</span>
+                <span class="compare-badge compare-badge--left" data-i18n="compare.c2Left">Arabic (RTL)</span>
+                <span class="compare-badge compare-badge--right" data-i18n="compare.c2Right">English (LTR)</span>
+                <input class="compare-range" type="range" min="0" max="100" value="50" aria-label="Compare landing hero Arabic and English" />
+              </div>
+            </article>
+
+            <article class="compare-card">
+              <div class="compare-head">
+                <h3 data-i18n="compare.c3Title">Python Code Exercise — Focus Contrast</h3>
+                <span class="pill pill--glass mono">L ↔ D</span>
+              </div>
+              <div class="compare-stage">
+                <img src="../assets/screenshots/03-student/student-exercise-ar-light.png" alt="Exercise IDE light" loading="lazy" />
+                <img class="compare-after" src="../assets/screenshots/03-student/student-exercise-ar-dark.png" alt="Exercise IDE dark" loading="lazy" />
+                <span class="compare-divider" aria-hidden="true"></span>
+                <span class="compare-handle" aria-hidden="true">⇄</span>
+                <span class="compare-badge compare-badge--left" data-i18n="compare.c3Left">Light IDE</span>
+                <span class="compare-badge compare-badge--right" data-i18n="compare.c3Right">Dark IDE</span>
+                <input class="compare-range" type="range" min="0" max="100" value="50" aria-label="Compare Python IDE light and dark" />
+              </div>
+            </article>
+
+            <article class="compare-card">
+              <div class="compare-head">
+                <h3 data-i18n="compare.c4Title">Admin Dashboard — Locale Adaptability</h3>
+                <span class="pill pill--glass mono">RTL ↔ LTR</span>
+              </div>
+              <div class="compare-stage">
+                <img src="../assets/screenshots/06-admin/admin-dashboard-ar-light.png" alt="Admin dashboard Arabic RTL" loading="lazy" />
+                <img class="compare-after" src="../assets/screenshots/06-admin/admin-dashboard-en-light.png" alt="Admin dashboard English LTR" loading="lazy" />
+                <span class="compare-divider" aria-hidden="true"></span>
+                <span class="compare-handle" aria-hidden="true">⇄</span>
+                <span class="compare-badge compare-badge--left" data-i18n="compare.c4Left">Arabic (RTL)</span>
+                <span class="compare-badge compare-badge--right" data-i18n="compare.c4Right">English (LTR)</span>
+                <input class="compare-range" type="range" min="0" max="100" value="50" aria-label="Compare admin dashboard Arabic and English" />
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 07: ANNOTATED STUDENT UI SCREENS -->
+      <section id="screens" class="band band--light">
+        <div class="wrap">
+          <div class="section-head reveal">
+            <span class="pill pill--ice" data-i18n="screens.pill">06 · Annotated Student Screens</span>
+            <h2 data-i18n="screens.title">Full UI screens paired with UX rationale</h2>
+            <p data-i18n="screens.lead">Every spread highlights why the layout is structured the way it is—click any screen to open it full-size in the inspector.</p>
+          </div>
+
+          <!-- Group 1: Entry & Auth -->
+          <div class="chapter-block reveal">
+            <div class="chapter-head">
+              <h3 data-i18n="screens.g1Title">Entry &amp; Authentication Experience</h3>
+              <p data-i18n="screens.g1Desc">Low-friction entry with soft brand atmosphere, instant password checklists, and zero intimidating forms.</p>
+            </div>
+            <div class="bento-2">
+              <article class="screen-card">
+                <div class="bezel-shot" data-lightbox-src="../assets/screenshots/01-landing/landing-hero-en-light.png" data-lightbox-title="Landing Hero" data-lightbox-route="/" data-lightbox-role="guest">
+                  <img src="../assets/screenshots/01-landing/landing-hero-en-light.png" alt="Landing Hero" loading="lazy" data-swap-ar="../assets/screenshots/01-landing/landing-hero-ar-light.png" data-swap-en="../assets/screenshots/01-landing/landing-hero-en-light.png" />
+                </div>
+                <div class="screen-body">
+                  <div class="screen-meta-row"><h4 data-i18n="screens.card1Title">Landing Hero</h4><span class="screen-route">/</span></div>
+                  <p class="ux-note"><strong data-i18n="screens.noteLabel">UX Rationale</strong>: <span data-i18n="screens.card1Note">Immediate clarity: headlines, role cues, and product preview appear above the fold without clutter.</span></p>
+                </div>
+              </article>
+
+              <article class="screen-card">
+                <div class="bezel-shot" data-lightbox-src="../assets/screenshots/03-student/student-welcome-ar-light.png" data-lightbox-title="Student Welcome" data-lightbox-route="/app/welcome" data-lightbox-role="student">
+                  <img src="../assets/screenshots/03-student/student-welcome-ar-light.png" alt="Student Welcome" loading="lazy" />
+                </div>
+                <div class="screen-body">
+                  <div class="screen-meta-row"><h4 data-i18n="screens.card2Title">Student Welcome</h4><span class="screen-route">/app/welcome</span></div>
+                  <p class="ux-note"><strong data-i18n="screens.noteLabel">UX Rationale</strong>: <span data-i18n="screens.card2Note">First-login onboarding sets expectations softly and routes the student directly into their grade curriculum.</span></p>
+                </div>
+              </article>
+
+              <article class="screen-card">
+                <div class="bezel-shot" data-lightbox-src="../assets/screenshots/02-auth/auth-login-en-light.png" data-lightbox-title="Sign In" data-lightbox-route="/login" data-lightbox-role="guest">
+                  <img src="../assets/screenshots/02-auth/auth-login-en-light.png" alt="Sign In" loading="lazy" data-swap-ar="../assets/screenshots/02-auth/auth-login-ar-light.png" data-swap-en="../assets/screenshots/02-auth/auth-login-en-light.png" />
+                </div>
+                <div class="screen-body">
+                  <div class="screen-meta-row"><h4 data-i18n="screens.card3Title">Sign In</h4><span class="screen-route">/login</span></div>
+                  <p class="ux-note"><strong data-i18n="screens.noteLabel">UX Rationale</strong>: <span data-i18n="screens.card3Note">Centered card with clear contrast, language/theme toggles, and fast recovery links.</span></p>
+                </div>
+              </article>
+
+              <article class="screen-card">
+                <div class="bezel-shot" data-lightbox-src="../assets/screenshots/02-auth/auth-register-ar-light.png" data-lightbox-title="Create Account" data-lightbox-route="/register" data-lightbox-role="guest">
+                  <img src="../assets/screenshots/02-auth/auth-register-ar-light.png" alt="Create Account" loading="lazy" />
+                </div>
+                <div class="screen-body">
+                  <div class="screen-meta-row"><h4 data-i18n="screens.card4Title">Create Account</h4><span class="screen-route">/register</span></div>
+                  <p class="ux-note"><strong data-i18n="screens.noteLabel">UX Rationale</strong>: <span data-i18n="screens.card4Note">Progressive validation checklist reduces failed submits and anxiety.</span></p>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <!-- Group 2: Core Learning -->
+          <div class="chapter-block reveal">
+            <div class="chapter-head">
+              <h3 data-i18n="screens.g2Title">Dashboard, Curriculum &amp; Interactive Lesson</h3>
+              <p data-i18n="screens.g2Desc">A clear Bento hierarchy puts “Resume Studying” front and center, backed by a visual unit roadmap.</p>
+            </div>
+            <div class="bento-3">
+              <article class="screen-card">
+                <div class="bezel-shot" data-lightbox-src="../assets/screenshots/03-student/student-dashboard-en-light.png" data-lightbox-title="Student Dashboard" data-lightbox-route="/app/dashboard" data-lightbox-role="student">
+                  <img src="../assets/screenshots/03-student/student-dashboard-en-light.png" alt="Student Dashboard" loading="lazy" data-swap-ar="../assets/screenshots/03-student/student-dashboard-ar-light.png" data-swap-en="../assets/screenshots/03-student/student-dashboard-en-light.png" />
+                </div>
+                <div class="screen-body">
+                  <div class="screen-meta-row"><h4 data-i18n="screens.card5Title">Student Dashboard</h4><span class="screen-route">/app/dashboard</span></div>
+                  <p class="ux-note"><strong data-i18n="screens.noteLabel">UX Rationale</strong>: <span data-i18n="screens.card5Note">Bento layout balances daily streak, resume CTA, and curriculum journey in one glanceable screen.</span></p>
+                </div>
+              </article>
+
+              <article class="screen-card">
+                <div class="bezel-shot" data-lightbox-src="../assets/screenshots/03-student/student-curriculum-en-light.png" data-lightbox-title="Curriculum Roadmap" data-lightbox-route="/app/curriculum" data-lightbox-role="student">
+                  <img src="../assets/screenshots/03-student/student-curriculum-en-light.png" alt="Curriculum Roadmap" loading="lazy" data-swap-ar="../assets/screenshots/03-student/student-curriculum-ar-light.png" data-swap-en="../assets/screenshots/03-student/student-curriculum-en-light.png" />
+                </div>
+                <div class="screen-body">
+                  <div class="screen-meta-row"><h4 data-i18n="screens.card6Title">Curriculum Roadmap</h4><span class="screen-route">/app/curriculum</span></div>
+                  <p class="ux-note"><strong data-i18n="screens.noteLabel">UX Rationale</strong>: <span data-i18n="screens.card6Note">Unit-by-unit visual progression eliminates guesswork about what to study next.</span></p>
+                </div>
+              </article>
+
+              <article class="screen-card">
+                <div class="bezel-shot" data-lightbox-src="../assets/screenshots/03-student/student-lesson-ar-light.png" data-lightbox-title="Interactive Lesson" data-lightbox-route="/app/lessons/l-py-vars" data-lightbox-role="student">
+                  <img src="../assets/screenshots/03-student/student-lesson-ar-light.png" alt="Interactive Lesson" loading="lazy" />
+                </div>
+                <div class="screen-body">
+                  <div class="screen-meta-row"><h4 data-i18n="screens.card7Title">Interactive Lesson</h4><span class="screen-route">/app/lessons/:id</span></div>
+                  <p class="ux-note"><strong data-i18n="screens.noteLabel">UX Rationale</strong>: <span data-i18n="screens.card7Note">Clean reading width, code callouts, and logical Arabic/English hierarchy prevent fatigue.</span></p>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <!-- Group 3: Practice & Exam -->
+          <div class="chapter-block reveal">
+            <div class="chapter-head">
+              <h3 data-i18n="screens.g3Title">Python Exercise IDE &amp; Live Assessment</h3>
+              <p data-i18n="screens.g3Desc">Split-pane problem brief + LTR code editor, plus a stripped-back ExamShell for calm timed mock exams.</p>
+            </div>
+            <div class="bento-2">
+              <article class="screen-card">
+                <div class="bezel-shot" data-lightbox-src="../assets/screenshots/03-student/student-exercise-en-light.png" data-lightbox-title="Python Exercise IDE" data-lightbox-route="/app/exercises/ex-grade" data-lightbox-role="student">
+                  <img src="../assets/screenshots/03-student/student-exercise-en-light.png" alt="Python Exercise IDE" loading="lazy" data-swap-ar="../assets/screenshots/03-student/student-exercise-ar-light.png" data-swap-en="../assets/screenshots/03-student/student-exercise-en-light.png" />
+                </div>
+                <div class="screen-body">
+                  <div class="screen-meta-row"><h4 data-i18n="screens.card8Title">Python Exercise IDE</h4><span class="screen-route">/app/exercises/:id</span></div>
+                  <p class="ux-note"><strong data-i18n="screens.noteLabel">UX Rationale</strong>: <span data-i18n="screens.card8Note">Code area stays strictly LTR even in Arabic mode so syntax and indentation never break.</span></p>
+                </div>
+              </article>
+
+              <article class="screen-card">
+                <div class="bezel-shot" data-lightbox-src="../assets/screenshots/03-student/student-quizzes-ar-light.png" data-lightbox-title="Quizzes Hub" data-lightbox-route="/app/quizzes" data-lightbox-role="student">
+                  <img src="../assets/screenshots/03-student/student-quizzes-ar-light.png" alt="Quizzes Hub" loading="lazy" />
+                </div>
+                <div class="screen-body">
+                  <div class="screen-meta-row"><h4 data-i18n="screens.card9Title">Quizzes Hub</h4><span class="screen-route">/app/quizzes</span></div>
+                  <p class="ux-note"><strong data-i18n="screens.noteLabel">UX Rationale</strong>: <span data-i18n="screens.card9Note">Clear status chips differentiate pending, completed, and retakable quizzes at a glance.</span></p>
+                </div>
+              </article>
+
+              <article class="screen-card">
+                <div class="bezel-shot" data-lightbox-src="../assets/screenshots/03-student/student-mock-live-ar-light.png" data-lightbox-title="Live Mock Exam (ExamShell)" data-lightbox-route="/app/mock-exams/mock-1/live" data-lightbox-role="student">
+                  <img src="../assets/screenshots/03-student/student-mock-live-ar-light.png" alt="Live Mock Exam" loading="lazy" />
+                </div>
+                <div class="screen-body">
+                  <div class="screen-meta-row"><h4 data-i18n="screens.card10Title">Live Mock Exam (ExamShell)</h4><span class="screen-route">/mock-exams/:id/live</span></div>
+                  <p class="ux-note"><strong data-i18n="screens.noteLabel">UX Rationale</strong>: <span data-i18n="screens.card10Note">Removes navigation chrome completely so students experience authentic, distraction-free exam focus.</span></p>
+                </div>
+              </article>
+
+              <article class="screen-card">
+                <div class="bezel-shot" data-lightbox-src="../assets/screenshots/03-student/student-mock-result-ar-light.png" data-lightbox-title="Mock Exam Results" data-lightbox-route="/app/mock-exams/mock-1/attempts/att-m1-seed" data-lightbox-role="student">
+                  <img src="../assets/screenshots/03-student/student-mock-result-ar-light.png" alt="Mock Exam Results" loading="lazy" />
+                </div>
+                <div class="screen-body">
+                  <div class="screen-meta-row"><h4 data-i18n="screens.card11Title">Mock Exam Results</h4><span class="screen-route">/mock-exams/:id/result</span></div>
+                  <p class="ux-note"><strong data-i18n="screens.noteLabel">UX Rationale</strong>: <span data-i18n="screens.card11Note">Turns scores into actionable feedback showing mastered topics vs. areas needing review.</span></p>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <!-- Group 4: Community, Focus & Gamification -->
+          <div class="chapter-block reveal">
+            <div class="chapter-head">
+              <h3 data-i18n="screens.g4Title">Community, Focus Studio &amp; Motivation</h3>
+              <p data-i18n="screens.g4Desc">Ambient study focus timer, peer Q&amp;A with formatted code blocks, and healthy progress-driven gamification.</p>
+            </div>
+            <div class="bento-3">
+              <article class="screen-card">
+                <div class="bezel-shot" data-lightbox-src="../assets/screenshots/03-student/student-community-en-light.png" data-lightbox-title="Community Feed" data-lightbox-route="/app/community" data-lightbox-role="student">
+                  <img src="../assets/screenshots/03-student/student-community-en-light.png" alt="Community Feed" loading="lazy" data-swap-ar="../assets/screenshots/03-student/student-community-ar-light.png" data-swap-en="../assets/screenshots/03-student/student-community-en-light.png" />
+                </div>
+                <div class="screen-body">
+                  <div class="screen-meta-row"><h4 data-i18n="screens.card12Title">Community Feed</h4><span class="screen-route">/app/community</span></div>
+                  <p class="ux-note"><strong data-i18n="screens.noteLabel">UX Rationale</strong>: <span data-i18n="screens.card12Note">Peer Q&amp;A supports tagged topics, bookmarks, and inline code snippets for collaborative debugging.</span></p>
+                </div>
+              </article>
+
+              <article class="screen-card">
+                <div class="bezel-shot" data-lightbox-src="../assets/screenshots/03-student/student-focus-en-light.png" data-lightbox-title="Focus Studio" data-lightbox-route="/app/focus" data-lightbox-role="student">
+                  <img src="../assets/screenshots/03-student/student-focus-en-light.png" alt="Focus Studio" loading="lazy" data-swap-ar="../assets/screenshots/03-student/student-focus-ar-light.png" data-swap-en="../assets/screenshots/03-student/student-focus-en-light.png" />
+                </div>
+                <div class="screen-body">
+                  <div class="screen-meta-row"><h4 data-i18n="screens.card13Title">Focus Studio</h4><span class="screen-route">/app/focus</span></div>
+                  <p class="ux-note"><strong data-i18n="screens.noteLabel">UX Rationale</strong>: <span data-i18n="screens.card13Note">Integrated Pomodoro timer and ambient soundscape keep students inside the platform while studying.</span></p>
+                </div>
+              </article>
+
+              <article class="screen-card">
+                <div class="bezel-shot" data-lightbox-src="../assets/screenshots/03-student/student-leaderboard-en-light.png" data-lightbox-title="Leaderboard" data-lightbox-route="/app/leaderboard" data-lightbox-role="student">
+                  <img src="../assets/screenshots/03-student/student-leaderboard-en-light.png" alt="Leaderboard" loading="lazy" data-swap-ar="../assets/screenshots/03-student/student-leaderboard-ar-light.png" data-swap-en="../assets/screenshots/03-student/student-leaderboard-en-light.png" />
+                </div>
+                <div class="screen-body">
+                  <div class="screen-meta-row"><h4 data-i18n="screens.card14Title">Leaderboard</h4><span class="screen-route">/app/leaderboard</span></div>
+                  <p class="ux-note"><strong data-i18n="screens.noteLabel">UX Rationale</strong>: <span data-i18n="screens.card14Note">Encourages friendly momentum with clear weekly rankings and subtle visual hierarchy.</span></p>
+                </div>
+              </article>
+            </div>
+            <div class="bento-2" style="margin-top:18px">
+              <article class="screen-card">
+                <div class="bezel-shot" data-lightbox-src="../assets/screenshots/03-student/student-achievements-ar-light.png" data-lightbox-title="Achievements &amp; Badges" data-lightbox-route="/app/achievements" data-lightbox-role="student">
+                  <img src="../assets/screenshots/03-student/student-achievements-ar-light.png" alt="Achievements" loading="lazy" />
+                </div>
+                <div class="screen-body">
+                  <div class="screen-meta-row"><h4 data-i18n="screens.card15Title">Achievements &amp; Badges</h4><span class="screen-route">/app/achievements</span></div>
+                  <p class="ux-note"><strong data-i18n="screens.noteLabel">UX Rationale</strong>: <span data-i18n="screens.card15Note">Milestone badges celebrate consistency and problem-solving rather than just raw hours.</span></p>
+                </div>
+              </article>
+
+              <article class="screen-card">
+                <div class="bezel-shot" data-lightbox-src="../assets/screenshots/03-student/student-progress-ar-light.png" data-lightbox-title="Progress Analytics" data-lightbox-route="/app/progress" data-lightbox-role="student">
+                  <img src="../assets/screenshots/03-student/student-progress-ar-light.png" alt="Progress Analytics" loading="lazy" />
+                </div>
+                <div class="screen-body">
+                  <div class="screen-meta-row"><h4 data-i18n="screens.card16Title">Progress Analytics</h4><span class="screen-route">/app/progress</span></div>
+                  <p class="ux-note"><strong data-i18n="screens.noteLabel">UX Rationale</strong>: <span data-i18n="screens.card16Note">Transforms historical attempts into clear readiness trends without overwhelming charts.</span></p>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 08: MULTI-ROLE PORTALS -->
+      <section id="portals" class="band band--lavender">
+        <div class="wrap">
+          <div class="section-head reveal">
+            <span class="pill pill--dark" data-i18n="portals.pill">07 · Multi-Role Ecosystem</span>
+            <h2 data-i18n="portals.title">Calm, purposeful interfaces for Parent, Reviewer &amp; Admin</h2>
+            <p data-i18n="portals.lead">Beyond the student experience, CodeBac ships complete operational portals that maintain visual consistency while scaling for tables, diffs, and AI workflows.</p>
+          </div>
+
+          <article class="portal-spread reveal">
+            <div class="portal-spread-head">
+              <div>
+                <span class="pill pill--butter" data-i18n="portals.parentBadge">Parent Portal</span>
+                <h3 data-i18n="portals.parentTitle">Reassurance without cognitive overload</h3>
+              </div>
+              <p data-i18n="portals.parentNote">Parents immediately see attendance rhythm, completed lessons, and exam readiness in plain, supportive language.</p>
+            </div>
+            <div class="bento-2">
+              <div class="bezel-shot" data-lightbox-src="../assets/screenshots/04-parent/parent-dashboard-en-light.png" data-lightbox-title="Parent Dashboard" data-lightbox-route="/parent" data-lightbox-role="parent">
+                <img src="../assets/screenshots/04-parent/parent-dashboard-en-light.png" alt="Parent Dashboard" loading="lazy" data-swap-ar="../assets/screenshots/04-parent/parent-dashboard-ar-light.png" data-swap-en="../assets/screenshots/04-parent/parent-dashboard-en-light.png" />
+              </div>
+              <div class="bezel-shot" data-lightbox-src="../assets/screenshots/04-parent/parent-profile-ar-light.png" data-lightbox-title="Parent Profile" data-lightbox-route="/parent/profile" data-lightbox-role="parent">
+                <img src="../assets/screenshots/04-parent/parent-profile-ar-light.png" alt="Parent Profile" loading="lazy" />
+              </div>
+            </div>
+          </article>
+
+          <article class="portal-spread reveal">
+            <div class="portal-spread-head">
+              <div>
+                <span class="pill pill--lavender" data-i18n="portals.reviewerBadge">Reviewer QA</span>
+                <h3 data-i18n="portals.reviewerTitle">Fast, auditable content review</h3>
+              </div>
+              <p data-i18n="portals.reviewerNote">Queue prioritization paired with a clear side-by-side revision diff helps educators approve updates with confidence.</p>
+            </div>
+            <div class="bento-2">
+              <div class="bezel-shot" data-lightbox-src="../assets/screenshots/05-reviewer/reviewer-queue-en-light.png" data-lightbox-title="Reviewer Queue" data-lightbox-route="/reviewer" data-lightbox-role="reviewer">
+                <img src="../assets/screenshots/05-reviewer/reviewer-queue-en-light.png" alt="Reviewer Queue" loading="lazy" data-swap-ar="../assets/screenshots/05-reviewer/reviewer-queue-ar-light.png" data-swap-en="../assets/screenshots/05-reviewer/reviewer-queue-en-light.png" />
+              </div>
+              <div class="bezel-shot" data-lightbox-src="../assets/screenshots/05-reviewer/reviewer-diff-ar-light.png" data-lightbox-title="Revision Diff View" data-lightbox-route="/reviewer/revisions/:id" data-lightbox-role="reviewer">
+                <img src="../assets/screenshots/05-reviewer/reviewer-diff-ar-light.png" alt="Reviewer Diff" loading="lazy" />
+              </div>
+            </div>
+          </article>
+
+          <article class="portal-spread reveal">
+            <div class="portal-spread-head">
+              <div>
+                <span class="pill pill--dark" data-i18n="portals.adminBadge">Admin &amp; AI Suite</span>
+                <h3 data-i18n="portals.adminTitle">End-to-end CMS, RAG sources &amp; moderation</h3>
+              </div>
+              <p data-i18n="portals.adminNote">A complete back-office covering KPI monitoring, Markdown lesson authoring, AI question pipelines, RAG grounding sources, user governance, and audit logs.</p>
+            </div>
+            <div class="bento-3">
+              <div class="bezel-shot" data-lightbox-src="../assets/screenshots/06-admin/admin-dashboard-en-light.png" data-lightbox-title="Admin Dashboard" data-lightbox-route="/admin" data-lightbox-role="admin">
+                <img src="../assets/screenshots/06-admin/admin-dashboard-en-light.png" alt="Admin Dashboard" loading="lazy" data-swap-ar="../assets/screenshots/06-admin/admin-dashboard-ar-light.png" data-swap-en="../assets/screenshots/06-admin/admin-dashboard-en-light.png" />
+              </div>
+              <div class="bezel-shot" data-lightbox-src="../assets/screenshots/06-admin/admin-editor-ar-light.png" data-lightbox-title="Markdown Lesson Editor" data-lightbox-route="/admin/content/lessons/:id" data-lightbox-role="admin">
+                <img src="../assets/screenshots/06-admin/admin-editor-ar-light.png" alt="Admin Editor" loading="lazy" />
+              </div>
+              <div class="bezel-shot" data-lightbox-src="../assets/screenshots/06-admin/admin-ai-questions-ar-light.png" data-lightbox-title="AI Question Generation" data-lightbox-route="/admin/ai-questions" data-lightbox-role="admin">
+                <img src="../assets/screenshots/06-admin/admin-ai-questions-ar-light.png" alt="AI Questions" loading="lazy" />
+              </div>
+              <div class="bezel-shot" data-lightbox-src="../assets/screenshots/06-admin/admin-ai-sources-ar-light.png" data-lightbox-title="RAG Knowledge Sources" data-lightbox-route="/admin/ai-sources" data-lightbox-role="admin">
+                <img src="../assets/screenshots/06-admin/admin-ai-sources-ar-light.png" alt="RAG Sources" loading="lazy" />
+              </div>
+              <div class="bezel-shot" data-lightbox-src="../assets/screenshots/06-admin/admin-users-ar-light.png" data-lightbox-title="User Management" data-lightbox-route="/admin/users" data-lightbox-role="admin">
+                <img src="../assets/screenshots/06-admin/admin-users-ar-light.png" alt="User Management" loading="lazy" />
+              </div>
+              <div class="bezel-shot" data-lightbox-src="../assets/screenshots/06-admin/admin-audit-log-ar-light.png" data-lightbox-title="Audit Log" data-lightbox-route="/admin/audit-log" data-lightbox-role="admin">
+                <img src="../assets/screenshots/06-admin/admin-audit-log-ar-light.png" alt="Audit Log" loading="lazy" />
+              </div>
+            </div>
+          </article>
+
+          <article class="portal-spread reveal" style="margin-bottom:0">
+            <div class="portal-spread-head">
+              <div>
+                <span class="pill pill--ice" data-i18n="portals.sysBadge">Edge States &amp; Trust</span>
+                <h3 data-i18n="portals.sysTitle">Thoughtful recovery for every edge case</h3>
+              </div>
+              <p data-i18n="portals.sysNote">Consistent 403, 404, and 503 system screens plus password reset and email verification keep the brand reassuring even when something goes wrong.</p>
+            </div>
+            <div class="bento-3">
+              <div class="bezel-shot" data-lightbox-src="../assets/screenshots/02-auth/sys-403-ar-light.png" data-lightbox-title="403 Forbidden" data-lightbox-route="/403" data-lightbox-role="system">
+                <img src="../assets/screenshots/02-auth/sys-403-ar-light.png" alt="403 system page" loading="lazy" />
+              </div>
+              <div class="bezel-shot" data-lightbox-src="../assets/screenshots/02-auth/sys-404-ar-light.png" data-lightbox-title="404 Not Found" data-lightbox-route="/not-found" data-lightbox-role="system">
+                <img src="../assets/screenshots/02-auth/sys-404-ar-light.png" alt="404 system page" loading="lazy" />
+              </div>
+              <div class="bezel-shot" data-lightbox-src="../assets/screenshots/02-auth/sys-503-ar-light.png" data-lightbox-title="503 Maintenance" data-lightbox-route="/503" data-lightbox-role="system">
+                <img src="../assets/screenshots/02-auth/sys-503-ar-light.png" alt="503 system page" loading="lazy" />
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 09: RESPONSIVE CRAFT (TABLET & MOBILE) -->
+      <section id="responsive" class="band band--ice">
+        <div class="wrap">
+          <div class="section-head reveal">
+            <span class="pill pill--dark" data-i18n="responsive.pill">08 · Responsive Craft</span>
+            <h2 data-i18n="responsive.title">Engineered for Egypt’s School Tablets &amp; Mobile</h2>
+            <p data-i18n="responsive.lead">Because Egyptian Baccalaureate students rely heavily on school-issued tablets alongside phones, every core flow adapts gracefully across portrait, landscape, and compact touch screens.</p>
+          </div>
+
+          <div class="chapter-head reveal">
+            <h3 data-i18n="responsive.tabletLabel">School Tablet · Landscape &amp; Portrait</h3>
+            <p data-i18n="responsive.tabletSub">Full ExamShell, IDE split views, and readable lessons tuned for classroom tablet dimensions.</p>
+          </div>
+          <div class="device-row reveal">
+            <div>
+              <div class="tablet-frame" data-lightbox-src="../assets/screenshots/09-tablet/tablet-mock-live-ar-dark.png" data-lightbox-title="School Tablet — Mock Exam (Dark)" data-lightbox-route="/app/mock-exams/mock-1/live" data-lightbox-role="tablet">
+                <img src="../assets/screenshots/09-tablet/tablet-mock-live-ar-dark.png" alt="School tablet mock exam" loading="lazy" />
+              </div>
+              <div class="device-caption">ExamShell · Tablet Dark</div>
+            </div>
+            <div>
+              <div class="tablet-frame" data-lightbox-src="../assets/screenshots/09-tablet/tablet-dashboard-ar-light.png" data-lightbox-title="School Tablet — Dashboard" data-lightbox-route="/app/dashboard" data-lightbox-role="tablet">
+                <img src="../assets/screenshots/09-tablet/tablet-dashboard-ar-light.png" alt="School tablet dashboard" loading="lazy" />
+              </div>
+              <div class="device-caption">Student Dashboard · Landscape</div>
+            </div>
+            <div>
+              <div class="tablet-frame" data-lightbox-src="../assets/screenshots/09-tablet/tablet-exercise-ar-light.png" data-lightbox-title="School Tablet — Python IDE" data-lightbox-route="/app/exercises/ex-grade" data-lightbox-role="tablet">
+                <img src="../assets/screenshots/09-tablet/tablet-exercise-ar-light.png" alt="School tablet Python IDE" loading="lazy" />
+              </div>
+              <div class="device-caption">Python Exercise · Split Pane</div>
+            </div>
+          </div>
+
+          <div class="chapter-head reveal">
+            <h3 data-i18n="responsive.mobileLabel">Mobile Companion (390px)</h3>
+            <p data-i18n="responsive.mobileSub">Thumb-friendly navigation, compact cards, and focused reading flows for studying on the go.</p>
+          </div>
+          <div class="mobile-grid reveal">
+            <div>
+              <div class="phone-frame" data-lightbox-src="../assets/screenshots/08-mobile/mobile-landing-ar-light.png" data-lightbox-title="Mobile Landing" data-lightbox-route="/" data-lightbox-role="mobile">
+                <div class="phone-notch" aria-hidden="true"></div>
+                <img src="../assets/screenshots/08-mobile/mobile-landing-ar-light.png" alt="Mobile landing" loading="lazy" />
+              </div>
+              <div class="device-caption">Landing</div>
+            </div>
+            <div>
+              <div class="phone-frame" data-lightbox-src="../assets/screenshots/08-mobile/mobile-dashboard-ar-dark.png" data-lightbox-title="Mobile Dashboard (Dark)" data-lightbox-route="/app/dashboard" data-lightbox-role="mobile">
+                <div class="phone-notch" aria-hidden="true"></div>
+                <img src="../assets/screenshots/08-mobile/mobile-dashboard-ar-dark.png" alt="Mobile dashboard dark" loading="lazy" />
+              </div>
+              <div class="device-caption">Dashboard · Dark</div>
+            </div>
+            <div>
+              <div class="phone-frame" data-lightbox-src="../assets/screenshots/08-mobile/mobile-exercise-ar-light.png" data-lightbox-title="Mobile Exercise" data-lightbox-route="/app/exercises/ex-grade" data-lightbox-role="mobile">
+                <div class="phone-notch" aria-hidden="true"></div>
+                <img src="../assets/screenshots/08-mobile/mobile-exercise-ar-light.png" alt="Mobile Python exercise" loading="lazy" />
+              </div>
+              <div class="device-caption">Python IDE</div>
+            </div>
+            <div>
+              <div class="phone-frame" data-lightbox-src="../assets/screenshots/08-mobile/mobile-community-ar-light.png" data-lightbox-title="Mobile Community" data-lightbox-route="/app/community" data-lightbox-role="mobile">
+                <div class="phone-notch" aria-hidden="true"></div>
+                <img src="../assets/screenshots/08-mobile/mobile-community-ar-light.png" alt="Mobile community" loading="lazy" />
+              </div>
+              <div class="device-caption">Community</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 10: COMPLETE 96-SCREEN ARCHIVE -->
+      <section id="gallery" class="band band--bezel">
+        <div class="wrap">
+          <div class="section-head reveal">
+            <span class="pill pill--glass" data-i18n="gallery.pill">09 · Complete Screen Archive</span>
+            <h2 data-i18n="gallery.title">All 96 Retina UI Captures</h2>
+            <p data-i18n="gallery.lead">Filter by portal, language, theme, or search by screen name and route. Click any capture to inspect full-size.</p>
+          </div>
+
+          <div class="gallery-toolbar reveal">
+            <div class="toolbar-top">
+              <input id="gallerySearch" class="search-input" type="search" placeholder="Search screen title, route, or role..." data-i18n-placeholder="gallery.searchPlaceholder" />
+              <div class="filter-pills" id="langFilterGroup">
+                <button type="button" class="filter-pill is-active" data-filter-lang="all" data-i18n="gallery.all">All</button>
+                <button type="button" class="filter-pill" data-filter-lang="ar">AR</button>
+                <button type="button" class="filter-pill" data-filter-lang="en">EN</button>
+              </div>
+              <div class="filter-pills" id="themeFilterGroup">
+                <button type="button" class="filter-pill is-active" data-filter-theme="all" data-i18n="gallery.all">All</button>
+                <button type="button" class="filter-pill" data-filter-theme="light">Light</button>
+                <button type="button" class="filter-pill" data-filter-theme="dark">Dark</button>
+              </div>
+            </div>
+            <div class="filter-pills" id="catFilterGroup"></div>
+            <div class="gallery-count" id="galleryCount"></div>
+          </div>
+
+          <div class="gallery-grid" id="galleryGrid"></div>
+          <div class="gal-empty" id="galleryEmpty" hidden>
+            <p data-i18n="gallery.empty">No screens match your current filters.</p>
+            <button type="button" class="btn btn--ice btn--sm" id="resetFiltersBtn" data-i18n="gallery.resetFilters">Reset filters</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-box">
+        <h2 data-i18n="footer.title">Ready to explore the other presentation formats?</h2>
+        <p data-i18n="footer.lead">Switch between this bilingual showreel, the 25-slide graduation defense deck, or the Arabic Behance-style case study.</p>
+        <div class="footer-links">
+          <a class="btn btn--ice" href="../index.html" data-i18n="footer.toHub">Presentation Hub</a>
+          <a class="btn" href="../defense/index.html" data-i18n="footer.toDefense">25-Slide Defense Deck</a>
+          <a class="btn" href="../portfolio/index.html" data-i18n="footer.toPortfolio">Arabic Case Study</a>
+        </div>
+        <div class="footer-credit" data-i18n="footer.credit">&lt;CodeBac/&gt; UI/UX Showreel · Offline-ready · Powered by 96 live Retina captures</div>
+      </div>
+    </footer>
+
+    <!-- Native modal dialog lightbox (Modern Web Guidance) -->
+    <dialog class="lightbox" id="lightbox" closedby="any" aria-labelledby="lbTitle">
+      <div class="lb-inner">
+        <div class="lb-head">
+          <h1 id="lbTitle">Screen Preview</h1>
+          <div class="lb-actions">
+            <button type="button" class="btn btn--sm" id="lbPrevBtn" aria-label="Previous screen">←</button>
+            <button type="button" class="btn btn--sm" id="lbNextBtn" aria-label="Next screen">→</button>
+            <form method="dialog">
+              <button type="submit" class="btn btn--ice btn--sm" autofocus data-i18n="lightbox.close">Close</button>
+            </form>
+          </div>
+        </div>
+        <div class="lb-stage">
+          <img id="lbImage" src="" alt="" />
+        </div>
+        <div class="lb-foot">
+          <div class="lb-meta-row" id="lbMeta"></div>
+          <span data-i18n="lightbox.hint">Use ← / → arrows to browse · Esc to close</span>
+        </div>
+      </div>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="../portfolio/manifest-data.js"></script>
+    <script src="./i18n.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
+

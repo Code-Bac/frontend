@@ -56,7 +56,7 @@
         display: inline-block;
       }
       .hub {
-        width: min(100%, 1040px);
+        width: min(100%, 1240px);
         display: flex;
         flex-direction: column;
         gap: 28px;
@@ -95,7 +95,7 @@
       }
       .cards {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 20px;
       }
       .card {
@@ -109,6 +109,7 @@
       }
       .card--ice { background: linear-gradient(155deg, #dff3f7, #eff4f8); }
       .card--lavender { background: linear-gradient(155deg, #f3d4fe, #eff4f8); }
+      .card--butter { background: linear-gradient(155deg, #fff0a8, #eff4f8); }
       .pill {
         align-self: flex-start;
         background: #020101;
@@ -214,6 +215,19 @@
           <div class="actions">
             <a class="btn btn--primary" href="./portfolio/index.html">افتح دراسة الحالة ←</a>
             <a class="btn btn--secondary" href="./portfolio/CodeBac-Case-Study-AR.pdf">تحميل PDF (9 صفحات)</a>
+          </div>
+        </article>
+        <article class="card card--butter">
+          <span class="pill">النسخة 03 · AR / EN</span>
+          <h2>UI/UX Showreel</h2>
+          <div class="preview">
+            <img src="./assets/screenshots/01-landing/landing-hero-en-light.png" alt="Bilingual UI/UX Showreel preview" />
+          </div>
+          <p>
+            عرض طولي تفاعلي <span class="mono">Behance-style</span> ثنائي اللغة (<span class="mono">AR / EN</span>) يدمج قصة الـ UX، والشخصيات، ورحلة الطالب، والمقارنات، ومعرض الـ 96 شاشة بالكامل.
+          </p>
+          <div class="actions">
+            <a class="btn btn--primary" href="./showcase/index.html">افتح الـ Showreel ←</a>
           </div>
         </article>
       </section>
